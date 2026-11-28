@@ -18,6 +18,18 @@ venv/
 .idea/
 .vscode/
 
+# Heavy raw datasets and databases (>100MB, excluded from GitHub)
+*.duckdb
+*.parquet
+project3/data/raw/*.duckdb
+project3/data/raw/*.parquet
+
+# Large video downloads and temporary media files
+*.mp4
+*.part
+videos_mp4/
+manim_media/
+
 # OS generated files
 .DS_Store
 Thumbs.db

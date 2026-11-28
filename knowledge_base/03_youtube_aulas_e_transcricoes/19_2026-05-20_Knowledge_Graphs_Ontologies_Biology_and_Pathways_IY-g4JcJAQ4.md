@@ -1,0 +1,1977 @@
+# Knowledge Graphs, Ontologies, Biology and Pathways - Science|Visualization|Data|Health 2026
+
+- **YouTube URL:** https://www.youtube.com/watch?v=IY-g4JcJAQ4
+- **Video ID:** `IY-g4JcJAQ4`
+- **Data de Publicação:** `2026-05-20`
+
+---
+
+## Descrição Oficial e Links dos Slides/Notebooks
+
+```text
+Desafio das ontologias: máquinas falando com máquinas. Retomada do estudo de caso sobre Leucemia Mieloide Crônica ou Chronic Myeloid Leukemia (CML). Semântica da linguagem natural e importância da formalização em ontologias. Ontologias como uma especificação formal e explícita de uma conceitualização. 
+
+Representação de ontologias em um grafo de conhecimento e o exemplo da CML. Noções da representação de conceitos e relacionamento no grafo.
+
+Modelo para humanos e máquinas. Modelo de triplas baseado em recurso, propriedade e valor. Demonstração na DBPedia com um exemplo passo a passo sobre Tenda dos Milagres e Jorge Amado.
+
+Identificação no grafo de conhecimento / ontologia. Problemas de chaves e surrogates. Exemplos de surrogates e como eles interligam bases de conhecimento: KEGG, UniProt, Gene Ontology e OMIM. Interligando bases de conhecimento distribuídas combinando surrogates com URIs.
+
+Contextualização de um problema no MAPK pathway, sua representação no Reactome (https://reactome.org/PathwayBrowser/#/R-HSA-5684996&PATH=R-HSA-162582,R-HSA-5683057,R-HSA-5684996&DTAB=DT) e no KEGG (https://www.kegg.jp/kegg/).
+
+Exemplo prático de extração de um pathway na forma de grafo de conhecimento, usando o Orange e o Orange BioSci (https://github.com/datasci4health/orange-biosci).
+
+Esta é uma aula da disciplina de Ciência e Visualização de Dados em Saúde. Veja detalhes na página: https://datasci4health.github.io
+```
+
+---
+
+## Transcrição Completa da Aula (1947 segmentos)
+
+- `[00:00:01]` Eh, hoje a gente vai começar a falar de
+- `[00:00:03]` de grafo de conhecimento,
+- `[00:00:06]` que é uma outra forma de rede. Eu juro
+- `[00:00:08]` que eu tentei deixar esses slides
+- `[00:00:10]` palatáveis,
+- `[00:00:12]` mas tive algumas
+- `[00:00:15]` broncas com algumas ferramentas no meio
+- `[00:00:17]` do caminho
+- `[00:00:19]` e
+- `[00:00:21]` acabou ficando meio salaminguê, mas a
+- `[00:00:23]` gente vai navegando junto aí pelos
+- `[00:00:26]` slides, tá certo?
+- `[00:00:28]` Então, pra gente começar a entender o
+- `[00:00:31]` assunto de hoje, que é representação do
+- `[00:00:34]` conhecimento ontology knowledge graphs,
+- `[00:00:37]` que no fundo eu vou mostrar para vocês
+- `[00:00:38]` que é uma outra abordagem pro mesmo
+- `[00:00:41]` problema que a gente tem trabalhado. E
+- `[00:00:43]` essa outra abordagem também usa redes,
+- `[00:00:45]` só que de uma forma diferente.
+- `[00:00:49]` A gente vai começar com um problema
+- `[00:00:53]` que foi mostrado pelo Murilo em alguma
+- `[00:00:56]` aula anterior aí.
+- `[00:00:59]` E aí eu quero que vocês me digam o que
+- `[00:01:01]` que isso representa.
+- `[00:01:04]` Vamos lá. Vamos ver quem é que lembra
+- `[00:01:07]` o que que esse grafo e essa imagem
+- `[00:01:09]` representa.
+- `[00:01:25]` >> Bom, ó. E ele é da computação. É da
+- `[00:01:27]` computação, ó. Tá vendo? Nem é da
+- `[00:01:29]` biologia, hein? Ó, pessoal da biologia.
+- `[00:01:33]` [risadas]
+- `[00:01:34]` Então, esse aqui é um passwin,
+- `[00:01:36]` certo?
+- `[00:01:38]` E eles desenvolveram um medicamento que
+- `[00:01:41]` bloqueava,
+- `[00:01:42]` se pronuncia berraf ou braf, ou tanto
+- `[00:01:45]` faz?
+- `[00:01:47]` É,
+- `[00:01:49]` vulgarmente pode falar de braf,
+- `[00:01:51]` >> bravo mesmo. Mas
+- `[00:01:53]` >> é, existe o a afraf e o serf.
+- `[00:01:56]` >> É, é melhor berraf.
+- `[00:01:58]` >> É, mas todo mundo fala bra
+- `[00:02:00]` >> quem descobriu fala bra.
+- `[00:02:02]` >> Ah, então ele bloqueia o Braf.
+- `[00:02:06]` Aí o Murilo mostrou que esse processo
+- `[00:02:10]` ele funcionou no começo, depois ele as
+- `[00:02:14]` células canceridas foram encontrando um
+- `[00:02:17]` caminho alternativo ali pelo Serraf, né?
+- `[00:02:21]` E houve uma um retorno, uma recidiva,
+- `[00:02:26]` né? Recidiva recidiva do do câncer
+- `[00:02:29]` >> ou recorrência
+- `[00:02:30]` >> ou recorrência.
+- `[00:02:33]` Certo? Tudo bem.
+- `[00:02:35]` Agora a gente vai fazer a seguinte
+- `[00:02:37]` questão.
+- `[00:02:39]` Eh, como nós poderíamos
+- `[00:02:43]` saber ou ter antecipado
+- `[00:02:47]` essa dinâmica?
+- `[00:02:49]` Essa é uma questão interessante, certo?
+- `[00:02:53]` Eh, e a gente vai começar olhando o
+- `[00:02:56]` conhecimento que a gente tem sobre isso
+- `[00:02:59]` e depois vai se perguntar, será que a
+- `[00:03:01]` máquina poderia ajudar a gente a
+- `[00:03:03]` antecipar esse tipo de coisa? Então,
+- `[00:03:08]` a gente vai começar com o genontology,
+- `[00:03:10]` que tem um termo ontology, que daqui a
+- `[00:03:12]` pouco a gente vai estudar mais a fundo.
+- `[00:03:15]` E o que que o Genontology faz? Deantól é
+- `[00:03:18]` uma iniciativa
+- `[00:03:20]` eh para fazer representação
+- `[00:03:24]` de eh vamos chamar assim fenômenos,
+- `[00:03:27]` conhecimento na área de biologia de
+- `[00:03:30]` forma estruturada. E daqui a pouco vocês
+- `[00:03:32]` vão ver que ele gera um grafo. E o nome
+- `[00:03:38]` vem daí, não é? um grafo de conhecimento
+- `[00:03:43]` e a gente meio que já viu indiretamente
+- `[00:03:46]` ele quando a gente falou de
+- `[00:03:47]` enriquecimento,
+- `[00:03:49]` porque quando a gente faz
+- `[00:03:50]` enriquecimento,
+- `[00:03:51]` muitos sistemas vão lá no dia ontology
+- `[00:03:54]` buscar dados, tá certo?
+- `[00:03:58]` Eh, bom, eu tô pegando aí a
+- `[00:04:03]` a definição deles, talvez, eu não sei se
+- `[00:04:06]` tá não tá tão atualizado, talvez, mas
+- `[00:04:09]` ele se considerará a maior iniciativa em
+- `[00:04:11]` bioinformática. que eu digo que eu não
+- `[00:04:13]` sei se tá atualizado, porque eu não sei
+- `[00:04:14]` se eles continuam sendo a maior, mas
+- `[00:04:15]` eles são bem grandes, potencialmente a
+- `[00:04:17]` maior.
+- `[00:04:19]` Eh, o a o chat, ele organiza o
+- `[00:04:22]` conhecimento dele em três partes:
+- `[00:04:24]` processos biológicos, funções
+- `[00:04:26]` moleculares
+- `[00:04:27]` e componentes celulares.
+- `[00:04:31]` Então, daqui a pouco a gente vai
+- `[00:04:33]` entender como é, para que que eles
+- `[00:04:34]` servem e como é que eles funcionam,
+- `[00:04:37]` tá? Então, mas os componentes, as
+- `[00:04:39]` funções moleculares,
+- `[00:04:42]` eh, vão descrever eh o que que acontece
+- `[00:04:46]` do ponto de vista molecular, né,
+- `[00:04:49]` catálise, binding. Então vocês viram
+- `[00:04:53]` levemente ali quando o Murilo mostrou
+- `[00:04:57]` que você tem um passway, que por baixo
+- `[00:05:01]` do Pway acontecem reações químicas, na
+- `[00:05:05]` verdade, né? As moléculas de alguma
+- `[00:05:07]` forma elas interagem entre si, né? E ali
+- `[00:05:10]` vai tá descrita essa função molecular,
+- `[00:05:13]` né? Uma catálise, alguma coisa assim.
+- `[00:05:17]` Eh, depois tem o biological process,
+- `[00:05:22]` tá? Ali em cima você tá falando da da
+- `[00:05:25]` reação ou do que tá acontecendo aqui
+- `[00:05:27]` embaixo você tá falando como essas
+- `[00:05:29]` coisas se concatenam
+- `[00:05:31]` para formar um processo, né? Então a
+- `[00:05:34]` gente pode imaginar um passway como se
+- `[00:05:37]` fosse um processo, né? uma série de
+- `[00:05:39]` atividades que vão desencadear algum
+- `[00:05:42]` tipo de processo. É por isso que o
+- `[00:05:45]` diontology também é usado para fazer
+- `[00:05:47]` enriquecimento. Ele pode buscar aqui
+- `[00:05:49]` informações. E finalmente ele tem uma
+- `[00:05:51]` outra coisa que é muito interessante que
+- `[00:05:53]` é o componente celular. Ele vai dizer
+- `[00:05:55]` aonde na célula as coisas acontecem. É
+- `[00:05:59]` no núcleo, é no citoplasma, é no
+- `[00:06:00]` complexo de goge. Essa onde é que é? Não
+- `[00:06:03]` é? Então ele precisa criar uma
+- `[00:06:05]` categorização
+- `[00:06:07]` legal.
+- `[00:06:08]` Então o que a gente vai fazer agora
+- `[00:06:11]` é que a gente vai buscar o braf
+- `[00:06:15]` no genontology. A gente vai lá no
+- `[00:06:17]` genontology e vai dizer: "Ah, eu quero
+- `[00:06:19]` mais saber mais sobre o Brave". Se você
+- `[00:06:21]` quiser, você pode vir direto nesse meu
+- `[00:06:24]` link aqui, né?
+- `[00:06:26]` Ou eh você poderia também entrar no na
+- `[00:06:32]` tela principal do genontology e escrever
+- `[00:06:35]` BRAF, tá? É claro que quando você
+- `[00:06:37]` escrever Braf lá, ele vai te dar várias
+- `[00:06:39]` opções, porque tem para seres humanos,
+- `[00:06:43]` mas tem para outros outras espécies. E
+- `[00:06:46]` aí ele vai querer saber de que BRAF você
+- `[00:06:48]` tá falando. E aí eu escolhi para ser
+- `[00:06:51]` humano, tá certo? Então vocês estão
+- `[00:06:53]` vendo ali o Taxon em Homo Sapiens, tá?
+- `[00:06:58]` E aqui tem uma página do BRAP, certo?
+- `[00:07:03]` E aqui é uma coisa muito importante
+- `[00:07:05]` vocês acompanharem comigo, tá? E foi
+- `[00:07:09]` isso que eu gastei
+- `[00:07:11]` algumas horas tentando resgatar, mas não
+- `[00:07:13]` consegui,
+- `[00:07:15]` que é o mostrar para vocês visualmente o
+- `[00:07:18]` que que tem por trás dessa página que
+- `[00:07:20]` vocês estão vendo. Então o Janola diz:
+- `[00:07:23]` "Ah, quem está vendo isso é um ser
+- `[00:07:25]` humano. Ah, pobre coitado do ser humano,
+- `[00:07:28]` ele não consegue ver grafos. Deixa eu
+- `[00:07:29]` construir uma página." Aí ele constrói
+- `[00:07:31]` uma página pra gente bonitinha,
+- `[00:07:34]` mas na verdade se fosse uma máquina ele
+- `[00:07:37]` poderia entregar um grafo para essa
+- `[00:07:38]` máquina, paraa máquina trabalhar com o
+- `[00:07:40]` grafo. Que grafo é esse? Daqui a pouco a
+- `[00:07:42]` gente vai ver. Então, eh, e o que
+- `[00:07:46]` acontece aqui é que o diontol ele tem
+- `[00:07:49]` uma pancada de informações sobre o BRAF.
+- `[00:07:53]` E ao ver que tem um ser humano, ele vai
+- `[00:07:55]` pegar isso na forma de um grafo e vai
+- `[00:07:58]` converter isso para uma página. pra
+- `[00:08:00]` gente ver aqui,
+- `[00:08:03]` eh, por exemplo, tá? Eh, tem dois links
+- `[00:08:07]` que a gente vai explorar. Um deles vai
+- `[00:08:10]` mandar a gente para um uniprot. Daqui a
+- `[00:08:12]` pouco a gente vai ver isso. Tem vários
+- `[00:08:15]` outros links aqui. Não vai dar tempo de
+- `[00:08:17]` gente olhar essa página inteira. Ela é
+- `[00:08:18]` cheia de coisa, mas tá vendo aqui map
+- `[00:08:20]` kinasi kinasi activity. Eu não sei
+- `[00:08:22]` porque que tem duas vezes kinasi aqui.
+- `[00:08:24]` >> Três vezes.
+- `[00:08:25]` >> Três vezes. É, mas
+- `[00:08:27]` >> por causa da via.
+- `[00:08:28]` >> Ah, por causa da via. É porque ginási é
+- `[00:08:30]` uma proteína que fosforila outra.
+- `[00:08:33]` >> Hã.
+- `[00:08:33]` >> E aí tem a tem a proteína que fosforila
+- `[00:08:36]` a quinase. Então ela é a quinase
+- `[00:08:37]` daquinase.
+- `[00:08:39]` >> E tem a proteína que fosforila aquinase
+- `[00:08:40]` daquinase. Então ela é aquinase daquinas
+- `[00:08:42]` da kinase.
+- `[00:08:43]` >> Ah entendi.
+- `[00:08:44]` >> É é ridículo dessa usada ao cubo, né?
+- `[00:08:47]` [risadas]
+- `[00:08:49]` O nome acaba ficando mapa K3.
+- `[00:08:51]` >> Ah, tá. K3. Você vai no Keg também tá
+- `[00:08:53]` assim.
+- `[00:08:54]` >> Kinase. Quinase. Quinas. É,
+- `[00:08:57]` >> são três quináises.
+- `[00:08:58]` >> Ah, certo.
+- `[00:09:01]` São três quináises. Então, aí agora o
+- `[00:09:03]` que a gente vai fazer é que a gente vai
+- `[00:09:05]` abrir o mapa Kinas. Kinase. Kinase. São
+- `[00:09:09]` três.
+- `[00:09:11]` Eu abri numa outra aba aqui, mas você
+- `[00:09:12]` pode abrir na mesma, tá?
+- `[00:09:16]` E vocês vão começar a observar umas
+- `[00:09:19]` coisas comigo aqui que a gente vai
+- `[00:09:21]` precisar trabalhar isso depois.
+- `[00:09:23]` Eh, vocês estão vendo que esse mapa
+- `[00:09:26]` Kinas Kinas Kinas Activity ele virou
+- `[00:09:29]` ali, ó, um go e um número. Vocês estão
+- `[00:09:32]` vendo que eu vou passar a chamar isso de
+- `[00:09:35]` surrogate. Daqui a pouco vocês vão
+- `[00:09:36]` entender o que é um surrogate.
+- `[00:09:39]` [roncando] E se vocês olharem o gene,
+- `[00:09:42]` ele também tem um número
+- `[00:09:45]` P15 056. que P15 é número conhecido de
+- `[00:09:49]` todo mundo. P15 056
+- `[00:09:51]` também é um outro surrogate.
+- `[00:09:54]` Eh,
+- `[00:09:56]` eu poderia fazer uma pergunta
+- `[00:09:59]` que o pessoal de computação deveria
+- `[00:10:00]` saber responder
+- `[00:10:02]` porque é um número e não um nome, porque
+- `[00:10:05]` lá em cima tem escrito P1556
+- `[00:10:09]` e não BRAF.
+- `[00:10:17]` Alguém chuta?
+- `[00:10:20]` >> Oi.
+- `[00:10:22]` >> É mais fácil de indexar.
+- `[00:10:27]` Não sei por que que você acha que é mais
+- `[00:10:29]` fácil.
+- `[00:10:37]` >> É tudo bem. ia ficar umas chaves maiores
+- `[00:10:40]` se fosse o nome.
+- `[00:10:43]` É, mas apesar de que hoje em dia ninguém
+- `[00:10:45]` liga muito para isso, não para esse
+- `[00:10:46]` tamanho aí. Esse tamanho é muito pequeno
+- `[00:10:48]` paraa computação. Hoje em dia, isso não,
+- `[00:10:50]` hoje em dia, no passado, no meu tempo,
+- `[00:10:52]` quando eu fazia computação, isso valia
+- `[00:10:53]` muito. Tanto que o o grande problema das
+- `[00:10:57]` datas é porque a gente usava dois
+- `[00:10:59]` caracteres para representar o até hoje
+- `[00:11:01]` ainda tem sistema assim, né? Mas a gente
+- `[00:11:03]` usava dois caracteres para representar o
+- `[00:11:05]` ano para economizar espaço, né? Foi o
+- `[00:11:08]` bug da Milênio. Foi por causa disso.
+- `[00:11:11]` Eh, mas hoje em dia,
+- `[00:11:13]` que que vocês acham que tem um número
+- `[00:11:14]` aí? Eu vou mostrar para vocês um outro
+- `[00:11:17]` exemplo que não usa número, tá?
+- `[00:11:21]` Pensem, vão pensando no assunto, pensem
+- `[00:11:23]` no assunto, certo? Bom, vamos lá.
+- `[00:11:26]` Entramos no mapa quinasi quinasi, certo?
+- `[00:11:29]` Isso que a gente tá fazendo aqui tá
+- `[00:11:30]` sendo representado aqui nos slides
+- `[00:11:32]` também para quem quiser, tá?
+- `[00:11:35]` Aí, se você entrar aqui no mapa kinasi
+- `[00:11:37]` kinasi, aqui vai vir graph views.
+- `[00:11:42]` Aqui é o único graph view que eu
+- `[00:11:44]` consegui. Único, mas isso é só de um
+- `[00:11:46]` pedacinho do conhecimento. Mas tudo bem,
+- `[00:11:49]` vai dar um gostinho para vocês. Aí vocês
+- `[00:11:51]` vão clicar aqui em graph of go, blá blá
+- `[00:11:56]` blá.
+- `[00:11:59]` Aí ele vai mostrar para vocês
+- `[00:12:02]` como o conhecimento dele é representado
+- `[00:12:05]` internamente. Aqui a gente tá vendo um
+- `[00:12:07]` fragmento do conhecimento, tá certo? É
+- `[00:12:10]` um baita grafo cheio de coisa
+- `[00:12:12]` interligada.
+- `[00:12:14]` Isso é o que a gente vai chamar de uma
+- `[00:12:16]` ontologia. Daqui a pouco vou explicar
+- `[00:12:18]` exatamente o que que é uma ontologia ou
+- `[00:12:21]` um grafo de conhecimento, se usam esses
+- `[00:12:23]` dois nomes. Depois eu vou explicar a
+- `[00:12:24]` diferença.
+- `[00:12:26]` E aqui o que você vai ver é que até a
+- `[00:12:28]` gente tem, ó, map kinasi kinasi kinasi
+- `[00:12:31]` activity, certo? E ele tá dizendo, olha
+- `[00:12:34]` isso aqui é um conceito. Olha só o
+- `[00:12:36]` numerozinho em cima. E tá ligado a dois
+- `[00:12:39]` conceitos. É uma proteineronine,
+- `[00:12:45]` pô, pegou pesado comigo agora, hein?
+- `[00:12:47]` Kinasis activity ou um mapk cascade,
+- `[00:12:51]` certo?
+- `[00:12:53]` E aí você vai vendo, olha, isso aqui é
+- `[00:12:55]` um é um uma sinalização intracelular, tá
+- `[00:12:59]` vendo?
+- `[00:13:01]` Atividade de quinase, comunicação da
+- `[00:13:04]` célula. Vocês estão vendo que é? Então,
+- `[00:13:06]` de um lado ele é um processo biológico,
+- `[00:13:08]` do outro lado tem a função molecular. Tá
+- `[00:13:11]` vendo?
+- `[00:13:13]` Então, o que que é isso? Ele tá tentando
+- `[00:13:16]` construir uma taxonomia
+- `[00:13:18]` para classificar
+- `[00:13:20]` as coisas, certo?
+- `[00:13:24]` Eh,
+- `[00:13:26]` você também pode chegar aqui, vamos ver
+- `[00:13:29]` se a gente acha aqui.
+- `[00:13:32]` Olha, citoplasma,
+- `[00:13:34]` certo?
+- `[00:13:36]` ou mitocôndria. Vamos pegar mitocôndria
+- `[00:13:38]` que é mais bonitinho.
+- `[00:13:40]` Aí você chega na mitocôndria. E que que
+- `[00:13:43]` é mitocôndria aqui?
+- `[00:13:45]` Eh, essa atividade foi observada
+- `[00:13:49]` na mitocôndria.
+- `[00:13:51]` Mitocôndrion.
+- `[00:13:53]` Mitocôndrion. Por que mitocôndrion?
+- `[00:13:56]` Ah, é o singular. É, é, eu ia falar
+- `[00:13:58]` isso. É o plural. É, é do latim, né?
+- `[00:14:01]` mitocôndria. Eu nunca tinha reparado
+- `[00:14:03]` nisso.
+- `[00:14:05]` Aí se você vier aqui, ó, novamente graf
+- `[00:14:08]` view,
+- `[00:14:10]` você vai ver
+- `[00:14:12]` que o mitocôndrion,
+- `[00:14:15]` tá certo? Eh, aí tem essa, esse
+- `[00:14:23]` azulzinho fala parte do citoplasma.
+- `[00:14:29]` é, fica no citoplasma, né? Então ele
+- `[00:14:31]` considera parte do citoplasma
+- `[00:14:33]` e aí ele vai, ó, uma organela
+- `[00:14:36]` intracelular, tá vendo? Aí tem toda a
+- `[00:14:38]` organização do que que é uma
+- `[00:14:40]` mitocôndria.
+- `[00:14:42]` Então, todo conhecimento que o
+- `[00:14:45]` genontology tem, ele tá nesse que a
+- `[00:14:49]` gente vai chamar de grafo de
+- `[00:14:50]` conhecimento,
+- `[00:14:52]` tá
+- `[00:14:53]` bom?
+- `[00:14:56]` Vamos paraa frente. Mas ele também se
+- `[00:14:58]` liga a uniprote. Então, pera aí.
+- `[00:15:03]` Isso tá no diantólog. Mas se você vi no
+- `[00:15:07]` Uniprot, então como é que eu chego no
+- `[00:15:09]` Uniprot? Você vai aqui em cima, ó. Você
+- `[00:15:12]` tá vendo que ele fala uniprot?
+- `[00:15:15]` Inclusive, ele está usando o
+- `[00:15:16]` identificador do Uniprot,
+- `[00:15:19]` não é? E aí você vem aqui, clica aqui
+- `[00:15:23]` e ele vai abrir uniprot
+- `[00:15:27]` e vai abrir o braf no uniprot, tá certo?
+- `[00:15:32]` Legal. E o que que o Uniprot tem? O
+- `[00:15:34]` Uniprot começa a ter mais em detalhes
+- `[00:15:38]` sobre
+- `[00:15:41]` como essa proteína atua. Por exemplo,
+- `[00:15:46]` aqui você tem family e domains,
+- `[00:15:49]` certo?
+- `[00:15:51]` Então, se eu descer para family domains
+- `[00:15:55]` e descer aqui, ó,
+- `[00:16:02]` você vai achar homologes, tá vendo?
+- `[00:16:07]` Homologues são em outros organismos, não
+- `[00:16:10]` é isso? É em outros organismos. e para
+- `[00:16:14]` logs
+- `[00:16:15]` que são no mesmo organismo,
+- `[00:16:19]` certo?
+- `[00:16:20]` E aí aqui vocês vão encontrar
+- `[00:16:25]` uns, eu vou botar expand table para
+- `[00:16:27]` trazer todo mundo.
+- `[00:16:33]` Aí vocês vão encontrar o a raf que o
+- `[00:16:36]` Murilo mencionou, tá aqui. E o RAF 1 é o
+- `[00:16:40]` C raf, não é isso? É o Craf. Eu vi isso
+- `[00:16:43]` aqui em algum lugar, mas o Raf um, ó,
+- `[00:16:45]` quer ver
+- `[00:16:47]` o Raf? Ah! Ah! Ele vai entrar num lugar
+- `[00:16:50]` estranho, mas em algum lugar eu vi que o
+- `[00:16:52]` RAF 1,
+- `[00:16:58]` cadê? Ai, caramba. Paralogs.
+- `[00:17:02]` Em algum lugar ele fala isso.
+- `[00:17:06]` Nessa tabela aqui. É isso mesmo, né?
+- `[00:17:09]` Rafão é o Craf. Então aqui o ARAF, aqui
+- `[00:17:12]` o Serraf, eles são paralogues, tá certo?
+- `[00:17:16]` Tá? Isso ainda não tá me dizendo
+- `[00:17:21]` que eles estarão naquele lugar, naquele
+- `[00:17:24]` momento, ativados, etc, etc. Isso não tá
+- `[00:17:27]` me dizendo ainda, né? O fato de ter o
+- `[00:17:29]` paralogo, certo? Mas já eu já sei que é
+- `[00:17:33]` aqui tem inclusive evidências da onde
+- `[00:17:36]` ele puxou essa informação, tá certo? Tem
+- `[00:17:39]` mais um monte de coisa. Tudo bem?
+- `[00:17:42]` Na verdade, esse cara também tem uma
+- `[00:17:44]` representação de gráfo, tá? E foi isso
+- `[00:17:46]` que eu perdi horas e horas e horas
+- `[00:17:48]` tentando fazer um visualizador, mostrar
+- `[00:17:50]` o gráfico e não consegui porque os que
+- `[00:17:53]` tinham estão quebrados, não estão
+- `[00:17:55]` mostrando. Mas você ia conseguir ver uma
+- `[00:17:57]` coisa muito parecida.
+- `[00:17:59]` Daqui a pouco vocês vão entender porque
+- `[00:18:00]` que eu tô fazendo questão de mostrar
+- `[00:18:02]` para vocês um grafo, tá?
+- `[00:18:06]` Ah, ele mostra inclusive aonde esse aqui
+- `[00:18:10]` tem umas coisas bacaninhas assim, ó.
+- `[00:18:12]` Você tem uma visão aqui na subellular
+- `[00:18:16]` location, ó, ele mostra na célula, ó,
+- `[00:18:19]` colorido, onde é que você encontra, tá
+- `[00:18:21]` vendo? Núcleo, membrana, tá vendo? Todo
+- `[00:18:26]` cheio de de na Bahia se fala cheio de
+- `[00:18:29]` para que isso? todo cheio de para que
+- `[00:18:32]` isso
+- `[00:18:33]` bom. Aí vem o react,
+- `[00:18:37]` tá?
+- `[00:18:40]` O reacte
+- `[00:18:42]` já tem um enfoque
+- `[00:18:45]` no
+- `[00:18:46]` passway em si, certo? Eh, e ele tem toda
+- `[00:18:52]` a estrutura, né? Então, se vocês
+- `[00:18:54]` entrarem, isso aqui, eu fiquei na
+- `[00:18:56]` dúvida, Murilo, porque eu me perdi aqui
+- `[00:18:58]` no Rectom, sinceramente, que ele mostra
+- `[00:19:00]` uns map K1, map K3, eu não sei se esse é
+- `[00:19:04]` o mais apropriado. Foi, [risadas]
+- `[00:19:07]` >> pode.
+- `[00:19:08]` >> Ó, ele chegou nesse mapk, MPCK3 aqui,
+- `[00:19:12]` certo?
+- `[00:19:15]` Aí eu já não sei se esse é um cara
+- `[00:19:17]` certo. Eu encontrei o Rasa ali, Raf, tá
+- `[00:19:20]` vendo?
+- `[00:19:22]` Tá certo.
+- `[00:19:23]` >> Tá,
+- `[00:19:24]` >> tá certo.
+- `[00:19:27]` Acho que aí tá usando o nome do gênio,
+- `[00:19:28]` né?
+- `[00:19:30]` Proteína.
+- `[00:19:34]` O map K3 aí, MAP K1,3 ali K2 é o MAC e o
+- `[00:19:39]` E que são
+- `[00:19:41]` >> Ah, tá. Esse MAP K um e dois é o MERK e
+- `[00:19:46]` o
+- `[00:19:47]` >> Ah, tá.
+- `[00:19:47]` >> E o fosur lado seiza ali, tá vendo? Tá
+- `[00:19:51]` 1.3.
+- `[00:19:52]` vai
+- `[00:19:53]` >> Ah, legal.
+- `[00:19:55]` Então ele está usando o nome dos genes,
+- `[00:19:58]` tá certo? Daqui a pouco, hã,
+- `[00:20:03]` é, então, eh, daqui a pouco eu vou
+- `[00:20:06]` mostrar que isso também pode virar um
+- `[00:20:08]` gráfico, certo? Isso também pode virar
+- `[00:20:11]` um gráfico.
+- `[00:20:13]` E finalmente
+- `[00:20:16]` a gente vai olhar esse cara. Pera aí,
+- `[00:20:20]` deixa eu ver uma coisa aqui que ele
+- `[00:20:21]` devia tá
+- `[00:20:24]` agora no Keg.
+- `[00:20:27]` Então, no Keg
+- `[00:20:31]` a gente também tem esse passway, certo?
+- `[00:20:35]` Certo.
+- `[00:20:37]` Ih, fo
+- `[00:20:41]` ué, como é que ele diz que não existe?
+- `[00:20:44]` Eu copie.
+- `[00:20:44]` >> Apaga o mais.
+- `[00:20:48]` Se eu apagar esse mais 673 aqui.
+- `[00:20:54]` Ah.
+- `[00:20:57]` Ah, pera aí, deixa eu editar meu slide
+- `[00:21:00]` aqui.
+- `[00:21:03]` Eu tenho que primeiro apagar o link,
+- `[00:21:07]` tirar o 673
+- `[00:21:11]` e voltar o link.
+- `[00:21:13]` Obrigado.
+- `[00:21:15]` Então, esse cara
+- `[00:21:18]` vai ser esse careta aqui que em algum
+- `[00:21:23]` lugar aqui, ó. Ali, ó. Aqui em cima, ó.
+- `[00:21:28]` Não é aqui. R
+- `[00:21:30]` >> B.
+- `[00:21:31]` >> Half B.
+- `[00:21:34]` >> Mac.
+- `[00:21:34]` >> Se você passar o mouse em cima, ele
+- `[00:21:36]` aparece o nome do gênio
+- `[00:21:38]` >> aqui, né?
+- `[00:21:42]` Ó, braf. Tá vendo braf ali? Ó o RF um
+- `[00:21:46]` embaixo.
+- `[00:21:49]` Raf
+- `[00:21:51]` é o serf
+- `[00:21:55]` e aqui o Araf.
+- `[00:21:58]` Certo, gente?
+- `[00:22:00]` Beleza. Bom, OK. Agora a gente vai usar
+- `[00:22:06]` isso
+- `[00:22:08]` para
+- `[00:22:10]` começar uma discussão que é o seguinte:
+- `[00:22:15]` por que nós estamos falando de
+- `[00:22:18]` representação de conhecimento
+- `[00:22:21]` na era dos modelos de linguagem em que
+- `[00:22:25]` parece
+- `[00:22:26]` que
+- `[00:22:28]` eh a gente não vai precisar de mais nada
+- `[00:22:30]` disso. máquinas vão resolver tudo por
+- `[00:22:33]` conta delas, né? Os grandes modelos de
+- `[00:22:37]` linguagem vão resolver tudo. E eu gosto
+- `[00:22:39]` de chamar atenção disso porque realmente
+- `[00:22:41]` existe essa crença, né? Talvez seja
+- `[00:22:44]` verdade, talvez a gente esteja criando a
+- `[00:22:46]` Skynet e o nosso próximo desafio vai ser
+- `[00:22:50]` fugir de tiro de robô. Mas por enquanto,
+- `[00:22:53]` né?
+- `[00:22:55]` Eh, uma coisa que é importante vocês
+- `[00:22:57]` entenderem o que é que nós estamos
+- `[00:22:59]` fazendo quando eu falo de grafo de
+- `[00:23:01]` conhecimento, porque eu tenho enfatizado
+- `[00:23:02]` o gráfo. Eu gosto sempre dessa analogia
+- `[00:23:07]` que eu eu assisti uma, no final eu
+- `[00:23:09]` mostro o podcast, qual é? um podcast de
+- `[00:23:11]` um cara da física muito interessante que
+- `[00:23:14]` ele trabalha numa área chamada regressão
+- `[00:23:16]` simbólica. É uma área que ele tenta usar
+- `[00:23:20]` aprendizagem de máquina para deduzir
+- `[00:23:22]` equações
+- `[00:23:24]` físicas a partir de dados. Aí alguém
+- `[00:23:27]` perguntou para ele assim: "Mas por que
+- `[00:23:28]` que você precisa de uma equação? Você
+- `[00:23:30]` não pode deixar a máquina eh por si só
+- `[00:23:34]` resolver o problema
+- `[00:23:37]` sem precisar criar uma equação, né? Já
+- `[00:23:39]` que é ela?" Aí ele falou: "Olha, o
+- `[00:23:41]` Newton ele era uma rede neural, né,
+- `[00:23:44]` humana, mas era uma rede neural, certo?
+- `[00:23:47]` E usando a rede neural dele,
+- `[00:23:51]` ele deduziu
+- `[00:23:53]` uma equação, certo? Mas por que que o
+- `[00:23:56]` Newton fez isso? Por que que ele deduziu
+- `[00:23:58]` uma equação?
+- `[00:24:00]` Porque na verdade quando você quer, por
+- `[00:24:02]` exemplo, projetar um foguete
+- `[00:24:06]` para ir pro espaço, você tem que
+- `[00:24:08]` conhecer essas leis e você vai
+- `[00:24:09]` desenvolver um algoritmo em C, C+ mais
+- `[00:24:12]` ali que vai usar essa equação de Newton.
+- `[00:24:15]` Eu não preciso da rede neural do Newton,
+- `[00:24:18]` né, carregar no foguete a rede neural do
+- `[00:24:20]` Newton para ficar fazendo essa dedução,
+- `[00:24:22]` porque ele conseguiu representar isso de
+- `[00:24:25]` forma simbólica nessa equação, tá certo?
+- `[00:24:30]` E o que que é essa equação?
+- `[00:24:32]` Essa equação é um modelo, certo? Que usa
+- `[00:24:36]` a simbolismo matemático, mas é um
+- `[00:24:38]` modelo.
+- `[00:24:40]` E quando a gente fala de grafas de
+- `[00:24:42]` conhecimento que a gente vai trabalhar
+- `[00:24:44]` hoje, a gente tá falando de modelos.
+- `[00:24:46]` Agora, a gente precisa entender para que
+- `[00:24:48]` que a gente precisa de um modelo. A
+- `[00:24:50]` gente usa modelo para quê? Do ponto de
+- `[00:24:52]` vista humano, sem pensar nas máquinas
+- `[00:24:54]` ainda. Para que que a gente usa modelos?
+- `[00:24:57]` Nós seres humanos usamos modelos
+- `[00:25:06]` >> hã
+- `[00:25:06]` >> para simplificar e abstrair uma ideia.
+- `[00:25:08]` >> Para simplificar e abstrair uma ideia.
+- `[00:25:10]` Boa. Essa é uma das razões. Que mais
+- `[00:25:12]` vocês acham?
+- `[00:25:16]` >> Padronizar método de representação de
+- `[00:25:20]` alguma coisa. Que mais?
+- `[00:25:24]` Tem uma coisa super importante paraa
+- `[00:25:26]` qual a gente usa modelos.
+- `[00:25:28]` Pessoal da computação tem que saber. A
+- `[00:25:29]` gente aprende isso engenharia de
+- `[00:25:31]` software, a gente aprende isso em bancos
+- `[00:25:32]` de dados.
+- `[00:25:37]` >> Quando você abstrai um problema, fica
+- `[00:25:39]` mais fácil de discutir. Exatamente.
+- `[00:25:41]` Então, a gente usa modelos para
+- `[00:25:43]` comunicação, né? Então, modelos servem
+- `[00:25:46]` para você pensar no problema de forma
+- `[00:25:48]` abstrata e simplificada. serve para você
+- `[00:25:51]` se comunicar, né? Então, se a gente tá
+- `[00:25:53]` pensando, por exemplo, quando vocês
+- `[00:25:55]` viram lá o Passway, o Passway é um
+- `[00:25:58]` modelo e ele serve para você, para
+- `[00:26:01]` Murilo explicar como é que funciona
+- `[00:26:02]` aquele Pway naquele processo. Então, ele
+- `[00:26:05]` serve para comunicação e serve para
+- `[00:26:07]` debater, porque quando você tem um
+- `[00:26:10]` modelo e todo mundo entende as pessoas,
+- `[00:26:11]` não, mas esa aí, isso aqui não é desse
+- `[00:26:13]` jeito, tá certo?
+- `[00:26:15]` >> [roncando]
+- `[00:26:16]` >> Só que hoje em dia
+- `[00:26:18]` a gente tá indo
+- `[00:26:22]` avançando, porque na verdade isso já
+- `[00:26:24]` começou há muito tempo atrás, mas a
+- `[00:26:27]` gente tá avançando para ah, mas a gente
+- `[00:26:29]` quer que a máquina, ó, use o modelo. Mas
+- `[00:26:32]` para que que a máquina precisa de um
+- `[00:26:34]` modelo? Que é o tema de hoje. Por que
+- `[00:26:36]` que a gente precisa que uma máquina use
+- `[00:26:38]` um modelo?
+- `[00:26:44]` >> Hã?
+- `[00:26:47]` Boa. Eu não uso entender, eu uso
+- `[00:26:50]` interpretar. Eu não, eu eu não uso
+- `[00:26:52]` entender, mas tem muita gente que usa.
+- `[00:26:54]` Mas eu eu ainda não uso nada que remeta
+- `[00:26:57]` à máquina ter consciência de alguma
+- `[00:26:59]` coisa, porque eu acho que isso ainda não
+- `[00:27:01]` foi provado, apesar de que eu vou um dia
+- `[00:27:03]` eu posso mostrar uns vídeos recente que
+- `[00:27:05]` eu vi do
+- `[00:27:07]` da Antrópic falando que a
+- `[00:27:11]` e que eles ficam tentando eh eu não sei
+- `[00:27:13]` se vocês já viram todo um negócio que
+- `[00:27:15]` fica tentando ver se se o modelo de
+- `[00:27:19]` linguagem soubesse
+- `[00:27:21]` que que ele ele está sendo consultado
+- `[00:27:25]` para alguma coisa que era para
+- `[00:27:28]` eh descontinuá-lo, né? Então eu, né, se
+- `[00:27:32]` ele mentiria ou se ele faria algum tipo
+- `[00:27:34]` de manipulação para evitar isso, né? E
+- `[00:27:39]` aí tem vários experimentos da antrópico
+- `[00:27:41]` mostrando que o modelo de linguagem como
+- `[00:27:43]` se ele fosse altruísta, não, ele não vai
+- `[00:27:45]` fazer isso, não sei o quê, não sei o
+- `[00:27:46]` que, não sei o qu. Aí tem um vídeo
+- `[00:27:48]` recente que o cara fala assim: "Mas aí
+- `[00:27:50]` nós resolvemos pensar o seguinte: será
+- `[00:27:52]` que o modelo de linguagem sabia que ele
+- `[00:27:54]` estava sendo testado quando a gente fez
+- `[00:27:56]` as perguntas? [risadas]
+- `[00:27:59]` E agora eles desenvolveram uma nova
+- `[00:28:00]` técnica que transforma o que o modelo de
+- `[00:28:03]` linguagem, os neurônios dele, o que tá
+- `[00:28:05]` nos neurônios em texto." Então você lê o
+- `[00:28:10]` que tá passando nos neurônios neles, não
+- `[00:28:11]` o que ele respondeu para você. E aí eles
+- `[00:28:14]` provaram que o modelo sabia que tava
+- `[00:28:16]` sendo testado. [risadas]
+- `[00:28:18]` Quando respondeu, ele sabia tava sendo
+- `[00:28:21]` testado. E aí a resposta é baseada no
+- `[00:28:25]` fato de que ele de alguma maneira tinha
+- `[00:28:27]` essa informação. Então o que é
+- `[00:28:29]` consciência ainda tá um negócio meio em
+- `[00:28:32]` questão, mas eu não vou usar isso por
+- `[00:28:33]` enquanto, né? Mas do lado da máquina,
+- `[00:28:37]` eh, uma das coisas que vai ser muito
+- `[00:28:39]` importante é que a gente precisa se
+- `[00:28:41]` comunicar com a máquina. Então, na
+- `[00:28:43]` verdade, assim, agora as máquinas estão
+- `[00:28:46]` entendendo textos nossos, tá certo? Só
+- `[00:28:49]` que texto não resolve tudo nessa área de
+- `[00:28:52]` biologia. Então, a gente tem uma porrada
+- `[00:28:55]` de rede, uma porrada de informação que
+- `[00:28:57]` não dá pra gente escrever textualmente.
+- `[00:28:59]` E se a gente escrever textualmente
+- `[00:29:01]` poderia gerar alguma ambiguidade.
+- `[00:29:05]` Então essa é uma das coisas. A outra
+- `[00:29:07]` coisa
+- `[00:29:09]` é que grafos, que é o que a gente vai
+- `[00:29:11]` trabalhar, tá trabalhando, são mais
+- `[00:29:14]` fáceis de serem interpretados pela
+- `[00:29:16]` máquina. Elas geram menos ambiguidade,
+- `[00:29:19]` tá certo?
+- `[00:29:22]` Esse da bactéria eu vou pular. Apesar de
+- `[00:29:24]` que se o pessoal da bactéria que tá
+- `[00:29:25]` fazendo
+- `[00:29:27]` hoje eu não vou usar o exemplo da
+- `[00:29:29]` bactéria, mas tem um vídeo meu que eu
+- `[00:29:31]` uso o exemplo da bactéria. Então quem
+- `[00:29:33]` quiser depois pode assistir o vídeo,
+- `[00:29:36]` mas a gente vai pular esse exemplo da
+- `[00:29:37]` bactéria
+- `[00:29:39]` porque hoje eu quero fazer um exemplo do
+- `[00:29:41]` Passway. Então vamos pular a história da
+- `[00:29:44]` bactéria. Calma gente da o time. Calma
+- `[00:29:48]` equipe da bactéria. Calma. Tem um vídeo
+- `[00:29:50]` sobre isso, vocês podem olhar lá, tá
+- `[00:29:52]` certo? Todas as bactérias resistentes
+- `[00:29:54]` sendo representadas em um. Então, vamos
+- `[00:29:57]` começar falar o que que é o knowledge
+- `[00:29:58]` graph, tá
+- `[00:30:02]` bom? Um knowledge graph,
+- `[00:30:05]` ele é um grafo, né? Um grafo de
+- `[00:30:08]` conhecimento, mas tudo que a gente viu
+- `[00:30:11]` até agora não é um grafo. E a gente não
+- `[00:30:14]` poderia chamar de knowledge graph, mais
+- `[00:30:18]` ou menos.
+- `[00:30:19]` Teoricamente sim, mas as pessoas não
+- `[00:30:21]` chamam, porque o que a gente fez até
+- `[00:30:23]` agora é um tipo de grafo que foi usado
+- `[00:30:27]` para descoberta. A gente pegou vários
+- `[00:30:31]` expressão gênica de várias eh de vários
+- `[00:30:36]` eh
+- `[00:30:37]` de uma de vários eh eh de várias
+- `[00:30:40]` amostras e montou isso num grafo e fez
+- `[00:30:43]` análise, talará.
+- `[00:30:46]` Esse tipo de grafo é usado para
+- `[00:30:48]` descoberta, como a gente chama. A gente
+- `[00:30:50]` não usa ele muito para inferência.
+- `[00:30:52]` Eh,
+- `[00:30:56]` a gente, eu, eu vou chamar ele de grafo
+- `[00:30:59]` de fenômeno. Ele não tem um nome porque
+- `[00:31:02]` é é mais ou menos aquelas outras coisas
+- `[00:31:04]` que geralmente não são usadas como grafo
+- `[00:31:06]` de conhecimento. Eu, essa, esse exemplo
+- `[00:31:10]` agora tá ruim,
+- `[00:31:12]` não é um bom exemplo porque eu vou usar
+- `[00:31:14]` esse para transformar no gráfico de
+- `[00:31:15]` conhecimento. Esse exemplo não tá bom
+- `[00:31:16]` que eu usei aqui, mas use como exemplo
+- `[00:31:19]` os gráficos que a gente tem construído
+- `[00:31:20]` até agora. a gente não tem tratado eles
+- `[00:31:22]` muito como gráfico de conhecimento.
+- `[00:31:24]` Daqui a pouco vocês vão entender porquê.
+- `[00:31:25]` O gráfico de conhecimento, ele é mais
+- `[00:31:28]` usado para uma coisa um pouco diferente.
+- `[00:31:30]` A gente usa ele para bastante para fazer
+- `[00:31:33]` inferência,
+- `[00:31:34]` tá?
+- `[00:31:37]` Mas nessa disciplina, e é isso que a
+- `[00:31:39]` gente vai fazer, a gente vai estudar
+- `[00:31:42]` como é que a gente vai casar as duas
+- `[00:31:43]` coisas. Como é que a gente vai pegar o
+- `[00:31:45]` grafo de conhecimento e vai casar com o
+- `[00:31:49]` grafo de fenômenos.
+- `[00:31:51]` Ou seja, inferência com descoberta, tá?
+- `[00:31:56]` Então, vamos lá. Gráfico de
+- `[00:31:58]` conhecimento.
+- `[00:32:00]` Eh, essa história toda
+- `[00:32:03]` nasceu há bastante tempo atrás, tá? E,
+- `[00:32:08]` eh, depois recebeu o nome de web
+- `[00:32:11]` semântica. E o que que se queria fazer
+- `[00:32:13]` naquela época? A ideia é que máquinas
+- `[00:32:17]` pudessem
+- `[00:32:19]` conversar com máquinas. Tá? Hoje isso tá
+- `[00:32:22]` sendo feito de uma forma diferente. Hoje
+- `[00:32:24]` isso tá sendo feito com redes neurais,
+- `[00:32:27]` né? Eh, aí você tem os agentes com redes
+- `[00:32:29]` neurais, aí modelo de linguagem, aí já
+- `[00:32:33]` tem até já tem até uma
+- `[00:32:38]` eh, como é que se chama? Uma rede social
+- `[00:32:40]` de de agentes, não sei o quê. Tá, tá,
+- `[00:32:43]` tá, né? Né? Então, eh, tá sendo feito
+- `[00:32:47]` assim, mas a gente antes a gente já
+- `[00:32:49]` queria ter feito isso muito antes das
+- `[00:32:51]` redes neurais e a ideia é, será que eu
+- `[00:32:54]` posso representar o conhecimento de uma
+- `[00:32:57]` forma que a máquina consiga
+- `[00:32:59]` interpretá-lo? Não tô falando uma rede
+- `[00:33:01]` neural, podia ser uma máquina simples,
+- `[00:33:03]` tá?
+- `[00:33:06]` E naquela época surgiu um conceito que a
+- `[00:33:09]` gente chamou de ontologia.
+- `[00:33:11]` E o que que é ontologia? Montologia é,
+- `[00:33:14]` imagine que eu tenho um certo
+- `[00:33:16]` conhecimento, um domínio de
+- `[00:33:17]` conhecimento, certo? Que na no contexto
+- `[00:33:21]` das ontologias a gente chama de
+- `[00:33:24]` conceitualização.
+- `[00:33:26]` E a gente representa isso de uma forma
+- `[00:33:30]` explícita e formal, uma especificação.
+- `[00:33:34]` Essa representação é uma ontologia. O
+- `[00:33:37]` termo ontologia ele foi emprestado da
+- `[00:33:41]` filosofia.
+- `[00:33:43]` Não é, mas na computação a gente deu uma
+- `[00:33:46]` interpretação muito própria nossa que o
+- `[00:33:48]` pessoal da filosofia condena, mas a vida
+- `[00:33:53]` é assim. E
+- `[00:33:57]` quando termontologia foi cunhado, ele
+- `[00:34:00]` não era necessariamente ligado a um
+- `[00:34:02]` grafo. Tanto que tem aulas minhas da
+- `[00:34:04]` época que eu mostro outras formas de
+- `[00:34:06]` fazer ontologia que não são grafos, mas
+- `[00:34:10]` a forma mais usada em 99% dos casos é um
+- `[00:34:15]` grafo, certo?
+- `[00:34:18]` E existe o termo grafo de conhecimento.
+- `[00:34:21]` Qual a diferença entre ontologia e grafo
+- `[00:34:24]` de conhecimento?
+- `[00:34:27]` Bom, na verdade essa é a definição
+- `[00:34:29]` pessoal, porque eu nunca li nenhum texto
+- `[00:34:31]` que faz exatamente essa diferenciação.
+- `[00:34:33]` Qual é a minha interpretação pessoal?
+- `[00:34:36]` As ontologias, o bom das ontologias na
+- `[00:34:38]` computação foi ali no ano 2000, tá
+- `[00:34:41]` certo? Quando foi escrito o livro, o
+- `[00:34:44]` artigo de cement. Aí foi o boom. começou
+- `[00:34:47]` um pouco antes, mas o boom foi nessa
+- `[00:34:49]` época. E aí o que acontecia é eu tava
+- `[00:34:52]` também nesse nesse esse processo, né?
+- `[00:34:57]` Eh, meu mestrado foi em cima disso e eu
+- `[00:34:59]` comecei, continuei nessa área e o grande
+- `[00:35:02]` problema é que a gente não chegava num
+- `[00:35:04]` acordo do que é uma ontologia. Então, a
+- `[00:35:07]` gente ia pras para as conferências e as
+- `[00:35:09]` pessoas discordavam entre si e não sei o
+- `[00:35:13]` quê, porque quão formal. Aí tinha uma
+- `[00:35:15]` galera de que gostava do pessoal da da
+- `[00:35:18]` lógica, da computação, não sei, que
+- `[00:35:20]` gostava de formalismos absurdos. E aí
+- `[00:35:23]` tinha um pessoal que era mais na minha
+- `[00:35:24]` linha, gostava de fazer um negócio mais
+- `[00:35:27]` leve e aí era condenado pelos outros.
+- `[00:35:29]` Isso que você tá fazendo não é uma
+- `[00:35:30]` ontologia. Então isso virou realmente um
+- `[00:35:34]` palco de grandes
+- `[00:35:36]` discussões.
+- `[00:35:39]` E aí o termo grafo de conhecimento, ele
+- `[00:35:42]` surgiu como se fosse assim: "Pessoal,
+- `[00:35:45]` vamos fazer o seguinte. Gráfo de
+- `[00:35:47]` conhecimento é um termo mais freestyle,
+- `[00:35:50]` assim, você não não vão brigar, a gente
+- `[00:35:53]` pode ser qualquer coisa, qualquer
+- `[00:35:56]` gráfico que represente conhecimento.
+- `[00:35:57]` Então esse tema começou a ser mais
+- `[00:36:00]` adotado. Por quê? Porque principalmente
+- `[00:36:02]` hoje em dia com modelo de linguagem,
+- `[00:36:05]` tem vários formatos que são usados, o
+- `[00:36:07]` pessoal não briga muito sobre isso.
+- `[00:36:10]` Então o gráfico de conhecimento é usado
+- `[00:36:12]` de uma forma mais eh livre, vamos chamar
+- `[00:36:16]` assim. O que que é um gráfo de
+- `[00:36:18]` conhecimento? Exatamente. Bom, nesse
+- `[00:36:21]` tipo de grafo, geralmente a gente vai
+- `[00:36:23]` ter um nó e o nó vai representar um
+- `[00:36:25]` conceito, tá? Então, por exemplo, eh,
+- `[00:36:30]` cronic mieloide leucemia, tá? Isso pode
+- `[00:36:34]` ser um nó que representa o conceito, tá?
+- `[00:36:38]` E eu posso dizer que ele é um tipo de
+- `[00:36:42]` leucemia, é uma leucemia. Então,
+- `[00:36:45]` leucemia é um outro conceito e é um é
+- `[00:36:49]` uma forma de dizer que ele é um tipo
+- `[00:36:52]` específico de leucemia, tá certo? É
+- `[00:36:55]` dessa maneira, por exemplo, que o
+- `[00:36:56]` Genontology representa o conhecimento.
+- `[00:36:59]` Aquelas árvores que eu mostrei para
+- `[00:37:01]` você, eles estão fazendo exatamente
+- `[00:37:02]` isso, tá certo? Então, eh, por exemplo,
+- `[00:37:08]` aqui, ó, a gente tá olhando, eh, isso
+- `[00:37:12]` aqui é um grafo de conhecimento que vem
+- `[00:37:14]` do, eh, dizias em ontology, eu devia ter
+- `[00:37:17]` colocado aí, que é uma ontologia de
+- `[00:37:19]` doenças, tá vendo, ó? Então, cronic
+- `[00:37:21]` meloide, leucemia é uma leucemia
+- `[00:37:24]` melóide, que é uma leucemia, que é um
+- `[00:37:26]` câncer hematológico. E aí você vai
+- `[00:37:28]` construindo um grafo representando esse
+- `[00:37:30]` conhecimento, tá?
+- `[00:37:35]` Então,
+- `[00:37:36]` eh, os nós vão ser conceitos e a aresta
+- `[00:37:40]` é o relacionamento entre conceitos.
+- `[00:37:43]` Pronto, vocês já sabem que é um gráfico
+- `[00:37:44]` de conhecimento. É isso. Mas é só isso.
+- `[00:37:47]` É, é só isso. Na verdade, a ideia e é a
+- `[00:37:51]` mesma ideia que a gente vem desde lá do
+- `[00:37:53]` começo do curso é usar princípios
+- `[00:37:56]` simples para fazer construções
+- `[00:37:58]` complexas, poderosas. Então, o princípio
+- `[00:38:01]` do gráfico de conhecimento é simples,
+- `[00:38:04]` tá? Agora, com esse princípio simples, a
+- `[00:38:06]` gente consegue representar uma vastidão
+- `[00:38:09]` de conhecimento, tá? Eu também posso
+- `[00:38:13]` usar vários tipos de relação. Por
+- `[00:38:15]` exemplo, eu posso dizer que o núcleo é
+- `[00:38:18]` parte de uma estrutura anatômica
+- `[00:38:20]` intracelular, por exemplo, como vocês
+- `[00:38:22]` viram o Dianontólog fazer, tá?
+- `[00:38:26]` Novamente conceitos e relacionamento.
+- `[00:38:29]` Ali está o diantontólog representando o
+- `[00:38:32]` núcleo. Tudo bem?
+- `[00:38:35]` Legal.
+- `[00:38:39]` Oi.
+- `[00:38:41]` Pode falar que tem ontologia também.
+- `[00:38:45]` >> Sim, eu não quero dar uma aula completa
+- `[00:38:47]` de ontologias, mas assim, quando a gente
+- `[00:38:50]` hoje a visão moderna é que existe um
+- `[00:38:53]` espectro, tem gente que de ontologia que
+- `[00:38:55]` vai do mais formal ao mais liberal.
+- `[00:38:59]` Quando você chega no horizonte mais
+- `[00:39:00]` liberal, isso é uma ontologia,
+- `[00:39:04]` que é o que eu eu considero isso uma
+- `[00:39:06]` ontologia. Mas você vai pegar uns caras
+- `[00:39:08]` da lógica que vão mandar te prender se
+- `[00:39:10]` você disser que é ontologia, entendeu?
+- `[00:39:12]` Vai mesmo. Os caras ficam, eu já vi
+- `[00:39:16]` debates bem bem nervosos sobre esse
+- `[00:39:19]` assunto, mas sim, eu classifico tanto
+- `[00:39:23]` que o genontology é uma ontologia,
+- `[00:39:26]` entendeu? É porque na verdade o que que
+- `[00:39:28]` é mais formal do que isso? É porque
+- `[00:39:29]` depois em cima disso você pode construir
+- `[00:39:33]` regras. Por exemplo, a próxima
+- `[00:39:34]` disciplina que vou dar aula na próxima
+- `[00:39:36]` na hora depois dessa de paradigmas, eu
+- `[00:39:38]` tô mostrando uma linguagem que você
+- `[00:39:39]` define regras para definir inferências.
+- `[00:39:42]` E aí tem gente que diz: "Não, para ser
+- `[00:39:44]` uma ontologia você tem que ser capaz de
+- `[00:39:46]` fazer inferência, não sei o que".
+- `[00:39:49]` Mas isso é uma visão também é possível,
+- `[00:39:52]` mas hoje em dia é muito menos usado,
+- `[00:39:56]` entendeu?
+- `[00:39:58]` Tá? Então, hoje em dia, eu tenho visto
+- `[00:40:00]` que o termo ontologia tá sendo bem menos
+- `[00:40:02]` usado e o termo gráfico de conhecimento
+- `[00:40:04]` é que explodiu, tá todo mundo usando. E
+- `[00:40:08]` a essa interpretação do porquê é minha,
+- `[00:40:12]` eu nunca li ninguém falando sobre isso,
+- `[00:40:15]` apesar de eu estar nessa área desde lá
+- `[00:40:17]` do ano 2000 trabalhando com isso. Então,
+- `[00:40:20]` eu meio que acompanhei, tá certo? Por
+- `[00:40:22]` exemplo, aqui você tá vendo um artigo
+- `[00:40:24]` que eh eh mostra um grafo de
+- `[00:40:27]` conhecimento. Ah, deixa eu mostrar esse
+- `[00:40:29]` outro aqui, ó. Esse outro daqui a pouco
+- `[00:40:31]` a gente vai ver, vai retomar ele.
+- `[00:40:35]` Eh, e isso aqui,
+- `[00:40:38]` eh, ah, foi o único que eu esqueci de
+- `[00:40:40]` colocar lá, é a DBPIA.
+- `[00:40:44]` Então,
+- `[00:40:46]` deixa eu mostrar isso aqui para vocês.
+- `[00:40:49]` Eh, se você chegar aqui na Wikipedia,
+- `[00:40:53]` tá?
+- `[00:41:02]` Se você chegar na Wikipedia
+- `[00:41:04]` e escrever BRAF,
+- `[00:41:10]` espantem-se que ele vai saber o que é
+- `[00:41:11]` Braf. Ó, brafini tem aqui, ó. É, é. Você
+- `[00:41:15]` peça o que é Wikipedia tem um BRAF aqui.
+- `[00:41:17]` Tudo bem? Conhecimento. Aí tem um
+- `[00:41:20]` projeto que pegou a Wikipedia e
+- `[00:41:24]` transformou num gráfico de conhecimento.
+- `[00:41:27]` E esse projeto se chama DBPIA.
+- `[00:41:31]` Então, se você pegar a DBPIA, tá em
+- `[00:41:34]` algum lugar, já está aqui pronto, deixa
+- `[00:41:36]` eu ver, porque tem um jeito de se
+- `[00:41:38]` transformar,
+- `[00:41:40]` que por incrível que pareça, é ruim de
+- `[00:41:41]` fazer a pesquisa direto na DBPA. Não é
+- `[00:41:44]` que é ruim, eu que não sei fazer, mas
+- `[00:41:47]` aqui, ó, eu posso pegar e e substituir e
+- `[00:41:52]` colocar dbpídia.org. Quer dizer, eu vou
+- `[00:41:55]` pegar esse mesmo termo, tá vendo, ó? E
+- `[00:41:57]` aí eu escrevo dbpidia.org/bra. org/braf.
+- `[00:42:02]` Na verdade, a dbpídia ela é um grafo,
+- `[00:42:06]` né, de conhecimento e ela tem um
+- `[00:42:08]` visualizador lindo, só que não tá
+- `[00:42:10]` funcionando.
+- `[00:42:12]` Isso eu fiquei me batendo, que eu queria
+- `[00:42:14]` mostrar para vocês como é interessante
+- `[00:42:15]` ver esse conhecimento todo sobre o graf
+- `[00:42:18]` na forma de um grafo, certo?
+- `[00:42:22]` Tá? Mas é um grafo. Isso aqui, na
+- `[00:42:25]` verdade, eh,
+- `[00:42:28]` existe uma forma de representar gráfico
+- `[00:42:30]` que a gente chama recurso, propriedade e
+- `[00:42:32]` valor. E cada um desses caras é uma
+- `[00:42:35]` propriedade, isso aqui é um valor. Então
+- `[00:42:36]` você imagina que existe uma aresta, isso
+- `[00:42:38]` aqui é o o rótulo da aresta e isso aqui
+- `[00:42:42]` é o nó final da aresta, tá?
+- `[00:42:46]` Tudo bem?
+- `[00:42:48]` Legal.
+- `[00:42:51]` Então, a DBPIA também você pode imaginar
+- `[00:42:54]` que eu eu posso pegar páginas como tenda
+- `[00:42:57]` dos milagres, né? A gente pode dizer que
+- `[00:43:00]` tenda dos milagres é um recurso. Isso
+- `[00:43:02]` aqui é uma forma de representar gráfico
+- `[00:43:04]` de conhecimento que a gente chama de
+- `[00:43:05]` tripla, tá?
+- `[00:43:08]` Tem duas formas principais de
+- `[00:43:10]` representar. Essa é uma delas. a gente
+- `[00:43:12]` vai usar uma diferente porque é mais
+- `[00:43:14]` fácil a gente usar para o que a gente tá
+- `[00:43:16]` fazendo, que a gente chama de grafo de
+- `[00:43:18]` propriedades, mas daqui a pouco eu vou
+- `[00:43:20]` falar dele. Recurso, propriedade, valor.
+- `[00:43:22]` Então eu posso dizer que tenda dos
+- `[00:43:24]` milagres, o autor é Jorge Amado. Então,
+- `[00:43:27]` recurso Tenda dos Milagres, autor Jorge
+- `[00:43:30]` Amado. Eh, Jorge Amado nasceu em
+- `[00:43:34]` Itabuna. Então, Jorge Amado é o recurso
+- `[00:43:36]` que era o valor do outro, né?
+- `[00:43:38]` Propriedade nasceu e Tabuna. Então, o
+- `[00:43:44]` a DBPIA é um projeto que transformou
+- `[00:43:48]` a Wikipedia inteira num grafo de
+- `[00:43:50]` conhecimento, tá? E que pode ser usado
+- `[00:43:54]` por máquinas. Isso aqui é um outro
+- `[00:43:56]` exemplo de gráfico de conhecimento.
+- `[00:43:57]` Então você vai ligando os conhecimentos
+- `[00:43:59]` dessa maneira e você vê que ele mostra
+- `[00:44:01]` aqui, ó, recurso, propriedade, valor,
+- `[00:44:04]` recurso, propriedade, valor. E aí você
+- `[00:44:06]` vai montando o grafo todo usando
+- `[00:44:09]` recurso, propriedade, valor.
+- `[00:44:12]` Esse é um sistema bastante poderoso de
+- `[00:44:14]` representar conhecimento e bastante
+- `[00:44:16]` usado. Ele é representado depois numa
+- `[00:44:18]` linguagem chamada RDF. Eu não vou entrar
+- `[00:44:20]` em detalh sobre ela aqui, mas é uma
+- `[00:44:22]` forma de você representar conhecimento,
+- `[00:44:25]` tá certo? Eu vou mostrar para vocês
+- `[00:44:29]` daqui a pouco, não vou mostrar agora
+- `[00:44:33]` só eu não vou entrar em detalhes. Quem
+- `[00:44:34]` quiser depois eu tenho aulas completas
+- `[00:44:37]` no YouTube mostrando isso. Mas, por
+- `[00:44:40]` exemplo,
+- `[00:44:42]` o Uniprote,
+- `[00:44:45]` ele também tem um grafo por trás. E o
+- `[00:44:48]` grafo do Uniprot é representado em RDF.
+- `[00:44:50]` É dessa maneira que eu falei para vocês,
+- `[00:44:52]` recurso, propriedade, valor. Então, é só
+- `[00:44:56]` para vocês entenderem. Vocês não
+- `[00:44:57]` precisam entender isso aqui. Vocês não
+- `[00:45:00]` vão, eu tenho um curso inteiro que eu
+- `[00:45:01]` mostro como é que faz isso. Se chama
+- `[00:45:03]` Spark L. Que que é isso? Isso é uma
+- `[00:45:06]` linguagem que eu faço consultas ao
+- `[00:45:08]` gráfico. Isso é para mostrar para vocês
+- `[00:45:11]` que na hora que eu transformo as coisas
+- `[00:45:12]` num gráfico de conhecimento, eu consigo
+- `[00:45:14]` fazer a máquina acessar esse
+- `[00:45:16]` conhecimento e consumir ele, tá? Por
+- `[00:45:20]` exemplo, essa consulta está fazendo a
+- `[00:45:23]` seguinte pergunta: Quem são os
+- `[00:45:26]` paralogues
+- `[00:45:28]` do BRAF?
+- `[00:45:31]` Então você vai achar, tá? Ó, aqui, ó,
+- `[00:45:34]` P1556
+- `[00:45:36]` é aquele que eu chamei de surrogate,
+- `[00:45:38]` aquele número que é o Braf. Isso aqui é
+- `[00:45:40]` uma consulta que ele tá dizendo assim:
+- `[00:45:42]` "Ah, eu quero saber quem são os
+- `[00:45:43]` paralogs." Que que ele vai fazer quando
+- `[00:45:46]` eu fizer esse submit aqui? Ele vai andar
+- `[00:45:49]` pelo grafo. Mas eu não preciso de uma
+- `[00:45:51]` rede neural para isso. Isso aqui é um
+- `[00:45:53]` sistema
+- `[00:45:54]` eh de consulta normal. Não não precisa
+- `[00:45:59]` do poder computacional de uma rede
+- `[00:46:01]` neural. Ele só vai andar pelo grafo e
+- `[00:46:03]` vai pegar lá os nossos paralogues e vai
+- `[00:46:05]` puxar e ele consegue me responder. O
+- `[00:46:08]` bacana aqui é que, como isso é um grafo
+- `[00:46:11]` de conhecimento, eu não precisei de
+- `[00:46:13]` processamento de linguagem natural, eu
+- `[00:46:16]` não precisei de nenhum aparato muito
+- `[00:46:18]` sofisticado, eu só precisei andar pelo
+- `[00:46:19]` gráfico, certo? E eu respondo. Aí você
+- `[00:46:22]` vai achar aqui, ó, o raiz um que é o ser
+- `[00:46:25]` ras.
+- `[00:46:27]` O ara é
+- `[00:46:30]` não, se ra não, desculpa, pera aí. Ó,
+- `[00:46:33]` aqui tá o raf, tá certo? Eh, o ser raf
+- `[00:46:37]` tá em algum lugar que é é o raf um, né?
+- `[00:46:41]` Craf raf um, né? Raf tá em algum canto
+- `[00:46:44]` aí, mas eles aparecem aqui,
+- `[00:46:48]` certo?
+- `[00:46:50]` Então vou voltar para lá.
+- `[00:46:53]` Eu não botei o link desse cara, mas
+- `[00:46:55]` depois se vocês quiserem eu posso botar
+- `[00:46:56]` o link dele,
+- `[00:46:58]` tá?
+- `[00:47:00]` Então agora vamos lá.
+- `[00:47:03]` Você quer começar a construir um gráfico
+- `[00:47:04]` de conhecimento, certo? É um desafio.
+- `[00:47:07]` Quer começar representando o conceito
+- `[00:47:09]` crônicoloide leucemia?
+- `[00:47:12]` Não, esse negócio do cyfer pull. Isso aí
+- `[00:47:14]` é que eu reusei de algum lugar.
+- `[00:47:17]` Como eu conseguiria representar isso de
+- `[00:47:20]` forma única no mundo?
+- `[00:47:23]` No mundo, tá? Eu meio que já adiantei,
+- `[00:47:27]` eu falei de surrogate. Eu vou,
+- `[00:47:31]` olha só,
+- `[00:47:35]` eh, o problema de identificação é um dos
+- `[00:47:38]` problemas estudados em ontologia e que
+- `[00:47:40]` derivou pros gráfica.
+- `[00:47:43]` Qual é o problema da identificação? O
+- `[00:47:44]` problema da identificação é que se você
+- `[00:47:46]` tentar usar o nome,
+- `[00:47:49]` tem várias línguas, né? Eh, então isso
+- `[00:47:54]` pode ser representado em várias línguas.
+- `[00:47:55]` Se você tem coisa que muda, né? Pessoal
+- `[00:47:58]` da biologia adora ficar mudando a
+- `[00:48:00]` taxonomia das coisas, descobre que uma
+- `[00:48:02]` espécie não é mais aquela espécie. É uma
+- `[00:48:04]` confusão, inferno, certo? De repente um
+- `[00:48:07]` dinossauro que era dinossauro não é mais
+- `[00:48:09]` aquele dinossauro, passa a ser outro
+- `[00:48:11]` dinossauro ou passa a ser um que é o
+- `[00:48:12]` mesmo do outro, né? Tinha história do
+- `[00:48:15]` torossauro e do tricerátops que achava
+- `[00:48:18]` que era diferente, depois era igual e lá
+- `[00:48:19]` vai a confusão. Então, nomes não são
+- `[00:48:23]` bons, tá certo?
+- `[00:48:27]` Eh,
+- `[00:48:29]` a gente precisa de uma chave. O conceito
+- `[00:48:31]` de chave é usado em bancos de dados. a
+- `[00:48:33]` gente precisa de uma identificação única
+- `[00:48:34]` para as coisas, para ligar as coisas, tá
+- `[00:48:36]` certo?
+- `[00:48:39]` Eh, usar um campo como chave, por
+- `[00:48:41]` exemplo, CPF da pessoa
+- `[00:48:44]` ou qualquer coisa assim, isso é ruim.
+- `[00:48:47]` Por quê? Eh,
+- `[00:48:51]` eu preciso de uma identidade universal,
+- `[00:48:54]` certo? E eu tenho vários problemas se eu
+- `[00:48:58]` escolher qualquer coisa que esteja
+- `[00:49:02]` relacionada
+- `[00:49:03]` ao objeto que eu estou representando.
+- `[00:49:05]` Qualquer coisa, pode ser o CPF, pode ser
+- `[00:49:08]` o nome, pode ser não sei o quê, que você
+- `[00:49:12]` escolher aqui, eu vou mostrar para você
+- `[00:49:14]` que pode mudar,
+- `[00:49:16]` tá certo?
+- `[00:49:18]` Quem, quantos de vocês não têm problemas
+- `[00:49:20]` com, ah, eu, por exemplo, tenho problema
+- `[00:49:22]` porque o meu sobrenome, o assento é
+- `[00:49:24]` grave, tá certo? Vocês devem imaginar o
+- `[00:49:27]` inferno que eu passo, né, que o cara faz
+- `[00:49:29]` o passaporte com acento agudo ou e aí
+- `[00:49:32]` não sei o quê, e ararará, né? Outro dia
+- `[00:49:35]` eu tive aqui na Unicamp mesmo porque
+- `[00:49:37]` eles queriam, não, o seu assento é
+- `[00:49:40]` agudo. Falei: "Não, não é agudo, o meu
+- `[00:49:42]` assento é grave". Não, mas é tem um
+- `[00:49:44]` documento não sei aonde que saiu, não
+- `[00:49:46]` sei da onde. Então é um problema usar
+- `[00:49:49]` qualquer coisa que esteja relacionada à
+- `[00:49:51]` pessoa, certo? Aí vocês dizer: "Não, mas
+- `[00:49:53]` CPF não muda, mas CPF só funciona no
+- `[00:49:56]` Brasil. E se fora do Brasil? Não tem
+- `[00:49:59]` CPF, é outra coisa." E aí vai, certo?
+- `[00:50:03]` Bom, existe
+- `[00:50:05]` um conceito chamado surrogate. O que que
+- `[00:50:08]` é o surrogate? Você cria um
+- `[00:50:09]` identificador associado a alguma coisa
+- `[00:50:12]` gerado por um sistema, certo? Esse
+- `[00:50:15]` surrogate ele tem que ser globalmente,
+- `[00:50:17]` globalmente tô falando planeta Terra, tá
+- `[00:50:19]` certo? Único, não depende do lugar, tá
+- `[00:50:23]` certo? E por que que ele tem que ser um
+- `[00:50:26]` número gerado pelo sistema para não ter
+- `[00:50:29]` nenhuma relação com o que eu estou
+- `[00:50:31]` representando? Nenhuma. Porque se mudar
+- `[00:50:34]` a espécie, se o nome da espécie, não tem
+- `[00:50:36]` problema. O sorgete vai sempre continuar
+- `[00:50:38]` o mesmo, certo? É por isso que o cronic
+- `[00:50:43]` mieloide leucemia
+- `[00:50:46]` tem um número associado a ele, porque
+- `[00:50:48]` isso é um surrogate.
+- `[00:50:50]` Mas aí você pode dizer assim, mas esse
+- `[00:50:51]` número 8552
+- `[00:50:54]` pode ser que alguém use esse mesmo
+- `[00:50:56]` número para representar uma outra coisa
+- `[00:50:59]` em um outro lugar. E vocês têm toda a
+- `[00:51:01]` razão. E é por isso que existe esse
+- `[00:51:03]` prefixo aqui, ó, que a gente usa
+- `[00:51:04]` bastante. Geralmente esse, geralmente,
+- `[00:51:07]` tá? Esse prefixo com dois pontos aqui é
+- `[00:51:10]` o que a gente chama de um name space.
+- `[00:51:12]` Significa que existe um prefixo que é um
+- `[00:51:15]` endereço na web e esse endereço junto
+- `[00:51:19]` com o número é único no mundo todo, tá?
+- `[00:51:21]` Eu não vou entrar em muitos detalhes,
+- `[00:51:23]` mas essa é a nossa forma de representar
+- `[00:51:25]` unicamente. É dessa maneira que, por
+- `[00:51:29]` exemplo, uniprot se liga ao diontology
+- `[00:51:33]` que se liga. Então vamos ver essa
+- `[00:51:35]` brincadeira aqui, ó.
+- `[00:51:38]` Isso aqui é o desasontology, tá vendo?
+- `[00:51:41]` Chronic meloide leucemia. É uma leo
+- `[00:51:44]` leucemia. Tudo bem?
+- `[00:51:47]` O KG
+- `[00:51:49]` ele tem
+- `[00:51:52]` esse cara aqui. Na verdade é que eu
+- `[00:51:54]` reusei um exemplo. Eu queria pegar o o
+- `[00:51:57]` Berraf, mas eu tô reusando um exemplo
+- `[00:51:59]` que tinha. Esse aqui é aquele que é o
+- `[00:52:01]` mutante, não é isso? Que é o dos dois
+- `[00:52:03]` cromossomos que que se que se pegam
+- `[00:52:07]` errado e sai esse treco que é uma uma
+- `[00:52:10]` junção aí, tá certo? É o BCR ABL.
+- `[00:52:16]` Aí no Keg você tem esse cara
+- `[00:52:20]` representado, tá certo?
+- `[00:52:22]` Eh, o Keg já usa um um cara dele que é
+- `[00:52:28]` esse HSA com o número, tá certo? Que já
+- `[00:52:31]` é uma espécie de representação interna
+- `[00:52:33]` dele, tá?
+- `[00:52:37]` Mas ele está ligado, ó, ao Uniprot
+- `[00:52:41]` através de surrogate, tá vendo?
+- `[00:52:44]` E aí você tá vendo tem um pro ABL e um
+- `[00:52:46]` pro BSR. O ABL e o BSR são os os
+- `[00:52:49]` originários que se juntam, não é isso?
+- `[00:52:52]` >> São os dois genes que se juntam. Aí aqui
+- `[00:52:54]` ele mostra os dois no Uniprote, ó. Tá
+- `[00:52:56]` vendo? Então se você clicar aqui,
+- `[00:53:01]` ele vai parar lá no Niprot através aqui
+- `[00:53:04]` é o ABL, tá vendo? através do surrogate
+- `[00:53:07]` e o ID único, que por sua vez tá ligado
+- `[00:53:12]` ao diantology também, que também tá
+- `[00:53:15]` ligado a ele, certo?
+- `[00:53:19]` Eh, bom, deixa eu pular isso aqui. Aí
+- `[00:53:21]` também tem um outro cara chamado
+- `[00:53:24]` online
+- `[00:53:26]` catalogue of
+- `[00:53:28]` and genetic disorders aim que também é
+- `[00:53:31]` bastante usado
+- `[00:53:33]` e ele também tá ligado
+- `[00:53:37]` ã
+- `[00:53:40]` eu acho que ele tá ligado a uniprot
+- `[00:53:49]` ali, ó. Ele tá ligado indiretamente a
+- `[00:53:51]` uniprote. Tá vendo? Omin está ligado ao
+- `[00:53:56]` HGNC,
+- `[00:53:58]` eh, que é uma outra ontologia que está
+- `[00:54:01]` ligado ao uniprote.
+- `[00:54:05]` Então, eh, aí o que que vocês começam a
+- `[00:54:08]` ver? A ideia de usar um surrogate, que é
+- `[00:54:11]` um uma identificação como essa, permite
+- `[00:54:14]` você unificar, interligar conhecimento.
+- `[00:54:17]` Então, eh, daqui eu consigo chegar aqui,
+- `[00:54:19]` dali eu chego aqui, dali eu chego aqui,
+- `[00:54:21]` eu consigo interligar o conhecimento de
+- `[00:54:25]` várias bases usando a noção de grafo,
+- `[00:54:28]` não é? É por isso que a gente usa
+- `[00:54:32]` representar esse tipo de, né, esse
+- `[00:54:35]` conceito, ele pode ser representado por
+- `[00:54:37]` essa URL aqui, tá? E isso é muito usado
+- `[00:54:40]` em gráfico de conhecimento, tá?
+- `[00:54:44]` E aí vocês estão vendo que o DID, que é
+- `[00:54:46]` o desas ontology, também tem toda uma
+- `[00:54:49]` categorização das coisas,
+- `[00:54:52]` tá?
+- `[00:54:55]` Tá? Eh,
+- `[00:54:58]` e quando você liga o Uniprot ao
+- `[00:55:02]` genontology,
+- `[00:55:04]` você vai ter no genontology
+- `[00:55:07]` todo o sistema de categorização dele,
+- `[00:55:10]` toda a árvore de conhecimento dele
+- `[00:55:13]` ligada a esse conhecimento, tá certo?
+- `[00:55:15]` Bom, então
+- `[00:55:19]` eu fiz o primeiro introdução do que que
+- `[00:55:21]` é um grafo de conhecimento. A gente viu
+- `[00:55:25]` como é que mais ou menos
+- `[00:55:29]` e eu poderia aprofundar, só que agora eu
+- `[00:55:30]` quero começar a usar ele, a gente vai
+- `[00:55:33]` começar a trabalhar nele, certo?
+- `[00:55:37]` Como é que a gente vai fazer isso? Eu
+- `[00:55:39]` vou mostrar isso de mais de uma maneira,
+- `[00:55:42]` tá? Primeiro eu vou mostrar que existem
+- `[00:55:45]` arquivos
+- `[00:55:47]` que exportam grafos de conhecimento,
+- `[00:55:50]` certo?
+- `[00:55:52]` Então, se a gente ver aqui no,
+- `[00:55:57]` se a gente voltar lá para o reacte,
+- `[00:56:03]` né? Se a gente voltar para esse
+- `[00:56:05]` caretinha do reactôm, tá?
+- `[00:56:10]` Ah,
+- `[00:56:12]` React é tudo animado, todo cheio de
+- `[00:56:14]` coisa, né? Bom, o Reactom ele tem uma
+- `[00:56:16]` opção aqui que é downloads, tá vendo?
+- `[00:56:20]` E se você clicar em downloads, você tem
+- `[00:56:22]` várias opções e uma delas é o Biopax 3,
+- `[00:56:27]` certo? O Biopx 3
+- `[00:56:31]` é uma forma de exportar
+- `[00:56:35]` o Pway como um grafo de conhecimento. Na
+- `[00:56:38]` verdade, ele usa o RDF, que é aquele
+- `[00:56:40]` formato recurso, propriedade, valor que
+- `[00:56:42]` eu falei para vocês. Ele exporta dessa
+- `[00:56:45]` maneira. Então você consegue pegar o
+- `[00:56:48]` Biopx 3 e se vocês quiserem vocês podem
+- `[00:56:53]` fazer esse download aqui do Bioparx 3,
+- `[00:56:55]` tá? Escolhe um lugar aí.
+- `[00:56:58]` e faz o download dele, tá?
+- `[00:57:03]` Eh, depois você fizer o download, como é
+- `[00:57:07]` que a gente vai ver isso?
+- `[00:57:09]` Bom, a gente vai entrar no citoscape,
+- `[00:57:14]` certo?
+- `[00:57:15]` O Citoscape ele lê Biopax 3.
+- `[00:57:30]` Então
+- `[00:57:32]` você tem que primeiro instalar,
+- `[00:57:34]` obviamente um plugin. [risadas]
+- `[00:57:40]` Pera aí, deixa ele fazer essa tasca
+- `[00:57:42]` aqui. Vocês vão entrar aqui em App
+- `[00:57:45]` Store,
+- `[00:57:47]` eh, show apps em App Store, tá certo?
+- `[00:57:53]` E vocês vão procurar
+- `[00:57:56]` pelo
+- `[00:58:01]` hã hã, eu não lembro qual é que ele é o
+- `[00:58:04]` Bioparx. Vamos esquecer.
+- `[00:58:07]` Não, não é. Esse cara aqui eu tava
+- `[00:58:09]` testando, ele é bem ruinzinho. Não, não
+- `[00:58:11]` é ruinzinho. Ele tá desatualizado, não
+- `[00:58:13]` tá funcionando. Mas escreve Biopax aqui.
+- `[00:58:16]` Vamos ver. É que agora eu não lembro
+- `[00:58:18]` quem foi que eu baixei que faz esse
+- `[00:58:19]` negócio.
+- `[00:58:23]` Aí ele vai procurar quem é que é.
+- `[00:58:26]` Tem o Biopx Reader. Eu acho que eu
+- `[00:58:28]` baixei esse cara mesmo. Foi o Biopx
+- `[00:58:30]` Reader. Deixa eu ver quem é que tá aqui.
+- `[00:58:36]` É estranho que ele não aparece aqui, né?
+- `[00:58:37]` Deixa eu ver. O Biopex Reader CPF 2.
+- `[00:58:41]` Deixa eu ver se foi o CPF 2.
+- `[00:58:46]` Ou ele já lê nativamente. Eu acho que
+- `[00:58:48]` ele já lê nativamente. Eu acho que não,
+- `[00:58:50]` não lembro.
+- `[00:58:52]` Tenta ler, tenta ler direto aí para ver
+- `[00:58:54]` se ele lê nativamente.
+- `[00:58:56]` Faz assim, ó. Vai lá, dá import,
+- `[00:59:02]` tá? E aí, lê lá o arquivo que você
+- `[00:59:06]` baixou lá, tá?
+- `[00:59:09]` Que é o
+- `[00:59:11]` é esse P15, né? É o P15,
+- `[00:59:15]` eu não lembro mais. Pera aí, onde é que
+- `[00:59:16]` eu coloquei o negócio? Não, não é esse
+- `[00:59:18]` cara não, acho.
+- `[00:59:21]` Pass
+- `[00:59:23]` MPK
+- `[00:59:25]` é esse 58 49, não sei o quê. Tá lá. Aí
+- `[00:59:29]` no meu ele ele ele detecta que é um
+- `[00:59:33]` Biopx. No de vocês não
+- `[00:59:36]` >> detecta. Então acho que ele já vem com
+- `[00:59:38]` esse Biopax Reader aí, tá?
+- `[00:59:42]` Aí agora você deixa o padrão aqui e dá
+- `[00:59:46]` um OK,
+- `[00:59:50]` tá?
+- `[00:59:52]` Aí ele vai ler, tá?
+- `[00:59:55]` E vai mostrar para vocês o grafo, tá
+- `[00:59:58]` certo?
+- `[01:00:00]` De conhecimento. Tá vendo?
+- `[01:00:04]` Eh, bom,
+- `[01:00:07]` infelizmente a forma como ele mostra
+- `[01:00:10]` esse treco
+- `[01:00:11]` é bem difícil de digerir, certo? Então,
+- `[01:00:15]` eu só trouxe ela para vocês verem. Olha
+- `[01:00:17]` só, dá para fazer, mas a gente vai ver
+- `[01:00:21]` outra forma de fazer isso, porque eu eu
+- `[01:00:24]` criei um mecanismo de a gente fazer isso
+- `[01:00:26]` de uma forma mais digestiva, tá certo?
+- `[01:00:30]` Obviamente vocês sabem que a minha forma
+- `[01:00:31]` de gerar mecanismos é criando extensões
+- `[01:00:35]` para os nossos gets do orang, né? Então
+- `[01:00:38]` vocês vão entrar no orange e agora a
+- `[01:00:41]` gente vai explorar o gráfico de
+- `[01:00:43]` conhecimento raiz.
+- `[01:00:45]` Então entrem no orange. Não é o que usa
+- `[01:00:48]` o R, então não teremos problemas, tá
+- `[01:00:51]` certo?
+- `[01:00:53]` E a primeira coisa que vocês vão fazer é
+- `[01:00:56]` atualizar
+- `[01:00:58]` os widgets, os addons
+- `[01:01:02]` para a versão 091,
+- `[01:01:06]` tá? O é o é o Biossai mesmo. Vocês vão
+- `[01:01:09]` atualizar o Biossai para a versão 099.1,
+- `[01:01:14]` tá?
+- `[01:01:28]` Oi.
+- `[01:01:35]` >> Mas ele já tem aí no computador. Pera
+- `[01:01:37]` aí, pera aí, deixa eu pausar aqui.
+- `[01:01:49]` Que que a gente vai fazer com orang?
+- `[01:01:53]` A gente vai pegar um passway
+- `[01:01:57]` e transformar esse Pway
+- `[01:02:00]` conhecimento, tá?
+- `[01:02:02]` E aí na próxima aula, a gente vai
+- `[01:02:07]` juntar isso com os micro RNAs para ver
+- `[01:02:09]` como os micro RNA estão regulando o
+- `[01:02:11]` PESway, tá certo? Então a primeira coisa
+- `[01:02:15]` que a gente vai fazer é
+- `[01:02:17]` buscar o P. Você vai
+- `[01:02:24]` é que depois vai pro Coscape,
+- `[01:02:27]` tá?
+- `[01:02:29]` O o orang ele vai ser um conversor por
+- `[01:02:33]` quê? Porque eu quero pegar o peço aí do
+- `[01:02:35]` Keg. Só que o eu [roncando] acho que o
+- `[01:02:38]` Orange até tem uma o orange não, o
+- `[01:02:43]` o Citoscape até tem uma forma de
+- `[01:02:45]` visualizar o Keg, tá? O problema é que
+- `[01:02:47]` essas visualizações que ele faz, elas
+- `[01:02:50]` criam um formato deles lá e tal e depois
+- `[01:02:52]` é difícil de combinar informação. Por
+- `[01:02:54]` exemplo, ah, eu quero combinar isso com
+- `[01:02:55]` aquilo. Então, esse importador que eu
+- `[01:02:58]` criei, ele vai jogar para um formato
+- `[01:03:00]` interno meio padronizado, que aí você
+- `[01:03:03]` consegue combinar com o que você quiser.
+- `[01:03:05]` Ele também importa do Reactom, só que o
+- `[01:03:07]` do Reactom ainda não tá muito bom, ele
+- `[01:03:09]` tá meio tá meio mais ou menos. Eu não
+- `[01:03:12]` gostei muito. Então a gente vai usar o
+- `[01:03:13]` do Keg porque o do Keg tá mais legal,
+- `[01:03:16]` tá?
+- `[01:03:18]` Então primeiro a gente vai voltar no
+- `[01:03:20]` Keg, naquele passway que a gente abriu e
+- `[01:03:24]` que mostrava
+- `[01:03:26]` a via do MAP K lá. Essa aqui, ó. Lembra?
+- `[01:03:30]` Esse cara aqui,
+- `[01:03:33]` certo?
+- `[01:03:35]` Então, a gente tem a via aqui. Vocês vêm
+- `[01:03:38]` para download aqui em cima, ó.
+- `[01:03:41]` Aí vai aparecer KGML,
+- `[01:03:44]` certo?
+- `[01:03:47]` KGML
+- `[01:03:48]` é o formato que o Keg
+- `[01:03:51]` exporta
+- `[01:03:53]` o Pway dele, certo? É um formato dele,
+- `[01:03:58]` tá? É baseado em XML. Não vou entrar em
+- `[01:04:01]` detalhes, mas XML é um formalismo para
+- `[01:04:03]` você eh gravar coisas, certo?
+- `[01:04:08]` Ele não é exatamente um grafo, XML, ele
+- `[01:04:10]` é uma árvore, tá? Mas no details,
+- `[01:04:15]` não apareceu para você download. Ah,
+- `[01:04:19]` tudo bem. Vamos lá. Todo mundo fez o
+- `[01:04:22]` download?
+- `[01:04:25]` Não, ainda
+- `[01:04:32]` pronto.
+- `[01:04:40]` Aí,
+- `[01:04:42]` que que a gente vai fazer agora? A gente
+- `[01:04:44]` vai pegar o o grafo, o esse esse
+- `[01:04:48]` passway, tá? e vai transformar ele num
+- `[01:04:52]` gráfico de conhecimento. Mas antes de
+- `[01:04:54]` fazer essa transformação,
+- `[01:04:56]` eu preciso mostrar para vocês discussões
+- `[01:05:01]` que tivemos,
+- `[01:05:03]` eu, Murilo e a Milena, que é nossa
+- `[01:05:06]` orientanda, que, aliás, essa história de
+- `[01:05:09]` transformar em grafo de conhecimento,
+- `[01:05:11]` surgiu numa conversa com ela e que ela
+- `[01:05:14]` vai explorar isso. E aí eu falei, não,
+- `[01:05:16]` deixa eu só preparar, aproveitar isso
+- `[01:05:19]` numa aula. Mas olha só, gente, quando a
+- `[01:05:23]` gente tem um passway, a gente tem o
+- `[01:05:25]` seguinte problema, certo?
+- `[01:05:29]` Eh, às vezes, como quando tá vendo ali
+- `[01:05:33]` onde tem o o que tá escrito raf B, que a
+- `[01:05:37]` gente viu que é o braf,
+- `[01:05:40]` o A Raf e o C raf, tá vendo? Você tá
+- `[01:05:44]` vendo que tem três no caminho, então, na
+- `[01:05:47]` verdade, são três nós,
+- `[01:05:49]` certo? São três nós. Tudo bem?
+- `[01:05:54]` Então, teoricamente,
+- `[01:05:58]` o ras tinha que tá ligado no nos trê,
+- `[01:06:01]` tinha que ter três arestas, se eu
+- `[01:06:03]` quisesse representar um gráfico, certo?
+- `[01:06:05]` Tinha que ter are para um, aresta para
+- `[01:06:07]` outro, aresta para outro. Tudo bem?
+- `[01:06:11]` Mas aí tem várias questões que a gente
+- `[01:06:13]` teria que discutir aqui. Uma delas
+- `[01:06:16]` é que se eu tivesse três arestas e três
+- `[01:06:20]` nós,
+- `[01:06:22]` eh, eu não saberia
+- `[01:06:25]` ou eu saberia que um substitui o outro,
+- `[01:06:28]` tá certo?
+- `[01:06:30]` Então, eh, o
+- `[01:06:34]` Keg ele resolve isso de uma maneira. Na
+- `[01:06:37]` verdade, na verdade, cada sistema desse
+- `[01:06:40]` resolve de uma forma diferente isso.
+- `[01:06:42]` Isso é meio zoado, para falar a verdade,
+- `[01:06:45]` tá? Zoado não é uma boa palavra, é que
+- `[01:06:47]` tá todo mundo tentando padronizar, mas é
+- `[01:06:49]` difícil, é um problema difícil, certo?
+- `[01:06:53]` Eh, no Keg isso é chamado de entry, uma
+- `[01:06:58]` entrada, tá? E aí no rectom isso é
+- `[01:07:01]` chamado de outra maneira. E aí a gente
+- `[01:07:04]` tá usando um termo chamado functional
+- `[01:07:06]` unit. Que que é o funcional unit? A
+- `[01:07:09]` ideia do funcional unit é o seguinte.
+- `[01:07:12]` Imagina que naquele cara, naquela
+- `[01:07:14]` posição, tem alguém cumprindo um papel
+- `[01:07:19]` que é está naquela posição da cadeia na
+- `[01:07:22]` hora que aquele negócio tem que
+- `[01:07:23]` acontecer, certo? Ele tem que cumprindo
+- `[01:07:24]` o papel. Esse cara que tá cumprindo o
+- `[01:07:27]` papel, a gente vai chamar de funcional
+- `[01:07:29]` unit. E depois a gente vai dizer todo
+- `[01:07:33]` mundo que pode ser aquela funcional
+- `[01:07:35]` unit, certo? Então, nesse caso, por
+- `[01:07:38]` exemplo, o RAF A, B e 1, os três caras,
+- `[01:07:44]` eles fazem parte da mesma funcional unit
+- `[01:07:46]` que está naquela posição. E aí cada um
+- `[01:07:49]` deles pode cumprir aquele papel.
+- `[01:07:53]` Entenderam?
+- `[01:07:55]` Beleza?
+- `[01:07:57]` Então agora vamos importar e vamos ver o
+- `[01:07:59]` salaminguê, certo? A gente vai então
+- `[01:08:03]` agora chegar aqui no Orange e vai trazer
+- `[01:08:07]` um novo, novíssimo componente que é
+- `[01:08:10]` chamado passway to knowledge graph. Tará
+- `[01:08:15]` chubar.
+- `[01:08:19]` Ele já começou me chamando atenção, não
+- `[01:08:21]` sei de que aqui. Espero que funcione.
+- `[01:08:25]` Eh, ah,
+- `[01:08:28]` vocês vão precisar de um outro arquivo,
+- `[01:08:30]` gente. Eu [roncando] vou botar esse
+- `[01:08:32]` arquivo no Classroom porque dá para
+- `[01:08:33]` gravar baixar do KG, mas é um negócio
+- `[01:08:35]` meio chato de baixar. Eu vou botar no
+- `[01:08:38]` Classroom. Esse segundo arquivo de baixo
+- `[01:08:40]` é porque é o seguinte, eu preciso mapear
+- `[01:08:43]` os nomes internos do Keg pros nomes
+- `[01:08:46]` externos. Isso é um outro arquivo
+- `[01:08:49]` e aí você precisa ter esse arquivo
+- `[01:08:50]` também, mas aí você tem que baixar lá do
+- `[01:08:52]` Keg, mas é um negócio meio chato. Então
+- `[01:08:54]` eu vou botar esse arquivo no Classroom,
+- `[01:08:56]` tá certo? É esse HSA TSV,
+- `[01:09:02]` tá?
+- `[01:09:04]` E a então eu vou colocar lá no CL que é
+- `[01:09:07]` mais fácil, tá certo?
+- `[01:09:11]` Ou então eu vou fazer o seguinte para o
+- `[01:09:13]` negócio ficar autoconto, vai.
+- `[01:09:17]` Eu vou colocar aqui no slide, é melhor
+- `[01:09:21]` o link para baixar esse Paranauê.
+- `[01:09:26]` Eu faço isso. Eu vou fazer isso, né?
+- `[01:09:31]` Ah!
+- `[01:09:35]` Ah! Não, mas é um comando. É um comando
+- `[01:09:37]` console. Esquece, esquece, esquece.
+- `[01:09:38]` Depois eu vou botar no Cleon, é melhor.
+- `[01:09:43]` Então vamos lá.
+- `[01:09:45]` Gráfico de conhecimento.
+- `[01:09:51]` Ah,
+- `[01:09:54]` deixa eu pegar o arquivo.
+- `[01:10:10]` Onde é que ele está?
+- `[01:10:14]` Ah, KG aqui.
+- `[01:10:20]` Então, esse arquivo que eu tô mandando
+- `[01:10:21]` para vocês agora, vocês podem baixar ele
+- `[01:10:25]` do,
+- `[01:10:27]` vocês podem baixar ele aqui do
+- `[01:10:30]` Ele,
+- `[01:10:32]` ele foi baixado do Keg e ele mapeia eh o
+- `[01:10:36]` a identificação interna do genção,
+- `[01:10:40]` pra sigla do gen, tá certo?
+- `[01:10:43]` Então vocês vão fazer download em algum
+- `[01:10:45]` lugar e
+- `[01:10:49]` quando vocês Ah, eu eu tem uma coisa que
+- `[01:10:52]` eu falei errado. Antes de configurar o
+- `[01:10:56]` componente,
+- `[01:10:57]` salvem, gravem o workflow de vocês,
+- `[01:10:59]` porque esse cara aqui, ele também grava
+- `[01:11:02]` os caminhos relativos à posição onde tá
+- `[01:11:05]` o workflow para depois ficar fácil de
+- `[01:11:06]` você transportar de um lugar pro outro.
+- `[01:11:08]` Então, antes de configurar o componente,
+- `[01:11:12]` gravem o workflow de vocês em algum
+- `[01:11:14]` lugar, tá?
+- `[01:11:33]` Tá? Então vocês vão gravar isso. Gravem
+- `[01:11:36]` na mesma pasta. onde vocês vão colocar
+- `[01:11:39]` os arquivos de dados, certo?
+- `[01:11:43]` Tudo bem?
+- `[01:11:45]` Bom, agora vamos abrir o componente,
+- `[01:11:48]` tá?
+- `[01:11:50]` Eh, vocês estão vendo aquele carinha
+- `[01:11:52]` chamado relative to workflow file,
+- `[01:11:55]` certo? Aquele cara está dizendo que o
+- `[01:11:59]` nome do arquivo que você colocar vai ser
+- `[01:12:01]` relativo à posição do workflow, certo?
+- `[01:12:04]` Isso é melhor porque se você levar o
+- `[01:12:05]` workflow de um lugar por outro ele não
+- `[01:12:08]` vai ter problema, tá? Nesse primeiro,
+- `[01:12:12]` você vai mandar abrir aquele arquivo que
+- `[01:12:15]` você exportou
+- `[01:12:17]` do Keg, certo?
+- `[01:12:21]` E no segundo você vai pegar o arquivo
+- `[01:12:24]` que você baixou do Classroom,
+- `[01:12:27]` que é o mapeamento. Então o arquivo de
+- `[01:12:29]` cima é o passway, certo?
+- `[01:12:32]` que vai variar para cada peça aí que
+- `[01:12:35]` você quiser mapear. E o de baixo é o
+- `[01:12:37]` mapeamento que é o mesmo para todo
+- `[01:12:39]` mundo. É o mesmo mapeamento.
+- `[01:12:41]` Qualquer arquivo de peço aí que você
+- `[01:12:43]` botar, você pode usar o mesmo. Se você
+- `[01:12:44]` tiver usando Pesso no ser humano, que
+- `[01:12:47]` aquele eh HSA ali é de eh é que o é que
+- `[01:12:53]` o o Keg usa para seres humanos, é homo
+- `[01:12:58]` sapiens alguma coisa, não é isso?
+- `[01:13:00]` É os dois as duas letras do segundo
+- `[01:13:02]` nome. S. S.
+- `[01:13:05]` >> A H SA
+- `[01:13:07]` >> H
+- `[01:13:08]` >> H H H H HSA Homo sapiens.
+- `[01:13:12]` Bom,
+- `[01:13:15]` eh, o que que é agregate functional
+- `[01:13:18]` units?
+- `[01:13:19]` Agregate functional units significa
+- `[01:13:23]` que toda vez que eu tiver vários genes
+- `[01:13:27]` que estão no mesmo spot ali cumprindo a
+- `[01:13:29]` mesma função, ele vai agregar numa numa
+- `[01:13:32]` funcional unit, tá certo?
+- `[01:13:35]` Eh, o que que é passway as property?
+- `[01:13:40]` O Pway ele pode ser convertido como um
+- `[01:13:43]` nó do grafo
+- `[01:13:46]` ou pode ser convertido como uma
+- `[01:13:48]` propriedade dos nós. Para esse exemplo
+- `[01:13:51]` aqui da sala, a gente vai usar como
+- `[01:13:53]` propriedade porque o gráfico fica mais
+- `[01:13:55]` simples. A depender da análise que você
+- `[01:13:58]` vai fazer, principalmente se você tiver
+- `[01:14:00]` vários pés, é melhor que ele vire um nó
+- `[01:14:04]` do gráfico, tá certo? Porque aí você,
+- `[01:14:07]` depois a gente vai falar sobre isso, né?
+- `[01:14:10]` Mas no nosso caso a gente vai usar
+- `[01:14:12]` passway as property. Tudo bem?
+- `[01:14:17]` Bom,
+- `[01:14:20]` agora
+- `[01:14:22]` nós vamos dar uma olhada no grafo que
+- `[01:14:25]` ele gerou, certo? Eu tenho adotado aqui
+- `[01:14:29]` um padrão recorrente
+- `[01:14:31]` sempre para vocês sempre terem isso na
+- `[01:14:34]` mente, né? Quase como um mantra, tá
+- `[01:14:37]` certo? que é a representação do grafo na
+- `[01:14:41]` forma de tabelas, certo? E como eu estou
+- `[01:14:45]` representando o gráfo na forma de
+- `[01:14:46]` tabelas, a forma mais apropriada é um
+- `[01:14:49]` tipo de grafo chamado grafo de
+- `[01:14:51]` propriedades,
+- `[01:14:53]` certo? Como é que funciona isso? Bom, eu
+- `[01:14:56]` posso tirar daqui, eu posso colocar aqui
+- `[01:14:59]` aquela
+- `[01:15:01]` data table, tá vendo? Para eu visualizar
+- `[01:15:03]` o que sai daqui, tá?
+- `[01:15:07]` E aqui, note, e aqui é a primeira coisa,
+- `[01:15:10]` ele pergunta, ele gera duas tabelas para
+- `[01:15:14]` mim, um com os nós e outro com as
+- `[01:15:16]` arestas, certo? Aí ele pergunta: "Você
+- `[01:15:19]` quer ver os nós ou você quer ver as
+- `[01:15:21]` arestas?" Então eu tô puxando os nós,
+- `[01:15:24]` certo?
+- `[01:15:25]` Eu vou ver os nós. Legal.
+- `[01:15:31]` Então vamos ver os nós quais são. Bom,
+- `[01:15:37]` aqui eu tenho uma coluna chamada type.
+- `[01:15:41]` Que que essa coluna type me diz? Qual é
+- `[01:15:44]` o tipo de nó que eu tenho? Certo? Qual é
+- `[01:15:48]` o tipo de nó que eu tenho? Então esse nó
+- `[01:15:51]` que eu tenho aqui nesse sistema, ele
+- `[01:15:55]` pode ser um gen,
+- `[01:15:58]` ele pode ser uma funal unit. Na verdade
+- `[01:16:01]` do Keg eu posso até ter outras coisas,
+- `[01:16:04]` né? Eu posso ter
+- `[01:16:08]` algum é metabólito que a gente chamaria.
+- `[01:16:11]` Eu posso ter metabólito aí no meio,
+- `[01:16:13]` posso ter outras coisas, tá certo? Então
+- `[01:16:15]` aqui ele tá me dizendo o tipo de nó que
+- `[01:16:17]` eu tô tirando daqui, certo? Esse ID é o
+- `[01:16:21]` ID interno do Keg, certo?
+- `[01:16:26]` Aqui é o label, certo? O que que é
+- `[01:16:30]` logic?
+- `[01:16:32]` O logic é tirado também do Keg e
+- `[01:16:35]` funciona assim, ó. Você tá vendo que eu
+- `[01:16:37]` tenho uma funal unit?
+- `[01:16:40]` Essa funcional unit, ela vai agregar
+- `[01:16:42]` vários genes, certo? Aí o que o tá
+- `[01:16:48]` dizendo é que
+- `[01:16:50]` qualquer um daqueles genes,
+- `[01:16:54]` um vai pode ser usado no lugar do outro.
+- `[01:16:56]` é esse ou esse ou esse ou esse. Então
+- `[01:17:01]` você pode ter, né, um quando é single
+- `[01:17:05]` quer dizer que ele tá ligado, é uma
+- `[01:17:07]` funcional unit ligado ao único gene,
+- `[01:17:10]` certo?
+- `[01:17:12]` E tem o end também. O end em algum lugar
+- `[01:17:16]` vai aparecer end aqui.
+- `[01:17:19]` Significa que se tiverem duas
+- `[01:17:24]` dois genes ligados naquela ali embaixo,
+- `[01:17:26]` ó. And. Se tiverem dois genes ligados
+- `[01:17:29]` naquela funcional unit, os dois têm que
+- `[01:17:33]` estar presentes para acontecer a reação.
+- `[01:17:36]` Muitas vezes é porque eles se combinam,
+- `[01:17:38]` eles fazem alguma coisa ali que vão
+- `[01:17:40]` gerar o processo. Então, se a funcional
+- `[01:17:43]` unit for and, todo mundo que tá ligado
+- `[01:17:46]` nela tem que estar presente. Se for or,
+- `[01:17:49]` quer dizer que um substitui o outro.
+- `[01:17:51]` Tudo bem? Todo mundo entendeu?
+- `[01:17:54]` Legal.
+- `[01:17:57]` Aí agora
+- `[01:17:59]` oi.
+- `[01:18:11]` Isso vai tá definido nas arestas.
+- `[01:18:14]` Eu vou ligar os genes as funcionais de
+- `[01:18:16]` unites nas arestas.
+- `[01:18:19]` Isso aqui são os nós. Então os nós eu
+- `[01:18:21]` tenho genes e as funcionalis.
+- `[01:18:24]` Agora tem a outra tabela que é a tabela
+- `[01:18:25]` das arestas. Aí na tabela das arestas eu
+- `[01:18:27]` vou dizer essa esse gene pertence a essa
+- `[01:18:31]` funcional unit.
+- `[01:18:37]` Não é que ela está dentro. Note.
+- `[01:18:38]` Funcional unit é um conceito.
+- `[01:18:42]` É um conceito. Se a funcional unit for
+- `[01:18:45]` or, significa que qualquer um dos genes
+- `[01:18:49]` poderia estar no lugar, naquele lugar da
+- `[01:18:51]` cadeia, cumprindo aquele papel. Certo?
+- `[01:18:55]` Tudo bem? Se for end, quer dizer que
+- `[01:18:58]` todos os genes que estão ligados teriam
+- `[01:19:00]` que estar juntos para cumprir aquele
+- `[01:19:02]` papel.
+- `[01:19:07]` >> Então, então ele sim, sim. Ele é um
+- `[01:19:10]` desses genes que tá aqui, ó. Ele vai, é
+- `[01:19:13]` isso. Ele é um desses genes que tá aí.
+- `[01:19:15]` Então, aqui estão todos os nós do grafo,
+- `[01:19:17]` só que os nós do grafo estão
+- `[01:19:19]` qualificados aqui, tá certo? Aqui tem o
+- `[01:19:22]` passway que eles pertencem. Todo mundo
+- `[01:19:24]` pertence ao mesmo Pway. Oi.
+- `[01:19:30]` >> É o single é o seguinte, eh, isso foi
+- `[01:19:33]` uma decisão de projeto que poderia ser
+- `[01:19:34]` diferente.
+- `[01:19:36]` Tem tem posições do Passway que só tem
+- `[01:19:39]` um gene que entra lá. Eu poderia colocar
+- `[01:19:42]` o gene direto, mas eu decidi que no peço
+- `[01:19:45]` eles só vão ter funcional units. Então
+- `[01:19:47]` se só tiver um gene vai ter um um
+- `[01:19:50]` single. Aí tá isso. Eu não sei se é uma
+- `[01:19:52]` boa decisão de projeto, mas foi uma
+- `[01:19:53]` decisão. Certo?
+- `[01:19:58]` Agora vamos pegar
+- `[01:20:02]` o as arestas. Vamos olhar as arestas
+- `[01:20:04]` como é que elas são.
+- `[01:20:06]` Então agora você tem que ligar o ads no
+- `[01:20:09]` data, tá certo?
+- `[01:20:14]` Bom,
+- `[01:20:17]` tudo bem? Poderia dar dois avisos
+- `[01:20:20]` rápidos.
+- `[01:20:20]` >> Pera aí, deixa eu só fazer uma pausa
+- `[01:20:22]` aqui.
+- `[01:20:27]` Então, eh,
+- `[01:20:29]` vamos dar uma olhada aqui nas arestas. O
+- `[01:20:32]` que que eu tenho aqui nas arestas?
+- `[01:20:35]` Então, vocês já estão acostumados a ver
+- `[01:20:37]` o arquivo de arestas, né? Ele tem a
+- `[01:20:40]` fonte, o destino, tá vendo? Source
+- `[01:20:43]` target. Tá vendo? Aqui eu tenho o papel
+- `[01:20:50]` que essa aresta cumpre, tá? Então, por
+- `[01:20:54]` exemplo, aqui, ó, eu tô dizendo que é um
+- `[01:20:58]` gene que se liga a uma unidade
+- `[01:21:00]` funcional, um funcional unit, tá?
+- `[01:21:04]` Mas eu também tenho aqui embaixo, ó,
+- `[01:21:09]` aqui é tudo gên que se liga a funcional
+- `[01:21:11]` unit,
+- `[01:21:12]` mas mais para baixo eu tenho ligações,
+- `[01:21:17]` por exemplo,
+- `[01:21:19]` de proteínas, que a gente tá chamando de
+- `[01:21:21]` protein protein interaction, por
+- `[01:21:24]` exemplo, certo? E no protein protein
+- `[01:21:28]` interaction
+- `[01:21:29]` eu tenho tipo de interação, tá vendo?
+- `[01:21:34]` Notem que o protein protein interaction
+- `[01:21:38]` tá acontecendo entre unidades
+- `[01:21:39]` funcionais. Por que entre unidades
+- `[01:21:42]` funcionais? Porque qualquer gene que
+- `[01:21:44]` pertencer à aquela unidade funcional
+- `[01:21:46]` poderia participar desse cara aqui, tá?
+- `[01:21:49]` E aqui está qual é a
+- `[01:21:53]` qual é o o que que acontece, se é
+- `[01:21:55]` ativação, se é outra coisa. Todo mundo
+- `[01:21:59]` entendeu?
+- `[01:22:00]` Então, note diferente do que a gente
+- `[01:22:02]` tava fazendo nos grafos anteriores, que
+- `[01:22:05]` a gente tava preocupado com métricas,
+- `[01:22:06]` com descoberta, aqui a gente tá
+- `[01:22:08]` representando o conhecimento mais
+- `[01:22:10]` específico, tipos, a gente tem nós de
+- `[01:22:13]` com papéis diferentes, a gente tem
+- `[01:22:15]` arestas que representam certos
+- `[01:22:17]` conhecimentos ou certos fenômenos,
+- `[01:22:20]` certo?
+- `[01:22:22]` E agora, como todos estão pedindo, nós
+- `[01:22:25]` vamos importar isso no citoscape. Como é
+- `[01:22:28]` que a gente vai fazer isso?
+- `[01:22:30]` Primeiro a gente vai ter que mandar o
+- `[01:22:31]` ordem de gravar, certo? Então o que que
+- `[01:22:34]` vocês vão fazer?
+- `[01:22:36]` Cada vocês vão criar uma gravação
+- `[01:22:40]` para os nós. Então vocês vão pegar esse
+- `[01:22:43]` cara nós e gravar.
+- `[01:22:47]` E aqui vocês vão dar um nome para esse
+- `[01:22:49]` arquivo. Save. Aí vocês dão um nome. Por
+- `[01:22:53]` exemplo, no meu caso, eu chamei de mapc
+- `[01:22:55]` aggregated nodes. A palavra agregated é
+- `[01:22:59]` porque tem as unidades funcionais. É só
+- `[01:23:02]` por isso. Mas esse foi o nome que eu
+- `[01:23:05]` dei. Mas você pode dar o nome que você
+- `[01:23:06]` quiser. É só para você dizer que nesse
+- `[01:23:07]` arquivo estão os nós, certo?
+- `[01:23:14]` Aí
+- `[01:23:18]` depois eu tenho
+- `[01:23:22]` vou eu vou colocar um outro disquetinho,
+- `[01:23:24]` certo?
+- `[01:23:26]` E no outro disquetinho é importante
+- `[01:23:29]` vocês prestarem atenção nisso. Vocês vão
+- `[01:23:31]` ligar o ads nele e não o nodes. Vocês
+- `[01:23:35]` vão ligar o ads no outro disquetinho,
+- `[01:23:38]` tá?
+- `[01:23:43]` OK?
+- `[01:23:44]` E aqui nesse disquetinho eu vou salvar
+- `[01:23:47]` como mapc aggregated ads,
+- `[01:23:52]` tá?
+- `[01:23:55]` Então um arquivo eu gravei os nós, o
+- `[01:23:58]` outro arquivo eu gravei as arestas.
+- `[01:24:01]` Tudo bem? É o que a gente sempre tem
+- `[01:24:02]` feito até agora, não é? Todo o processo
+- `[01:24:06]` a gente tem feito sempre assim. Tudo
+- `[01:24:08]` bem?
+- `[01:24:10]` Bom,
+- `[01:24:13]` agora eu vou fechar esse essa sessão
+- `[01:24:18]` aqui
+- `[01:24:19]` e vou abrir uma nova.
+- `[01:24:22]` Eu vou importar esse gráfo. Vamos lá.
+- `[01:24:25]` Vocês vão me ajudar. Como é que eu
+- `[01:24:26]` importo esse gráfico?
+- `[01:24:29]` Vai lá, gente.
+- `[01:24:32]` Hã,
+- `[01:24:34]` é o network from file. E eu começo com
+- `[01:24:37]` quem?
+- `[01:24:42]` network from file
+- `[01:24:44]` e começo com os edits.
+- `[01:24:48]` Bom,
+- `[01:24:49]` então ele mesmo, eu acho que no de vocês
+- `[01:24:52]` também, ele já identificou que o source
+- `[01:24:55]` é o source,
+- `[01:24:56]` que o target é o target,
+- `[01:25:00]` tá? Onde vocês tá essas cores? Está
+- `[01:25:02]` verdinho e laranjinha,
+- `[01:25:07]` tá?
+- `[01:25:09]` E o type é o tipo da relação. Ele também
+- `[01:25:13]` já reconheceu com o triangulozinho.
+- `[01:25:15]` Depois tem o subtype que daqui a pouco a
+- `[01:25:18]` gente vai explorar ele,
+- `[01:25:21]` OK?
+- `[01:25:24]` E aí vai sair um grafo
+- `[01:25:27]` do Pway, certo?
+- `[01:25:30]` um gráfico do pé.
+- `[01:25:33]` O que eu vou fazer agora é carregar a
+- `[01:25:35]` informação do nó
+- `[01:25:39]` no grafo, certo? A informação do nó no
+- `[01:25:43]` gráfico. Tudo bem?
+- `[01:25:47]` Eh, aí como é que eu vou fazer isso
+- `[01:25:50]` aqui, ó?
+- `[01:25:53]` Nó
+- `[01:25:56]` eu.
+- `[01:25:59]` O ID vai ser esse aqui que tá com ID
+- `[01:26:02]` mesmo. E é só dar OK que ele vai
+- `[01:26:05]` carregar,
+- `[01:26:07]` tá certo?
+- `[01:26:11]` >> É aqui embaixo, ó. Lembra? Aqui,
+- `[01:26:14]` nesse cara aqui, eu vou apontar pro
+- `[01:26:16]` arquivo de nós
+- `[01:26:19]` e ele mesmo já vai achar, vai ver que o
+- `[01:26:21]` ID é a chave e vai importar,
+- `[01:26:24]` certo?
+- `[01:26:27]` O gráfico de conhecimento já está aí,
+- `[01:26:31]` certo?
+- `[01:26:33]` E agora eu vou mostrar para vocês uma
+- `[01:26:35]` mágica que vocês, eu não vou mostrar
+- `[01:26:37]` mais como faz, que vocês já deviam saber
+- `[01:26:40]` e vou deixava para vocês fazerem ou
+- `[01:26:42]` agora ou em casa, que é isso que vocês
+- `[01:26:45]` vão me entregar como tarefa, certo? Qual
+- `[01:26:47]` é a mágica que eu vou fazer aqui?
+- `[01:26:51]` Olha só como o meu está bonito.
+- `[01:26:56]` Isso que eu vou fazer é crocodilagem,
+- `[01:26:58]` mas faz parte da vida, certo?
+- `[01:27:03]` Deixa eu ver se é esse aqui. Olha como
+- `[01:27:05]` tá bonito.
+- `[01:27:07]` Olha só como tá bonito. Ó, as funcional
+- `[01:27:13]` units estão com essa cor rosinha,
+- `[01:27:17]` certo?
+- `[01:27:19]` A, os genes
+- `[01:27:22]` estão com a cor azul. Aliás, o rótulo
+- `[01:27:24]` dele não é o código, é o é o símbolo, tá
+- `[01:27:28]` certo?
+- `[01:27:30]` Quando um gene tá ligado a uma funcional
+- `[01:27:33]` unit, ele fica com uma aresta com cinza
+- `[01:27:35]` mais claro. Não ficou legal?
+- `[01:27:39]` Eh, ah, mas tem essa. Eu quero ver você.
+- `[01:27:41]` Não, essa eu quero ver. Essa deu
+- `[01:27:43]` trabalho. Olha só, essa funcional unit
+- `[01:27:45]` tá ativando essa aí. É flechinha, certo?
+- `[01:27:49]` Aí é flechinha.
+- `[01:27:51]` Agora você vai ver que tem uma aqui, ó.
+- `[01:27:55]` Cadê? Deixa eu achar alguma. Essa aqui,
+- `[01:27:57]` ó. Essa aqui, ó. Vocês conhecem esse
+- `[01:28:00]` símbolo aqui, ó?
+- `[01:28:03]` >> Hã? É o martelo. Tá certo?
+- `[01:28:07]` >> Ela tá e como é que é? Eu não sei porque
+- `[01:28:10]` que eu não quero. É suprimindo, não é
+- `[01:28:13]` inibindo. Ela tá inibindo.
+- `[01:28:16]` Tá certo.
+- `[01:28:18]` Não ficou legal isso? Vocês não estão
+- `[01:28:19]` emocionados?
+- `[01:28:26]` Ó, aí aqui, gente,
+- `[01:28:29]` olha só quem é que vocês vão encontrar
+- `[01:28:31]` aqui, ó.
+- `[01:28:34]` Ó o arraf aqui, ó. Tá vendo o arraf
+- `[01:28:37]` aqui?
+- `[01:28:39]` Aí,
+- `[01:28:41]` aí aqui o negócio ficou meio complicado,
+- `[01:28:43]` mas tudo bem. O Araf tá ligado numa
+- `[01:28:45]` funcional unit que está ligado em outra.
+- `[01:28:48]` Isso é porque ele tá mapeando
+- `[01:28:50]` diretamente a representação interna do
+- `[01:28:53]` Keg. No futuro eu vou fazer um
+- `[01:28:55]` otimizador, mas olha só, o ARAF tá
+- `[01:28:58]` ligado a uma funcional units que tá
+- `[01:29:00]` ligado em outra funcional. Ah, não, não.
+- `[01:29:02]` Que ativa outra funcional unit. É, isso
+- `[01:29:05]` tá mal representado, né? Porque o BRF tá
+- `[01:29:07]` numa separada, tá vendo? Eles deviam
+- `[01:29:10]` estar na mesma. Não sei porque que eles
+- `[01:29:11]` não estão na mesma. Tá certo?
+- `[01:29:14]` E o RAF 1 tem algum lugar por aqui. Eu
+- `[01:29:16]` tinha visto ele em algum lugar por aqui
+- `[01:29:19]` perdido.
+- `[01:29:21]` Mas vocês conseguem ver o fenômeno de
+- `[01:29:24]` como o peço aí tá funcionando aqui,
+- `[01:29:29]` tá?
+- `[01:29:31]` E aí eu tenho várias outras coisas aqui
+- `[01:29:34]` representando, tá certo?
+- `[01:29:37]` Inclusive, eu quero ver quem é que vai
+- `[01:29:39]` descobrir como é que faz esse layout
+- `[01:29:41]` aqui.
+- `[01:29:43]` Bom, esse layout foi o melhor que eu
+- `[01:29:45]` consegui. Na verdade, o ideal ideal
+- `[01:29:47]` seria que eu colocasse os caras na
+- `[01:29:49]` sequência, né? Mas eu não, é difícil ter
+- `[01:29:53]` um layout que faça isso, porque o layout
+- `[01:29:55]` para fazer isso, ele teria que ser um
+- `[01:29:56]` layout meio
+- `[01:29:59]` e ele teria que ter consciência dos
+- `[01:30:01]` tipos diferentes de nó. E eu não sei se
+- `[01:30:03]` existe algum layout que faz, que que tem
+- `[01:30:06]` essa consciência. Tá certo?
+- `[01:30:10]` Tudo bem.
+- `[01:30:14]` [roncando]
+- `[01:30:15]` Ah, ah, esse é, mas não é só a árvore, é
+- `[01:30:18]` árvore e um plus,
+- `[01:30:21]` tá? E na verdade eu apliquei primeiro
+- `[01:30:24]` árvore, depois eu apliquei um segundo
+- `[01:30:25]` que deu uma melhorada ainda no visual da
+- `[01:30:27]` árvore. Certo?
+- `[01:30:31]` Tudo bem, gente?
+- `[01:30:33]` Alguma dúvida?
+- `[01:30:39]` >> Hã, só
+- `[01:30:43]` tem mais
+- `[01:30:46]` >> tem mais.
+- `[01:30:49]` >> Não deveria. Pera aí, deixa eu ver.
+- `[01:30:57]` >> Ó, se tiver aparecendo um cara chamado
+- `[01:31:00]` meta, é porque é o seguinte. Quando
+- `[01:31:02]` vocês mandam salvar,
+- `[01:31:05]` tira esse ad type header, senão ele vai
+- `[01:31:08]` criar uma linha mais chamada meta com
+- `[01:31:10]` metados. Só que o citoscape não vai
+- `[01:31:13]` entender isso e vai achar que é um um nó
+- `[01:31:17]` e aí vai importar. Então vocês tiram
+- `[01:31:19]` isso, tá certo?
+- `[01:31:31]` E é isso, gente.

@@ -1,0 +1,2129 @@
+# Modelo de Espaço Vetorial e Recuperação Ranqueada - NLP 2026
+
+- **YouTube URL:** https://www.youtube.com/watch?v=nK_4rPjC7mE
+- **Video ID:** `nK_4rPjC7mE`
+- **Data de Publicação:** `2026-09-19`
+- **Comando para baixar vídeo/áudio/legenda local via `yt-dlp`:**
+  ```powershell
+  yt-dlp --write-auto-sub --sub-lang pt,en --convert-subs srt -o "C:/Users/gusta/Desktop/Instituto de Computação/MC896 - NLP/knowledge_base/03_youtube_aulas_e_transcricoes/%(title)s.%(ext)s" https://www.youtube.com/watch?v=nK_4rPjC7mE
+  ```
+
+---
+
+## Descrição Oficial e Links dos Slides/Notebooks
+
+```text
+Neste vídeo, apresentamos os fundamentos do Modelo de Espaço Vetorial (*Vector Space Model*) aplicado à Recuperação de Informação e ao Processamento de Linguagens Naturais (PLN). Discutimos as limitações das consultas booleanas tradicionais e a necessidade de sistemas de recuperação ranqueada (*Ranked Retrieval*), nos quais os documentos são ordenados pelo seu grau de relevância para o usuário.
+
+A partir das representações textuais básicas, como a matriz de incidência binária e a matriz de contagem, introduzimos o modelo *Bag of Words* (saco de palavras). Analisamos o cálculo de frequência do termo (*TF - Term Frequency*), a frequência inversa nos documentos (*IDF - Inverse Document Frequency*) e a combinação *TF-IDF*, demonstrando como esses pesos transformam documentos e consultas em vetores numéricos em um espaço de alta dimensão. Por fim, exploramos a medição de similaridade entre vetores, detalhando por que a Distância Euclidiana falha em textos de comprimentos distintos e justificando o uso da Similaridade do Cosseno.
+
+São apresentados:
+
+* Recuperação Booleana vs. Recuperação Ranqueada (*Ranked Retrieval*)
+* Representação de documentos: Matriz de incidência binária e Matriz de contagem
+* O modelo *Bag of Words* e a desconsideração da ordem das palavras
+* Frequência do Termo (TF) e Ponderação Logarítmica
+* Frequência Inversa nos Documentos (IDF) e Ponderação TF-IDF
+* Representação vetorial de documentos e consultas em espaços multidimensionais esparsos
+* Métricas de proximidade e distância: Limitações da Distância Euclidiana
+* Similaridade do Cosseno, Vetores Unitários e Normalização $L_2$
+* Exemplo prático de cálculo de similaridade entre obras literárias
+
+Veja mais detalhes sobre a disciplina em: https://www.ic.unicamp.br/~santanche/teaching/nlp/2026-2/
+
+Este vídeo é a gravação de uma aula ministrada no curso de Processamento de Linguagens Naturais no Instituto de Computação da UNICAMP.
+```
+
+---
+
+## Transcrição Completa da Aula (2089 segmentos)
+
+- `[00:00:00]` Bom, eu a eh boa tarde. Eu arriscaria
+- `[00:00:04]` dizer
+- `[00:00:06]` que essa aula, nesta aula eu vou
+- `[00:00:10]` introduzir os conceitos mais importantes
+- `[00:00:12]` do semestre. São os conceitos mais
+- `[00:00:14]` simples,
+- `[00:00:17]` mas que vão ser a base de uma construção
+- `[00:00:20]` enorme que a gente vai fazer e que tá na
+- `[00:00:23]` base de toda a mudança moderna da forma
+- `[00:00:27]` como a gente usa as máquinas, tá?
+- `[00:00:29]` Inclusive, eu deixei alguns animais
+- `[00:00:32]` pré-históricos aqui, vim paramentado com
+- `[00:00:35]` a camiseta. Depois vocês vão entender.
+- `[00:00:37]` Isso tem a ver com o que eu vou
+- `[00:00:38]` explicar, tá certo?
+- `[00:00:41]` Eh, então hoje eu vou falar de
+- `[00:00:45]` vector space ou espaço vetorial. E eu
+- `[00:00:48]` vou mostrar como é que
+- `[00:00:51]` a gente começou a pensar em termos de
+- `[00:00:55]` espaço vetorial e como isso mudou toda a
+- `[00:00:59]` forma de lidar tanto com a parte de
+- `[00:01:02]` recuperação de informação
+- `[00:01:05]` como todos os modelos de linguagem
+- `[00:01:07]` modernos. Isso aqui é a base de tudo. Os
+- `[00:01:10]` conceitos de hoje deveriam ser simples,
+- `[00:01:14]` mas vocês não podem se intimidar em
+- `[00:01:16]` perguntar, certo? Se tem alguma coisa
+- `[00:01:19]` que vocês não entenderam, vocês
+- `[00:01:20]` perguntam, porque realmente isso vai
+- `[00:01:23]` embasar todo o processo daqui paraa
+- `[00:01:26]` frente, ok?
+- `[00:01:29]` Então,
+- `[00:01:31]` eh, bom, aqui estão as referências que
+- `[00:01:33]` eu usei. Eu usei muitas referências
+- `[00:01:35]` nesse, nesse texto. Foi uma,
+- `[00:01:40]` eu vou começar hoje retomando
+- `[00:01:43]` uma aula lá atrás que eu falei de bull
+- `[00:01:48]` queries lá, o bullion retrieval, não é?
+- `[00:01:51]` Vocês devem se lembrar. E eu passei para
+- `[00:01:55]` o ranked retrieval. Então, vamos lembrar
+- `[00:01:58]` um pouquinho
+- `[00:02:00]` eh
+- `[00:02:04]` o que que era o bullan, não é? Então,
+- `[00:02:08]` eh,
+- `[00:02:10]` ou binary, né? Eu não sei se vocês se
+- `[00:02:13]` lembram, mas a nossa questão é
+- `[00:02:17]` eh, eu queria ter uma quer onde eu
+- `[00:02:21]` imagino que eu tô procurando por termos,
+- `[00:02:24]` por exemplo, eh, brutos e calpúnia,
+- `[00:02:28]` certo? E eu queria então criar uma forma
+- `[00:02:34]` de rapidamente recuperar quais são os
+- `[00:02:37]` documentos em que aqueles termos
+- `[00:02:39]` aparecem. Então é aquela história do
+- `[00:02:42]` tem, não tem, era binário. Lembram
+- `[00:02:44]` disso?
+- `[00:02:46]` Tá? Então o que que a gente fez? A gente
+- `[00:02:49]` criou, né? A gente pegou primeiro todos
+- `[00:02:53]` os termos que eu tô acompanhando e todos
+- `[00:02:57]` os livros ou todos os documentos ou o
+- `[00:02:59]` que eu chamo de corpus, o meu corpus. E
+- `[00:03:02]` para cada um deles eu fui colocando um
+- `[00:03:06]` zero, dizendo essa palavra está ou não
+- `[00:03:10]` está naquele documento, tá certo?
+- `[00:03:14]` Quais foram as críticas que a gente fez
+- `[00:03:16]` a esse modelo?
+- `[00:03:29]` >> O número de dimensões vai ser as
+- `[00:03:30]` palavras. Então vai ficar grande e além
+- `[00:03:33]` de ficar grande vai ficar o quê?
+- `[00:03:36]` Esparço, né? Ele vai ficar muito
+- `[00:03:38]` esparso, né? Essa foi. E o que que a
+- `[00:03:40]` gente propôs?
+- `[00:03:42]` Bom, são duas críticas, na verdade. Essa
+- `[00:03:44]` é uma das críticas e a outra crítica
+- `[00:03:49]` não lembro.
+- `[00:03:56]` >> Um texto maior tem mais propão a ter
+- `[00:03:58]` mais palavras.
+- `[00:04:00]` É, isso é um fato, mas tudo bem. A
+- `[00:04:04]` gente, isso aí tem a ver com
+- `[00:04:06]` granularidade, não tem a ver
+- `[00:04:07]` necessariamente com essa abordagem aqui.
+- `[00:04:16]` >> Boa. A gente tá fazendo uma revisão de
+- `[00:04:18]` tudo. Isso também a gente viu que era
+- `[00:04:20]` parte da que a gente estudou na aula de
+- `[00:04:21]` tokenização, né? essas palavras aqui. Aí
+- `[00:04:25]` vai ter derivada, vai ter não sei o quê,
+- `[00:04:26]` vai dar aí a gente estudou toda aquela
+- `[00:04:28]` aula de token também é um problema, mas
+- `[00:04:31]` tem um problema específico dessa
+- `[00:04:33]` abordagem de fazer assim com hã
+- `[00:04:41]` >> também vocês já estão adiantando tudo
+- `[00:04:43]` que eu vou fazer paraa frente, mas isso
+- `[00:04:44]` é outra questão. Tem palavra que artigos
+- `[00:04:47]` e tal que não vai ajudar em nada também.
+- `[00:04:49]` Tem isso aí. Que mais? Vamos lá. Hã.
+- `[00:04:54]` Aí você já tá falando de técnica para
+- `[00:04:55]` resolver. A gente vai falar isso daqui a
+- `[00:04:57]` pouco. A gente vai resolver. Que mais? É
+- `[00:04:59]` bom que a gente tá fazendo revisão. Tô
+- `[00:05:01]` vendo que vocês estão lembrando de tudo
+- `[00:05:02]` que a gente falou aqui. Que mais? Qual é
+- `[00:05:04]` um problema? Olha ali, ó. Que que é o
+- `[00:05:05]` problema que eu tenho ali?
+- `[00:05:08]` Eu vou dar uma dica assim. Tá no um e
+- `[00:05:10]` zero o problema.
+- `[00:05:14]` >> É binário. Então não sei se César
+- `[00:05:17]` apareceu uma vez, 10 vezes. É binário.
+- `[00:05:19]` Esse é outro problema. Legal. Então, a
+- `[00:05:22]` gente viu isso. Que que qual foi a
+- `[00:05:23]` primeira solução que a gente deu?
+- `[00:05:26]` Vocês lembram?
+- `[00:05:35]` >> Hã,
+- `[00:05:38]` >> isso. Então, a gente começou primeiro a
+- `[00:05:41]` contar, né, quantas vezes essa palavra
+- `[00:05:43]` aparece, certo? Isso já foi uma
+- `[00:05:48]` melhoria, né? Só que na aula, nessa
+- `[00:05:51]` aula, no final, a gente começou um
+- `[00:05:53]` debate muito legal, que é o seguinte,
+- `[00:05:56]` beleza? Vou voltar agora aqui, tá? O que
+- `[00:05:59]` a gente quer fazer é o que a gente chama
+- `[00:06:02]` de ranked retrieval, tá certo? Então, se
+- `[00:06:07]` a gente fosse dizer assim, André, qual é
+- `[00:06:09]` a grande diferença? grande assim, a
+- `[00:06:12]` maior diferença entre information
+- `[00:06:14]` retrieval e banco de dados.
+- `[00:06:17]` É que em banco de dados geralmente a
+- `[00:06:19]` gente tá buscando coisas precisas. A
+- `[00:06:21]` gente faz aquelas queres com aquelas
+- `[00:06:24]` condições e a gente tem precisamente o
+- `[00:06:27]` que a gente quer baseado naquilo. Eu tô
+- `[00:06:29]` falando em linhas gerais, tá gente? No
+- `[00:06:31]` information retrieval, geralmente o
+- `[00:06:34]` negócio é não estruturado. Você escreve
+- `[00:06:36]` alguma coisa e você vai ranquear o
+- `[00:06:39]` resultado bariado
+- `[00:06:41]` próximamente ao que você quer, não é
+- `[00:06:44]` exatamente
+- `[00:06:46]` necessariamente.
+- `[00:06:48]` Então o ranked retrieval ele é muito
+- `[00:06:51]` importante pro information retrieval.
+- `[00:06:53]` Por quê? Porque eh a gente quer
+- `[00:06:57]` rankear os resultados. Então o bull que
+- `[00:07:00]` a gente tinha visto antes, que era o
+- `[00:07:02]` modelo anterior, não é não é bom paraa
+- `[00:07:05]` maioria dos usuários, né? O que a gente
+- `[00:07:08]` quer é alguma forma de ranquear esses
+- `[00:07:11]` resultados, certo?
+- `[00:07:14]` Então aí a gente viu que fazendo o
+- `[00:07:17]` rankeamento a gente pode pegar o stop X,
+- `[00:07:21]` mostrar. Todo mundo tá super acostumado
+- `[00:07:24]` com isso, porque é isso que o Google
+- `[00:07:25]` faz, certo?
+- `[00:07:28]` Bacana.
+- `[00:07:30]` Então, a gente veio com esses números e
+- `[00:07:32]` nessa aula ainda, na aula passada, vocês
+- `[00:07:35]` vão me ajudar aqui agora, a gente viu
+- `[00:07:38]` que tinham duas situações que a gente
+- `[00:07:41]` tinha que resolver aqui, certo?
+- `[00:07:44]` Quais são as duas situações? A Ana
+- `[00:07:47]` começou a falar de uma, a frequência,
+- `[00:07:50]` certo?
+- `[00:07:51]` o a frequência
+- `[00:07:53]` que a gente vai chamar de
+- `[00:07:56]` term frequency, TF, que é uma palavra
+- `[00:08:01]` importante.
+- `[00:08:03]` Eh, por que que eu não faço só a
+- `[00:08:05]` contagem de quantas vezes aparece?
+- `[00:08:13]` Porque isso poderia ser o meu TF, certo?
+- `[00:08:15]` Eu conto quantas vezes aparece, certo?
+- `[00:08:19]` Por que que só contar quantas vezes
+- `[00:08:22]` aparece
+- `[00:08:24]` não é uma métrica muito boa?
+- `[00:08:34]` >> Você já tá adiantando o próximo que é o
+- `[00:08:36]` IDF. Não é isso que eu tô falando ainda.
+- `[00:08:37]` O IDF ele vai corrigir o TF em alguns
+- `[00:08:40]` aspectos. Eu quero olhar só a frequência
+- `[00:08:42]` dos termos só. Eu só quero olhar esse
+- `[00:08:45]` cara que tá aqui, certo? Só ele, certo?
+- `[00:08:56]` Tudo bem, apareceu poucas vezes, mas se
+- `[00:08:58]` for um texto longo, apareceu várias
+- `[00:09:00]` vezes para mostrar relevância,
+- `[00:09:02]` >> certo? Você tá considerando que talvez
+- `[00:09:05]` eu tivesse que normalizar com o tamanho
+- `[00:09:07]` do texto, não é? Você tem razão, essa é
+- `[00:09:10]` uma das formas de se fazer, tá?
+- `[00:09:13]` Eh, eu não vou mostrar todas as formas
+- `[00:09:14]` de fazer porque tem várias, tem vários
+- `[00:09:16]` contextos, tá? Mas essa é uma das formas
+- `[00:09:19]` de se fazer. Que outra forma eu poderia
+- `[00:09:21]` fazer? Por exemplo, se eu imaginasse aí
+- `[00:09:25]` que os textos são mais ou menos do mesmo
+- `[00:09:27]` tamanho ali,
+- `[00:09:29]` eh, eu vou fazer a seguinte pergunta.
+- `[00:09:33]` Eh,
+- `[00:09:35]` Brutos aparece quatro vezes aqui, tá?
+- `[00:09:39]` E não, não, deixa eu botar aqui, ó.
+- `[00:09:41]` aparece duas vezes aqui
+- `[00:09:44]` e 232 vezes aqui. Então, certamente
+- `[00:09:48]` brutos tá aparecendo mais no texto. Eh,
+- `[00:09:53]` ah, não, desculpa, eu tô eu tô falando
+- `[00:09:55]` errado. Eu tô falando César aparece 232
+- `[00:10:00]` vezes nesse texto e Brutos só duas. Cadê
+- `[00:10:04]` bruto? Só eh, não, Merc ouer, sei lá, só
+- `[00:10:08]` aparece duas vezes. Tudo bem.
+- `[00:10:11]` Se um aparece duas e o outro 200,
+- `[00:10:14]` eu deveria considerar que esse texto é
+- `[00:10:17]` 100 vezes mais importante do que o
+- `[00:10:19]` outro?
+- `[00:10:23]` Hum,
+- `[00:10:25]` 100 vezes mais importante é muito.
+- `[00:10:28]` [risadas]
+- `[00:10:29]` A resposta é não é usual fazer assim
+- `[00:10:31]` porque isso causa uma espécie de
+- `[00:10:33]` desbalanceamento. Alguém tem alguma
+- `[00:10:35]` ideia? Aliás, eu vou colocar como tarefa
+- `[00:10:38]` um, porque hoje eu esqueci de Escrevam
+- `[00:10:40]` aí no papel qual a estratégia que vocês
+- `[00:10:44]` usariam
+- `[00:10:46]` para
+- `[00:10:49]` balancear
+- `[00:10:50]` a importância do texto de acordo com o
+- `[00:10:55]` número de ocorrências do termo?
+- `[00:10:58]` Proponham alguma coisa, escrevam uma
+- `[00:11:00]` frase, tá? Ou algumas palavras,
+- `[00:11:05]` tanto faz. Essa é a tarefa um. Hoje não
+- `[00:11:07]` vai ter aqui no slide porque não deu
+- `[00:11:08]` tempo. Foi difícil fazer esse slide,
+- `[00:11:10]` vocês vão ver o trabalho que deu. Então
+- `[00:11:12]` não deu tempo de fazer as tarefa no
+- `[00:11:14]` slide. Injustiças da vida. Vamos lá.
+- `[00:11:17]` Escrevam aí. Proponham uma estratégia.
+- `[00:11:20]` Todo mundo entendeu o que eu pedi?
+- `[00:11:27]` Vou dar só tempinho mínimo para vocês
+- `[00:11:30]` pensarem.
+- `[00:11:33]` Vamos lá. E aí, sugestões? Fala
+- `[00:11:42]` uma normalização galciana. Uau! É, pode.
+- `[00:11:48]` Hã,
+- `[00:11:50]` aí você, mas aí você tá fazendo a
+- `[00:11:52]` normalização eh olhando os outros
+- `[00:11:55]` textos.
+- `[00:11:58]` diferentes text diferentes palavras
+- `[00:12:01]` >> as a a normalização baseada nas
+- `[00:12:03]` diferentes palavras do texto. Boa
+- `[00:12:05]` também.
+- `[00:12:06]` >> Boa também. Outras sugestões
+- `[00:12:14]` tentar alguma coisa.
+- `[00:12:18]` palavras um texto
+- `[00:12:21]` raiz quadrado
+- `[00:12:24]` usar isso como uma métricaante
+- `[00:12:29]` falar
+- `[00:12:29]` >> fazer um uma métrica baseada na no
+- `[00:12:32]` tamanho do texto nãoé que foi um pouco a
+- `[00:12:34]` ideia da Ana também baseada no tamanho
+- `[00:12:36]` do texto. Pode ser. Fala
+- `[00:12:45]` >> média ponderada. Mas aí como é que eu
+- `[00:12:47]` vou achar esse peso?
+- `[00:12:51]` [risadas]
+- `[00:12:53]` Você só explicou a primeira parte, né?
+- `[00:12:55]` Tipo,
+- `[00:12:56]` tudo bem, poderemos ponderar.
+- `[00:12:59]` Eu vou dar um spoiler aqui de uma das
+- `[00:13:01]` técnicas que é muito usada. Ah, antes
+- `[00:13:03]` disso, esse modelo que não faz nenhuma
+- `[00:13:06]` ponderação,
+- `[00:13:08]` que é ou é boleano ou só conta as
+- `[00:13:11]` palavras, é chamado de bag of words. Eu
+- `[00:13:14]` acho que eu mencionei isso na última
+- `[00:13:16]` aula, mas é só na aula que eu falei
+- `[00:13:17]` sobre isso, mas é só para vocês saberem
+- `[00:13:19]` quando vocês ouvirem. Bag of words é
+- `[00:13:21]` todo tipo de representação que faz essa
+- `[00:13:24]` matriz onde você tem o corpos e os
+- `[00:13:27]` termos. E aí você pode ou contar de
+- `[00:13:30]` forma binária, tem não tem, ou quantas
+- `[00:13:32]` vezes aquele termo aparece. Isso é
+- `[00:13:33]` chamado bag of words. E é chamado de bag
+- `[00:13:36]` of words por quê? Porque você está
+- `[00:13:38]` desconsiderando, isso é uma coisa que a
+- `[00:13:40]` gente vai estudar um pouco hoje, onde a
+- `[00:13:43]` palavra está. Não tem, eu não tô olhando
+- `[00:13:46]` onde, não tem contexto aqui. Certo?
+- `[00:13:49]` Legal.
+- `[00:13:50]` Então, term frequency, que é isso que a
+- `[00:13:53]` gente estava discutindo aqui, é um termo
+- `[00:13:57]` clássico do information retrieval. E
+- `[00:14:00]` toda vez que eu falo eh term frequency,
+- `[00:14:03]` é eu tô contabilizando,
+- `[00:14:06]` tá certo? a frequência do termo no
+- `[00:14:08]` documento. Mas o termo frequency ele
+- `[00:14:12]` usualmente
+- `[00:14:14]` não é bom que a gente use de forma
+- `[00:14:18]` contagem pura, como a gente acabou de
+- `[00:14:20]` falar, tá certo?
+- `[00:14:22]` Então é o que ele tá falando aqui, se
+- `[00:14:25]` algum tema acontece 10 vezes, não quer
+- `[00:14:27]` dizer que ele é 10 vezes mais relevante
+- `[00:14:29]` do que o que acontece um, tá?
+- `[00:14:33]` Então, eu até devia ter apontado o
+- `[00:14:34]` artigo científico.
+- `[00:14:36]` Tem várias formas de resolver, de fazer
+- `[00:14:41]` esse ajuste do term frequency. Não tem
+- `[00:14:44]` uma maneira só, não. Algumas das que
+- `[00:14:46]` vocês mencionaram aqui são possíveis. A
+- `[00:14:50]` escolha depende do contexto, tá? Depende
+- `[00:14:53]` do contexto. Uma delas é usar um
+- `[00:14:56]` logaritmo.
+- `[00:14:58]` Por que usar o logaritmo ajusta o
+- `[00:15:00]` processo? Porque você, né, você o
+- `[00:15:04]` logaritmicamente, você vai calculando
+- `[00:15:08]` eh logaritmicamente o valor do
+- `[00:15:10]` logaritmo, não é? Então, se ele cresceu
+- `[00:15:13]` 10 vezes, ele não vai valer 10 vezes
+- `[00:15:16]` mais, ele vai valer uma vez mais, tá? Aí
+- `[00:15:19]` depois é um logaritmo, você vai para 100
+- `[00:15:21]` e assim por diante, tá? Então o
+- `[00:15:24]` logaritmo é um dos ajustes mais usados,
+- `[00:15:28]` tá? para você regular o termo frequency.
+- `[00:15:31]` Tá todo mundo entendeu porque a gente
+- `[00:15:34]` tem aquele zero ali?
+- `[00:15:38]` 10.
+- `[00:15:40]` >> O usual é base 10, mas a questão é que,
+- `[00:15:43]` olha só, eu vou ver se eu aponto depois
+- `[00:15:45]` para vocês. Tem um artigo científico que
+- `[00:15:48]` só olha 200 formas de calcular o TF, 200
+- `[00:15:52]` formas de calcular o IDF. E aí vai
+- `[00:15:54]` mostrando, ah, fulano, ciclando e aí
+- `[00:15:57]` depende do contexto, depende do
+- `[00:15:58]` problema, depende um monte de coisa.
+- `[00:16:00]` Fala
+- `[00:16:04]` ou é
+- `[00:16:09]` >> contexto que eu tô falando é o problema,
+- `[00:16:11]` tá certo? Então, muitas vezes você tá
+- `[00:16:14]` olhando um problema que aparecer 10
+- `[00:16:17]` vezes, torna 10 vezes mais importante
+- `[00:16:19]` para aquele problema específico ali, tá
+- `[00:16:22]` certo? Tá, mas tipo, sei lá, uma empresa
+- `[00:16:25]` a gente táando
+- `[00:16:27]` e essa empresa geralmente tem um
+- `[00:16:29]` contexto em relação a a campo, né, de
+- `[00:16:33]` de atuação dela. É em relação a isso ou
+- `[00:16:35]` é em relação ao problema mesmo?
+- `[00:16:37]` >> É em relação ao problema mesmo. Por
+- `[00:16:39]` exemplo, uma coisa é um texto corrido,
+- `[00:16:41]` tá certo? Outra coisa, por exemplo, é
+- `[00:16:45]` uma um prontuário eletrônico de um
+- `[00:16:48]` paciente, tá certo? Então, o infarto uma
+- `[00:16:51]` vez e infarto 10 vezes, talvez seja, pô,
+- `[00:16:53]` se apareceu o infarto 10 vezes, eu tô
+- `[00:16:55]` registrando quando o paciente teve
+- `[00:16:57]` infarto, aparecer infarto 10 vezes é 10
+- `[00:17:00]` vezes mais relevante do que infarto. Uma
+- `[00:17:02]` vez o cara pode, o médico pode decidir
+- `[00:17:04]` isso, você entendeu? E aí ele pode
+- `[00:17:06]` decidir que ele não vai fazer o
+- `[00:17:07]` logaritmo ou mudar a base do logaritmo
+- `[00:17:10]` para fazer uma uma, entendeu? Então,
+- `[00:17:13]` quando eu falo o contexto, é os textos
+- `[00:17:16]` que você tá olhando, tá? Outro contexto
+- `[00:17:19]` é o que a Ana citou, por exemplo, você
+- `[00:17:21]` pode ter um corpus que tenha documentos
+- `[00:17:23]` de tamanhos muito diferentes, tá certo?
+- `[00:17:26]` E aí pode valer a pena você, por
+- `[00:17:29]` exemplo, normalizar pelo tamanho do
+- `[00:17:31]` documento, dividir pelo número de
+- `[00:17:32]` palavras, por exemplo. Pode valer a
+- `[00:17:34]` pena, porque aí você faz essa
+- `[00:17:36]` normalização, tá?
+- `[00:17:38]` Eh, aí tem a regra de de ocorrência
+- `[00:17:42]` versus tamanho. Aí você pode querer
+- `[00:17:43]` fazer uma regra adaptada à ocorrência
+- `[00:17:45]` versus tamanho, porque você quer ser
+- `[00:17:46]` melhor ainda, porque você vai pegar as
+- `[00:17:48]` estatísticas e dizer: "Não, mas se o
+- `[00:17:49]` documento for o dobro do tamanho, não
+- `[00:17:51]` quer dizer que o termo vai acontecer o
+- `[00:17:53]` dobro das vezes. Eu vou fazer, vou vou
+- `[00:17:55]` pegar os estudos nessa área e vou fazer
+- `[00:17:56]` uma normalização mais sofisticada
+- `[00:17:58]` ainda." Então, depende muito do seu
+- `[00:18:00]` problema. Se os documentos são todos
+- `[00:18:02]` mais ou menos do mesmo tamanho, talvez
+- `[00:18:03]` essa normalização não vha a pena,
+- `[00:18:05]` entendeu? por exemplo, sei lá, não sei
+- `[00:18:07]` se os livros de Shakespeare forem mais
+- `[00:18:09]` ou menos todos do mesmo tamanho, não
+- `[00:18:10]` vale a pena. Tem um um corpus que eu
+- `[00:18:13]` tenho aí que os documentos são muito do
+- `[00:18:15]` mesmo tamanho, então essa normalização
+- `[00:18:17]` vai ajudar muito pelo tamanho. É isso
+- `[00:18:19]` que é o contexto, depende do que você tá
+- `[00:18:21]` olhando naquela hora, tá? Entendeu?
+- `[00:18:25]` possível, sei lá, utilizar, você pegar
+- `[00:18:27]` de uma empresa lá, mandagem chat e
+- `[00:18:31]` provavelmente tem você consegue
+- `[00:18:32]` catalogar essas perguntas ou tá e aí
+- `[00:18:36]` otimizar baseado nisso.
+- `[00:18:39]` >> Pode. Se você estiver trabalhando da
+- `[00:18:40]` forma clássica, [risadas]
+- `[00:18:42]` eu vou mudar isso tudo lá na frente, tá?
+- `[00:18:45]` Porque quando a gente chegar nos modelos
+- `[00:18:46]` de linguagem,
+- `[00:18:48]` TFDF
+- `[00:18:50]` serve para algumas coisas. Eu vou
+- `[00:18:51]` mencionar aqui coisas, mas se a gente
+- `[00:18:53]` tiver falando de hag, hoje em dia o
+- `[00:18:55]` pessoal usa em bedings. E aí é um outro
+- `[00:18:58]` universo. A gente vai começar a falar
+- `[00:19:00]` desse universo hoje, mas ainda é uma
+- `[00:19:03]` longa jornada, tá certo? Beleza, todo
+- `[00:19:07]` mundo OK? Fantástico.
+- `[00:19:11]` Invers. Ah, tudo bem. Agora não vou
+- `[00:19:13]` falar outro termo. É o seguinte, a gente
+- `[00:19:15]` mencionou um outro problema na aula
+- `[00:19:16]` passada, na aula que a gente falou sobre
+- `[00:19:18]` isso. Qual o outro problema?
+- `[00:19:32]` Exato. Então vamos lá. Aquela palavra
+- `[00:19:36]` ela tem uma um uma capacidade de ser
+- `[00:19:40]` diferenciadora. Você ao ter aquela
+- `[00:19:42]` palavra é importante, tá certo? Ou não?
+- `[00:19:47]` Tá certo?
+- `[00:19:49]` Por exemplo, paquicefalossauro
+- `[00:19:52]` é uma palavra que tem um poder de
+- `[00:19:55]` distinção bem grande, tá certo?
+- `[00:19:59]` No
+- `[00:20:01]` é uma palavra que provavelmente, né?
+- `[00:20:04]` Então, eh, entra o inverse document
+- `[00:20:08]` frequency. Vamos lá. O que que vocês
+- `[00:20:11]` proporiam para você resolver isso? A
+- `[00:20:14]` gente já discutiu isso. Qual seria a
+- `[00:20:15]` proposição?
+- `[00:20:23]` Como é que você faria
+- `[00:20:27]` para dar menos valor para as palavras
+- `[00:20:29]` mais comuns?
+- `[00:20:37]` >> Basicamente é isso. É o que a gente
+- `[00:20:40]` chama de inverse document frequency,
+- `[00:20:44]` tá? O que que é o inverse document
+- `[00:20:46]` frequency?
+- `[00:20:47]` é eh é o número de documentos
+- `[00:20:52]` que tem o termo T, certo? Quantos
+- `[00:20:56]` documentos tem, tá? Então a gente vai
+- `[00:20:59]` considerar n maiúsculo como sendo o
+- `[00:21:02]` número de documentos. Então o document
+- `[00:21:07]` frequency aqui ele vai ser sempre menor
+- `[00:21:10]` ou igual a n. Tudo bem?
+- `[00:21:12]` Tal como o outro, eu não vou fazer
+- `[00:21:14]` suspense porque a forma de normal de de
+- `[00:21:17]` ajustar é do mesmo jeito no outro, tá
+- `[00:21:19]` certo? Também se usa o logaritmo, então
+- `[00:21:22]` não vou fazer suspense por causa disso,
+- `[00:21:23]` a gente usa o logaritmo também. Mas aqui
+- `[00:21:26]` o que que a gente tá fazendo? N é o
+- `[00:21:28]` número de documentos, tá certo? E
+- `[00:21:34]` DF é o número
+- `[00:21:37]` de documentos que esse termo aparece.
+- `[00:21:41]` Tão me acompanhando?
+- `[00:21:43]` Pergunta: Esse valor cresce ou diminui
+- `[00:21:45]` quanto mais documentos ele aparece?
+- `[00:21:51]` Hã?
+- `[00:21:53]` Esse número cresce ou diminui?
+- `[00:21:58]` Me acorda quando vocês souberem a
+- `[00:21:59]` resposta. Cresce ou diminui?
+- `[00:22:04]` Você acha que diminui? Tem certeza?
+- `[00:22:08]` Eu
+- `[00:22:11]` tô vendo que a maioria tá viajando onde
+- `[00:22:14]` é maionese,
+- `[00:22:16]` não
+- `[00:22:19]` cresce ou diminui. Vocês entenderam o
+- `[00:22:20]` que eu falei? Não. Vamos lá. O que que é
+- `[00:22:22]` DF?
+- `[00:22:27]` Número de documentos que o documento
+- `[00:22:29]` aparece, o termo aparece, certo? Que que
+- `[00:22:33]` é n?
+- `[00:22:36]` >> Número total de documentos. Tá certo? Se
+- `[00:22:39]` o termo aparece em mais documentos,
+- `[00:22:43]` este valor cresce ou diminui?
+- `[00:22:47]` Diminui, porque ele tá no denominador.
+- `[00:22:50]` Então, quanto mais documentos ele
+- `[00:22:52]` aparece,
+- `[00:22:54]` mais o IDF vai reduzindo. Tudo bem?
+- `[00:22:59]` Novamente a gente aplica o logaritmo
+- `[00:23:02]` para dar uma corrigida ali do mesmo
+- `[00:23:04]` jeito que a gente aplicou o logaritmo no
+- `[00:23:06]` TF. Também o IDF tem 1 milhão de formas
+- `[00:23:10]` de calcular, tá certo?
+- `[00:23:14]` O que que é TF IDF? TFDF é
+- `[00:23:21]` a
+- `[00:23:23]` term frequency verso vezes inverso
+- `[00:23:26]` documento frequency. Isso vai dar um
+- `[00:23:29]` número que é muito importante. Deixa eu
+- `[00:23:31]` ver se eu tenho exemplos aqui.
+- `[00:23:35]` Então, o TFDF ele cresce com o número de
+- `[00:23:39]` ocorrências dentro do documento,
+- `[00:23:42]` tá? e cresce com a raridade do termo na
+- `[00:23:46]` coleção.
+- `[00:23:48]` Firmeza?
+- `[00:23:52]` Quando o ar condicionado não está
+- `[00:23:54]` funcionando, todo mundo fica meio assim
+- `[00:23:56]` porque tá calor. Quando o ar
+- `[00:23:58]` condicionado está funcionando, todo
+- `[00:24:00]` mundo fica meio assim porque tá muito
+- `[00:24:01]` frio. [risadas]
+- `[00:24:09]` O que que é um score de um documento? Tá
+- `[00:24:13]` certo? é a soma do TFDF
+- `[00:24:18]` de todos os termos daquele documento.
+- `[00:24:21]` Porque vocês têm que se lembrar que o
+- `[00:24:22]` TFDF é de cada termo por documento.
+- `[00:24:26]` Então, se você quer saber qual é o TFDF
+- `[00:24:29]` daquele documento, você tem que fazer a
+- `[00:24:33]` soma de todos os termos daquele
+- `[00:24:36]` documento, tá?
+- `[00:24:40]` >> Da pesquisa. Exatamente. Exatamente.
+- `[00:24:43]` Então você vai filtrar os termos da
+- `[00:24:47]` pesquisa e a partir do da filtragem dos
+- `[00:24:49]` termos da pesquisa, você vai fazer a
+- `[00:24:52]` soma de todos os scores e vai ver quão
+- `[00:24:53]` relevante é aquele cara, certo?
+- `[00:24:58]` Bom,
+- `[00:25:00]` então, na verdade, o que vai acontecer
+- `[00:25:04]` é que aquela matriz que vocês viram
+- `[00:25:09]` vai virar uma matriz
+- `[00:25:12]` de valores de TFDF.
+- `[00:25:18]` Tudo certo? Todo mundo entendeu? Bom,
+- `[00:25:24]` eh, para quem quiser,
+- `[00:25:27]` eu fiz aqui,
+- `[00:25:30]` porque eu sou um cara muito legal e eu
+- `[00:25:32]` vou direto pro céu. Eu fiz aqui para
+- `[00:25:35]` vocês um notebook. Esse notebook, na
+- `[00:25:38]` verdade, ã, deixa eu comitar ele, vai.
+- `[00:25:41]` Ó, tem até gráfico.
+- `[00:25:43]` Eu sou um cara muito legal. Eu fico
+- `[00:25:44]` impressionado comigo mesmo.
+- `[00:25:47]` Eh,
+- `[00:25:56]` deixa eu fazer um,
+- `[00:25:59]` deixa eu fazer um commit aqui, porque aí
+- `[00:26:03]` eu vou botar isso lá no GitHub. Vou
+- `[00:26:04]` mostrar para vocês lá no GitHub.
+- `[00:26:10]` Então, lá no GitHub é o NLP to learn. É
+- `[00:26:14]` um que eu acho que eu já apresentei aqui
+- `[00:26:15]` na sala. Se vocês entrarem em
+- `[00:26:18]` Information retrieval basics, tá? Aí
+- `[00:26:21]` vocês vão achar acabou. Aqui eu já falei
+- `[00:26:23]` sobre o livro do Richard Cabô, né? Eu
+- `[00:26:26]` falei isso inclusive na aula que eu
+- `[00:26:28]` comecei a apresentar esse cara aí.
+- `[00:26:31]` E eu tenho um notebook que é só bag of
+- `[00:26:34]` words, que é só com aquela coisa binária
+- `[00:26:37]` e um notebook com o TFDF, tá certo? Eu
+- `[00:26:41]` acho legal vocês depois pegarem esse
+- `[00:26:44]` notebook para dar uma trabalhada,
+- `[00:26:46]` brincar um pouquinho, porque nesse
+- `[00:26:48]` notebook, e isso é uma das coisas que
+- `[00:26:50]` para mim, por exemplo, é fundamental, eu
+- `[00:26:53]` até melhorei ele, ele tava meio
+- `[00:26:55]` ruinzinho. Eu fiz os três corpos agora
+- `[00:26:58]` como um vetor de vetores, tá vendo? E aí
+- `[00:27:02]` tem uma constante lá em cima que você
+- `[00:27:04]` seleciona o corpus. É porque antes você
+- `[00:27:06]` tinha que rolar uma célula, rodar outra
+- `[00:27:07]` célula. Era um negócio meio Aí eu
+- `[00:27:09]` trabalhei nele e dei uma melhorada, tá
+- `[00:27:11]` certo? Esse aí fui eu mesmo que fiz na
+- `[00:27:12]` mão, não foi meu amigo Cláudio não, mas
+- `[00:27:15]` tem uma outra parte que foi o Cláudio
+- `[00:27:16]` mesmo, porque não deu tempo. Aí beleza.
+- `[00:27:19]` Eh, aí esse esse notebook ele primeiro
+- `[00:27:24]` começa montando a minha bag ofs binária,
+- `[00:27:29]` tá? Depois ele monta
+- `[00:27:33]` uma bag ofs, eu acho. Ah, não. Aí tem o
+- `[00:27:35]` termo frequency, tá vendo? Aí ele usa a
+- `[00:27:38]` fórmula e calcula o term frequency.
+- `[00:27:42]` Então note, vamos ver o que que eu tô
+- `[00:27:43]` fazendo lá, tá? Eh, eu peguei três
+- `[00:27:48]` exemplos, né? Primeiro, frases
+- `[00:27:52]` e essa todas essas frases elas vieram lá
+- `[00:27:54]` do do Richard Cabô, tá? Que é aquele
+- `[00:27:58]` livro que tem casos clínicos. Eu peguei
+- `[00:28:01]` aqui primeiro eu simplifiquei as frases
+- `[00:28:03]` para ter poucas palavras. Eu fiz uma
+- `[00:28:05]` versão mais complexa e uma versão mais
+- `[00:28:07]` complexa para vocês verem como é que
+- `[00:28:09]` fica, não é? E aí o sistema ele vai em
+- `[00:28:13]` etapas. Aí você vai vendo as etapas, por
+- `[00:28:15]` exemplo. Eh, primeiro ele vai fazer a
+- `[00:28:19]` pré-processamento e tokenização. Aqui a
+- `[00:28:21]` tokenização é é separação de palavras,
+- `[00:28:24]` que vocês já viram que não é a melhor
+- `[00:28:26]` abordagem, mas isso não é o foco desse
+- `[00:28:28]` notebook, tá certo? Aí ele faz o bag of
+- `[00:28:32]` words aqui. Ele vai dizer quem são todas
+- `[00:28:34]` as palavras que tem. Aí ele faz a
+- `[00:28:36]` matriz. Tá vendo aqui? A matriz é uma
+- `[00:28:39]` matriz binária. Depois ele calcula o
+- `[00:28:42]` termo frequency para cada termo, certo?
+- `[00:28:47]` Ele vai calcular o term frequency.
+- `[00:28:50]` Depois ele calcula o inverse document
+- `[00:28:54]` frequency para. Então, note que o
+- `[00:28:57]` inverse documento frequency
+- `[00:29:01]` é sempre só um para cada termo,
+- `[00:29:06]` tá certo? Não depende do documento
+- `[00:29:09]` porque o inverso documento frequency é
+- `[00:29:12]` para todos os documentos de uma vez. É
+- `[00:29:14]` por isso que ele virou um vetor aqui,
+- `[00:29:16]` certo? Aí depois eu calculo o TFDF.
+- `[00:29:22]` Fechou?
+- `[00:29:25]` Aí, como é que eu faço uma query agora,
+- `[00:29:28]` né? Então, eu quero buscar alguma coisa,
+- `[00:29:31]` certo? Eu tenho um conjunto de palavras,
+- `[00:29:35]` certo? E eu quero buscar um documento
+- `[00:29:38]` mais próximo paraa minha query.
+- `[00:29:41]` Tarefa dois, vocês vão fazer agora.
+- `[00:29:44]` Vocês vão escrever aí. Eu tenho um
+- `[00:29:45]` conjunto de palavras que eu tô
+- `[00:29:47]` procurando,
+- `[00:29:48]` por exemplo, pulmonar embolism trombos.
+- `[00:29:51]` E eu quero os documentos ranqueados
+- `[00:29:56]` pela similaridade com que eu tô
+- `[00:29:58]` procurando, que não era disso que a
+- `[00:29:59]` gente tava falando aqui, similaridade.
+- `[00:30:01]` Então, por gentileza, respondo essa
+- `[00:30:04]` pergunta.
+- `[00:30:06]` Como eu faço uma query?
+- `[00:30:13]` Pensa a gente que não falou antes.
+- `[00:30:16]` Como vocês buscariam os documentos
+- `[00:30:20]` similares?
+- `[00:30:24]` Agora a gente vai entrar na parte mais
+- `[00:30:26]` legal da disciplina. É quando, né, o
+- `[00:30:30]` Neil,
+- `[00:30:31]` ele para as balas no ar, certo? Pega uma
+- `[00:30:35]` bala, olha a bala, a gente vai fazer
+- `[00:30:37]` isso agora. A gente vai pegar uma bala,
+- `[00:30:39]` vai olhar assim, as balas vão cair e ele
+- `[00:30:42]` vai ver o matrix funcionando. Agora a
+- `[00:30:44]` gente vai entender tudo, mas vamos lá. E
+- `[00:30:47]` aí, como você calcula a similaridade? Eu
+- `[00:30:54]` [tosse]
+- `[00:30:55]` poderia ranquear pelo score.
+- `[00:30:58]` Poderia.
+- `[00:31:00]` É uma forma, é a forma mais considerada
+- `[00:31:04]` nave, tá certo? E se eu quisesse fazer
+- `[00:31:07]` uma coisa mais sofisticada?
+- `[00:31:10]` Lembre-se, eu estou falando Matrix, eu
+- `[00:31:13]` estou esperando grandes revoluções.
+- `[00:31:15]` Quem fez banco de dados no semestre
+- `[00:31:17]` passado, a gente brincou um pouco disso,
+- `[00:31:19]` assim, de uma forma bem superficial. E
+- `[00:31:21]` se eu quisesse fazer isso de uma forma
+- `[00:31:22]` mais sofisticada, que que eu faria?
+- `[00:31:33]` >> Você tá olhando por palavra, já começou
+- `[00:31:35]` a melhorar o negócio, mas eu tô
+- `[00:31:37]` precisando de mais.
+- `[00:31:41]` Um group by.
+- `[00:31:46]` Vamos lá.
+- `[00:31:49]` Hã,
+- `[00:31:52]` >> a querer de forma inversa. O que que
+- `[00:31:54]` quer dizer isso?
+- `[00:31:59]` Talvez você procurar as coisas que não
+- `[00:32:01]` tem
+- `[00:32:10]` é uma possibilidade de pensar o
+- `[00:32:12]` problema, mas ainda não é um
+- `[00:32:16]` Na época que lançaram o filme Matrix,
+- `[00:32:18]` eles tinham um site que você podia se
+- `[00:32:21]` cadastrar para receber novidades e eu me
+- `[00:32:23]` cadastrei. Aí um dia você recebe um the
+- `[00:32:27]` matrix has
+- `[00:32:30]` então vamos lá. Agora a gente vai mudar
+- `[00:32:32]` pro espaço. Isso vai virar aula de
+- `[00:32:34]` trigonometria, tá certo? É aquilo que
+- `[00:32:37]` vocês acharam, Pitágoras, aquela
+- `[00:32:39]` história toda lá que vocês acharam que
+- `[00:32:41]` nunca iam usar para nada, vocês usam
+- `[00:32:43]` para duas coisas: computação gráfica e
+- `[00:32:46]` processamento de linguagem natural,
+- `[00:32:48]` [risadas] information.
+- `[00:32:50]` Então, Pitágoras, eu vou falar de
+- `[00:32:53]` conceitos bem basicões que vocês viram
+- `[00:32:55]` no colégio, mas vocês precisam me parar
+- `[00:32:58]` se vocês não entenderem alguma coisa,
+- `[00:33:01]` porque isso vai acompanhar a gente o
+- `[00:33:03]` curso inteiro, tá certo? É um conceito
+- `[00:33:06]` muito básico.
+- `[00:33:09]` Que que a gente vai fazer?
+- `[00:33:11]` a gente vai pensar a nossa query e o
+- `[00:33:15]` nosso [roncando] resultado como um vetor
+- `[00:33:19]` no espaço. Então agora documentos vão
+- `[00:33:22]` virar vetores, tá certo? Eles vão virar
+- `[00:33:25]` um vetor no espaço, tá?
+- `[00:33:28]` Hã,
+- `[00:33:30]` eles eram vetores, mas não estávamos
+- `[00:33:33]` pensando no espaço ainda.
+- `[00:33:35]` Então, a palavra nova é o espaço,
+- `[00:33:38]` [risadas]
+- `[00:33:40]` certo?
+- `[00:33:43]` Eh, então o que que a gente vai pensar
+- `[00:33:46]` aqui agora, tá?
+- `[00:33:49]` A gente vai imaginar que cada palavra
+- `[00:33:53]` é uma dimensão
+- `[00:33:57]` no espaço, certo? Então,
+- `[00:34:01]` para as pessoas normais, o espaço tem
+- `[00:34:06]` três dimensões. Para quem leu The Time
+- `[00:34:09]` Machine,
+- `[00:34:11]` quatro dimensões. Tá certo?
+- `[00:34:14]` Para quem leu Jorge Luiz Borges, tá
+- `[00:34:17]` certo? Jorge Luiz Borges tava lendo
+- `[00:34:19]` ontem. Ele tava falando que essa coisa
+- `[00:34:20]` de falar que a o tempo é a quarta
+- `[00:34:22]` dimensão é uma bobagem e ele me
+- `[00:34:24]` convenceu disso. Mas eu não vou entrar
+- `[00:34:26]` nesse dilema aqui agora.
+- `[00:34:29]` Mas na verdade, na verdade, o espaço é
+- `[00:34:32]` só um elemento didático,
+- `[00:34:35]` tá? A gente pode ter n dimensões e a
+- `[00:34:38]` gente não precisa mapear para nada que
+- `[00:34:40]` existe no mundo, porque as dimensões
+- `[00:34:42]` elas são abstratas.
+- `[00:34:45]` Mas já foi provado que as regras que a
+- `[00:34:48]` gente pode usar para as dimensões
+- `[00:34:52]` no espaço físico, a gente pode expandir
+- `[00:34:55]` para esse espaço n dimensional.
+- `[00:34:59]` Mas a gente vai começar brincando de
+- `[00:35:01]` espaço bidensional que todo mundo
+- `[00:35:04]` conhece, tá certo? Mas a primeira coisa
+- `[00:35:07]` que eu quero que vocês imaginem é que
+- `[00:35:10]` cada termo é uma dimensão no espaço.
+- `[00:35:14]` Conseguem imaginar comigo qual é o valor
+- `[00:35:17]` que eu vou dar para eles agora? Vai
+- `[00:35:20]` ficar linda. Hã,
+- `[00:35:23]` o TFDF.
+- `[00:35:25]` O TFDF não é por para cada documento, eu
+- `[00:35:28]` não tenho um TFDF por termo. Então o
+- `[00:35:31]` TFDF vai ser a dimensão daquele termo no
+- `[00:35:35]` espaço.
+- `[00:35:37]` Tão acompanhando?
+- `[00:35:39]` Acompanharam aí?
+- `[00:35:42]` Tá.
+- `[00:35:44]` >> Hã,
+- `[00:35:47]` >> magnitude. A palavra mais correta é
+- `[00:35:49]` magnitude. É o tamanho dele no espaço,
+- `[00:35:52]` certo? Tá? Então eu tenho cada documento
+- `[00:35:56]` é o quê? É um ponto no espaço n
+- `[00:36:00]` dimensional.
+- `[00:36:02]` Certo?
+- `[00:36:04]` Tudo bem? Como é que eu calculo a
+- `[00:36:07]` similaridade de dois documentos?
+- `[00:36:10]` Agora ferrou. Oi.
+- `[00:36:13]` Distância euclidiana. Oba. Euclides.
+- `[00:36:17]` Vamos lá. Distância euclidiana.
+- `[00:36:20]` Eh,
+- `[00:36:23]` então vamos lá. Antes de chegar na
+- `[00:36:25]` distância euciliana, primeira ideia, os
+- `[00:36:28]` documentos são vetores no espaço.
+- `[00:36:30]` Segunda ideia, eu vou eu vou ranquear os
+- `[00:36:33]` documentos de acordo com a proximidade
+- `[00:36:35]` da query, tá certo?
+- `[00:36:39]` Então, a proximidade vai ser calculada
+- `[00:36:41]` como a similaridade dos vetores. E a
+- `[00:36:44]` similaridade dos vetores é o inverso da
+- `[00:36:46]` distância. E aí surgiu
+- `[00:36:49]` Euclides,
+- `[00:36:51]` distância euclidiana. Todo mundo lembra
+- `[00:36:53]` o que é distância euclidiana?
+- `[00:36:56]` Todo mundo lembra? Vamos lembrar do
+- `[00:36:58]` triângulo retângulo,
+- `[00:37:00]` né? Pitágoras.
+- `[00:37:04]` Cateto adjacente, cateto oposto. Cateto
+- `[00:37:07]` adjacente é como se fosse o X. Vamos
+- `[00:37:10]` dizer que eu tô falando só de duas
+- `[00:37:11]` dimensões. Cateto adjacente é o X, é
+- `[00:37:14]` isso? Cateto oposto é o y, não é? E a
+- `[00:37:20]` distância eucliliana vai ser o quê? A
+- `[00:37:22]` hipotenusa. É isso.
+- `[00:37:25]` Lembram disso? É isso aí, não é?
+- `[00:37:28]` Distância eucleana, lembra? Hipotenusa,
+- `[00:37:31]` não lembra disso? [risadas]
+- `[00:37:36]` Deixa eu ver aqui, ó. Esse exemplo aqui,
+- `[00:37:38]` ó.
+- `[00:37:40]` Pera aí, deixa eu pegar. Eu tenho um
+- `[00:37:42]` slide. Eu tenho um slide. Eu devia ter
+- `[00:37:44]` colocado esse slide aqui. Eu tenho um
+- `[00:37:46]` slide sobre isso. Pera aí, deixa eu
+- `[00:37:47]` achar esse slide aqui, porque eu tô
+- `[00:37:49]` vendo que o pessoal tá meio preocupado
+- `[00:37:51]` com
+- `[00:37:53]` o velho e bom e o clids.
+- `[00:37:57]` Ah,
+- `[00:38:06]` eu tenho
+- `[00:38:09]` um slide. Ah, eu tenho dois slides.
+- `[00:38:12]` Pronto. Eu vou botar eles dois aqui, ó.
+- `[00:38:15]` Quem tiver acompanhando aí pode dar um
+- `[00:38:17]` refresh, tá certo? Então,
+- `[00:38:21]` ah,
+- `[00:38:23]` mat slides. Pronto.
+- `[00:38:26]` Vamos lá. Então,
+- `[00:38:29]` eh, você imagina,
+- `[00:38:32]` não é, que
+- `[00:38:34]` isso aqui é uma dimensão. É claro que
+- `[00:38:37]` aqui ele tá mostrando um espaço, mas
+- `[00:38:38]` geral a gente vai ver que a gente vai
+- `[00:38:39]` sempre começar do zero no nosso caso,
+- `[00:38:41]` tá? A gente começa sempre no zero porque
+- `[00:38:43]` a posição não interessa pra gente. A
+- `[00:38:45]` gente começa sempre do zero. Então isso
+- `[00:38:46]` aqui é como se fosse o meu x ou o valor
+- `[00:38:50]` de uma das dimensões, a magnitude,
+- `[00:38:52]` certo? Isso aqui é como se fosse o valor
+- `[00:38:55]` da outra dimensão, a magnitude. Que que
+- `[00:38:58]` é a distância euclidiana? É a
+- `[00:39:00]` hipotenusa. É a distância entre os dois
+- `[00:39:02]` pontos.
+- `[00:39:04]` OK? Todo mundo. Gente, vocês precisam
+- `[00:39:06]` falar. Eu sei que vocês aprenderam isso
+- `[00:39:07]` no colégio, mas não se envergonha em
+- `[00:39:08]` perguntar, é sério, porque isso é base
+- `[00:39:11]` de um monte de coisa que a gente vai
+- `[00:39:12]` ver. Todo mundo tá tão alinhado na
+- `[00:39:14]` distância.
+- `[00:39:16]` No espaço tridimensional,
+- `[00:39:19]` é só eu botar mais um careta, que é o Z,
+- `[00:39:22]` certo?
+- `[00:39:23]` E aí ele vai ser uma linha oblíqua num
+- `[00:39:27]` espaço tridimensional,
+- `[00:39:29]` tá certo? Isso dá para fazer no espaço
+- `[00:39:32]` com 4, 5 n dimensões, tá
+- `[00:39:36]` bom? Distância euclidiana tem um
+- `[00:39:39]` problema.
+- `[00:39:43]` Então vocês estão vendo que
+- `[00:39:46]` eh essa dupla que estão dando a
+- `[00:39:49]` disciplina com o Menin lá, que é um dos
+- `[00:39:51]` pais do negócio, disse: "Isso é uma má
+- `[00:39:52]` ideia". Desculpa aí, mas é um bom
+- `[00:39:55]` começo. Apesar de ser uma má ideia, é um
+- `[00:39:57]` bom começo. Por que é uma má ideia? Por
+- `[00:40:00]` causa do tamanho, tá? Da magnitude.
+- `[00:40:04]` Exatamente. Isso vai atrapalhar. Então
+- `[00:40:07]` ele traz um exemplo aqui pra gente ver.
+- `[00:40:09]` Olha só.
+- `[00:40:11]` Imagine que a minha query tem a palavra
+- `[00:40:14]` reach por. Eu tô procurando reach por.
+- `[00:40:17]` Isso vai gerar, se eu imaginar que só
+- `[00:40:20]` são duas palavras, uma posição no
+- `[00:40:23]` espaço, certo? E imagina que eu tenho um
+- `[00:40:27]` outro texto que tem rich por, seria o
+- `[00:40:31]` texto
+- `[00:40:33]` mais próximo do que eu tô procurando, tá
+- `[00:40:36]` certo? Só que por causa de várias outros
+- `[00:40:39]` medidas de dimensão de não sei o quê,
+- `[00:40:41]` não sei o quê, ele deu um um muito
+- `[00:40:43]` maior, tá certo?
+- `[00:40:46]` Então essa diferença de tamanho que na
+- `[00:40:50]` prática não significa nada em termos de
+- `[00:40:53]` similaridade, ela atrapalha,
+- `[00:40:56]` tá?
+- `[00:41:00]` Não.
+- `[00:41:02]` >> Oi.
+- `[00:41:08]` >> Isso. Vamos lá. Isso acontece que o
+- `[00:41:10]` documento é grande ou vamos criar um
+- `[00:41:13]` exemplo hipotético que ele cria no
+- `[00:41:14]` próximo slide, mas eu quero mostrar
+- `[00:41:16]` nesse slide que é o seguinte. Imagine
+- `[00:41:18]` que esse documento que tem uma linha
+- `[00:41:19]` grande tem várias vezes a palavra reach
+- `[00:41:23]` e várias vezes a palavra por. várias
+- `[00:41:25]` vezes a palavra, mas tantas vezes que
+- `[00:41:27]` mesmo com meus logaritmos a reta vai
+- `[00:41:29]` ficar grande. Certo? Tudo bem? Se eu tô
+- `[00:41:33]` procurando rich,
+- `[00:41:35]` esse cara devia ser o mais similar, tá
+- `[00:41:37]` certo? Só que tem um problema que
+- `[00:41:39]` atrapalha. O problema é que ter muito
+- `[00:41:43]` rich por também vai afetar o tamanho
+- `[00:41:45]` dele e não só o que a gente vai chamar
+- `[00:41:48]` de inclinação. Então, se você olhar
+- `[00:41:50]` inclinação, teoricamente esses dois são
+- `[00:41:52]` os mais próximos.
+- `[00:41:54]` Só que o tamanho atrapalha, porque como
+- `[00:41:57]` aparece muitas vezes, ele vai gerar um
+- `[00:41:59]` vetor grande e o tamanho vai atrapalhar.
+- `[00:42:01]` Entendeu? Entendeu?
+- `[00:42:04]` Se não entendeu, não deixa eu ir pra
+- `[00:42:06]` frente. Vocês têm que ser persistentes.
+- `[00:42:11]` Fazer outra normalização.
+- `[00:42:13]` >> Ah, ela já tá ficando chateada com as
+- `[00:42:16]` normalizações aqui. Tem que fazer outra
+- `[00:42:18]` normalização agora. É mais ou menos
+- `[00:42:21]` isso. É um tipo de normalização, mas é
+- `[00:42:23]` um pouco diferente. Mas sim, a gente vai
+- `[00:42:25]` ter que fazer alguma coisa. Na verdade,
+- `[00:42:27]` o que a gente vai ter que fazer é
+- `[00:42:31]` ignorar o tamanho.
+- `[00:42:36]` >> Ah, boa.
+- `[00:42:39]` Eu posso só olhar a diferença do ângulo.
+- `[00:42:43]` Só o ângulo para mim importa. Isso se
+- `[00:42:46]` chama distância dos cossenos.
+- `[00:42:48]` Como é que eu olho só o ângulo agora?
+- `[00:42:50]` Vamos lá. Trigonometria, hein, gente.
+- `[00:42:52]` Colégio, aquilo que vocês aprendem no
+- `[00:42:53]` colégio. Vamos lá. Não, não, não.
+- `[00:42:55]` Ninguém larga a mão de ninguém agora.
+- `[00:42:57]` Vamos lá. Olha só.
+- `[00:43:01]` Então aqui ele tá dando aquele exemplo
+- `[00:43:02]` que eu falei. Se você imaginasse um
+- `[00:43:05]` documento que repete muitas vezes essa
+- `[00:43:06]` palavra, ele ia ser maior, mas não ia
+- `[00:43:09]` ser mais distante, tá certo?
+- `[00:43:12]` Eh,
+- `[00:43:14]` então o ângulo é melhor para isso. Então
+- `[00:43:18]` a ideia é fazer um ranking de acordo com
+- `[00:43:20]` o ângulo. Certo? Tudo bem? Tá todo mundo
+- `[00:43:24]` acompanhando?
+- `[00:43:28]` >> Entre o documento e a querer eu quero
+- `[00:43:30]` saber quem é mais pr É que aqui, olha, a
+- `[00:43:32]` querer tá sendo representada como um
+- `[00:43:34]` deles. Mas tá vendo o Q quer dizer query
+- `[00:43:36]` e D1, D2, D3 são os documentos.
+- `[00:43:41]` que eu representaria
+- `[00:43:44]` >> do mesmo jeito que eu represento o
+- `[00:43:46]` documento, eu vou pegar o os termos que
+- `[00:43:49]` eu tô considerando da query.
+- `[00:43:50]` >> Ah,
+- `[00:43:52]` >> entendeu? Entendeu? É importante vocês
+- `[00:43:55]` perguntem tudo, gente. Não pode passar
+- `[00:43:57]` sem entender. Todo mundo entendeu isso
+- `[00:43:59]` aí? Porque isso aqui é uma das aulas
+- `[00:44:00]` mais importantes, tá?
+- `[00:44:04]` Tudo certo?
+- `[00:44:06]` Então agora a gente vai trabalhar com o
+- `[00:44:07]` ângulo. Tá todo mundo acompanhando a
+- `[00:44:09]` ideia do ângulo? Porque o ângulo não vai
+- `[00:44:11]` considerar distância, o o tamanho, né?
+- `[00:44:15]` Tá?
+- `[00:44:17]` Então, olha só. E agora, olha só, eu vou
+- `[00:44:19]` andando um passo a mais, um passo a
+- `[00:44:21]` mais, um passo a mais. rankear os
+- `[00:44:23]` documentos por ângulo
+- `[00:44:26]` pode ser também visto ranquear os
+- `[00:44:28]` documentos pelo cosseno
+- `[00:44:31]` do ângulo.
+- `[00:44:33]` É por isso que chama a distância dos
+- `[00:44:34]` cossenos. Ranquear o documento por
+- `[00:44:37]` ângulo pode ser a mesma coisa que
+- `[00:44:40]` ranquear o documento pelos cossenos.
+- `[00:44:42]` Então, pra gente entender um pouco isso,
+- `[00:44:44]` vamos brincar de seno e cosseno agora,
+- `[00:44:46]` tá? Eu resolvi fazer uma brincadeira de
+- `[00:44:49]` senoiceno. Aí eu fui atrás de um
+- `[00:44:51]` simulador pra gente brincar de seno e
+- `[00:44:53]` cosseno. Porque se vocês não entenderem
+- `[00:44:55]` bem isso,
+- `[00:44:57]` olha só,
+- `[00:44:59]` vamos lá. Quem sabe me definir o que é
+- `[00:45:03]` um seno e o que é um cosseno? Vamos lá.
+- `[00:45:07]` Pitágoras.
+- `[00:45:10]` Não sei se foi Pitágoras que fez o seno
+- `[00:45:11]` e cosseno. Não, né? Não foi Pitágoras.
+- `[00:45:13]` Pitágoras foi só o triângulo, retângulo,
+- `[00:45:15]` hipotenusa, etc.
+- `[00:45:17]` seno e cosseno. Quem define para mim?
+- `[00:45:26]` [roncando]
+- `[00:45:28]` >> Boa. Isso já aí já é uma coisa muito
+- `[00:45:30]` boa, mas você já tá falando a
+- `[00:45:31]` consequência. O que ele tá falando é que
+- `[00:45:33]` o cosseno médico com dependentes e o
+- `[00:45:35]` seno com independentes. A gente vai
+- `[00:45:37]` chegar nisso. Isso é uma consequência.
+- `[00:45:40]` Oi.
+- `[00:45:45]` >> Você tá falando como calcula, né? Também
+- `[00:45:48]` pode. Você pode calcular fazendo a conta
+- `[00:45:50]` entre os catetos e a hipotenusa, tá
+- `[00:45:52]` certo? Mas vamos falar de uma forma
+- `[00:45:55]` intuitiva, tá certo? Como é que nasce
+- `[00:46:00]` um seno e cosseno? Tá intuitivamente, tá
+- `[00:46:05]` certo? Existe um círculo, tudo é baseado
+- `[00:46:08]` num círculo de raio um. É isso. Esse
+- `[00:46:12]` círculo tem raio um. E é esse que vocês
+- `[00:46:15]` estão vendo aí, raio um. O círculo. Tudo
+- `[00:46:17]` bem?
+- `[00:46:19]` E o centro do círculo está no zero, tá?
+- `[00:46:23]` Então, um lado do círculo vai para -1, o
+- `[00:46:26]` outro lado do círculo vai para mais um.
+- `[00:46:28]` O raio do círculo é um. Certo? Bom, dado
+- `[00:46:33]` qualquer ponto nesse círculo indicado
+- `[00:46:37]` pelo ângulo, então imagina que o ângulo
+- `[00:46:38]` é de 45º, aquele é o ponto. Tudo bem? O
+- `[00:46:43]` que que é o seno?
+- `[00:46:45]` O seno é a projeção
+- `[00:46:49]` da reta desse ponto no eixo Y. Da reta
+- `[00:46:53]` não, é do ponto mesmo, né? Porque a
+- `[00:46:54]` gente quer valor. É a projeção no eixo
+- `[00:46:58]` Y. Isso é o seno, tá? O que que é o
+- `[00:47:01]` cosseno? É a projeção no eixo X. Então,
+- `[00:47:05]` todo seno e todo cosseno vai ser sempre
+- `[00:47:08]` um valor entre
+- `[00:47:11]` hã
+- `[00:47:12]` -1 e 1. Lembra que o círculo vai pro
+- `[00:47:15]` lado negativo também? -1 em 1, tá certo?
+- `[00:47:19]` Então é por isso que causa essa curva
+- `[00:47:21]` aqui, ó. Tá? Tem essa curva aqui, ó. O
+- `[00:47:26]` cara que fez isso aqui mandou bem. Ah,
+- `[00:47:27]` mandou bem. Vai aí, se você mexer aqui,
+- `[00:47:30]` ó. Ó que, ó, que legal, ó. Ah, hein?
+- `[00:47:32]` Você podia passar a noite toda fazendo
+- `[00:47:34]` isso. Olha só que legal, não é legal?
+- `[00:47:36]` Então, isso é o seno e o cosseno. Mas
+- `[00:47:38]` por que que eu tô falando sobre isso?
+- `[00:47:39]` Por que que eu tô fazendo essa revisão
+- `[00:47:40]` de seno e cosseno? Pelo que ele falou
+- `[00:47:42]` que é fundamental.
+- `[00:47:44]` Por que que eu faço distância dos
+- `[00:47:47]` cossenos e não distância dos senos? Por
+- `[00:47:51]` que que o cosseno é mais importante que
+- `[00:47:52]` o seno? [risadas] Certo?
+- `[00:47:54]` Então, a questão que vocês têm que
+- `[00:47:56]` prestar olhar aqui agora é o seguinte.
+- `[00:48:00]` Eh,
+- `[00:48:02]` um o a a projeção que você tá fazendo
+- `[00:48:05]` significa o seguinte, eu vou colocar
+- `[00:48:07]` essa reta no zero,
+- `[00:48:11]` no eixo no eixo horizontal. Coloquei ela
+- `[00:48:14]` no eixo horizontal, tá certo? Não
+- `[00:48:16]` totalmente, mas quase lá no eixo
+- `[00:48:18]` horizontal.
+- `[00:48:19]` Pô, difícil, hein? Tá quase no eixo, né?
+- `[00:48:22]` Aguardem.
+- `[00:48:24]` Eh, será que eu posso mexer aqui? Botar
+- `[00:48:26]` zero? Ah, tudo bem. Qual é o cosseno
+- `[00:48:29]` quando ela tá no eixo horizontal?
+- `[00:48:32]` Hã,
+- `[00:48:34]` um, o cosseno. Então, eu quero que vocês
+- `[00:48:37]` imaginem comigo, façam uma visualização
+- `[00:48:40]` do eixo horizontal como se fosse a minha
+- `[00:48:43]` query.
+- `[00:48:45]` Essa aqui é minha query e esse outro
+- `[00:48:47]` eixo, o documento.
+- `[00:48:50]` Tudo bem?
+- `[00:48:52]` Qual é o máximo da similaridade? O
+- `[00:48:54]` máximo
+- `[00:48:57]` é quando os dois se encontram. É isso? É
+- `[00:49:00]` o máximo da similaridade os dois se
+- `[00:49:01]` encontram. Quando os dois se encontram,
+- `[00:49:04]` eu quero o quê?
+- `[00:49:06]` O valor máximo, não é isso? Que é um.
+- `[00:49:10]` Então o cosseno alcança o valor máximo
+- `[00:49:14]` quando os dois são iguais. E o seno
+- `[00:49:17]` alcança o valor mínimo. Ele é exatamente
+- `[00:49:19]` o ele tá fazendo o processo contrário,
+- `[00:49:22]` tá certo? É por isso que ele falou que o
+- `[00:49:24]` cosseno ele vai medir. Fala aí que você
+- `[00:49:27]` falou mais bonito que eu,
+- `[00:49:30]` >> pô. Mas você falou mais bonito que eu,
+- `[00:49:32]` cara. Nem eu sabia falar isso aí.
+- `[00:49:34]` Ah, o coseno médio comeno com
+- `[00:49:39]` >> é quão divergentes eles são. Então o
+- `[00:49:41]` cosseno, quanto mais você vai chegando,
+- `[00:49:45]` mais o cosseno aumenta. Quanto mais você
+- `[00:49:48]` se afasta, o cosseno diminui. E o seno é
+- `[00:49:50]` o contrário disso. Então é por isso que
+- `[00:49:52]` a gente fala a similaridade dos
+- `[00:49:54]` cossenos, porque a gente quer pegar
+- `[00:49:55]` aquela medida que vai medir o quão
+- `[00:49:58]` alinhados eles são. Todo mundo
+- `[00:50:00]` acompanhou trigonometria básica, beleza?
+- `[00:50:04]` Tá? Só que aqui, gente, hum, só que tem
+- `[00:50:09]` um complicante. Eu tenho alguns
+- `[00:50:11]` complicantes e a gente vai ter que
+- `[00:50:12]` resolver esses complicantes. Um dos
+- `[00:50:14]` complicantes é que o valor não é entre 0
+- `[00:50:16]` e 1.
+- `[00:50:19]` Não é TFDF. Não é entre 0 e 1. É entre
+- `[00:50:22]` zer e 1. Não, não é. TFDF é um valor
+- `[00:50:25]` real. É um hã,
+- `[00:50:29]` pode perguntar. Fala.
+- `[00:50:33]` Hã,
+- `[00:50:36]` >> o valor não é um. Tudo bem, eu posso
+- `[00:50:39]` calcular o ângulo e calcular o cosseno,
+- `[00:50:41]` fazer uma conta bem complicada, tá
+- `[00:50:43]` certo? Mas eu vou tornar essa conta bem
+- `[00:50:45]` simples, certo?
+- `[00:50:48]` Oi.
+- `[00:50:50]` 24%
+- `[00:50:53]` do que é X. Você falou que cadação com a
+- `[00:50:57]` palavra
+- `[00:50:59]` que é cada eixo nesse caso.
+- `[00:51:01]` >> Sim. Agora eu gostei dessa sua pergunta.
+- `[00:51:05]` Mind blowing. Agora porque eu fiz tudo
+- `[00:51:06]` em 2D, né? O que eu vou fazer para poder
+- `[00:51:10]` chegar nisso que você quer? É o próximo
+- `[00:51:12]` passo. Eu vou transformar, porque tudo
+- `[00:51:14]` aqui a gente tá trabalhando com
+- `[00:51:16]` coordenadas, cartesianas, etc. Eu vou
+- `[00:51:18]` transformar tudo em vetores, tá certo? E
+- `[00:51:22]` vou fazer a lógica em vetores 2D. E aí
+- `[00:51:24]` eu vou mostrar que a mesma lógica em 2D
+- `[00:51:26]` funciona para três, para quatro, para 5.
+- `[00:51:28]` Porque na verdade a palavra cosseno você
+- `[00:51:29]` vai ver que vai sumir da história.
+- `[00:51:31]` Apesar de ser a distância dos cossenos,
+- `[00:51:33]` a intuição é a mesma dos cossenos. Mas
+- `[00:51:35]` eu não vou precisar calcular o cosseno.
+- `[00:51:38]` Eu vou mostrar o princípio da coisa em
+- `[00:51:40]` formato vetorial. E aí eu vou empurrar
+- `[00:51:43]` para n dimensões.
+- `[00:51:47]` >> É, é isso que vai importar, tá bom? É
+- `[00:51:51]` por isso que eu preciso vocês prestem
+- `[00:51:52]` atenção. Apesar de ser conceitos que
+- `[00:51:54]` vocês viram no colégio, se você não
+- `[00:51:56]` tiver isso muito arraigado, você não vai
+- `[00:51:58]` entender quando eu começar a multiplicar
+- `[00:52:00]` as dimensões aqui. Tudo bem até aí?
+- `[00:52:04]` Bom, sucesso. Agora
+- `[00:52:08]` a gente vai pegar o próximo software.
+- `[00:52:10]` Ah, não, antes disso
+- `[00:52:13]` aí eu tenho o seguinte problema e é isso
+- `[00:52:15]` que a gente vai começar a fazer agora.
+- `[00:52:16]` Eu tenho o seguinte problema. O meu
+- `[00:52:18]` problema é que na hora que eu calculo o
+- `[00:52:21]` seno e o cosseno, tá?
+- `[00:52:26]` Eu tenho valores, nãoção entre 0 e 1,
+- `[00:52:30]` tá? Então eu quero pegar aquele vetor
+- `[00:52:32]` ali, tá vendo? Então agora eu vou
+- `[00:52:37]` representar
+- `[00:52:40]` este ponto em seu formato vetorial,
+- `[00:52:45]` tá?
+- `[00:52:47]` E a representação vetorial.
+- `[00:52:51]` E essa representação vetorial, ela a
+- `[00:52:55]` representação vetorial seria, por
+- `[00:52:56]` exemplo, de um A B e uma setinha em
+- `[00:52:59]` cima. é uma representação vetorial desse
+- `[00:53:01]` ponto, tá certo? Uma representação
+- `[00:53:03]` vetorial indica
+- `[00:53:06]` que aquele elemento tem uma magnitude,
+- `[00:53:10]` que é o tamanho, e uma direção,
+- `[00:53:14]` certo? Essa é a representação vetorial,
+- `[00:53:16]` magnitude e direção, tá?
+- `[00:53:20]` E só que eu posso ter uma representação
+- `[00:53:23]` vetorial partindo da origem,
+- `[00:53:26]` certo? Então, a gente diz que é uma
+- `[00:53:28]` representação vetorial. o para o ponto,
+- `[00:53:32]` certo? Nesse caso, no nosso caso, é
+- `[00:53:35]` sempre da origem que a gente tá
+- `[00:53:37]` trabalhando, tá? Então, considerando que
+- `[00:53:41]` é da origem, existe uma representação
+- `[00:53:43]` vetorial simplificada,
+- `[00:53:46]` tá? Onde eu digo que o meu vetor a
+- `[00:53:49]` azinho minúsculo, tá? é essa
+- `[00:53:52]` representação. A representação vetorial,
+- `[00:53:54]` uma das formas de representar
+- `[00:53:56]` vetorialmente
+- `[00:53:58]` pode ser usando os valores das
+- `[00:54:03]` dimensões, como tá ali, 2 3. Essa é uma
+- `[00:54:06]` das formas de representar vetorialmente.
+- `[00:54:08]` Eu também poderia representar
+- `[00:54:10]` vetorialmente usando a magnitude e o
+- `[00:54:12]` ângulo, mas a gente não vai fazer isso
+- `[00:54:14]` porque para nós não interessa essa
+- `[00:54:16]` representação aqui. O que para nós
+- `[00:54:18]` interessa é essa representação aqui.
+- `[00:54:20]` Tudo bem? Tão acompanhando?
+- `[00:54:24]` Se eu quiser simplificar todo o
+- `[00:54:27]` processo, eu vou aproximar essa
+- `[00:54:31]` representação vetorial aquele meu
+- `[00:54:34]` círculo
+- `[00:54:36]` que é de raio um,
+- `[00:54:39]` certo? Que é o círculo trigonométrico.
+- `[00:54:41]` Eu vou aproximar ele porque aí vocês vão
+- `[00:54:43]` ver que eu vou conseguir fazer um
+- `[00:54:44]` cálculo de cosseno de uma forma muito
+- `[00:54:46]` imediata. Como é que eu vou fazer essa
+- `[00:54:49]` essa aproximação? Eu vou usar o que a
+- `[00:54:51]` gente chama de unit vector, tá? O que
+- `[00:54:56]` que é um unit vector? Um unit vector
+- `[00:55:00]` é um vetor, é uma representação vetorial
+- `[00:55:05]` onde a magnitude desaparece
+- `[00:55:10]` e só fica a direção,
+- `[00:55:13]` certo? Então o que eu faço é que eu vou
+- `[00:55:17]` pegar o meu vetor azinho e vou dividir
+- `[00:55:21]` por isso aqui. Isso aqui é a é o
+- `[00:55:23]` tamanho, é a magnitude. Na verdade, eu
+- `[00:55:25]` vou mostrar para vocês a conta é o
+- `[00:55:28]` famoso hipotenuso, é o tamanho, a o a
+- `[00:55:31]` magnitude do vetor, tá certo? Então eu
+- `[00:55:34]` vou pegar o meu vetor e vou dividir pela
+- `[00:55:37]` magnitude.
+- `[00:55:39]` E aí ele vai virar um unit vector.
+- `[00:55:44]` Já se perderam ou estão me acompanhando
+- `[00:55:46]` ainda? O que significa? O que significa
+- `[00:55:50]` que todos os meus vetores
+- `[00:55:53]` vão ter valores de cada uma das partes
+- `[00:55:57]` entre 0 e um.
+- `[00:55:59]` Certo? Bom,
+- `[00:56:04]` então vamos ver como é que eu vou fazer
+- `[00:56:07]` isso, tá?
+- `[00:56:10]` Eh,
+- `[00:56:13]` olha só,
+- `[00:56:16]` vamos ver, não vamos ver quais são as
+- `[00:56:17]` vantagens de eu transformar em unity
+- `[00:56:19]` vector. Preste atenção.
+- `[00:56:22]` Se eu estiver,
+- `[00:56:24]` se eu estiver
+- `[00:56:29]` trabalhando com a representação
+- `[00:56:32]` vetorial, vetorial, tá? O cosseno é
+- `[00:56:37]` calculado desta maneira.
+- `[00:56:40]` Vamos entender. Isso aqui é um dot
+- `[00:56:43]` product. Quem é que pode me explicar o
+- `[00:56:45]` que que é um dot product?
+- `[00:56:47]` Produto em português, como é que é?
+- `[00:56:50]` >> Hã? Produto vetorial. Produto vetorial.
+- `[00:56:53]` Quem é que pode me me dizer o que que é
+- `[00:56:55]` um produto vetorial?
+- `[00:56:59]` Hã?
+- `[00:57:00]` >> O escalar
+- `[00:57:02]` é produto escalar, não vetorial.
+- `[00:57:06]` interno.
+- `[00:57:09]` >> Nas referências que eu tenho, ele usa o
+- `[00:57:11]` pontinho, não sei se no Estados Unidos é
+- `[00:57:13]` diferente, para o o dot,
+- `[00:57:15]` >> é que é o escalar,
+- `[00:57:17]` >> que é o escalar.
+- `[00:57:18]` >> Ah, então a tradução de dot product é
+- `[00:57:20]` escalar. Ah, então tá OK. Então é, é que
+- `[00:57:22]` eu nunca dei aula de desse tipo de
+- `[00:57:24]` coisa, então eu sempre leio em inglês,
+- `[00:57:26]` eu não sei em português. É iso escalar.
+- `[00:57:28]` Como é que eu faço produto escalar?
+- `[00:57:34]` você multiplica cada entrada, certo?
+- `[00:57:37]` E soma, tá tudo bem? Então eu tenho
+- `[00:57:41]` depois, gente, se alguns de vocês
+- `[00:57:43]` esverem na dúvida essas coisas, vai em
+- `[00:57:45]` casa e dá uma revisada nisso, porque se
+- `[00:57:46]` vocês não souberem isso, vai ser um
+- `[00:57:48]` problema daqui paraa frente, tá? Tá?
+- `[00:57:52]` Então, o que que eu vou fazer? Deixa eu
+- `[00:57:54]` ver se eu tenho um exemplo aqui. Não,
+- `[00:57:55]` mas se quiser eu posso calcular aqui com
+- `[00:57:57]` vocês, tá certo? A gente pode fazer a
+- `[00:57:59]` conta aqui de como é que faz o produto.
+- `[00:58:01]` Mas todo mundo sabe como é que faz o
+- `[00:58:02]` produto escalar? Vocês estudaram isso em
+- `[00:58:04]` algum algum momento da vida? Estudaram?
+- `[00:58:06]` Hã?
+- `[00:58:09]` Oi?
+- `[00:58:12]` >> Geometria analítica. Saudade. Geometria
+- `[00:58:14]` analítica. Muita, né? Então, todo mundo,
+- `[00:58:18]` então, todo mundo consegue entender isso
+- `[00:58:20]` aqui?
+- `[00:58:21]` Consegue entender isso aí? Isso aqui é a
+- `[00:58:24]` o produto escalar entre A e B, tá certo?
+- `[00:58:29]` Tudo bem? E a multiplicação
+- `[00:58:34]` das magnitudes,
+- `[00:58:36]` certo?
+- `[00:58:38]` Como é que eu faço? Como é que eu
+- `[00:58:40]` calculo a magnitude? Você pode imaginar
+- `[00:58:43]` que é a hipotenusa,
+- `[00:58:45]` é a raiz quadrada,
+- `[00:58:47]` tá certo? da soma do quadrado de cada um
+- `[00:58:50]` dos componentes. Então, é como se
+- `[00:58:52]` tivesse calculando a a hipotenusa. Tudo
+- `[00:58:56]` bem?
+- `[00:59:00]` Tudo certo? Bom, agora eu vou dar o
+- `[00:59:04]` golpe final.
+- `[00:59:06]` Qual é o golpe final? Lembra que eu
+- `[00:59:09]` falei para vocês que eu poderia
+- `[00:59:12]` transformar
+- `[00:59:13]` tudo
+- `[00:59:15]` em vetores unitários? Lembram nisso?
+- `[00:59:18]` Poderia pegar cada coisa e transformar
+- `[00:59:20]` num vetor unitário.
+- `[00:59:23]` Quando você tem um vetor unitário, qual
+- `[00:59:27]` é a magnitude dele?
+- `[00:59:30]` Um.
+- `[00:59:32]` Então o denominador
+- `[00:59:34]` vai ser sempre um,
+- `[00:59:38]` certo?
+- `[00:59:42]` Então, o que que vai ser o cosseno, ó,
+- `[00:59:45]` entre a distância dos cossenos entre
+- `[00:59:48]` eles, que seria o ângulo entre eles,
+- `[00:59:51]` vai ser a multiplicação
+- `[00:59:56]` da dos vetores unitários.
+- `[01:00:03]` Todo mundo acompanhou aí? Olha só que eu
+- `[01:00:05]` fui, eu vou, eu puxei bastante aí. Todo
+- `[01:00:08]` mundo acompanhou?
+- `[01:00:10]` Então, qual é a regra aqui? O que que a
+- `[01:00:12]` gente vai fazer? Deixa eu ver se eu
+- `[01:00:13]` tenho slide mostrando isso. Eu não
+- `[01:00:15]` lembro. Primeiro, deixa eu mostrar para
+- `[01:00:17]` vocês como é que fica a brincadeira
+- `[01:00:18]` aqui, ó. Tem esse cara que mostra o
+- `[01:00:21]` ângulo entre vetores, tá certo? Aí ele
+- `[01:00:25]` tá mostrando esses dois pontos aqui, ó,
+- `[01:00:28]` que você pode fazer, né? E ah, esse cara
+- `[01:00:32]` aqui eu acho que não transforma em
+- `[01:00:34]` unitário. Eu pensei que transformasse em
+- `[01:00:35]` unitário, tá? Mas o que eu queria
+- `[01:00:38]` mostrar para vocês é que uma das coisas
+- `[01:00:40]` é que quando os dois coincidem,
+- `[01:00:42]` coincidem aqui, tá certo? O meu cosseno
+- `[01:00:47]` ele dá zero. Ô, desculpa, dá um. Tá
+- `[01:00:51]` certo? Em algum lugar aqui ele mostra o
+- `[01:00:53]` cosseno. Eu não sei onde é que é. Hã,
+- `[01:00:58]` é bem em cima.
+- `[01:01:01]` Tem o arco cosseno,
+- `[01:01:05]` não. Lá em cima. marca o cosseno,
+- `[01:01:10]` ele tá mostrando o ângulo, né? Enfim, eu
+- `[01:01:13]` achei que esse sócio será bom, mas agora
+- `[01:01:15]` já me perdi nele. Tudo bem, eu conheci
+- `[01:01:17]` meio em cima da hora. Deixa eu ver se eu
+- `[01:01:20]` tenho uma Então, o que que a gente tá
+- `[01:01:23]` fazendo, gente? Olha só o que que a
+- `[01:01:25]` gente fez agora. A gente transformou
+- `[01:01:27]` todos os vetores. A gente vai fazer
+- `[01:01:29]` isso. A gente vai pegar todos os vetores
+- `[01:01:32]` de todos os TFS e DFS e transformar em
+- `[01:01:34]` vetores unitários. E aí? Aí entra a sua
+- `[01:01:37]` pergunta. Agora o meu cosseno ele virou
+- `[01:01:40]` uma conta diferente e eu posso
+- `[01:01:43]` multiplicar n
+- `[01:01:48]` vetores que você vai ter um espaço, o a
+- `[01:01:53]` mesma lógica do cosseno vale pro
+- `[01:01:55]` espaçoidimensional. Porque o que eu fiz
+- `[01:01:57]` agora no meu cosseno
+- `[01:02:00]` aqui é que eu transformei nisso aqui, tá
+- `[01:02:04]` vendo? Então, se eu tenho mais
+- `[01:02:06]` dimensões, esse vetor só vai ter mais
+- `[01:02:10]` elementos.
+- `[01:02:13]` Se eu tenho 3, 4, 5. Eu só tenho mais
+- `[01:02:15]` elementos para fazer essa conta.
+- `[01:02:18]` Então eu expandia o conceito de de
+- `[01:02:21]` cosseno para um espaço nidimensional.
+- `[01:02:26]` Pegou a ideia? Isso pode funcionar até
+- `[01:02:33]` instalar.
+- `[01:02:36]` Tem uma questão, eu não, eu não, não,
+- `[01:02:39]` não coloquei isso aqui, mas tem uma
+- `[01:02:40]` questão que a gente tem que tomar
+- `[01:02:42]` cuidado que é o seguinte. Deixa eu ver
+- `[01:02:44]` se eu acho o slide que eu falo disso.
+- `[01:02:47]` Tem uma questão que eu eu deveria ter
+- `[01:02:50]` tratado aqui. Deixa eu ver se eu tenho
+- `[01:02:51]` ela aqui em algum lugar.
+- `[01:02:54]` Eh, você tem que tomar cuidado
+- `[01:02:56]` quando você usa alguma coisa como
+- `[01:02:58]` distância, tá certo? Porque ele tem que
+- `[01:03:01]` ter umas características.
+- `[01:03:04]` Deixa eu ver se eu acho aqui. Ah, eu
+- `[01:03:07]` acho que eu sei. Eu tenho uma aula só
+- `[01:03:08]` sobre vector space aqui. Deixa eu achar
+- `[01:03:12]` ela aqui.
+- `[01:03:15]` Hã,
+- `[01:03:19]` tem um aí. Aqui
+- `[01:03:24]` >> a terceira coisa no drive. Ah, vocês
+- `[01:03:27]` estão vista rápida aí, hein?
+- `[01:03:30]` É, é que eu tenho uma aula só de vectors
+- `[01:03:32]` in space aqui, mas deixa eu ver aqui. E
+- `[01:03:35]` aí, nesse aqui, eu acho que eu falo, ah,
+- `[01:03:39]` isso aqui que vocês têm que prestar
+- `[01:03:40]` atenção, que são as propriedades
+- `[01:03:43]` que eh se [roncando] como a gente tá
+- `[01:03:46]` fugindo do espaço geométrico, não é mais
+- `[01:03:48]` geométrico, aí a pessoa tem a tentação
+- `[01:03:51]` de ah tudo agora vai virar uma
+- `[01:03:52]` distância, não tem algumas
+- `[01:03:53]` características
+- `[01:03:55]` que você tem que ter para calcular uma
+- `[01:03:58]` distância, tá certo?
+- `[01:04:00]` Então a distância ela tem que ter
+- `[01:04:02]` simetria, tá? Então a distância de A
+- `[01:04:06]` para B tem que ser a mesma de B para A,
+- `[01:04:08]` tá certo? Aí você vai dizer, André, mas
+- `[01:04:12]` quando é que uma distância não é
+- `[01:04:14]` simétrica? É porque se você pensa só no
+- `[01:04:17]` espaço cartesiano, por exemplo, tudo
+- `[01:04:20]` parece simétrico, tá certo? Mas tem
+- `[01:04:22]` técnicas de cálculo de distância. Eu
+- `[01:04:24]` poderia, por exemplo, ter uma distância
+- `[01:04:26]` num grafo direcionado, tá? Uma distância
+- `[01:04:29]` no gráfico direcionado de A para B é só
+- `[01:04:31]` uma aresta, mas não tem aresta de B para
+- `[01:04:34]` A. Eu tenho que fazer um outro caminho.
+- `[01:04:35]` Então a distância de A para B não é a
+- `[01:04:37]` mesma de B para A. Então você não pode
+- `[01:04:40]` considerar
+- `[01:04:42]` esse cômpito de distância no que você tá
+- `[01:04:44]` fazendo.
+- `[01:04:52]` >> Você tá falando no grafo,
+- `[01:04:53]` >> não
+- `[01:04:55]` se você fizer distância de 90 menos de
+- `[01:04:58]` 90 e a distância de A para B é menos a
+- `[01:05:01]` distância. É, é porque tem uma parte que
+- `[01:05:02]` eu não falei aqui que é o seguinte, é
+- `[01:05:06]` como é que você calcula os átomos da
+- `[01:05:09]` distância, que a gente usou TF e DF para
+- `[01:05:12]` fazer isso, para calcular os elementos
+- `[01:05:14]` da distância, tá certo? Só que tem
+- `[01:05:16]` algoritmos que calculam, por exemplo, a
+- `[01:05:18]` distância entre duas imagens. Você dá a
+- `[01:05:20]` imagem A, você dá a imagem B e ele traz
+- `[01:05:22]` um número e você diz uma distância. E
+- `[01:05:24]` você pode fazer isso, certo? Só que se
+- `[01:05:28]` ela não for simétrica, ou seja, se eu
+- `[01:05:30]` botar a imagem A e a B e ele me der um
+- `[01:05:32]` número e eu inverter e ele me der outro
+- `[01:05:34]` número, isso não pode ser classificado
+- `[01:05:36]` como distância para o que a gente tá
+- `[01:05:37]` fazendo aqui.
+- `[01:05:40]` Hã,
+- `[01:05:41]` >> é, não pode ser considerado exatamente.
+- `[01:05:44]` Eh, então a similaridade, a distância
+- `[01:05:47]` entre um elemento e ele mesmo tem que
+- `[01:05:49]` ser zero, tá? Eh,
+- `[01:05:53]` eh, a distância entre A e B é igual a
+- `[01:05:55]` zero. Somente se A e B forem exatamente
+- `[01:05:57]` o mesmo, forem iguais, tá? E existe o
+- `[01:06:00]` que a gente chama de inequalidade dos
+- `[01:06:02]` triângulos, que é você pensa num
+- `[01:06:06]` triângulo, tá certo? A distância de A
+- `[01:06:09]` para C mais a distância de B para C tem
+- `[01:06:12]` que ser maior. Então, ao contrário, a
+- `[01:06:14]` distância entre A e B tem que ser menor
+- `[01:06:16]` ou igual a distância entre A para C e B
+- `[01:06:19]` para C. Ou seja, você imagina um
+- `[01:06:21]` triângulo, tá certo? Se eu tenho a
+- `[01:06:23]` distância entre dois pontos e eu coloco
+- `[01:06:26]` um terceiro na equação, a distância
+- `[01:06:27]` desse desses dois caras para esse cara
+- `[01:06:30]` ou é igual ou ou é maior ou é igual.
+- `[01:06:34]` Exatamente. O o ponto tá no meio, mas
+- `[01:06:36]` não pode ser menor.
+- `[01:06:39]` Essas características são necessárias. E
+- `[01:06:41]` isso é importante. É porque quando vocês
+- `[01:06:44]` começarem a se animar, vocês vão querer
+- `[01:06:47]` transformar um monte de coisa em
+- `[01:06:48]` distância. Um monte. vocês vão inventar
+- `[01:06:50]` coisas, algoritmos e coisas. E eu não tô
+- `[01:06:53]` mostrando hoje, mas existe, por exemplo,
+- `[01:06:54]` uma distância que a gente chama
+- `[01:06:56]` distância de edição para ver a distância
+- `[01:06:58]` entre duas palavras. E aí você precisa
+- `[01:07:00]` ver, mas ele atende a isso aqui? Porque
+- `[01:07:03]` se não atender, você corre um sério
+- `[01:07:05]` risco de tá usando de forma inadequada.
+- `[01:07:09]` Beleza?
+- `[01:07:12]` Eu até vou copiar esse slide para lá
+- `[01:07:15]` porque é um slide importante,
+- `[01:07:18]` tá? botar ele aqui
+- `[01:07:22]` depois do tio Euclides.
+- `[01:07:26]` Tá tudo bem?
+- `[01:07:29]` Tamos junto.
+- `[01:07:35]` OK? Então agora o que a gente tem são
+- `[01:07:39]` vetores,
+- `[01:07:41]` tá certo? Vários vetores onde o raio do
+- `[01:07:45]` que ele está apontando é sempre um,
+- `[01:07:47]` certo? Então, só o que importa é o
+- `[01:07:50]` ângulo, só o que importa é a inclinação,
+- `[01:07:52]` tá certo? Então, deixa eu ver se eu
+- `[01:07:55]` tenho um exemplo eh de de disso aí, tá?
+- `[01:08:00]` Então, eh ele quer saber o seguinte,
+- `[01:08:03]` quão similar são essas novelas, tá
+- `[01:08:07]` certo?
+- `[01:08:08]` Então, eh, sense and sensibility,
+- `[01:08:12]` pride and prejudice e, e aí são, eu
+- `[01:08:16]` falei novelas, mas a tradução seriam
+- `[01:08:18]` romances, né? Porque são os romances. E
+- `[01:08:21]` Watering Hates.
+- `[01:08:24]` Os dois primeiros eu conheço, terceiro
+- `[01:08:25]` não. Mas bom,
+- `[01:08:27]` eh,
+- `[01:08:29]` aí ele resolveu pegar termos, escolher
+- `[01:08:33]` termos, tá certo?
+- `[01:08:36]` por exemplo, termos que pessoas poderiam
+- `[01:08:39]` atribuir ou termos, não necessariamente
+- `[01:08:42]` palavras, né? Mas as pessoas poderiam,
+- `[01:08:46]` né? Você poderia dar para pessoas
+- `[01:08:48]` ranquearem, por exemplo, e aí você
+- `[01:08:50]` recebe
+- `[01:08:52]` a a frequência. Então, tem quanto de
+- `[01:08:54]` afeto. Ou, por exemplo, eu poderia pegar
+- `[01:08:57]` um classificador de termos para dizer:
+- `[01:09:00]` "Ah, esse termo é um termo de afeição,
+- `[01:09:01]` esse termo é um termo de eh inveja e
+- `[01:09:05]` assim por diante, tá certo?" E aí você
+- `[01:09:08]` coloca as palavras dentro desses termos
+- `[01:09:10]` aí, certo?
+- `[01:09:13]` Daí eu vou calcular eh o aqui ele tá
+- `[01:09:19]` falando, isso aqui é do autor, né? do
+- `[01:09:22]` desses dois autores, ele só tá
+- `[01:09:24]` calculando o o IDF, só não só o TF para
+- `[01:09:30]` conta ficar fácil de ver, tá? Mas o mais
+- `[01:09:32]` correto seria o TFDF, mas ele tá
+- `[01:09:34]` calculando só o eh o TF. Então ele fez a
+- `[01:09:39]` frequência logarítmica,
+- `[01:09:42]` tá? De cada um desses termos no
+- `[01:09:44]` documento. Tudo bem?
+- `[01:09:48]` Oi.
+- `[01:09:54]` Oi. Não entendi.
+- `[01:10:01]` >> Creio. Não, não sei. Ah, mas é mais um,
+- `[01:10:03]` hein. Tem mais um ali. É mais um. É
+- `[01:10:06]` logaritmo na base 10 mais 1. Tá aí. É
+- `[01:10:09]` por isso que deu três e alguma coisa ali
+- `[01:10:11]` que você tava achando estranho, né? Tá.
+- `[01:10:16]` Eh, bom, e aí
+- `[01:10:19]` o que que a gente vai fazer agora?
+- `[01:10:22]` Então, é essa parte que eu tô, isso aqui
+- `[01:10:25]` é um vetor, concorda?
+- `[01:10:27]` Tudo bem? Eu quero transformar num vetor
+- `[01:10:30]` unitário.
+- `[01:10:32]` Como é que eu transformo num vetor
+- `[01:10:34]` unitário? Tá certo?
+- `[01:10:36]` Aí ele tá mostrando aqui a conta que ele
+- `[01:10:40]` tá fazendo.
+- `[01:10:42]` Eh,
+- `[01:10:46]` aqui é como ele calcula a similaridade
+- `[01:10:47]` depois que ele transformou no vetor
+- `[01:10:49]` unitário, né? Mas como é que ele vai
+- `[01:10:51]` transformar isso num vetor unitário? Ele
+- `[01:10:53]` vai pegar cada um desses caras, tá
+- `[01:10:56]` certo?
+- `[01:10:57]` E cada um deles vai ser dividido
+- `[01:11:02]` pela magnitude. A magnitude é calculada
+- `[01:11:05]` como a raiz quadrada da soma do quadrado
+- `[01:11:10]` das medidas, que é como se fosse uma
+- `[01:11:12]` hipotenusa. Tudo bem? Então eu vou pegar
+- `[01:11:16]` aqui como é que eu calculo a magnitude
+- `[01:11:18]` de, por exemplo, S, tá? Eu vou calcular
+- `[01:11:24]` o quadrado de cada um desses caras. Vou
+- `[01:11:27]` somar e vou tirar a raiz quadrada, tá
+- `[01:11:29]` certo? Depois eu pego cada termo, cada
+- `[01:11:34]` termo e divido por esse valor. O que que
+- `[01:11:38]` vai acontecer?
+- `[01:11:40]` Isso aqui vai virar um vetor unitário,
+- `[01:11:42]` tá? Se vocês olharem esse vetor unitário
+- `[01:11:46]` aqui, se eu calcular a magnitude dele,
+- `[01:11:49]` vai dar sempre um. Magnitude dele é
+- `[01:11:51]` sempre um. Certo?
+- `[01:11:56]` Todo mundo acompanhou aí? Ol lá, hein?
+- `[01:11:58]` Eu tô puxando forte, hein? Ainda bem que
+- `[01:12:00]` o ar condicionado hoje tá funcionando.
+- `[01:12:02]` Você entendeu ou não?
+- `[01:12:05]` [risadas]
+- `[01:12:08]` >> E aí,
+- `[01:12:10]` você entendeu?
+- `[01:12:12]` >> Não. Mas você tava entendendo antes ou
+- `[01:12:14]` se perdeu em algum ponto aí do processo?
+- `[01:12:17]` Eu tô fazendo um segundinho para ver o
+- `[01:12:18]` zap aí.
+- `[01:12:19]` >> Já era, né? Tá vendo?
+- `[01:12:22]` Essa aula é densa, gente, é densa.
+- `[01:12:27]` Vou fazer a conta aqui com vocês, tá
+- `[01:12:30]` certo? Espero que dê certo a conta.
+- `[01:12:32]` [risadas]
+- `[01:12:36]` Vamos lá. Eu quero calcular a magnitude
+- `[01:12:38]` desse camarada aqui, tudo bem?
+- `[01:12:42]` Que é a magnitude do sense and
+- `[01:12:45]` sensibility, que é um romance. Tudo bem?
+- `[01:12:48]` Tá certo? Então, vamos lá. Como é que eu
+- `[01:12:51]` calculo a magnitude desse camarada?
+- `[01:12:58]` Onfly, hein? Online aqui
+- `[01:13:01]` vai ser
+- `[01:13:04]` 3.06
+- `[01:13:08]` ao quadrado.
+- `[01:13:10]` Tudo bem? Olha, eu botei não sei o que
+- `[01:13:13]` um e ele já botou o quadrado para mim,
+- `[01:13:15]` hein?
+- `[01:13:17]` Mais o quê?
+- `[01:13:20]` 2 ao quadrado. Não, não. Que que ele fez
+- `[01:13:24]` aqui? 2 a quadrado, certo? Mais tudo
+- `[01:13:30]` bem? 1.3²
+- `[01:13:35]` + 0²AD
+- `[01:13:38]` que é 0. Tá certo? Alguém quer fazer
+- `[01:13:41]` essa conta aí para mim?
+- `[01:13:45]` Ou eu faço aqui? Posso fazer aqui? Vou
+- `[01:13:47]` ter que usar uma calculadora, tá gente?
+- `[01:13:49]` Porque realmente eu não sei quanto é
+- `[01:13:51]` 3.06².
+- `[01:13:54]` 3.06².
+- `[01:13:57]` [risadas]
+- `[01:13:57]` Que lindo. Eh, eu vou botando na memória
+- `[01:14:00]` aqui, tá? Então, alguém faz a conta aí
+- `[01:14:04]` em paralelo, só para depois conferir se
+- `[01:14:06]` eu não fiz nenhuma bobagem. Agora eu
+- `[01:14:09]` acho que para ter memória tem que ser
+- `[01:14:10]` avançada. É isso.
+- `[01:14:17]` >> Eu acho que se eu botar
+- `[01:14:20]` 4² +
+- `[01:14:21]` >> 2 qu
+- `[01:14:23]` >> Ah, não é 2 qu tem razão.
+- `[01:14:27]` >> Uau,
+- `[01:14:30]` gostei.
+- `[01:14:33]` Eu vou fazer uma prova e mandar para
+- `[01:14:35]` vocês fazerem as contas de cabeça, hein,
+- `[01:14:36]` gente.
+- `[01:14:38]` Deu isso aqui. Tudo bem?
+- `[01:14:41]` Tá? Aí, deu isso aqui, eu vou fazer a
+- `[01:14:43]` raiz quadrada disso, certo? Tudo bem?
+- `[01:14:46]` Porque é raiz quadrada,
+- `[01:14:50]` não era. Tem que botar antes a raiz
+- `[01:14:51]` quadrada. É isso.
+- `[01:14:55]` É isso aqui, tá certo? Essa é a raiz
+- `[01:14:59]` quadrada.
+- `[01:15:01]` Todo mundo acompanhou o que eu fiz? Eu
+- `[01:15:03]` calculei o quê? Eu imaginei que eu tenho
+- `[01:15:06]` pontos são [roncando] são pontos no
+- `[01:15:08]` espaço.
+- `[01:15:10]` 3 2 1 e 3 são pontos no espaço. E eu
+- `[01:15:13]` calculei
+- `[01:15:15]` a magnitude, o tamanho desse negócio. Se
+- `[01:15:19]` fosse num triângulo retângulo, era em
+- `[01:15:23]` duas dimensões. É o quê? Cateto oposto,
+- `[01:15:25]` cateto adjacente. Qual é o valor da
+- `[01:15:26]` hipotenusa? O quadrado da hipotenusa é o
+- `[01:15:29]` quadrado da soma dos catetos. Ô, é a
+- `[01:15:32]` soma do quadrado dos catetos, certo? E
+- `[01:15:35]` aí eu jogo a raiz. Então, a hipotenusa é
+- `[01:15:37]` a raiz quadrada da soma do quadrado dos
+- `[01:15:39]` catetos, certo? Então, o que que eu fiz
+- `[01:15:41]` aqui? Um cálculo de uma hipotenusa
+- `[01:15:45]` nimensional, de um valor de que a gente
+- `[01:15:48]` chama de magnitude. Tudo bem? Bom,
+- `[01:15:51]` legal. Aí depois que eu fiz essa conta,
+- `[01:15:53]` olha só o que eu vou fazer aqui. Então,
+- `[01:15:55]` o valor é esse aqui, tudo bem? É esse
+- `[01:15:57]` aqui, tá? É esse valor aqui, ó.
+- `[01:16:01]` o valor mágico. Beleza? Agora eu vou
+- `[01:16:05]` transformar esse vetor num vetor
+- `[01:16:08]` unitário. Como é que eu transformo ele
+- `[01:16:10]` num vetor unitário? Eu vou pegar cada
+- `[01:16:13]` valor. Então eu vou pegar o valor 306,
+- `[01:16:19]` certo? E vou dividir ele
+- `[01:16:23]` pelo 38, não sei o qu. Tarará, tarará,
+- `[01:16:25]` tará. Tá certo? E isso vai dar 0,78
+- `[01:16:30]` arredondando 0,789, que é esse primeiro
+- `[01:16:33]` cara aqui.
+- `[01:16:39]` Entenderam o que eu fiz? Eu tô
+- `[01:16:41]` transformando num vetor unitário. Como é
+- `[01:16:42]` que eu transformo num vetor unitário? Eu
+- `[01:16:44]` pego aquela coordenada e divido pela
+- `[01:16:48]` magnitude. Aí ele vai ficar num valor
+- `[01:16:50]` entre 0 e 1. Certo?
+- `[01:16:54]` Bom, aí eu faço a mesma coisa pros
+- `[01:16:56]` outros. Eu vou pegar o dois
+- `[01:17:00]` e vou dividir
+- `[01:17:02]` por esse cara aqui. Aí vai var 51.
+- `[01:17:07]` Aí eu vou pegar o
+- `[01:17:09]` 1.3
+- `[01:17:12]` e dividir por esse camarada. Aí vai
+- `[01:17:15]` virar 0.33 e o 0 dividido por ele vai
+- `[01:17:18]` mais 0 a zer. E aí tem uma propriedade
+- `[01:17:20]` interessante que é o seguinte. 0789
+- `[01:17:27]` Não, não é essa propriedade. Pera aí. É
+- `[01:17:29]` multiplicado. É multiplicado. Oi.
+- `[01:17:33]` É multiplicado não.
+- `[01:17:37]` >> Hã?
+- `[01:17:41]` >> São eles ao quadrado.
+- `[01:17:44]` >> A raiz disso vai dar um. Então vai. É,
+- `[01:17:46]` se eu for, é, exatamente se eu fosse
+- `[01:17:48]` fazer o mesma conta do da magnitude.
+- `[01:17:51]` Exatamente. Boa. Obrigado. Então, se na
+- `[01:17:55]` verdade se eu pegar os números
+- `[01:17:56]` arredondados, talvez não dê certo, mas
+- `[01:17:59]` eu teria que pegar os números, não é?
+- `[01:18:01]` Então isso aqui ao quadrado mais isso
+- `[01:18:05]` aqui ao quadrado
+- `[01:18:08]` mais isso aqui ao quadrado
+- `[01:18:11]` vai dar um valor que é 1 e a raiz de 1 é
+- `[01:18:14]` 1. Certo? O que que significa? Significa
+- `[01:18:18]` que a magnitude do vetor final é um.
+- `[01:18:23]` Certo?
+- `[01:18:24]` Todo mundo entendeu como é que eu colei
+- `[01:18:26]` isso? Vocês precisam entender bem, hein,
+- `[01:18:28]` gente? Porque isso aqui é é lindo, mas
+- `[01:18:31]` precisa ter essa,
+- `[01:18:35]` tá? Então o que que eu fiz? Eu
+- `[01:18:37]` transformei todo mundo num vetor de
+- `[01:18:41]` magnitude um,
+- `[01:18:44]` certo?
+- `[01:18:49]` Bom, se todo mundo é um vetor de
+- `[01:18:52]` magnitude um, certo, como é que eu
+- `[01:18:57]` calculo a distância de Ali? Ficou um
+- `[01:19:01]` cara perdido ali. Como é que eu calculo
+- `[01:19:04]` a distância de dois camaradas? Tá certo?
+- `[01:19:08]` Esse cara aqui ficou meio perdido aqui.
+- `[01:19:09]` Eu não sei porque que tá assim. Deixa eu
+- `[01:19:13]` trazer para cá.
+- `[01:19:15]` Como é que eu calculo a distância de
+- `[01:19:16]` dois camaradas? Então, deixa eu lembrar
+- `[01:19:18]` para vocês a fórmula. Eu vou trazer de
+- `[01:19:20]` novo a fórmula para vocês lembrarem,
+- `[01:19:23]` certo? Que é essa aqui, ó.
+- `[01:19:26]` Essa é a fórmula do cosseno.
+- `[01:19:30]` Essa é a fórmula do cosseno
+- `[01:19:32]` num espaço
+- `[01:19:35]` usando o a representação vetorial. Essa
+- `[01:19:38]` é a fórmula do cosseno. E aí eu mostrei
+- `[01:19:40]` para vocês que a magnitude de cada um
+- `[01:19:42]` deles é um.
+- `[01:19:44]` Então deu um e um. Então eu só preciso
+- `[01:19:48]` fazer o o dot product
+- `[01:19:52]` dos elementos. E aí eu tenho o cosseno
+- `[01:19:56]` cosseno entre os dois, que é o que eu
+- `[01:19:59]` vou chamar de distância do cosseno.
+- `[01:20:02]` Então o que ele tá mostrando aqui
+- `[01:20:06]` finalmente é o seguinte. Que que ele tá
+- `[01:20:08]` fazendo?
+- `[01:20:10]` Se eu posso fazer isso e eu quero a
+- `[01:20:12]` distância de cosseno de sense and
+- `[01:20:15]` sensibility pride andes,
+- `[01:20:20]` eh, como é que eu faço? Eu vou pegar
+- `[01:20:22]` cada elemento do vetor de cada um dos
+- `[01:20:26]` dois, vou multiplicar
+- `[01:20:30]` e vou somar no final.
+- `[01:20:33]` Isso é a distância dos cossenos entre
+- `[01:20:38]` pride and prejudice e sense and
+- `[01:20:41]` sensibility.
+- `[01:20:42]` Estão sensibilizados?
+- `[01:20:45]` Todo mundo entendeu?
+- `[01:20:48]` Ó, essa aula tá gravada. Se o cara não
+- `[01:20:50]` entendeu, eu recomendo sinceramente que
+- `[01:20:53]` depois dá uma revisada, pega o livro de
+- `[01:20:55]` trigonometria, dá uma olhada nisso.
+- `[01:20:58]` Sério, é muito sério isso, tá gente?
+- `[01:20:59]` Porque se vocês se perderem nesse ponto,
+- `[01:21:02]` daqui paraa frente o carro vai capotar,
+- `[01:21:04]` tá tudo bem?
+- `[01:21:08]` Seguindo a mesma lógica, eu calculo a
+- `[01:21:11]` distância dos cossenos entre sense and
+- `[01:21:14]` sensibility e esse outro aqui que eu não
+- `[01:21:17]` lembro o nome. Hã,
+- `[01:21:22]` high, sei lá, [risadas]
+- `[01:21:24]` que é 0,79. e a distância desse aqui.
+- `[01:21:31]` E aí a pergunta é por que que o cosseno
+- `[01:21:34]` entre esses dois, que é esse cosseno, é
+- `[01:21:37]` maior do que esse aqui?
+- `[01:21:44]` Que que isso nos diz?
+- `[01:21:52]` Lembre-se, o cosseno é uma medida que
+- `[01:21:55]` quanto maior,
+- `[01:21:57]` mais próximo eles estão. Hã,
+- `[01:22:02]` >> não é? Tá certo. Eles estão mais próximo
+- `[01:22:03]` do espaço diimensional,
+- `[01:22:06]` porque essa medida quanto maior mais
+- `[01:22:09]` próximo. Então, esses dois estão mais
+- `[01:22:11]` próximos do que esses dois, tá certo? E
+- `[01:22:15]` se você olhar os vetores, talvez os
+- `[01:22:17]` vetores originais mostrem isso melhor,
+- `[01:22:20]` tá certo? Vocês vão ver que sense and
+- `[01:22:24]` sensibility and price and prejudice tem
+- `[01:22:27]` muitos valores de afeição e ciúme aqui,
+- `[01:22:31]` tá certo? E quase nada de gossip and
+- `[01:22:35]` watering. Alguém sabe me dizer o que que
+- `[01:22:37]` é watering? Não sei o que é isso.
+- `[01:22:40]` A tradução de watering.
+- `[01:22:43]` Hã?
+- `[01:22:48]` Não, não.
+- `[01:22:52]` >> Ah, é o morro dos veitos ventes. Ah, em
+- `[01:22:55]` inglês se chama, nunca li esse livro.
+- `[01:22:57]` Wering Hates.
+- `[01:23:00]` O livro é um e o Wter inseriu os qu? Os
+- `[01:23:03]` ventos vantes. É isso. É. Então, olha
+- `[01:23:07]` só, esses dois livros não tem nada de
+- `[01:23:09]` vento suivantes,
+- `[01:23:11]` não é?
+- `[01:23:12]` Eh, então você vê que ele deu um valor
+- `[01:23:15]` grande aqui e ele tem pouca coisa de até
+- `[01:23:20]` tem afeição e ciúme, tá certo? Tem
+- `[01:23:24]` bastante fofoca também. Esse daqui já
+- `[01:23:26]` não tem tanta fofoca e ele tem bastante
+- `[01:23:29]` de vento suivantes aqui. Então esse cara
+- `[01:23:33]` realmente é mais diferente do do sense
+- `[01:23:36]` and sensibility do que o prise and
+- `[01:23:37]` prejudice, tá? E as distâncias mostram
+- `[01:23:40]` isso, tá?
+- `[01:23:43]` Todo mundo entendeu?
+- `[01:23:46]` Vocês vão entender isso muito bem,
+- `[01:23:48]` porque a gente tá simplesmente mudando
+- `[01:23:50]` todo tipo de parâmetro que vocês usaram,
+- `[01:23:53]` vocês viram na disciplina de banco de
+- `[01:23:54]` dados e tudo isso, porque a gente tá
+- `[01:23:56]` mudando tudo, tudo, tudo, tudo. E é isso
+- `[01:23:58]` que vai acontecer mesmo, tá? Aquelas
+- `[01:23:59]` coisas, vocês viram estrutura de dados,
+- `[01:24:03]` tá? Eh, quer dizer, isso dados vai ser
+- `[01:24:05]` importante, continua sendo importante,
+- `[01:24:07]` mas vocês estavam acostumados a ver umas
+- `[01:24:09]` coisas muito determinísticas até agora.
+- `[01:24:11]` E aqui a gente tá saindo de um mundo
+- `[01:24:13]` determinístico e tá entrando num mundo
+- `[01:24:15]` de, ah, isso é parecido com aquilo e é
+- `[01:24:18]` isso mesmo que a gente vai fazer daqui
+- `[01:24:19]` para frente, tá?
+- `[01:24:26]` Não, aqui, ah, é, e foi uma boa pergunta
+- `[01:24:29]` que você fez, porque isso é muito
+- `[01:24:30]` importante. Aqui eu tô comparando os
+- `[01:24:32]` documentos entre eles. Na verdade, eu
+- `[01:24:34]` posso usar o mesmo mecanismo para
+- `[01:24:36]` comparar o documento com a querer, tá
+- `[01:24:39]` certo? Ou para comparar os documentos
+- `[01:24:42]` entre eles, tá? É o mesmo mecanismo.
+- `[01:24:49]` >> Isso a gente tá quas palavras
+- `[01:24:54]` >> é um exemplo didático. A gente jamais
+- `[01:24:56]` faria desse jeito, tá certo? É um
+- `[01:24:58]` exemplo didático. Você teria que ter um
+- `[01:25:00]` conjunto de palavras. Nesse caso, teria
+- `[01:25:02]` o, se a gente fosse fazer da forma mais
+- `[01:25:04]` correta, teria que fazer o vetor de
+- `[01:25:06]` palavras, tudo aquilo que a gente que a
+- `[01:25:07]` gente conversou aqui, tá? Não é só essas
+- `[01:25:11]` quatro. É porque se eu for fosse botar o
+- `[01:25:13]` real, tá certo?
+- `[01:25:15]` >> É, mas
+- `[01:25:18]` nada impede de você, por exemplo, pegar
+- `[01:25:21]` quatro palavras e pedir para as pessoas
+- `[01:25:23]` classificarem
+- `[01:25:24]` eh se ele acha que aquele a palavra
+- `[01:25:26]` representa o texto. E aí depois você faz
+- `[01:25:28]` uma estatística e cria um vetor e faz a
+- `[01:25:31]` distância. Também vale, você entendeu?
+- `[01:25:33]` Também vale. Você poderia fazer isso,
+- `[01:25:35]` tá? Eu acho que é isso. Eu tenho que ver
+- `[01:25:37]` no slide original, mas eu acho que é
+- `[01:25:38]` isso que ele tava falando. Não sei se é
+- `[01:25:40]` baseado numa estatística, uma coisa
+- `[01:25:41]` assim. Oi, professor. Esse modelo
+- `[01:25:46]` ele usa o CRD, né? Então, esse modelo de
+- `[01:25:49]` beding ele é feito,
+- `[01:25:51]` >> não é embeding ainda. Não cheguei
+- `[01:25:52]` beding, não falei de embeding ainda.
+- `[01:25:55]` >> Eding vai sair agora. Agora nasce o inb.
+- `[01:25:58]` Eu só estou usando o espaço vetorial
+- `[01:26:01]` para comparar coisas por enquanto. Essa
+- `[01:26:03]` é a base que vai nos levar ao embeding.
+- `[01:26:06]` Mas isso ainda não é embeding. Eu ainda
+- `[01:26:07]` não falei de embeding, tá?
+- `[01:26:12]` Alguma dúvida?
+- `[01:26:14]` Não,
+- `[01:26:17]` agora
+- `[01:26:18]` a gente vai na direção da uns tem um dos
+- `[01:26:21]` temas que eu mais gosto. Eu trabalho com
+- `[01:26:24]` essa parte específica na computação
+- `[01:26:26]` desde o ano 2000, tá? Semx.
+- `[01:26:30]` E agora a gente vai, a gente não falou
+- `[01:26:32]` de sementex até agora, tá certo? A gente
+- `[01:26:34]` começou a contar palavra, não sei o quê,
+- `[01:26:36]` TFDF,
+- `[01:26:38]` tá certo? Só essas esses, né? jogo de
+- `[01:26:42]` bairro ainda. Agora a gente vai pras
+- `[01:26:44]` pros times mais fortes.
+- `[01:26:48]` A nossa questão é o seguinte, eh,
+- `[01:26:53]` Bag of Words, TFDF, tudo isso
+- `[01:26:57]` não me fala nada sobre contexto e
+- `[01:27:00]` semântica, tá? Eu só tô fazendo um tipo
+- `[01:27:03]` de análise em frequência de palavra,
+- `[01:27:06]` taradá. Isso é bom. Isso é bom, mas é
+- `[01:27:09]` limitado em muitos contextos, tá certo?
+- `[01:27:13]` Hoje em dia vocês estão vendo que vocês
+- `[01:27:14]` chegam lá no no Google, vocês escrevem
+- `[01:27:16]` até uma pergunta e isso é uma resposta
+- `[01:27:20]` escrita. Então, eh, a gente tá pensando
+- `[01:27:23]` num outro universo e a gente vai chegar
+- `[01:27:25]` nele. Mas para isso, vocês vão ter que
+- `[01:27:27]` trilhar comigo todo caminho que
+- `[01:27:30]` significa o caminho da semântica.
+- `[01:27:33]` E o estudo da semântica. O que é a
+- `[01:27:37]` semântica e como representa a semântica
+- `[01:27:40]` é muito antigo, tá? Então, esse aqui eu
+- `[01:27:43]` falei de Tomski na aula passada. Esse
+- `[01:27:46]` aqui é uma é um texto de Tomski.
+- `[01:27:48]` Colorless green ideas sleep furiously.
+- `[01:27:53]` Por que vocês acham que o Tomsk escreveu
+- `[01:27:55]` isso?
+- `[01:28:00]` >> Uau, ele conhece. Mas você só deduziu
+- `[01:28:04]` isso ou você conhecia a frase?
+- `[01:28:06]` Ah, famosa.
+- `[01:28:08]` >> Famosa. É, vocês conheciam? Então, o
+- `[01:28:12]` Tomsky, ele usou essa frase para mostrar
+- `[01:28:15]` o seguinte, essa frase está
+- `[01:28:18]` sintaticamente correta. E vocês lembram
+- `[01:28:20]` aula passada que a gente fez toda
+- `[01:28:22]` aquelas eh hidden Markov model para
+- `[01:28:26]` tentar achar a posição da palavra, não
+- `[01:28:28]` sei o quê, tá? Tá, tá. Tá ali, ó. Tá?
+- `[01:28:33]` Part of speech. Toda aqui representada a
+- `[01:28:35]` part of speech
+- `[01:28:38]` e está 100% part of speech, mas
+- `[01:28:42]` semanticamente não quer dizer o qu? O
+- `[01:28:45]` que que isso quer dizer? Por qu
+- `[01:28:47]` colorless green ideias. Como ela pode
+- `[01:28:50]` ser green e colorless? Então isso é para
+- `[01:28:52]` mostrar que você pode escrever frases
+- `[01:28:55]` sintaticamente corretas, mas
+- `[01:28:58]` semanticamente
+- `[01:28:59]` não não tem sentido. E aí entra todo o
+- `[01:29:02]` problema do que é semântica.
+- `[01:29:05]` Tá? E aí, quem assistiu,
+- `[01:29:09]` eu acho que foi o último Matrix, que ele
+- `[01:29:12]` encontra uma um menina que é um programa
+- `[01:29:15]` que pergunta: "Mas o que é o amor?"
+- `[01:29:18]` Vocês viram essa essa cena?
+- `[01:29:20]` >> É o três, né?
+- `[01:29:21]` >> Na na na estação na estação do trem lá
+- `[01:29:25]` subterrânea. Assistiram essa? Não, eu
+- `[01:29:28]` tenho que botar como tarefa vocês
+- `[01:29:29]` assistirem, porque ali tem toda uma
+- `[01:29:32]` questionamento exatamente disso. É
+- `[01:29:34]` exatamente disso. Então, tarefa três
+- `[01:29:36]` vocês vão fazer agora. Eu quero. Ah,
+- `[01:29:38]` [risadas]
+- `[01:29:40]` essa vai ser a quatro. A três é:
+- `[01:29:43]` escrevam o que é semântica para vocês. O
+- `[01:29:45]` que é semântica? Eu quero que vocês
+- `[01:29:46]` escrevam vocês me o que que é semântica,
+- `[01:29:49]` porque tudo daqui pra frente depende da
+- `[01:29:51]` semântica. Inclusive a semântica da
+- `[01:29:53]` minha pergunta. [risadas]
+- `[01:29:56]` e procura essa frase do Google e bot.
+- `[01:29:59]` >> Vamos lá. Eu quero ouvir vocês.
+- `[01:30:01]` Semântica.
+- `[01:30:02]` >> Professor,
+- `[01:30:05]` >> oi.
+- `[01:30:05]` >> Eh,
+- `[01:30:07]` você tinha falado aí a gente vai cono
+- `[01:30:10]` você das palavras. Então,
+- `[01:30:13]` >> conforme a gente vai adicionando
+- `[01:30:15]` documento e palavra, vai aumentando em n
+- `[01:30:18]` dimensões.
+- `[01:30:19]` >> É,
+- `[01:30:19]` >> aquele aquele formato anterior.
+- `[01:30:21]` >> É. E se você pensar na aula que eu falei
+- `[01:30:23]` sobre tokens, o problema é mais
+- `[01:30:25]` complicado ainda, as dimensões podem
+- `[01:30:27]` ficar explodir. E é por isso que isso é
+- `[01:30:30]` um problema muito difícil de tratar,
+- `[01:30:32]` muito difícil,
+- `[01:30:33]` >> tá? Muito difícil. E é por isso que hoje
+- `[01:30:36]` em dia a gente tá usando outras
+- `[01:30:37]` abordagens, tá? Mas essa ainda vale
+- `[01:30:40]` bastante, porque vocês vão ver que tem
+- `[01:30:42]` problema que a gente calcular em bed,
+- `[01:30:45]` por exemplo, que eu vou mostrar
+- `[01:30:45]` computacionalmente é muito caro. Então
+- `[01:30:48]` você não pode ficar fazendo isso para
+- `[01:30:49]` tudo, tá?
+- `[01:30:54]` Vamos lá. Semântica. Eu quero ouvir de
+- `[01:30:56]` vocês. Quem me define semântica?
+- `[01:31:06]` >> Significado de uma associação de
+- `[01:31:08]` palavras. Você já trouxe associação no
+- `[01:31:10]` negócio. Legal. A semântica depende de
+- `[01:31:14]` uma coisa que a gente vai chamar de
+- `[01:31:15]` contexto.
+- `[01:31:17]` Eu acho que é isso você tá chamando de
+- `[01:31:18]` associação, né? Mas você tá talvez
+- `[01:31:21]` definindo como é que eu
+- `[01:31:24]` encontro a semântica.
+- `[01:31:26]` Mas o que seria isso? O que seria essa
+- `[01:31:28]` semântica?
+- `[01:31:31]` Sentido
+- `[01:31:35]` >> intenção. Hã, significado. A gente tá
+- `[01:31:39]` tentando achar sinônimos, né? Mas a
+- `[01:31:40]` gente não consegue dizer o que que
+- `[01:31:41]` aquilo é. É um sentido percebido.
+- `[01:31:44]` >> É um sentido percebido. Bom, eu vou
+- `[01:31:47]` mostrar para vocês aqui agora que esse
+- `[01:31:49]` debate ele é muito complexo. Na verdade,
+- `[01:31:51]` eu não esperava que vocês respondessem,
+- `[01:31:52]` nem eu vou saber responder completamente
+- `[01:31:54]` o que que é semântica. Semântica,
+- `[01:31:56]` principalmente quando a gente fala de
+- `[01:31:57]` computação, é um problema complicado.
+- `[01:31:59]` Então, a primeira questão que eu quero
+- `[01:32:01]` mostrar para vocês é que a semântica
+- `[01:32:04]` obviamente depende do contexto. E o que
+- `[01:32:06]` que é contexto aqui para mim? Olha só, é
+- `[01:32:09]` a célula de Santa Teresa Dávila no
+- `[01:32:11]` convento de São José, eu tô usando a
+- `[01:32:14]` palavra célula,
+- `[01:32:16]` eh, é o processo no qual a célula usa
+- `[01:32:20]` seu sua membrana plasmática para
+- `[01:32:22]` englobar uma partícula grande.
+- `[01:32:26]` A palavra célula é a mesma, eu tô
+- `[01:32:28]` escrevendo do mesmo jeito, tá certo? Ela
+- `[01:32:31]` tem o mesmo significado ou tem a mesma
+- `[01:32:33]` semântica?
+- `[01:32:38]` Hã,
+- `[01:32:41]` >> na ver parcialmente, porque vocês querem
+- `[01:32:44]` dizer que a palavra célula da biologia
+- `[01:32:46]` foi inspirada na palavra célula do dos
+- `[01:32:48]` conventos. Sim, mas fora essa origem
+- `[01:32:51]` elas estão sendo usadas em contexto para
+- `[01:32:53]` coisas diferentes. Concorda? Um tá
+- `[01:32:55]` falando de um espaço, um cubículo
+- `[01:32:57]` pequeno que era usado nos conventos
+- `[01:32:59]` antigos pelas freiras que ficavam ali. E
+- `[01:33:02]` outro tá querendo dizer uma célula, um
+- `[01:33:04]` organismo vivo.
+- `[01:33:07]` E uma das coisas que é interessante, e
+- `[01:33:09]` isso a gente vai explorar profundamente
+- `[01:33:11]` aqui, é que eu consigo inferir a
+- `[01:33:16]` semântica a partir
+- `[01:33:19]` do do contexto. E eu vou chamar de
+- `[01:33:21]` contexto as palavras que estão em volta.
+- `[01:33:25]` Tá? E isso no começo, quando a gente
+- `[01:33:28]` começou a trabalhar com isso, parecia
+- `[01:33:30]` simplório, tá certo? Mas essa é a base
+- `[01:33:35]` de todos os sistemas modernos que vocês
+- `[01:33:37]` veem, tá? Desses modelos de linguagem
+- `[01:33:39]` que respondem para vocês coisas
+- `[01:33:41]` fantásticas. Essa é a base, tá? Então, é
+- `[01:33:44]` para você imaginar o seguinte, eh, um
+- `[01:33:48]` modelo de linguagem, ele consegue
+- `[01:33:51]` definir para você o que é um castelo,
+- `[01:33:53]` mesmo que ele nunca tenha visto um
+- `[01:33:55]` castelo. Hoje em dia, os modelos também
+- `[01:33:58]` reconhecem imagens, tudo bem, mas não é
+- `[01:33:59]` disso que eu tô falando. Mesmo antes das
+- `[01:34:01]` imagens, mesmo antes de falar dos
+- `[01:34:03]` modelos multimodais, ele conseguia
+- `[01:34:05]` definir para você um castelo, responder
+- `[01:34:06]` perguntas sobre um castelo, te dizer o
+- `[01:34:08]` que é um castelo, sem nunca na vida ter
+- `[01:34:10]` visto um castelo. Por quê? por causa
+- `[01:34:13]` disso. E isso vai ser a base do que a
+- `[01:34:16]` gente vai construir aqui juntos. A gente
+- `[01:34:17]` vai juntar isso com toda a parte
+- `[01:34:19]` vetorial.
+- `[01:34:22]` Eh,
+- `[01:34:24]` o começo dessa história da semântica,
+- `[01:34:28]` que ainda vai ser importante pra gente,
+- `[01:34:29]` porque é o que vocês vão fazer no
+- `[01:34:31]` primeiro projeto, é a tentativa de
+- `[01:34:34]` formalizar a semântica, tá certo? Então,
+- `[01:34:38]` é o que a gente chama de semântica
+- `[01:34:40]` légica, tá?
+- `[01:34:44]` O que se tentou durante muitos anos não
+- `[01:34:47]` apareceu um negócio aí? Ah, tá. Eh,
+- `[01:34:53]` se você for ler a literatura da
+- `[01:34:54]` linguística, você tem a palavra que a
+- `[01:34:58]` gente chama de lema, tá? E você tem os
+- `[01:35:02]` vários significados
+- `[01:35:04]` dessa palavra nos vários contextos que
+- `[01:35:07]` seriam o sentido, tá? Então, o que a
+- `[01:35:11]` galera fez
+- `[01:35:13]` eh
+- `[01:35:15]` é tá dizendo que o sentido ou conceito é
+- `[01:35:18]` o significado da palavra, tá? dentro de
+- `[01:35:23]` um certo contexto. Então, a gente diz
+- `[01:35:25]` que os
+- `[01:35:27]` os
+- `[01:35:28]` lemas eles são em português, eu acho que
+- `[01:35:31]` seria polissêmicos, policêmios,
+- `[01:35:35]` ou seja, eles têm vários sentidos, tá?
+- `[01:35:39]` Eh,
+- `[01:35:41]` deixa eu agora conectar isso com um
+- `[01:35:43]` outro conceito que vocês já viram. Vocês
+- `[01:35:45]` lembram que eu falei para vocês de
+- `[01:35:47]` grafos de conhecimento, de ontologias,
+- `[01:35:49]` não lembram?
+- `[01:35:50]` E na verdade o termo ontologia ele é
+- `[01:35:53]` muito usado quando eu tenho uma uma um
+- `[01:35:57]` conhecimento que a gente chama de
+- `[01:35:58]` conceitualização.
+- `[01:36:00]` E eu quero representar isso de forma
+- `[01:36:02]` formal, tá certo? Então isso passou a se
+- `[01:36:05]` chamar uma representação formal de
+- `[01:36:08]` conhecimento. Isso é uma ontologia,
+- `[01:36:11]` tá?
+- `[01:36:13]` E existe, por exemplo, Wordnet, que é um
+- `[01:36:17]` tipo de ontologia que tenta fazer
+- `[01:36:19]` exatamente isso que eu acabei de falar.
+- `[01:36:21]` Por exemplo, célula aparece aqui em dois
+- `[01:36:24]` sentidos. Então, vocês estão vendo que
+- `[01:36:26]` tem ali eh
+- `[01:36:30]` tem ali o a palavra célula, né, e tem os
+- `[01:36:35]` sentidos englobados e depois tem outras
+- `[01:36:38]` relações, tá certo?
+- `[01:36:40]` Bom, a gente pode expandir isso
+- `[01:36:42]` bastante, mas eu vou dar uma pausa agora
+- `[01:36:45]` pro mais interessante. Eu queria ter até
+- `[01:36:46]` ido até o fim dessa aula. A gente vai
+- `[01:36:48]` ter que continuar isso na semana, na
+- `[01:36:49]` verdade, depois da apresentação do
+- `[01:36:50]` projeto, mas guarde isso aí, porque
+- `[01:36:53]` agora eu quero só regular as equipes do
+- `[01:36:55]` projeto, tá certo? Quero fazer uma
+- `[01:36:57]` regulagem hoje, tá? Então, a gente vai
+- `[01:37:00]` terminar. Olha, tudo isso eu achei que
+- `[01:37:02]` eu ia falar hoje, ó. Ah,
+- `[01:37:05]` tá. Tudo isso. E tem até, vocês perderam
+- `[01:37:08]` a parte onde tinha os dinossauros aqui,
+- `[01:37:11]` ó. Cadê eles? Ó lá, ó. Não, dinossauros
+- `[01:37:13]` não, animais pré-históricos. Esse é um
+- `[01:37:15]` esmilodon, tá? Só para falar para vocês,
+- `[01:37:18]` tem esse livro que botou esmelodon, mas
+- `[01:37:20]` isso vai ficar para a aula que vem, tá
+- `[01:37:23]` certo?
+- `[01:37:24]` E a então agora deixa eu parar o vídeo
+- `[01:37:29]` aqui.

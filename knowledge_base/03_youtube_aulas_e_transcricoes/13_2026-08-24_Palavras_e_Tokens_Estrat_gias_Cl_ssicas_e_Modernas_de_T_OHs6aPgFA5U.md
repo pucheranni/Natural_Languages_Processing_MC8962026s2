@@ -1,0 +1,2011 @@
+# Palavras e Tokens – Estratégias Clássicas e Modernas de Tokenização - NLP 2026
+
+- **YouTube URL:** https://www.youtube.com/watch?v=OHs6aPgFA5U
+- **Video ID:** `OHs6aPgFA5U`
+- **Data de Publicação:** `2026-08-24`
+- **Comando para baixar vídeo/áudio/legenda local via `yt-dlp`:**
+  ```powershell
+  yt-dlp --write-auto-sub --sub-lang pt,en --convert-subs srt -o "C:/Users/gusta/Desktop/Instituto de Computação/MC896 - NLP/knowledge_base/03_youtube_aulas_e_transcricoes/%(title)s.%(ext)s" https://www.youtube.com/watch?v=OHs6aPgFA5U
+  ```
+
+---
+
+## Descrição Oficial e Links dos Slides/Notebooks
+
+```text
+Neste vídeo, apresento os conceitos fundamentais sobre palavras, tokens e pré-processamento de texto em Processamento de Linguagem Natural (PLN), explorando desde a granularidade de unidades léxicas até os algoritmos modernos de tokenização estatística por subpalavras.
+
+Inicialmente, abordamos o impacto da granularidade na representação textual e na recuperação de informação (ex.: busca por termos em corpus genéricos ou em dados de prontuários médicos). Em seguida, introduzimos as métricas de avaliação obtidas a partir da matriz de confusão, detalhando os conceitos de Precisão (porcentagem de predições positivas corretas) e Revocação ou Sensibilidade (porcentagem de instâncias positivas reais recuperadas), bem como a relação de compromisso (tradeoff) entre essas métricas.
+
+A aula aprofunda a diferenciação formal entre token (instância de uma sequência de caracteres em um documento), tipo (classe de equivalência de tokens no vocabulário) e termo (tipo normalizado incluído no dicionário do sistema). Analisamos os desafios práticos associados à delimitação de palavras, como desfluências na fala, pontuação, hífenização (ex.: state-of-the-art), números, enclíticas e contrações (ex.: aren't), além das especificidades de idiomas sem delimitadores de espaço (ex.: caracteres vs. palavras no chinês ou compostos no alemão). Discutimos também a expansão do vocabulário regida pela Lei de Heaps e o problema de palavras fora do vocabulário (OOV).
+
+A partir daí, exploramos a estrutura morfológica da linguagem, analisando como as palavras são constituídas por morfemas (raízes e afixos flexionais ou derivacionais) e clíticos. Apresentamos a variação linguística segundo a escala de tipologia morfológica de Greenberg (línguas analíticas, sintéticas, aglutinantes e de fusão), ressaltando as limitações de sistemas baseados estritamente em palavras ortográficas.
+
+Mostramos como as estratégias clássicas de pré-processamento lidam com a variação lexical por meio de técnicas como:
+
+* Normalização e criação de classes de equivalência (ex.: padronização de acrônimos e abreviações médicas);
+
+* Case folding (conversão para minúsculas) e suas implicações nas métricas de precisão e revocação;
+
+* Remoção de stop words (palavras de alta frequência e baixo conteúdo semântico);
+
+* Lematização (redução morfológica ao lema do dicionário);
+
+* Stemming (corte heurístico de sufixos através do algoritmo de Porter e comparativos com Lovins e Paice).
+
+Por fim, discutimos como o PLN moderno migrou das abordagens baseadas em palavras para a tokenização estatística por subpalavras (subwords), garantindo consistência na avaliação e eliminando o problema de palavras desconhecidas. Analisamos detalhadamente os principais algoritmos da área:
+
+* Byte-Pair Encoding (BPE), explicando a indução de vocabulário via fusão iterativa dos pares de tokens adjacentes mais frequentes e sua utilização em modelos como o GPT-4o;
+
+* WordPiece, examinando a seleção de fusões baseada em pontuação de verossimilhança (ex.: BERT);
+
+* Unigram e SentencePiece, abordando a segmentação probabilística e o processamento direto de texto sem dependência de pré-segmentação por espaços.
+
+---
+
+Referências acadêmicas citadas na apresentação:
+
+* Coutinho, J., Chorão, R. S., Oliveira, M., &amp; Santos, C. R. (2019). Treating TNF Receptor Associated Periodic Fever Syndrome in End-Stage Renal Failure. Case Reports in Nephrology, 2019, 6819476. [https://doi.org/10.1155/2019/6819476](https://www.google.com/search?q=https://doi.org/10.1155/2019/6819476)
+
+* Grossman Liu, L., Grossman, R. H., Mitchell, E. G., Weng, C., Natarajan, K., Hripcsak, G., &amp; Vawdrey, D. K. (2021). A deep database of medical abbreviations and acronyms for natural language processing. Scientific Data, 8(1), 149. [https://doi.org/10.1038/s41597-021-00929-4](https://www.google.com/search?q=https://doi.org/10.1038/s41597-021-00929-4)
+
+* Jurafsky, D., &amp; Martin, J. H. (2025). Speech and Language Processing: An Introduction to Natural Language Processing, Computational Linguistics, and Speech Recognition with Language Models (3rd ed.). [https://web.stanford.edu/~jurafsky/slp3/](https://web.stanford.edu/~jurafsky/slp3/)
+
+* Kudo, T. (2018). Subword Regularization: Improving Neural Network Translation Models with Multiple Subword Candidates. Proceedings of ACL.
+
+* Manning, C. D., Raghavan, P., &amp; Schütze, H. (2009). Introduction to Information Retrieval. Cambridge University Press. [https://nlp.stanford.edu/IR-book/](https://nlp.stanford.edu/IR-book/)
+
+* Sennrich, R., Haddow, B., &amp; Birch, A. (2016). Neural Machine Translation of Rare Words with Subword Units. Proceedings of ACL.
+```
+
+---
+
+## Transcrição Completa da Aula (1947 segmentos)
+
+- `[00:00:00]` and tokens. E vocês vão perceber que
+- `[00:00:04]` essa é praticamente a primeira e mais
+- `[00:00:08]` importante, uma das mais importantes
+- `[00:00:10]` atividades
+- `[00:00:11]` da máquina quando ela vai trabalhar com
+- `[00:00:13]` a linguagem. Na verdade, na aula
+- `[00:00:15]` passada, propositalmente
+- `[00:00:18]` eu ignorei truzilhões de coisas que a
+- `[00:00:21]` gente vai discutir hoje e vai resolver
+- `[00:00:23]` hoje, tá? Então, na verdade, na aula
+- `[00:00:27]` passada, eu simplesmente peguei o texto
+- `[00:00:29]` e considerei um conjunto de palavras e
+- `[00:00:32]` vida que segue, certo? Hoje a gente vai
+- `[00:00:35]` ver que o problema é muito mais
+- `[00:00:37]` complicado do que isso e as soluções,
+- `[00:00:40]` tá? Eu quero que vocês entendam a
+- `[00:00:43]` abordagem de hoje para vocês entenderem
+- `[00:00:45]` que por que a aula inteira é importante,
+- `[00:00:48]` certo?
+- `[00:00:49]` Essa aula ela vai ter que fazer um
+- `[00:00:51]` trajeto do clássico ao avançado. A gente
+- `[00:00:54]` vai começar da década de 70 e vai chegar
+- `[00:00:58]` no chat GPT no final da aula, certo? Mas
+- `[00:01:01]` vocês precisam passar comigo por esse
+- `[00:01:03]` processo, senão vocês não vão entender o
+- `[00:01:06]` que eles fazem hoje. Você precisa
+- `[00:01:09]` entender por que o cara faz desse jeito
+- `[00:01:10]` hoje. Então você vai precisar entender.
+- `[00:01:12]` Ah, eu poderia distribuir lenços, chorar
+- `[00:01:14]` com a gente, todo mundo, os problemas,
+- `[00:01:16]` as dificuldades. Por que que o problema
+- `[00:01:18]` é muito difícil e o que é que tá se
+- `[00:01:20]` fazendo hoje?
+- `[00:01:22]` Essa trajetória não serve só para vocês
+- `[00:01:24]` se tornarem pessoas que entendem do que
+- `[00:01:26]` vocês estão falando, serve para isso.
+- `[00:01:29]` Mas serve também porque várias coisas
+- `[00:01:31]` que a gente achava que ia jogar fora, a
+- `[00:01:34]` gente tá retomando agora. Por quê?
+- `[00:01:37]` Porque como eu falei para vocês na aula
+- `[00:01:39]` passada, não é só uma questão de, ah, eu
+- `[00:01:42]` vou entregar pro modelo de linguagem,
+- `[00:01:43]` ele vai me dar uma resposta. Não é só
+- `[00:01:45]` isso. A gente tem um problema muito
+- `[00:01:47]` sério que a gente vai discutir nessa
+- `[00:01:48]` disciplina, que é o problema da caixa
+- `[00:01:49]` preta. Ah, simplesmente a máquina
+- `[00:01:51]` responde o negócio e eu não sei por ela
+- `[00:01:53]` respondeu aquilo. Então, a gente vai ver
+- `[00:01:56]` que a gente e o primeiro trabalho vai
+- `[00:01:58]` nessa direção. A gente vai ter que
+- `[00:02:00]` retomar técnicas clássicas porque de
+- `[00:02:02]` alguma maneira a gente precisa conversar
+- `[00:02:05]` com a máquina e entender o que que ela
+- `[00:02:06]` tá fazendo. E isso é um problema, um dos
+- `[00:02:10]` problemas mais sérios hoje em dia,
+- `[00:02:13]` porque fazer o modelo de linguagem te
+- `[00:02:15]` dar uma resposta hoje, né? Vocês estão
+- `[00:02:17]` vendo aí como é que tá o negócio, tá
+- `[00:02:19]` certo? O problema é como é que eu
+- `[00:02:22]` entendo, como é que eu me comunico com
+- `[00:02:24]` esse problema. Então vocês vão ver que
+- `[00:02:25]` muitas coisas que a gente vai ver hoje
+- `[00:02:28]` serão consideradas a forma clássica de
+- `[00:02:30]` fazer, não estão sendo usadas pelos
+- `[00:02:33]` modelos modernos, mas provavelmente vão
+- `[00:02:36]` ser resgatadas. E a gente vai falar
+- `[00:02:38]` sobre isso mais pro final, tá?
+- `[00:02:43]` Então, a gente vai começar com o
+- `[00:02:44]` primeiro problema que eu anunciei na
+- `[00:02:47]` aula passada e a gente vai resolver isso
+- `[00:02:50]` hoje. É o problema chamado
+- `[00:02:52]` granularidade, tá? E o que que é o
+- `[00:02:55]` problema de granularidade? É o primeiro
+- `[00:02:57]` exercício que tem aí para vocês. Você
+- `[00:02:59]` imagina que você tem um texto médico,
+- `[00:03:02]` tá?
+- `[00:03:03]` Então, eh, quando eu faço uma busca, eu
+- `[00:03:06]` tenho que saber qual é a o elemento, a
+- `[00:03:12]` entidade base que eu vou fazer a busca.
+- `[00:03:16]` Eu tô procurando um texto, eu tô
+- `[00:03:18]` procurando uma frase, eu tô procurando
+- `[00:03:19]` um parágrafo, que que eu tô procurando,
+- `[00:03:22]` tá? E isso
+- `[00:03:24]` é um problema que não é trivial e é isso
+- `[00:03:27]` que a gente vai começar vendo hoje, tá?
+- `[00:03:30]` Então, eu tinha falado para vocês na
+- `[00:03:32]` aula passada que, por exemplo, eu posso
+- `[00:03:35]` fazer uma busca Chinese Toys e a minha
+- `[00:03:40]` busca, a minha granularidade é livros.
+- `[00:03:42]` Eu quero que ele retorne os livros que
+- `[00:03:44]` tem essas duas palavras. E aí vai ter um
+- `[00:03:46]` livro que na primeiro capítulo fala de
+- `[00:03:49]` Chinese, na último capítulo fala de
+- `[00:03:52]` toys. Será que ele era relevante? Então,
+- `[00:03:55]` esse é um problema de granularidade e
+- `[00:03:56]` vocês vão ver exatamente isso, né? não é
+- `[00:03:59]` relevante para querer
+- `[00:04:02]` eh, então vocês imaginem um texto na
+- `[00:04:05]` área de saúde, não é esse que vocês têm
+- `[00:04:07]` aí, o que vocês têm aí é diferente, tá?
+- `[00:04:10]` Porque aqui eu vou só vou dar uma
+- `[00:04:11]` explicação e eu quero que vocês prestem
+- `[00:04:13]` bastante atenção no que eu vou explicar
+- `[00:04:14]` agora, porque vocês vão precisar de toda
+- `[00:04:16]` essa discussão que eu vou fazer aqui
+- `[00:04:18]` para vocês entenderem o que que vocês
+- `[00:04:20]` vão fazer aí agora, tá certo? Então
+- `[00:04:22]` vamos lá. Imagina que você tem um texto
+- `[00:04:24]` na área de saúde, certo? Legal. E esse
+- `[00:04:27]` texto você vai fazer uma busca nele,
+- `[00:04:32]` tá? Você vai buscar coisas. Que que
+- `[00:04:34]` vocês acham que vocês buscariam um texto
+- `[00:04:36]` na área de saúde?
+- `[00:04:39]` Hã,
+- `[00:04:41]` >> sintomas.
+- `[00:04:43]` Mas aí a nossa grande questão aqui vão
+- `[00:04:46]` ser associações, tá certo?
+- `[00:04:49]` Busca individual
+- `[00:04:52]` também tem seus problemas, mas vamos
+- `[00:04:55]` pensar que eu tô buscando duas coisas. O
+- `[00:04:57]` que que pode ser que eu esteja
+- `[00:04:58]` interessado quando eu busco duas coisas?
+- `[00:05:04]` Hã,
+- `[00:05:06]` causa e consequência, talvez um sintoma
+- `[00:05:07]` com uma doença, por exemplo, ou mais
+- `[00:05:14]` >> interação entre dois medicamentos. Que
+- `[00:05:16]` mais?
+- `[00:05:24]` dois sintomas que acontecem em conjunto.
+- `[00:05:27]` Concordam comigo? E aí vocês vão ver que
+- `[00:05:30]` tudo isso remete a um problema chamado
+- `[00:05:33]` granularidade, tá? Então, na verdade,
+- `[00:05:37]` nesse texto, a gente vai achar várias
+- `[00:05:39]` coisas que para nós vão ser relevantes,
+- `[00:05:43]` tá certo? E a gente vai aprender que o
+- `[00:05:46]` conceito de relevância, a gente começou
+- `[00:05:48]` a falar na aula passada, na verdade eu
+- `[00:05:50]` tinha planejado continuar hoje falar
+- `[00:05:52]` sobre isso, mas eu resolvi inverter,
+- `[00:05:54]` porque eu não sei se vai dar tempo de eu
+- `[00:05:56]` falar tudo que eu quero falar hoje, mas
+- `[00:05:57]` talvez a gente vai falar mais paraa
+- `[00:05:58]` frente, mas a gente quer pegar coisas
+- `[00:06:01]` que são relevantes e essas coisas
+- `[00:06:04]` relevantes vão ter que estar na nossa
+- `[00:06:05]` pesquisa, certo? Na nossa busca.
+- `[00:06:09]` Bom, e aí tem um problema que é o
+- `[00:06:12]` problema da humanidade. A gente não vai
+- `[00:06:15]` conseguir resolver ele. A gente pode, se
+- `[00:06:17]` quiser, chorar, mas não vai resolver. Tá
+- `[00:06:21]` certo? Que problema é esse? Chama o
+- `[00:06:23]` problema da precision recall. Alguém
+- `[00:06:27]` sabe me dizer o que que é precision
+- `[00:06:28]` recall? Você primeiro, quem não sabe o
+- `[00:06:31]` que é precision recall, levanta a mão.
+- `[00:06:35]` Ah, a maioria da sala. OK, ótimo. Não,
+- `[00:06:37]` não era, não era esperado que vocês
+- `[00:06:38]` soubessem, porque essa é uma questão que
+- `[00:06:40]` é muito comum em estatística e também em
+- `[00:06:44]` pesquisa científica, tá certo? Só que
+- `[00:06:47]` vocês vão precisar saber muito disso,
+- `[00:06:49]` porque isso não só é usado, muito usado
+- `[00:06:51]` em pesquisa científica, mas é muito
+- `[00:06:53]` usado em machine learning e vai ser
+- `[00:06:55]` muito usado em NLP. O tempo todo a gente
+- `[00:06:57]` vai estar falando de precision recall.
+- `[00:06:58]` Na verdade, tem outras métricas, mas eu
+- `[00:07:00]` não vou dar uma lá completa de métricas.
+- `[00:07:02]` Esse vídeo do YouTube está aí para vocês
+- `[00:07:04]` assistirem. E esse vídeo eu dou uma aula
+- `[00:07:06]` completa de várias métricas. Eu vou
+- `[00:07:08]` falar de F1 score, eu vou falar de
+- `[00:07:10]` várias outras coisas, a curácia, outras
+- `[00:07:13]` coisas que vocês podem querer saber.
+- `[00:07:15]` Hoje não é o propósito dar uma aula
+- `[00:07:16]` completa sobre isso, porque não dá tempo
+- `[00:07:19]` e a vida tem dessas injustiças, tá
+- `[00:07:21]` certo? Não dá tempo, você vai ter que
+- `[00:07:22]` assistir o vídeo em casa, tudo bem?
+- `[00:07:24]` Então,
+- `[00:07:26]` vamos lá. Eu vou explicar para vocês o
+- `[00:07:28]` precision recall, que são duas métricas,
+- `[00:07:31]` só para vocês entenderem um dilema que a
+- `[00:07:33]` gente tem e que a gente hoje na aula
+- `[00:07:35]` inteira vai ficar tendo esse dilema e
+- `[00:07:37]` vai ficar tentando resolver, certo?
+- `[00:07:40]` Então vamos lá. Imagine que eu ah
+- `[00:07:44]` coletei sangue de uma certa população,
+- `[00:07:48]` tá? Então vários indivíduos, cada ponto
+- `[00:07:50]` desse é um indivíduo, tudo bem? E fiz um
+- `[00:07:52]` exame para saber se a pessoa tem anemia
+- `[00:07:55]` ou não tem anemia. Todo mundo sabe o que
+- `[00:07:57]` é anemia? É, é quando a pessoa tem uma
+- `[00:07:59]` carência de ferro, né, no sangue e aí
+- `[00:08:03]` isso causa um problema de anemia, certo?
+- `[00:08:06]` Simplificadamente, tá, gente? Eh, então
+- `[00:08:10]` eu eu vou fazer um exame nessas pessoas.
+- `[00:08:12]` Eu desenvolvi um exame lá X, tá certo? E
+- `[00:08:15]` eu vou aplicar o exame nas pessoas, tá
+- `[00:08:18]` bom? Nenhum exame na face da Terra é
+- `[00:08:22]` perfeito, tá? Que que pode acontecer?
+- `[00:08:25]` Vamos lá.
+- `[00:08:26]` Pode ser que a pessoa tenha anemia
+- `[00:08:30]` e eu disse que ela tem anemia. Que mais
+- `[00:08:32]` pode acontecer?
+- `[00:08:39]` >> Ou
+- `[00:08:40]` exatamente, são quatro possíveis
+- `[00:08:42]` situações, tá certo? Então vamos lá.
+- `[00:08:46]` Eh, então a essas quatro possíveis
+- `[00:08:48]` situações a gente costuma colocar numa
+- `[00:08:51]` tabelinha onde a gente numa das ou na
+- `[00:08:54]` linha ou na coluna, a gente coloca o que
+- `[00:08:56]` é o real, ou seja, a gente tem 620
+- `[00:08:59]` pessoas. Aqui é como se eu soubesse já,
+- `[00:09:03]` tá? Não é o exame. Isso aqui é como se
+- `[00:09:04]` eu soubesse. Essas pessoas têm anemia e
+- `[00:09:07]` essas não têm. Eu já sei isso. Eu tô só
+- `[00:09:10]` eh eh verificando o meu exame. Tudo bem?
+- `[00:09:13]` Então, no mundo real, eu sei que 620
+- `[00:09:15]` pessoas têm anemia e 801 não tem anemia,
+- `[00:09:19]` certo? E existe o que o meu exame
+- `[00:09:25]` mediu, que é as colunas, tá certo?
+- `[00:09:29]` Então o meu exame mediu 626 positivo e
+- `[00:09:34]` 795 negativo. Mas isso quer dizer o
+- `[00:09:38]` seguinte,
+- `[00:09:40]` eh, ela mediu que tem 549
+- `[00:09:43]` pessoas
+- `[00:09:45]` positivas,
+- `[00:09:47]` certo? Tudo bem? Eh,
+- `[00:09:52]` e dessas 549 eram positivas de fato.
+- `[00:09:57]` Tudo bem?
+- `[00:09:58]` Então, é como você imaginar o seguinte,
+- `[00:10:01]` existe um universo de quem tem anemia,
+- `[00:10:04]` tá? E essa bola aqui dentro é a bola do
+- `[00:10:06]` meu exame, tudo bem? Então, ela tá
+- `[00:10:09]` falando assim: "Olha, dessas pessoas que
+- `[00:10:13]` tm anemia, eu medi 549, não corresponde
+- `[00:10:17]` ao número de bolinhas." É claro que
+- `[00:10:18]` vocês já perceberam isso, certo? Que tem
+- `[00:10:21]` anemia, certo? Então, o exame diz que
+- `[00:10:24]` tem anemia e elas têm anemia.
+- `[00:10:27]` Aqui o exame diz que ela tem anemia
+- `[00:10:31]` e ela não tem anemia, certo? Todo mundo
+- `[00:10:35]` tá acompanhando? Porque isso depois dá
+- `[00:10:36]` uma bugada na cabeça, tá certo? O exame
+- `[00:10:40]` não tá dizendo que não tem anemia e
+- `[00:10:43]` tinha anemia. O exame tá dizendo que não
+- `[00:10:46]` tinha anemia e de fato não tinha anemia,
+- `[00:10:49]` tá? E cada um desses caras tem um nome,
+- `[00:10:52]` tá?
+- `[00:10:54]` Se você diz que a pessoa tem, o exame
+- `[00:10:57]` acertou, tem anemia e a pessoa tem
+- `[00:10:59]` anemia, a gente chama isso de verdadeiro
+- `[00:11:02]` positivo ou true positive, certo?
+- `[00:11:05]` Verdadeiro, positivo. Eu disse que ela
+- `[00:11:07]` tem e ela tem.
+- `[00:11:09]` Estamos junto.
+- `[00:11:12]` Se eu disse que a pessoa tem anemia,
+- `[00:11:15]` mas ela não tem,
+- `[00:11:18]` isso se chama falso positivo,
+- `[00:11:21]` certo? Quer dizer, eu falei que ela
+- `[00:11:23]` tinha, mas ela não tinha, tá certo?
+- `[00:11:26]` Então, o fato positivo é esse aqui, ó.
+- `[00:11:28]` Porque essa bola é todo mundo que o meu
+- `[00:11:30]` exame falou que tem anemia, tudo bem? Só
+- `[00:11:33]` que ele disse que essa galera tinha
+- `[00:11:35]` anemia, mas ela não tinha. Então, isso
+- `[00:11:38]` aqui é o falso positivo.
+- `[00:11:40]` Todo mundo entendeu? Falso positivo
+- `[00:11:43]` depois do almoço é ótimo essas coisas,
+- `[00:11:45]` mas vai melhorar. Eh, aí depois tem o
+- `[00:11:49]` exame diz que não tinha anemia,
+- `[00:11:54]` mas tinha. Isso se chama falso negativo.
+- `[00:11:57]` Eu disse que era negativo, mas tava
+- `[00:11:58]` errado. Era falso negativo, tá? O exame
+- `[00:12:02]` disse que não tinha anemia e não tinha
+- `[00:12:05]` anemia. Isso é um verdadeiro negativo,
+- `[00:12:08]` tá? Isso às vezes dá um nó nos
+- `[00:12:11]` neurônios,
+- `[00:12:12]` porque verdadeiro negativo se dá um no
+- `[00:12:16]` neurônio, dá uma virada ali na na na no
+- `[00:12:18]` canto, tá certo? Mas todo mundo entendeu
+- `[00:12:21]` o que que são cada uma dessas coisas?
+- `[00:12:24]` Todo mundo entendeu?
+- `[00:12:26]` Agora vocês vão ter que entender isso
+- `[00:12:28]` porque vocês vão ter que entender uma
+- `[00:12:29]` coisa a sobre esse conceito. Então, se
+- `[00:12:31]` vocês não entenderam bem o conceito,
+- `[00:12:34]` vocês não vão entender o que eu vou
+- `[00:12:35]` falar agora. Vamos ver.
+- `[00:12:38]` Então existe uma medida chamada
+- `[00:12:39]` precisão,
+- `[00:12:42]` certo? Precisão. O que que é a medida de
+- `[00:12:45]` precisão?
+- `[00:12:47]` Certo? A precisão ela tá tentando medir
+- `[00:12:50]` o seguinte,
+- `[00:12:52]` é uma medida da qualidade. Qual é a
+- `[00:12:55]` qualidade do meu exame? Certo? Se ele é
+- `[00:12:59]` certeiro.
+- `[00:13:01]` Então, a precisão ele calcula eh o
+- `[00:13:04]` percentual de predições positivas.
+- `[00:13:06]` Então, quantos eu disse que são
+- `[00:13:08]` positivos, certo?
+- `[00:13:10]` Sobre a soma dos positivos
+- `[00:13:14]` e dos falso positivos,
+- `[00:13:17]` tá certo? Então, olha só o que que eu tô
+- `[00:13:19]` medindo aqui. Eu tô medindo de todo
+- `[00:13:23]` mundo que eu disse que tinha Nemia, que
+- `[00:13:27]` é essa bola aqui. Tá vendo essa bola
+- `[00:13:29]` aqui? Todo mundo que eu disse que tem
+- `[00:13:31]` anemia. Quantos eu acertei?
+- `[00:13:36]` Tudo bem?
+- `[00:13:38]` Quanto maior a precisão, tá? Menos
+- `[00:13:43]` eu estou dando resultados errados.
+- `[00:13:48]` Certo? Todo mundo entendeu?
+- `[00:13:51]` Se a precisão for um, quer dizer o quê?
+- `[00:13:54]` Precisão um.
+- `[00:13:59]` Não tem falso positivo. Então eu sou,
+- `[00:14:02]` né? Eu tô mandando bala aí. Tô mandando
+- `[00:14:04]` muito bem. Tudo bem? Quando a precisão
+- `[00:14:07]` for um, gente, desconfie, tá? É muito
+- `[00:14:10]` difícil ter coisa com precisão um. Nem
+- `[00:14:12]` seres humanos. Então, desconfiem, tá? É
+- `[00:14:14]` sempre bom você desconfiar. Ah,
+- `[00:14:17]` precisão. Hum, isso não tá muito bom,
+- `[00:14:20]` certo? [risadas]
+- `[00:14:22]` Não tô dizendo que é impossível, mas é
+- `[00:14:24]` como ganhar duas vezes na loteria, essas
+- `[00:14:26]` coisas assim, tá bom? [roncando] Eh, aí
+- `[00:14:29]` todo mundo entendeu o que é precisão,
+- `[00:14:32]` tá? Agora vamos ver se vocês entendem o
+- `[00:14:34]` que que é revocação ou recall, tá?
+- `[00:14:39]` O recall é uma medida de abrangência.
+- `[00:14:43]` Então o que eu quero saber é quanto do
+- `[00:14:46]` que eu deveria ter diagnosticado eu de
+- `[00:14:50]` fato consegui diagnosticar. Então agora
+- `[00:14:52]` esse cara ele não quer saber se eu
+- `[00:14:54]` acertei ou não. Ele só quer saber se eu
+- `[00:14:56]` peguei o tanto que eu deveria ter pego,
+- `[00:14:59]` tá certo? Então o que que ele calcula
+- `[00:15:01]` aqui, ó? Ele vai pegar todos os que eu
+- `[00:15:03]` acertei positivos. Então, a parte de
+- `[00:15:05]` cima é a mesma, só que o denominador é
+- `[00:15:09]` diferente. O denominador vai ser o total
+- `[00:15:12]` de positivos
+- `[00:15:14]` mais os falsos negativos. O que que são
+- `[00:15:16]` os falsos negativos? são os caras que t
+- `[00:15:19]` anemia
+- `[00:15:21]` que eu deveria ter diagnosticado e não
+- `[00:15:24]` diagnostiquei. Então, não que ele não tá
+- `[00:15:26]` medindo se eu errei ou não. Ele tá
+- `[00:15:28]` medindo o seguinte:
+- `[00:15:30]` você diagnosticou todo mundo que
+- `[00:15:32]` deveria, tá certo?
+- `[00:15:36]` A gente estuda muito isso na área de
+- `[00:15:37]` saúde, tá? Tem exame que você quer ter
+- `[00:15:41]` mais precisão
+- `[00:15:43]` e tem exame que você quer ter mais
+- `[00:15:46]` recall, tá?
+- `[00:15:48]` Me fala um exame que você quer ter
+- `[00:15:50]` precisão.
+- `[00:15:52]` Hã, gravidez, né? Sai lá. Ah, meu Deus,
+- `[00:15:58]` tá errado o exame. Mas tem outros piores
+- `[00:16:01]` ainda, assim, piores que eu digo do do
+- `[00:16:02]` do susto, né? Tipo, sei lá, eh, câncer
+- `[00:16:06]` ou aes. Então, se você dá um resultado
+- `[00:16:08]` errado pro negócio, você pode causar um
+- `[00:16:11]` problema pra pessoa, tá certo? Então, eh
+- `[00:16:15]` eh precisão é importante aqui e tem
+- `[00:16:18]` exame que eu quero ter recall, tá certo?
+- `[00:16:21]` Se eu errar,
+- `[00:16:23]` tudo bem, mas eu quero ter recall.
+- `[00:16:25]` Alguém consegue imaginar um exame que o
+- `[00:16:26]` recall é importante?
+- `[00:16:37]` É, por exemplo, eu posso querer fazer um
+- `[00:16:39]` exame que verifique se a pessoa ela tá
+- `[00:16:42]` com algum risco de obesidade ou de
+- `[00:16:45]` alguma medida de colesterol, de alguma
+- `[00:16:49]` coisa alta para começar um tratamento,
+- `[00:16:52]` tá certo? Nada grave, nada emergência.
+- `[00:16:55]` Tudo bem? Oi.
+- `[00:16:59]` Sei lá, arterial, a pessoa tá para ter
+- `[00:17:02]` esses casos por
+- `[00:17:05]` >> será aí entra uma coisa que a gente vai,
+- `[00:17:09]` o será é uma pergunta interessante, tá?
+- `[00:17:10]` Porque é o seguinte, o ideal, o mundo, o
+- `[00:17:13]` mundo ideal é máximo de precisão, máximo
+- `[00:17:16]` de recol. [roncando] Só que eu vou
+- `[00:17:17]` provar para vocês que esse desenho ele
+- `[00:17:19]` tá mostrando exatamente o problema.
+- `[00:17:21]` Se eu amplio o círculo,
+- `[00:17:24]` imagina que eu aumentei. Geralmente é
+- `[00:17:25]` assim que acontece. Eu aumentei o
+- `[00:17:27]` círculo, o que que vai acontecer? Eu vou
+- `[00:17:28]` aumentar o meu recall, porque eu vou
+- `[00:17:31]` conseguir pegar mais gente aqui. Só que
+- `[00:17:33]` eu também vou aumentar do lado de cá.
+- `[00:17:34]` [risadas]
+- `[00:17:35]` Então eu vou vou ter mais e não é uma
+- `[00:17:39]` regra obrigatória, mas é uma regra que a
+- `[00:17:40]` gente vai ver bastante e vocês vão ver
+- `[00:17:42]` hoje, tá? é um negócio que acaba
+- `[00:17:44]` acontecendo. Então, o que você vai ter
+- `[00:17:46]` que pensar é
+- `[00:17:49]` sempre tem esse cabo de guerra. Aí você
+- `[00:17:51]` vai ter que pensar o que que é mais
+- `[00:17:53]` importante para você naquele momento.
+- `[00:17:56]` Por exemplo, chegou alguém na
+- `[00:17:57]` emergência, eu preciso saber se o cara
+- `[00:17:58]` tá tendo infarto ou não tá tendo
+- `[00:18:00]` infarto. Você vai querer ter uma
+- `[00:18:02]` precisão ali, né? Um um negócio que não
+- `[00:18:04]` vai errar, por exemplo. Certo?
+- `[00:18:07]` Mas tem horas que eu quero fazer um
+- `[00:18:08]` estudo populacional e quero saber como é
+- `[00:18:10]` que tá o índice de de sei lá pressão
+- `[00:18:14]` alta no Brasil. Eu quero ter mais
+- `[00:18:18]` cobertura, eu quero ter mais recall.
+- `[00:18:20]` Concorda? Se eu errei um ou outro, como
+- `[00:18:22]` eu tô fazendo estudo populacional,
+- `[00:18:24]` o cara não não precisa nem saber que ele
+- `[00:18:26]` tem problema, tá certo? Mas eu tô
+- `[00:18:28]` fazendo estudo populacional, eu quero
+- `[00:18:29]` ter mais recol, certo? Todo mundo
+- `[00:18:31]` entendeu
+- `[00:18:35]` assim? E aí depois vocês podem ficar de
+- `[00:18:36]` noite olhando pro teto dizendo, mas por
+- `[00:18:38]` que por é assim? É assim, tá?
+- `[00:18:41]` Infelizmente é assim. Então agora vocês
+- `[00:18:43]` vão fazer uma tarefa de NLP em que vocês
+- `[00:18:47]` vão ver na prática um problema, mas eu
+- `[00:18:49]` quero que vocês detectem esse problema,
+- `[00:18:51]` tá certo? Essa primeira tarefa aqui. Que
+- `[00:18:54]` que vocês vão fazer nessa primeira
+- `[00:18:56]` tarefa? Vocês estão vendo um texto na um
+- `[00:18:58]` caso clínico aí, tudo bem?
+- `[00:19:01]` E esse caso clínico, eu quero fazer uma
+- `[00:19:04]` tarefa de busca, eu quero fazer buscas
+- `[00:19:08]` nesse. Então eu entreguei para vocês um
+- `[00:19:11]` conjunto de casos crianças, vocês vão
+- `[00:19:13]` desenvolver uma ferramenta de busca. Aí
+- `[00:19:15]` você vai dizer: "André, é o seguinte, eu
+- `[00:19:17]` posso
+- `[00:19:19]` dividir a minha ferramenta de busca por
+- `[00:19:23]` sentença, certo? Que quer dizer por
+- `[00:19:25]` sentença? Na hora que eu escrever a
+- `[00:19:27]` busca,
+- `[00:19:28]` se tem, por exemplo, uma busca
+- `[00:19:30]` hipertensão e albuminúria,
+- `[00:19:33]` que todo mundo sabe o que é, né? Você
+- `[00:19:35]` tem album minúria, eh,
+- `[00:19:38]` ele só vai retornar se naquela sentença
+- `[00:19:42]` tiver as duas palavras. Se não tiver,
+- `[00:19:45]` ele não retorna,
+- `[00:19:47]` certo?
+- `[00:19:49]` Os Então, a sentença vai ser separada
+- `[00:19:51]` por ponto ali, tá?
+- `[00:19:54]` Depois não, não. A sentença é o que tá
+- `[00:19:56]` como S1, S2, S3, S4. Tá certo?
+- `[00:20:02]` Eh,
+- `[00:20:05]` ah, tá tudo bem, tudo bem. Eh, é que eu
+- `[00:20:08]` confesso que essa atividade eu pedi pro
+- `[00:20:10]` pro chat EPT fazer, tá? Então, [risadas]
+- `[00:20:13]` eu só expliquei para ele, disse como eu
+- `[00:20:15]` queria e ele fez. O segundo nível que é
+- `[00:20:18]` chamado nível médio, é um bloco
+- `[00:20:21]` intermediário que ele tá dizendo para
+- `[00:20:23]` vocês. Então o primeiro bloco é de S1
+- `[00:20:25]` S4, o segundo bloco é só o S5, o
+- `[00:20:28]` terceiro bloco é de S6 a S7 e o terceiro
+- `[00:20:31]` bloco é S8. E ele faz, por exemplo,
+- `[00:20:33]` poderia ser parágrafo, ele pode definir
+- `[00:20:36]` um um e o terceiro, a terceira
+- `[00:20:39]` granularidade é o caso inteiro, tá
+- `[00:20:42]` certo? Então é assim, se ele achar as
+- `[00:20:44]` duas palavras, no caso inteiro, ele vai
+- `[00:20:47]` trazer, se ele não achar, ele não traz.
+- `[00:20:49]` Tá certo? Tudo bem? Então, eu queria que
+- `[00:20:53]` vocês fizessem o seguinte, vocês
+- `[00:20:54]` gastassem um tempo olhando as consultas,
+- `[00:20:57]` olhando se você vai encontrar no texto,
+- `[00:21:01]` olhando o que ele tá te trazendo de
+- `[00:21:02]` volta e eh comentando. Então, aqui na na
+- `[00:21:07]` célulazinha você só vai escrever qual é
+- `[00:21:10]` a sentença que você achou ou o bloco que
+- `[00:21:12]` você achou ou se achou no texto inteiro
+- `[00:21:15]` ou não. Então, no pequena você vai dizer
+- `[00:21:17]` qual é a sentença. No média você vai
+- `[00:21:20]` dizer qual é o bloco. M1, M2, M3 ou M4.
+- `[00:21:24]` E na grande você só vai dizer achou ou
+- `[00:21:26]` não achou, tá certo? E aí, mas eu quero
+- `[00:21:29]` que vocês façam o exercício e vocês
+- `[00:21:31]` olhem o que ele tá encontrando, porque
+- `[00:21:33]` depois a gente vai fazer um debate o
+- `[00:21:34]` seguinte: qual é o balanço, qual é a
+- `[00:21:39]` vantagem ou desvantagem do tamanho do
+- `[00:21:41]` bloco na minha busca,
+- `[00:21:44]` certo?
+- `[00:21:46]` Qual é o, qual é a vantagem,
+- `[00:21:47]` desvantagem, tamanho do bloco na minha
+- `[00:21:48]` busca? Tudo bem? Todo mundo entendeu o
+- `[00:21:50]` que é para fazer?
+- `[00:21:53]` Oi?
+- `[00:21:55]` Fazer o primeiro?
+- `[00:21:58]` Posso, mas você não entendeu o que é
+- `[00:22:00]` para fazer. Por exemplo, vamos lá. Eh,
+- `[00:22:03]` hipertensão e albumia. Aí você vai
+- `[00:22:05]` procurar entre essa sentença se tem
+- `[00:22:07]` alguma sentença que tem as duas palavras
+- `[00:22:09]` juntas.
+- `[00:22:12]` Entendeu? Tem alguma que tem?
+- `[00:22:16]` Deixa eu ver. É aquilo aqui. Isso aqui é
+- `[00:22:18]` na base do onde está o ol, [risadas]
+- `[00:22:22]` não é?
+- `[00:22:24]` Desculpa, não fui eu que fiz, tá? Isso é
+- `[00:22:27]` bom de você pedir pra máquina fazer que
+- `[00:22:28]` você pode botar culpa nela.
+- `[00:22:33]` Por exemplo, dor no joelho e
+- `[00:22:35]` osteoartrite, por exemplo. Você pode
+- `[00:22:37]` procurar aqui para ver se acha, se tem.
+- `[00:22:39]` Você pode riscar o texto, isso vai ficar
+- `[00:22:40]` com vocês, tá? Fala.
+- `[00:23:00]` Essa é uma ótima pergunta e é
+- `[00:23:02]` proposital. [risadas]
+- `[00:23:04]` Você
+- `[00:23:05]` vai decidir e a gente vai discutir aqui
+- `[00:23:07]` das vantagens e desvantagem de
+- `[00:23:08]` considerar ou não dor no joelho, porque
+- `[00:23:11]` você tá falando a palavra não tá toda
+- `[00:23:12]` junto, o segmento não tá todo junto. Eu
+- `[00:23:14]` devo considerar junto ou não devo
+- `[00:23:16]` considerar junto? Esse é um problema
+- `[00:23:17]` também. Eh, são essas coisas que eu
+- `[00:23:19]` quero que você observe na frase, porque
+- `[00:23:21]` isso aqui não é só testar se vocês sabem
+- `[00:23:23]` achar as coisas no texto ou não, é você
+- `[00:23:25]` olhar o que que você achou e discutir
+- `[00:23:26]` assim, mas no final, qual foi a vantagem
+- `[00:23:29]` de eu colocar no texto inteiro, de no Se
+- `[00:23:32]` vocês quiserem agilizar a atividade,
+- `[00:23:33]` vocês podem primeiro sublinhar as
+- `[00:23:35]` palavras, não é? E depois vocês vão
+- `[00:23:38]` olhando a os casamentos, tá certo? Se
+- `[00:23:40]` vocês quiserem rápido, é porque é para
+- `[00:23:42]` atividade ser rápida, tá gente?
+- `[00:23:48]` Dar uma
+- `[00:23:54]` esse exercício que vocês acabaram de
+- `[00:23:56]` fazer é um problema clássico que a gente
+- `[00:24:00]` vai retomar ele em outras ocasiões, que
+- `[00:24:03]` é o problema do qual é o tamanho
+- `[00:24:07]` do recorte. E a resposta em muitos casos
+- `[00:24:11]` aqui, gente, vai ser depende,
+- `[00:24:15]` depende do problema e depende porque
+- `[00:24:18]` você vai tá sempre nessa brincadeira de
+- `[00:24:21]` precision recos
+- `[00:24:23]` aqui que são assim, tudo bem? Bom, agora
+- `[00:24:27]` então a gente vai eh considerar daqui
+- `[00:24:31]` para frente por enquanto. E isso também
+- `[00:24:33]` eu tô seguindo o que o autor tá
+- `[00:24:36]` sugerindo e eu acho que é o mais
+- `[00:24:37]` razoável por enquanto. Por enquanto a
+- `[00:24:39]` gente vai considerar que a gente não vai
+- `[00:24:44]` tratar esse problema, tá? Que por
+- `[00:24:46]` exemplo, uma frase vai ser o nossa
+- `[00:24:48]` unidade, porque agora a gente não quer
+- `[00:24:51]` perder tempo com esse problema. Tudo
+- `[00:24:52]` bem?
+- `[00:24:54]` E o que eu vou mostrar daqui pra frente
+- `[00:24:56]` vai Oi.
+- `[00:25:09]` >> Não é exatamente associação, tá certo? O
+- `[00:25:11]` que eu quero, porque eu não quero vocês
+- `[00:25:13]` que vocês pensem assim,
+- `[00:25:16]` primeiro, primeiro você tem que definir
+- `[00:25:17]` o que é o seu precision, tá? para você
+- `[00:25:20]` poder definir. Então, por exemplo, se eu
+- `[00:25:21]` disser assim: "Olha, o precision é que
+- `[00:25:24]` eu tô considerando que duas palavras
+- `[00:25:26]` mais próximas elas tem mais correlação."
+- `[00:25:29]` Aí você pode definir o programa dessa
+- `[00:25:30]` maneira. Por quê? Porque se você pegou
+- `[00:25:32]` uma gravidade maior e você não sabe onde
+- `[00:25:34]` tá as palavras, então você tá perdendo
+- `[00:25:37]` precisão porque você não sabe. E se você
+- `[00:25:38]` faz menor, você aumenta a precisão.
+- `[00:25:40]` Então para você poder fazer essação,
+- `[00:25:41]` primeiro você tem que definir o que que
+- `[00:25:43]` é, o que que é, não é nem o que que é
+- `[00:25:47]` precision, o que que é correto para mim,
+- `[00:25:49]` o que que é adequado. E muitas vezes o
+- `[00:25:51]` correto pode ser positivo ou negativo,
+- `[00:25:52]` que nem anemia, tem anemia ou não tem
+- `[00:25:54]` anemia. E às vezes o que é correto pode
+- `[00:25:57]` ser uma um valor que eu quero chegar o
+- `[00:25:59]` valor máximo, o valor mais alto, tá?
+- `[00:26:02]` Então, se eu tô definindo desta maneira,
+- `[00:26:04]` sim, quanto menor a granularidade, eu
+- `[00:26:08]` vou melhorar minha precisão. Quanto
+- `[00:26:09]` maior, eu vou piorar minha precisão, tá
+- `[00:26:12]` certo? E aí o recall é a cobertura.
+- `[00:26:14]` Então, quanto maior a granularidade,
+- `[00:26:17]` mais eu vou conseguir pegar as duas
+- `[00:26:18]` palavras. É um negócio simples, mas esse
+- `[00:26:20]` esse exemplo tá mostrando um típico
+- `[00:26:23]` exemplo que eu posso mostrar em n
+- `[00:26:25]` situações no mundo real, que na hora que
+- `[00:26:27]` eu puxo o recall, eu perco precisão. Na
+- `[00:26:31]` hora que eu puxo a precisão, eu perco o
+- `[00:26:33]` recall. E isso acontece quase sempre.
+- `[00:26:35]` Tem casos excepcionais que não, mas é
+- `[00:26:38]` quase sempre a gente vai, a gente vai
+- `[00:26:39]` ter esse tipo de problema, tá? E e por
+- `[00:26:43]` que que a gente tem que estar consciente
+- `[00:26:44]` desse tipo de problema? Porque vão ter
+- `[00:26:45]` vários problemas que eu vou mostrar aqui
+- `[00:26:47]` na hoje, na aula de hoje, que não tem
+- `[00:26:50]` resposta certa. É um problema de precis
+- `[00:26:51]` call. Você vai ter que saber qual é o
+- `[00:26:54]` seu problema, o que que você quer
+- `[00:26:54]` responder e vai ter que escolher, tá
+- `[00:26:58]` bom? Mas dando isso, agora a gente vai
+- `[00:27:01]` entrar num processo e eu vou eh a gente
+- `[00:27:06]` vai falar do seguinte. Bom, primeiro,
+- `[00:27:08]` eh, as aulas que eu tô fazendo hoje,
+- `[00:27:10]` elas vão estar baseadas nos slides e no
+- `[00:27:13]` livro do information Retrieval, mais
+- `[00:27:16]` slides e e livro
+- `[00:27:21]` do ah do Natural Language Processing,
+- `[00:27:25]` Spe language processing, do Jurassk, tá
+- `[00:27:28]` certo? Jurafski. Eu gosto muito desse
+- `[00:27:31]` nome porque ele parece jurásico, uma
+- `[00:27:33]` coisa assim, né? Eu gosto bastante desse
+- `[00:27:35]` nome. Então, o Jurafski é uma das
+- `[00:27:36]` grandes autoridades na, ele não é
+- `[00:27:39]` information retrieval, ele é na área de
+- `[00:27:42]` processamento de linguagem natural, tá
+- `[00:27:43]` certo? Eu misturei, eu fiz uma mistureba
+- `[00:27:46]` aí dos dois, vocês vão ver aí, deu um
+- `[00:27:48]` trabalho danado, mas agora presta
+- `[00:27:51]` atenção, eu vou pisar no acelerador, eu
+- `[00:27:54]` vou bem rápido, tá certo? Não se
+- `[00:27:56]` preocupem porque toda essa parte que eu
+- `[00:27:58]` vou mostrar nesse exato momento é uma
+- `[00:28:01]` parte muito mais histórica. tá? Que a
+- `[00:28:05]` gente vai construir todo o processo só
+- `[00:28:07]` para vocês entenderem o tamanho da
+- `[00:28:08]` encrenca, pô. Eu vou jogar tudo fora. A
+- `[00:28:11]` vida é assim, tem dessas injustiças, mas
+- `[00:28:13]` aí depois eu vou dizer: "Mas não, a
+- `[00:28:14]` gente não vai jogar fora, era
+- `[00:28:15]` brincadeira, a gente ainda pode precisar
+- `[00:28:18]` disso." É mais ou menos isso que eu vou
+- `[00:28:19]` fazer. Só que essa primeira parte, como
+- `[00:28:21]` ela tem quase que uma função de vocês
+- `[00:28:23]` entenderem só a concatenação das ideias
+- `[00:28:27]` até chegar no mundo de hoje, eu vou eu
+- `[00:28:30]` vou passar bem rápido. Eu tô falando
+- `[00:28:32]` isso porque vocês não precisam se
+- `[00:28:33]` preocupar em saber o maior detalhe do
+- `[00:28:35]` algoritmo. Entende? Algoritmo que eu vou
+- `[00:28:37]` meio que passar por cima, tá certo? Bom,
+- `[00:28:41]` então a gente tem o seguinte problema. O
+- `[00:28:44]` nosso problema se chama token, que é
+- `[00:28:47]` esse primeiro cara aí. Esse é o nosso
+- `[00:28:48]` problema, é o token.
+- `[00:28:51]` E o que que é token? Tá certo?
+- `[00:28:54]` Esse é o primeiro problema. Ohó. O que é
+- `[00:28:57]` um token? O que é o token? Essa aula é
+- `[00:28:59]` isso. O que é um token? Tá, não é fácil
+- `[00:29:02]` definir o que é um token. Parece que é,
+- `[00:29:04]` mas não é. Então, olha só como tá
+- `[00:29:06]` definido aqui. Instance of sequency of
+- `[00:29:09]` characters in some particular document
+- `[00:29:12]` that are grouped together as useful
+- `[00:29:15]` semantic unique for processing.
+- `[00:29:18]` Aí entra a palavra useful, útil, certo?
+- `[00:29:21]` [risadas]
+- `[00:29:22]` Então é um grupo de caracteres que tem
+- `[00:29:24]` alguma utilidade. Aí a palavra utilidade
+- `[00:29:28]` vai ser o nosso desafio nessa aula, tá?
+- `[00:29:32]` Então a gente vai, a aula poderia ser
+- `[00:29:34]` chamado em busca dos tokens, tá? O que
+- `[00:29:37]` que é um tipo? E isso é só para vocês
+- `[00:29:39]` ficarem acostumados com a nomenclatura,
+- `[00:29:41]` tá certo? Eh,
+- `[00:29:44]` é a classe de todos os tokens que t a
+- `[00:29:47]` mesma sequência de caracteres, porque o
+- `[00:29:49]` token ele é uma instância, ele está num
+- `[00:29:52]` lugar do texto, certo? numa posição
+- `[00:29:55]` específica do texto. O type é a
+- `[00:29:58]` sequência genérica, independente de
+- `[00:30:01]` qualquer lugar do texto. Tudo bem? E o
+- `[00:30:04]` que que é um term? Um term
+- `[00:30:08]` é o type ou token, vocês preferirem, que
+- `[00:30:12]` vai passar por um processo de
+- `[00:30:13]` normalização, que a gente vai falar
+- `[00:30:16]` daqui daqui a pouco, a gente vai falar o
+- `[00:30:17]` que é normalização, tá?
+- `[00:30:22]` Então o que eu vou fazer com vocês é
+- `[00:30:25]` primeiro e a gente vai fazer um processo
+- `[00:30:27]` histórico.
+- `[00:30:29]` Oi.
+- `[00:30:33]` Eh,
+- `[00:30:35]` são a mesma coisa ou pode ser toks tem a
+- `[00:30:37]` mesma sequência, só que mais coisa?
+- `[00:30:41]` >> Não entendi a pergunta. Você tá falando
+- `[00:30:43]` tipo e termo ou tipo e token
+- `[00:30:45]` >> ou tipo?
+- `[00:30:47]` >> Não, o tipo é o seguinte. Imagina que
+- `[00:30:49]` você tem uma palavra no texto, casa,
+- `[00:30:52]` tudo bem? Casa naquela posição do texto
+- `[00:30:56]` é um token, tudo bem? Só que eu posso
+- `[00:31:00]` ter o um token em casa numa posição do
+- `[00:31:02]` texto, um outro token casa em outra
+- `[00:31:04]` posição, um outro token casa em outra
+- `[00:31:06]` posição e a mesmíssima palavra. O tipo é
+- `[00:31:10]` só palavra casa. Eu não não importa
+- `[00:31:13]` aonde no texto, eu tô preocupado com o
+- `[00:31:15]` conceito, a palavra casa. Mas, por
+- `[00:31:17]` exemplo, caso
+- `[00:31:21]` >> dois tokens diferentes e dois tipos
+- `[00:31:24]` diferentes por enquanto, [risadas]
+- `[00:31:27]` que a gente vai bagunçar isso depois. A
+- `[00:31:29]` gente vai bagunçar isso, mas por
+- `[00:31:30]` enquanto a gente vai começar por
+- `[00:31:32]` enquanto só considerando o seguinte, só
+- `[00:31:35]` vai ser o mesmo tipo por enquanto se ele
+- `[00:31:38]` tiver exatamente a mesma sequência de
+- `[00:31:39]` caracteres. Então, casa e casas são dois
+- `[00:31:42]` tipos diferentes
+- `[00:31:44]` por enquanto, tá? Você ia perguntar,
+- `[00:31:47]` não? Oi.
+- `[00:31:49]` >> Seria
+- `[00:31:51]` a diferença.
+- `[00:31:52]` >> É porque você entender termo, você vai
+- `[00:31:53]` ter que entender o que que é a
+- `[00:31:54]` normalização que eu ainda vou explicar,
+- `[00:31:56]` tá? É que eu tô seguindo os slides do
+- `[00:31:58]` autor aqui. Aí tem umas ordens assim,
+- `[00:31:59]` mas eu ainda vou ter que explicar
+- `[00:32:01]` normalização. Aí quando você entender
+- `[00:32:02]` normalização, você vai entender a
+- `[00:32:03]` diferença de termo e tipo, tá? Porque o
+- `[00:32:06]` termo é basicamente um tipo normalizado.
+- `[00:32:08]` Oi.
+- `[00:32:15]` >> Sim. Sim. Porque você tá trazendo o
+- `[00:32:19]` problema do significado, tá certo? Que é
+- `[00:32:22]` um problema que a gente não vai tratar
+- `[00:32:23]` hoje, mas é um problema, certo? É um
+- `[00:32:26]` outro problema. Mas você vai ver que só
+- `[00:32:28]` se a gente não quiser saber o
+- `[00:32:30]` significado já é um problemaço. E aí
+- `[00:32:32]` depois as vai ter aula que a gente vai
+- `[00:32:34]` falar e o significado é a vida é
+- `[00:32:36]` injusta, tem nessas coisas, tá certo?
+- `[00:32:38]` Então aqui não tem significado
+- `[00:32:40]` envolvido. Se tiver a mesma sequência de
+- `[00:32:42]` caracteres, ela pode significar duas
+- `[00:32:43]` coisas completamente diferentes.
+- `[00:32:45]` Aqui elas são o mesmo tipo. Tudo bem?
+- `[00:32:49]` Todo mundo entendeu? Bom, então a gente
+- `[00:32:53]` vai começar uma sequência que é o
+- `[00:32:54]` seguinte. Primeiro, todos nós vamos
+- `[00:32:57]` pensar assim, um token,
+- `[00:33:00]` certo? É uma instância de uma palavra. A
+- `[00:33:02]` gente começa assim e depois eu vou
+- `[00:33:04]` piorando, tudo bem? Então, a gente vai
+- `[00:33:05]` começar num cenário que aparentemente é
+- `[00:33:07]` um cenário fácil. Cada palavra é um
+- `[00:33:09]` token, tá?
+- `[00:33:12]` Ou uma instância, né? Um token é uma
+- `[00:33:14]` instância de uma palavra. Eu falo uma
+- `[00:33:16]` instância porque é uma palavra numa
+- `[00:33:17]` posição lá no texto, tudo bem?
+- `[00:33:20]` E a gente começa assim, porque se a
+- `[00:33:22]` gente não começar de algum lugar, a
+- `[00:33:24]` gente vai pirar na batatinha, certo?
+- `[00:33:26]` Tudo bem? Todo mundo entendeu? Então vou
+- `[00:33:28]` pegar um texto
+- `[00:33:31]` e vamos lá. Eh, friends, Romans, land me
+- `[00:33:36]` your ears. Então, eu tô tirando a
+- `[00:33:38]` pontuação, tá? Ah, mas eu não devia
+- `[00:33:41]` considerar a pontuação. Falaremos disso
+- `[00:33:43]` mais tarde. Por enquanto são só as
+- `[00:33:45]` palavras, tudo bem? Então aqui eu tenho
+- `[00:33:48]` 1 2 3 4 5 6 7 tokens, tá bom? Cada
+- `[00:33:54]` palavra é um token por enquanto,
+- `[00:33:57]` tá legal?
+- `[00:33:59]` Eh, então, se eu estou dizendo que token
+- `[00:34:04]` é uma instância de palavra, eu coloco
+- `[00:34:07]` palavra aqui, tá certo? O que que é
+- `[00:34:09]` palavra? palavra
+- `[00:34:12]` eh é uma uma sequência delimitada de uma
+- `[00:34:17]` string que aparece no texto. Por
+- `[00:34:19]` enquanto, delimitada pra gente vai ser
+- `[00:34:21]` separar espaço, ponto, qualquer coisa
+- `[00:34:23]` que comece e termine a palavra. Tudo
+- `[00:34:27]` bem? Tá certo? Aí estamos todos.
+- `[00:34:31]` Então, nesse caso, o token é uma
+- `[00:34:35]` instância de uma palavra ou termo. Aí,
+- `[00:34:38]` novamente, o termo entra com a história
+- `[00:34:40]` do normaliz que a gente ainda vai ver o
+- `[00:34:42]` que que é, tá certo? No documento. Ah,
+- `[00:34:46]` mas qual a diferença do que você mostrou
+- `[00:34:47]` antes? É porque antes eu defini token
+- `[00:34:49]` como uma sequência útil de caracteres.
+- `[00:34:52]` Eu não disse que era uma palavra, uma
+- `[00:34:53]` sequência útil. Agora eu estou dizendo:
+- `[00:34:55]` "Ah, não, um toque é uma palavra. Depois
+- `[00:34:57]` eu vou desconstruir isso com vocês". Mas
+- `[00:35:00]` a vida é assim, tudo bem?
+- `[00:35:03]` E o tipo, então, vai ser palavras, né,
+- `[00:35:07]` que que tem a mesma escrita, a mesma
+- `[00:35:10]` forma de escrever, não é isso? Tudo bem?
+- `[00:35:14]` Tá ótimo.
+- `[00:35:17]` Ah, só pra gente dar uma passada, então,
+- `[00:35:20]` quantas palavras eu tenho aqui?
+- `[00:35:23]` Tá? Temos 16 palavras, 18 se a gente
+- `[00:35:27]` contar a pontuação. Em geral a gente não
+- `[00:35:29]` conta. Nesse caso, a gente não tá
+- `[00:35:31]` contando por enquanto. Vão ter cenários
+- `[00:35:33]` em que a gente vai contar, mas a gente
+- `[00:35:34]` não vai trabalhar com eles agora. Tudo
+- `[00:35:37]` bem?
+- `[00:35:39]` Eh,
+- `[00:35:44]` >> oi.
+- `[00:35:46]` >> Se conta o espaço? Não, espaço não conta
+- `[00:35:49]` porque eu tô considerando o espaço como
+- `[00:35:52]` o que faz a separação por enquanto.
+- `[00:35:56]` [risadas]
+- `[00:35:57]` E é mesmo, eu não tô exagerando não. Tá
+- `[00:36:00]` certo? Bom, mas antes de eu começar a
+- `[00:36:02]` mostrar, o que eu vou fazer agora é
+- `[00:36:05]` mostrar para vocês uma lista de
+- `[00:36:07]` problemas, certo? Todo mundo entendeu o
+- `[00:36:09]` que eu defini como palavra e token, só
+- `[00:36:12]` que isso é uma encrenca. E a encrenca
+- `[00:36:14]` agora tá no próximo exercício. Vocês vão
+- `[00:36:16]` pegar o próximo exercício, que é o que
+- `[00:36:18]` tá atrás. Na verdade, não é o que tá
+- `[00:36:19]` embaixo, não. É o que tá atrás.
+- `[00:36:22]` E vocês vão pegar esse texto que tem aí,
+- `[00:36:25]` tá certo?
+- `[00:36:27]` Tá. Você pega para mim lá, é que tá lá
+- `[00:36:29]` atrás, senão eu vou ficar sem o meu.
+- `[00:36:32]` Quem tá ali na porta tem que ficar
+- `[00:36:34]` falando, ó, pega o texto, ó, pega o
+- `[00:36:35]` texto. [roncando]
+- `[00:36:37]` Quem não pegou tá lá no fundo, ó.
+- `[00:36:41]` Eh, então o que que a gente vai fazer,
+- `[00:36:42]` ó? Vocês vão pegar esse texto agora e
+- `[00:36:46]` vocês vão pegar a minha definição de
+- `[00:36:48]` token e vocês vão me falar todos os
+- `[00:36:52]` lugares desse texto que você acha que a
+- `[00:36:55]` minhadefinição vai dar problema. Certo?
+- `[00:36:58]` Então vamos lá. O que que a gente falou?
+- `[00:37:00]` Que um token é uma palavra. Por eu
+- `[00:37:04]` decidi pegar meu texto, dividir em
+- `[00:37:05]` tokens, pô, pô. Vou pegando as palavras,
+- `[00:37:08]` vou separar por espaço que seja, ou por
+- `[00:37:10]` ponto ou por vírgula. Tudo bem?
+- `[00:37:13]` e montei. Beleza? Eu quero que você
+- `[00:37:15]` pegue todas as situações que você acha
+- `[00:37:17]` nesse texto
+- `[00:37:19]` que vai dar encrenca se a gente
+- `[00:37:21]` considerar essa definição. Tudo bem?
+- `[00:37:25]` Todo mundo entendeu o que é para fazer?
+- `[00:37:27]` Tá? Então aqui você só precisa escrever
+- `[00:37:28]` o trecho. Por que que você acha? Mas
+- `[00:37:31]` escreve novamente sucinto, tá? Uma
+- `[00:37:34]` palavra aqui, tá certo? E o que que você
+- `[00:37:37]` acha que poderia ser feito na
+- `[00:37:39]` tokenização? Ah, o que que é possível?
+- `[00:37:41]` tokenação. Você acha que deveriam ser
+- `[00:37:42]` dois tokens? Você acha que devia juntar
+- `[00:37:44]` e fazer um token? Que que você acha que
+- `[00:37:46]` devia fazer?
+- `[00:37:48]` Fala.
+- `[00:37:51]` >> Esse é um dos problemas. [risadas]
+- `[00:37:53]` Você acabou de adiantar um problema.
+- `[00:37:56]` Fala
+- `[00:38:00]` >> também. É um outro problema. Você vai
+- `[00:38:02]` ter que se pensar. Eu eu você tá vendo
+- `[00:38:04]` que eu de propósito defini de uma forma
+- `[00:38:07]` bem solta, bem geral para você
+- `[00:38:09]` encontrar. Você diz assim: "André, você
+- `[00:38:11]` fez sua definição, é uma palavra, lindo.
+- `[00:38:14]` Aí você, eu chego para vocês e digo:
+- `[00:38:15]` "Agora implementem um tokenizador em
+- `[00:38:17]` Python, certo? Aí vai surgir um monte de
+- `[00:38:20]` problema que eu quero que vocês apontem
+- `[00:38:21]` aí
+- `[00:38:27]` e resolver os problemas. Então agora eu
+- `[00:38:30]` vou bem rápido, tá gente? Então eh, tá,
+- `[00:38:34]` isso aqui a gente já passou.
+- `[00:38:37]` Eh,
+- `[00:38:39]` então a gente tem um problema que eu
+- `[00:38:41]` acho que inclusive nesse texto tem, que
+- `[00:38:43]` é, por exemplo, tem palavras aqui que
+- `[00:38:47]` representam uma certa insegurança do
+- `[00:38:49]` tipo I do
+- `[00:38:51]` mainly. Então aqui aqui inclusive ele tá
+- `[00:38:54]` mostrando uma linguagem falada que o
+- `[00:38:56]` cara tá formando a palavra. Isso deveria
+- `[00:38:59]` ser transformado em token ou não? Tá
+- `[00:39:03]` certo?
+- `[00:39:04]` É, eu só tô mostrando os problemas. Eu
+- `[00:39:07]` ainda não vou mostrar a solução agora,
+- `[00:39:09]` tá? Eh,
+- `[00:39:13]` então aí, eh, quantas palavras eu teria
+- `[00:39:17]` nessa frase? Então, eu tenho problemas
+- `[00:39:19]` do tipo, eh,
+- `[00:39:23]` ei, né, com maiúscula e com minúscula,
+- `[00:39:27]` são a mesma palavra, tá certo?
+- `[00:39:31]` Então, se a gente olhar aqui, tá, eh,
+- `[00:39:35]` instância,
+- `[00:39:37]` eh, você vai contar
+- `[00:39:40]` 16, né, ou 14, se você não considerar a
+- `[00:39:44]` pontuação. Tudo bem? Tá? Depois, se você
+- `[00:39:48]` quiser os tipos, você vai tirar as que
+- `[00:39:52]` são repetidas, né? Então, aqui eu acho
+- `[00:39:56]` que no não, o type tá em cima, né?
+- `[00:40:00]` em algum lugar ele mostrava o type.
+- `[00:40:05]` Eh, mas aí o que que problema você vê
+- `[00:40:08]` nessa frase aqui
+- `[00:40:13]` que tem no texto coisas parecidas? Quais
+- `[00:40:16]` são os problemas de tokenização? Aíos
+- `[00:40:22]` >> são os apóstrofos. Como é que eu faço,
+- `[00:40:24]` né? Porque vamos pensar o seguinte, em
+- `[00:40:27]` alguns casos o apóstrofo é parte da
+- `[00:40:31]` palavra,
+- `[00:40:33]` tá certo? Em alguns casos, o apóstrofo é
+- `[00:40:36]` uma contração. Arrent é uma contração,
+- `[00:40:40]` tá certo? Em alguns casos, o apóstrofo
+- `[00:40:43]` quer dizer um possessivo, tá? Então,
+- `[00:40:47]` eh, eu, por exemplo, o O'Neal, eu
+- `[00:40:51]` poderia ter várias soluções de tokens
+- `[00:40:53]` diferentes, tá? E a mesma coisa
+- `[00:40:56]` aconteceria com Arent. Então, isso não é
+- `[00:40:59]` um problema fácil. Eu só tô listando os
+- `[00:41:01]` problemas por enquanto, certo? Eh,
+- `[00:41:08]` então aqui,
+- `[00:41:12]` por exemplo, se eu tenho I'm, né?
+- `[00:41:15]` gramaticalmente eu teria duas palavras,
+- `[00:41:17]` I am, tá certo? Mas elas estão escritas
+- `[00:41:21]` de formas conjuntas e o e o m tá de uma
+- `[00:41:25]` forma resumida. Então, como é que eu
+- `[00:41:28]` deveria tratar isso? Tá?
+- `[00:41:32]` Algum alguém já alguém percebeu no texto
+- `[00:41:34]` isso aqui, não é? Quando eu uso o o apó
+- `[00:41:39]` o o
+- `[00:41:41]` ifen, não é? eh,
+- `[00:41:45]` pode ser interpretado de várias
+- `[00:41:46]` maneiras, certo? E muitas vezes eu tenho
+- `[00:41:50]` palavras que elas estão separadas por
+- `[00:41:51]` espaço, mas que elas são uma palavra só.
+- `[00:41:53]` Los Angeles é uma palavra só, não são
+- `[00:41:56]` duas, não é? Não existe só Los eângeles,
+- `[00:41:59]` certo? Tudo bem, até existe, né? Mas
+- `[00:42:04]` enfim,
+- `[00:42:06]` números é uma outra encrenca, certo?
+- `[00:42:09]` números é uma outra encrínque, porque aí
+- `[00:42:12]` número tem muito a ver com contexto,
+- `[00:42:15]` certo? Tem número de IP, tem data, tem
+- `[00:42:20]` eh número de telefone, tem 1000 coisas
+- `[00:42:24]` diferentes. Isso é um outro problema,
+- `[00:42:26]` tá? Chinês não tem espaço em branco.
+- `[00:42:30]` Como é que eu tokenizo?
+- `[00:42:33]` Certo?
+- `[00:42:35]` E e aí o livro aqui, o autor tá ali, o
+- `[00:42:39]` Jurassic, ele faz uma análise
+- `[00:42:40]` interessante que ele pegou três fontes
+- `[00:42:42]` diferentes
+- `[00:42:44]` para fazer a tradução
+- `[00:42:49]` disso em inglês para outra língua. E aí
+- `[00:42:51]` ele achou três formas diferentes de
+- `[00:42:55]` traduzir. A primeira tem três palavras,
+- `[00:42:57]` a segunda tem cinco, a terceira tem sete
+- `[00:42:59]` palavras. E eu quero chamar atenção que
+- `[00:43:01]` é a mesmo, é a mesma coisa escrita em
+- `[00:43:04]` chinês. Claro, todo mundo tá percebendo
+- `[00:43:05]` porque todo mundo sabe os ideiogramas e
+- `[00:43:07]` tal, então percebeu todo mundo, né,
+- `[00:43:09]` claramente. Certo? Então, eh,
+- `[00:43:13]` e é muito importante vocês entenderem
+- `[00:43:15]` que hoje em dia, eh, as nossas soluções
+- `[00:43:18]` elas são internacionais, multilíngues,
+- `[00:43:20]` muitas vezes a gente tem que prestar
+- `[00:43:22]` atenção nisso. Então, não dá só para
+- `[00:43:23]` você dizer: "Ah, não funciona, mas
+- `[00:43:24]` funciona só em português ou só em
+- `[00:43:27]` inglês, tá?"
+- `[00:43:29]` Eh,
+- `[00:43:32]` aí alguns observaram no texto que
+- `[00:43:35]` línguas como alemão, tá? Agora, agora é
+- `[00:43:39]` o desafio. Quem consegue ler isso aqui?
+- `[00:43:42]` Alguém sabe alemão nessa sala? Alguém
+- `[00:43:43]` sabe? Não sabe? Lê aí.
+- `[00:43:50]` >> Ah, agora todo mundo repete. [risadas]
+- `[00:43:54]` Boa, parabéns. Que isso quer dizer? O
+- `[00:43:55]` quê? Você sabe? Não,
+- `[00:44:02]` >> para carros o quê?
+- `[00:44:04]` >> Ah, eu acho. [risadas]
+- `[00:44:08]` Certo. Então, o alemão tem essa coisa de
+- `[00:44:10]` sair juntando palavras, tá certo? E não
+- `[00:44:15]` é só o alemão, tem outras linguagens, tá
+- `[00:44:17]` certo? E uma das coisas que a gente vai
+- `[00:44:19]` perceber, tá, é que essa, algumas coisas
+- `[00:44:23]` que eu vou mostrar mais para frente,
+- `[00:44:24]` elas são muito ligadas à linguagem que
+- `[00:44:27]` você tá trabalhando. E muitas vezes,
+- `[00:44:29]` quando eu falo linguagem, eu posso estar
+- `[00:44:32]` falando inclusive linguagem de
+- `[00:44:33]` programação, tá certo? Porque tem coisas
+- `[00:44:36]` que faz sentido numa linguagem de
+- `[00:44:38]` programação ou que eu tenho que
+- `[00:44:38]` considerar numa linguagem de programação
+- `[00:44:39]` que eu não consideraria numa das línguas
+- `[00:44:41]` naturais que a gente tá falando, tá
+- `[00:44:43]` certo?
+- `[00:44:46]` Ah, acentos e diacríticos. Diacrítico é
+- `[00:44:49]` quando, eh, isso incide numa numa eh,
+- `[00:44:54]` por exemplo, consoante que você tem
+- `[00:44:57]` alguns modificadores, tá certo? Eh, como
+- `[00:45:01]` é que eu lido com isso?
+- `[00:45:03]` Tá, alguém já chamou atenção? Esse
+- `[00:45:06]` talvez não seja o problema maior nosso.
+- `[00:45:09]` A gente pode considerar um sistema de
+- `[00:45:12]` codificação que prevê assentos. Certo?
+- `[00:45:16]` Eh, mas
+- `[00:45:19]` eh tem casos
+- `[00:45:23]` que
+- `[00:45:25]` o, por exemplo, esse, eu não sei se isso
+- `[00:45:28]` é um acento ou um diacrítico, mas eh ele
+- `[00:45:31]` pode ser substituído em alguns lugares
+- `[00:45:34]` por por essas duas sequências aqui.
+- `[00:45:37]` E aí eu tenho que ser capaz
+- `[00:45:40]` de eh fazer esse tipo de associação, tá?
+- `[00:45:46]` Então, eh, vocês estão vendo
+- `[00:45:51]` por que a gente levou décadas para ter
+- `[00:45:53]` alguma solução minimamente viável para
+- `[00:45:55]` esse problema. O problema é muito
+- `[00:45:58]` difícil, tá? Se você pegar o
+- `[00:46:02]` Shakespeare, por exemplo,
+- `[00:46:05]` eh, os textos de Shakespeare, né, você
+- `[00:46:08]` vai ter ali 884.000 1 instâncias
+- `[00:46:13]` de palavras, se você preferir, ou de
+- `[00:46:17]` termos, e 31.000 tipos, tá?
+- `[00:46:23]` Mas você vai vendo que, eh, a depender
+- `[00:46:27]` do corpos que você tenha, a palavra
+- `[00:46:30]` corpos é sempre usada para o conjunto ou
+- `[00:46:35]` a coleção do de documentos ou de
+- `[00:46:38]` elementos que eu tô analisando, tá
+- `[00:46:39]` certo? que é o corpus. Tá com bastante
+- `[00:46:41]` calor aí. Aqui, aqui tá pegando melhor.
+- `[00:46:44]` Você não quer sentar aqui, ó. Senta
+- `[00:46:45]` aqui, ó. Tá melhor. Eh, tá. Então, eu
+- `[00:46:49]` posso chamar corpos, por exemplo, um
+- `[00:46:52]` conjunto de documentos. Eu não sei se
+- `[00:46:54]` vocês lembram, na primeira aula, eu
+- `[00:46:55]` mostrei vários documentos na área de
+- `[00:46:56]` saúde. Aquilo pode ser considerado um
+- `[00:46:58]` corpus, tá? O corpus é sempre definido
+- `[00:47:01]` de acordo com o contexto do que eu tô
+- `[00:47:03]` trabalhando. Por exemplo, se eu tô
+- `[00:47:05]` falando todas as obras de Shakespeare,
+- `[00:47:07]` isso pode ser o meu corpus. Tá? Eh, e aí
+- `[00:47:12]` eu tenho vários exemplos em que você vai
+- `[00:47:16]` percebendo o seguinte: quanto maior o
+- `[00:47:19]` corpus,
+- `[00:47:21]` mais tipos de palavras eu tenho, tá? E
+- `[00:47:25]` tem ali uma,
+- `[00:47:29]` o problema é que eu simplesmente tenho
+- `[00:47:30]` muitas palavras, então não dá para eu
+- `[00:47:34]` ficar lidando
+- `[00:47:35]` com o conceito de palavra. Não dá,
+- `[00:47:38]` simplesmente não dá. É, é inviável, tá?
+- `[00:47:42]` Se eu imaginar o número de instâncias
+- `[00:47:45]` eh esse V como sendo o número de tipos
+- `[00:47:49]` num vocabulário V, tá?
+- `[00:47:53]` Eh, existe essa essa lei chamada hips
+- `[00:47:57]` law, que é o seguinte,
+- `[00:48:00]` eh,
+- `[00:48:02]` o [roncando]
+- `[00:48:04]` tamanho do vocabulário
+- `[00:48:06]` cresce com a
+- `[00:48:10]` cresce com a raiz quadrada do tamanho de
+- `[00:48:14]` palavras, tá certo?
+- `[00:48:17]` Eh, então essa fórmula aqui,
+- `[00:48:23]` deixa eu me lembrar quem é esse K aí
+- `[00:48:24]` nessa história.
+- `[00:48:28]` Número de instâncias.
+- `[00:48:30]` Isso aqui é o tamanho do vocabulário.
+- `[00:48:33]` Isso aqui é o número de instâncias. Isso
+- `[00:48:34]` é uma constante
+- `[00:48:37]` eh
+- `[00:48:40]` que eu não sei o que que é essa, não
+- `[00:48:41]` lembro o que que é essa constante, mas
+- `[00:48:43]` esse beta falando eh de uma forma
+- `[00:48:46]` aproximada
+- `[00:48:48]` é meio, tá certo? Mas isso é para dizer
+- `[00:48:51]` para vocês o seguinte,
+- `[00:48:54]` o crescimento
+- `[00:48:56]` do número de do tamanho do vocabulário,
+- `[00:48:59]` ele vai seguir uma proporção do tamanho
+- `[00:49:01]` do corpus. Isso é um problema. a gente
+- `[00:49:03]` não consegue tratar isso de uma forma
+- `[00:49:06]` direta, tá?
+- `[00:49:10]` Eh, bom, agora,
+- `[00:49:13]` eh, na verdade, eu já deveria ter
+- `[00:49:15]` colocado isso aqui na parte onde a gente
+- `[00:49:16]` vai começar a tratar os problemas,
+- `[00:49:19]` porque a gente vai começar a falar de
+- `[00:49:21]` que que a gente faz com isso. Então, tem
+- `[00:49:24]` dois tipos de palavras. A gente tem as
+- `[00:49:25]` palavras que seguem funções
+- `[00:49:28]` que tem funções e as palavras que t
+- `[00:49:30]` conteúdo. Palavras que têm função, ela
+- `[00:49:33]` geralmente tem funções no texto de
+- `[00:49:35]` conectar coisas, de introduzir coisas,
+- `[00:49:38]` de relacionar coisas. E palavras que t
+- `[00:49:41]` conteúdo, manga, eh, feliz e outras
+- `[00:49:45]` palavras, elas, eh, têm um conteúdo
+- `[00:49:50]` associado àquela palavra, tá?
+- `[00:49:54]` Por que que muitas palavras é um
+- `[00:49:56]` problema?
+- `[00:49:58]` É que não importa quão grande é o seu
+- `[00:50:01]` vocabulário,
+- `[00:50:03]` vai ter sempre palavras que você vai eh
+- `[00:50:07]` que você vai deixar de fora.
+- `[00:50:10]` Então, você sempre vai ter naquilo que
+- `[00:50:13]` você tá analisando palavras que você não
+- `[00:50:15]` não sabe o que que são, tá certo?
+- `[00:50:21]` Eh,
+- `[00:50:24]` então a gente resumindo, a gente viu
+- `[00:50:26]` aqui o seguinte,
+- `[00:50:29]` eh, muitas linguagens não têm palavras
+- `[00:50:32]` ortográficas do jeito que a gente tá
+- `[00:50:34]` acostumado como chinês, por exemplo, tá
+- `[00:50:36]` certo?
+- `[00:50:38]` Definir quem são as palavras depois do
+- `[00:50:41]` texto escrito é um desafio, tá certo?
+- `[00:50:44]` E o número de palavras cresce sem
+- `[00:50:48]` limites praticamente, né? Eh,
+- `[00:50:53]` é por isso que em NLP a gente não usa
+- `[00:50:56]` palavras. Então, eu comecei dizendo que
+- `[00:50:58]` o nosso token vai ser uma palavra e
+- `[00:51:00]` agora eu estou dizendo para vocês, não,
+- `[00:51:02]` o nosso token não vai ser uma palavra,
+- `[00:51:04]` [risadas] tá certo? Porque não dá. Tudo
+- `[00:51:08]` bem?
+- `[00:51:10]` Então, a gente vai usar subpalavras.
+- `[00:51:13]` Mas o que que são essas subpalavras? Tá,
+- `[00:51:16]` agora vai começar uma encrenca. A gente
+- `[00:51:17]` ainda tá na encrenca que eu chamo de
+- `[00:51:20]` clássica. Tudo isso aqui é NLP clássico,
+- `[00:51:23]` tá gente? Que vai servir para vocês,
+- `[00:51:26]` porque vocês vão fazer um projeto usando
+- `[00:51:27]` isso, mas no moderno eu vou mostrar como
+- `[00:51:30]` é que isso muda. Existe um conceito
+- `[00:51:32]` chamado morfema, tá? Ou morfemas. O que
+- `[00:51:36]` são os morfemas, tá?
+- `[00:51:40]` Eh, morfema, ele tenta pegar numa
+- `[00:51:43]` palavra qual é a menor unidade de
+- `[00:51:46]` significado.
+- `[00:51:48]` Então, por exemplo, se você falar cats,
+- `[00:51:51]` tá? Então, você tem dois morfemas, o
+- `[00:51:54]` cat, que significa o gato, e o S, que tá
+- `[00:51:59]` colocando no plural. Isso é um segundo
+- `[00:52:01]` morfema. Fox é um morfema.
+- `[00:52:05]` Então, a morfologia é o estudo dos
+- `[00:52:08]` morfemas. Então, ele tenta pegar as
+- `[00:52:10]` palavras e reduzir nessas unidades
+- `[00:52:13]` menores para estudar como é que esses
+- `[00:52:15]` caras se concatenam, tá? Eh, então,
+- `[00:52:20]` morfemas em inglês,
+- `[00:52:23]` doc. Então, eu, os morfemas estão
+- `[00:52:25]` separados por um um ifen, tá? Doc,
+- `[00:52:29]` worked, carefully. Então você tá aqui
+- `[00:52:32]` carefully, tem três morfemas, tá?
+- `[00:52:35]` Washing the glasses, tá? Então isso eu
+- `[00:52:39]` tô pegando a palavra agora e tô
+- `[00:52:41]` dividindo em subpalavras que eu tô
+- `[00:52:43]` chamando de morfemas,
+- `[00:52:46]` tá?
+- `[00:52:47]` Então quando eu trabalho com morfemas,
+- `[00:52:51]` eu tenho o que a gente chama de raiz,
+- `[00:52:54]` que é a raiz do morfema. E eu posso ter,
+- `[00:52:58]` por exemplo, um sufixo, né, ou desculpa,
+- `[00:53:01]` afixo. Então, por exemplo, eh, eu posso
+- `[00:53:05]` ter a raiz work e posso colocar um afixo
+- `[00:53:07]` worked ou glass, um afixo glasses, tá
+- `[00:53:11]` certo? Então, a raiz é por, tudo bem, a
+- `[00:53:15]` palavra ela tem vários subelementos
+- `[00:53:17]` significados, mas tem um que é o cara
+- `[00:53:20]` que é o principalzão ali, que é a raiz
+- `[00:53:22]` do negócio. E aí depois eu vou
+- `[00:53:23]` modificando a raiz.
+- `[00:53:26]` Tá? Então, sempre eu tenho a raiz e aí
+- `[00:53:27]` depois eu vou tendo os afixos que
+- `[00:53:29]` modificam a raiz. Tudo bem?
+- `[00:53:34]` Com essa, será que abrir a janela ajuda?
+- `[00:53:36]` Porque tá, eu tô sino que tá tá quente,
+- `[00:53:38]` né?
+- `[00:53:40]` Hã, tá quente lá fora também, né?
+- `[00:53:42]` e o ar condicionicionado tá quebrado e
+- `[00:53:44]` estamos a 32º no inverno. É, tudo isso é
+- `[00:53:47]` uma espécie de, eu acho que tá tendo aí
+- `[00:53:51]` uma
+- `[00:53:53]` conspiração contra a aula de NLP, né?
+- `[00:53:57]` Então, tipos de afixo a gente tem
+- `[00:53:59]` inflexionais.
+- `[00:54:01]` Eu não gosto de fazer passo a passo
+- `[00:54:02]` assim, não. É porque eu copiei e colei e
+- `[00:54:04]` o o copiado e colado tem um passo a
+- `[00:54:06]` passo e tem os derivacionais, certo? Eh,
+- `[00:54:11]` então os inflexionais você tem, ah, eu
+- `[00:54:14]` posso usar para botar no passado, eu
+- `[00:54:15]` posso botar para eh colocar no plural,
+- `[00:54:19]` por exemplo, tá? E os derivacionais,
+- `[00:54:22]` eu tô mudando a função da palavra, tá
+- `[00:54:25]` certo? Por exemplo, se eu botar full
+- `[00:54:27]` careful, ele virou um adjetivo,
+- `[00:54:30]` tá? Então, eu mudei a função da palavra.
+- `[00:54:33]` Ou se eu botei o carefully, ele virou um
+- `[00:54:35]` advérbio, então a função da palavra
+- `[00:54:37]` mudou, tá?
+- `[00:54:40]` Tudo isso eu tô passando muito rápido,
+- `[00:54:43]` porque todo, se você for estudar toda a
+- `[00:54:45]` história do Natural Language Processing
+- `[00:54:48]` e também no information Retrieval, você
+- `[00:54:51]` vai ver todo esse estudo, toda essa
+- `[00:54:53]` discussão, porque os caras precisavam
+- `[00:54:57]` definir no final
+- `[00:54:59]` eh como é que eles iam quebrar esse
+- `[00:55:01]` negócio. Então o cara falou assim: "Não,
+- `[00:55:02]` tudo bem, então vamos entender quem são
+- `[00:55:04]` os morfemas e daqui a pouco a gente vai
+- `[00:55:06]` ver que sabendo quem são os morfemas, a
+- `[00:55:08]` gente vai tentar reorganizar o que que a
+- `[00:55:11]` gente chama de token, tá certo? Então a
+- `[00:55:14]` existe o clics, que é eh
+- `[00:55:19]` é um morfema que a que age como uma
+- `[00:55:24]` palavra, mas está na forma reduzida e e
+- `[00:55:27]` é anexada a uma outra palavra, tá certo?
+- `[00:55:30]` Então, por exemplo, Ive, né? Isso aqui é
+- `[00:55:33]` um critic, né?
+- `[00:55:36]` Teachers book, porque aqui tá dando um
+- `[00:55:38]` possessivo, né? Lópera e assim por
+- `[00:55:41]` diante. Tudo bem?
+- `[00:55:45]` Eh,
+- `[00:55:53]` eh, aí tem duas dois duas questões. Eu
+- `[00:55:56]` posso chegar para você e dizer assim:
+- `[00:55:57]` "Tá bom, então será que a gente podia
+- `[00:56:00]` fazer token por morfema?
+- `[00:56:07]` >> Como você vai cortar, né? Então, tem um
+- `[00:56:09]` problema de número de morfemas por
+- `[00:56:11]` palavra e quão fácil é segmentar os
+- `[00:56:14]` morfemas, tá certo?
+- `[00:56:17]` E aí, eh,
+- `[00:56:21]` a gente tem a diferenças das línguas
+- `[00:56:23]` também, tá certo? Então, eh, a depender
+- `[00:56:27]` [risadas] da língua,
+- `[00:56:29]` é fogo, né? O ser humano é um negócio
+- `[00:56:32]` complicado. Hã,
+- `[00:56:34]` tá faltando o alemão. É, e eu não sei.
+- `[00:56:37]` Foi o foi o e na verdade foi esse Joseph
+- `[00:56:41]` Greenberg que fez esse estudo aí, tá
+- `[00:56:43]` certo? De Morfemos. Mas você tá vendo
+- `[00:56:45]` que talvez a palavra mais fácil de
+- `[00:56:47]` processar seja o vietnamita lá, né?
+- `[00:56:51]` Vietnames Vietnames sei lá, parc.
+- `[00:56:55]` E o Greenlandic é o pior inuit
+- `[00:56:59]` sânscrito, tá?
+- `[00:57:02]` Eh,
+- `[00:57:05]` aí você vai achar outros problemas.
+- `[00:57:07]` Então eu eu tô tentando achar uma
+- `[00:57:09]` solução, mas tô mostrando que vão
+- `[00:57:10]` surgindo outros problemas, tá certo?
+- `[00:57:13]` Eh,
+- `[00:57:16]` por exemplo, o morfema em si também pode
+- `[00:57:19]` ter variações,
+- `[00:57:21]` certo? Eh, então, por exemplo, no russo,
+- `[00:57:25]` que todo mundo conhece, né? Russo, se
+- `[00:57:28]` você botar o OM no final, stolum, quer
+- `[00:57:30]` dizer, instrumental, singular na na
+- `[00:57:34]` primeira declinação, tá certo? Bom, ou
+- `[00:57:38]` seja, os morfemas, mesmo se eu dividir
+- `[00:57:41]` em morfemas, eu ainda vou ter outro
+- `[00:57:43]` problema.
+- `[00:57:46]` Agora que eu listei, então listei os
+- `[00:57:49]` problemas, eu falei dos morfemas e agora
+- `[00:57:51]` eu vou falar o que que o pessoal tentou
+- `[00:57:52]` fazer para resolver isso. Então a gente
+- `[00:57:54]` vai fazer o quê? André, pelo amor de
+- `[00:57:56]` Deus, você só tá falando problema aqui e
+- `[00:57:57]` tá quente, né? E só tem problema e só
+- `[00:58:00]` tem problema e fica mais quente e mais
+- `[00:58:02]` problema. E a solução agora a gente vai
+- `[00:58:04]` começar a falar das soluções clássicas.
+- `[00:58:07]` que é que o pessoal tem tentado fazer
+- `[00:58:09]` até antes da pandemia? [risadas]
+- `[00:58:13]` Porque você vai ver que tem muita coisa
+- `[00:58:14]` que é mais ou menos ali, né?
+- `[00:58:17]` Normalização, que é o que o problema lá
+- `[00:58:20]` no começo que eu falei que um termo era
+- `[00:58:23]` um tipo normalizado. O que que é
+- `[00:58:25]` normalização? Normalização é um termo
+- `[00:58:28]` que é muito usado, eh, que
+- `[00:58:32]` quer dizer o seguinte: imagina que eu
+- `[00:58:34]` tenho palavras que elas são a mesma
+- `[00:58:38]` coisa, elas só tão escritas de maneiras
+- `[00:58:41]` diferentes, mas não é sinônimo, tá? São
+- `[00:58:43]` a mesma coisa, mas estão escrito de
+- `[00:58:44]` maneira diferente. Por exemplo, usa tá
+- `[00:58:47]` escrito assim ou tá escrito assim,
+- `[00:58:49]` certo? Então, queria que ficasse tudo
+- `[00:58:51]` escrito do mesmo jeito, tudo bem? porque
+- `[00:58:54]` senão na hora de tokenizar vai dar
+- `[00:58:56]` problema, tá certo? Eh,
+- `[00:59:01]` window assim,
+- `[00:59:03]` tá?
+- `[00:59:05]` Eh, você queria que essa palavra pudesse
+- `[00:59:08]` ser associada a isso, poderia ser
+- `[00:59:11]` associada a Windows, tá certo?
+- `[00:59:14]` Mas essa palavra, então o window, quando
+- `[00:59:17]` eu falo expansional, né, significa que
+- `[00:59:22]` eh
+- `[00:59:24]` eh eu poderia numa normalização
+- `[00:59:27]` considerar, se eu quisesse, não é, eh o
+- `[00:59:32]` singular e o plural, se eu quisesse, né?
+- `[00:59:35]` Eh, eu também poderia, se a palavra é
+- `[00:59:38]` Windows, que eu tô considerando,
+- `[00:59:41]` considerasse tá em maiúscula no começo
+- `[00:59:45]` ou minúscula, tá? Porém,
+- `[00:59:50]` tem casos em que o Windows eu não
+- `[00:59:53]` poderia associar esse Windows, eu não
+- `[00:59:55]` poderia normalizar dessa maneira. Em que
+- `[00:59:57]` caso?
+- `[01:00:00]` O Windows tá se se considerando um
+- `[01:00:01]` sistema operacional,
+- `[01:00:04]` certo?
+- `[01:00:05]` Então, a normalização ela pode ter
+- `[01:00:08]` regras de contexto, certo? Eh,
+- `[01:00:14]` e isso tem é poderoso, é bastante usado.
+- `[01:00:18]` Eu vou mostrar agora um cenário prático
+- `[01:00:20]` em que isso é muito usado, mas tem
+- `[01:00:23]` problemas, tá certo? por exemplo, eh,
+- `[01:00:27]` Windows, windows, Windows, Windows. Não
+- `[01:00:30]` poderia ser tudo dentro da mesma classe,
+- `[01:00:32]` porque a depender do contexto eu posso
+- `[01:00:34]` estar fazendo bobagem, tá?
+- `[01:00:40]` Como é que eu resolvo ou como é que é a
+- `[01:00:43]` solução moderna
+- `[01:00:45]` para lidar moderna,
+- `[01:00:48]` como é que é a solução clássica mais
+- `[01:00:49]` avançada
+- `[01:00:51]` para lidar com esse problema da
+- `[01:00:52]` normalização? Certo? A forma clássica
+- `[01:00:56]` mais avançada para lidar com o problema
+- `[01:00:58]` da normalização
+- `[01:01:00]` é fazer o que a gente chama de
+- `[01:01:01]` equivalência de classes. O que que é
+- `[01:01:03]` isso? Eu vou construir um monte de
+- `[01:01:06]` regrinha que vai dizer quando você
+- `[01:01:07]` encontrar isso, na verdade você vai
+- `[01:01:09]` associar a este termo normalizado, tá?
+- `[01:01:14]` Eu vou associando e eu vou fazendo esse
+- `[01:01:17]` tipo de mapeamento. Por exemplo, se eu
+- `[01:01:20]` encontrar antidiscriminatory e
+- `[01:01:22]` antidiscriminatório, os dois vão ser
+- `[01:01:24]` mapeados pro mesmo pra mesma palavra e
+- `[01:01:27]` isso vai virar o mesmo token. Tudo bem?
+- `[01:01:31]` Então essa é uma forma de
+- `[01:01:33]` normalizar, tá? Aí vocês vão entender a
+- `[01:01:37]` diferença entre tipo e termo. O tipo é
+- `[01:01:43]` não normalizado e o termo é normalizado.
+- `[01:01:46]` Tudo bem?
+- `[01:01:49]` Perde
+- `[01:01:52]` só coisa que tem anti. Qualquer antipo
+- `[01:01:54]` de anti.
+- `[01:01:56]` Eu nunca mapei o antes. Eu sempre vou
+- `[01:01:58]` mapear tudo para anti agregado a ele.
+- `[01:02:01]` >> Esse é um problema. você acabou de
+- `[01:02:03]` trazer um problema interessante. Pode
+- `[01:02:05]` ser um problema. Novamente a gente entra
+- `[01:02:07]` na história do Preciso Recall. Não vai
+- `[01:02:09]` ter solução boa 100%. Cada coisa que
+- `[01:02:13]` você fizer, você sempre vai ter ali um
+- `[01:02:15]` cabo de guerra, tá? Mas nesse caso, as
+- `[01:02:19]` vantagens superam as desvantagens, tá
+- `[01:02:22]` certo? Porque putz, você vai achar um
+- `[01:02:26]` monte de problema de maiúscula, de
+- `[01:02:27]` minúscula, não sei o quê. Então é muito
+- `[01:02:29]` comum se normalizar, tá? Porque senão
+- `[01:02:32]` pensa o inferno que você vai ter, né?
+- `[01:02:36]` Eh,
+- `[01:02:39]` então vamos ver um exemplo de
+- `[01:02:41]` normalização na área de saúde,
+- `[01:02:44]` tá certo? Eu pedi pro chat GPT o
+- `[01:02:48]` seguinte, chattve para mim apresentação
+- `[01:02:51]` de um caso o máximo de siglas na área de
+- `[01:02:54]` saúde que você conseguir. Foi e aí você
+- `[01:02:57]` viu que ele se esforçou bastante, tá
+- `[01:02:59]` certo? [risadas]
+- `[01:03:01]` Mas isso é real. É claro que
+- `[01:03:03]` dificilmente vai estar todo mundo
+- `[01:03:04]` juntinho num único texto, assim, eu pedi
+- `[01:03:06]` para ele exagerar, tá? Mas assim, eles
+- `[01:03:09]` usam eh, bom, eu HR, não sei quê, PPP,
+- `[01:03:13]` isso é muito comum na área de saúde,
+- `[01:03:15]` muito, muito, muito comum. Você vai ler
+- `[01:03:16]` prontuário, caso clínico, você vai achar
+- `[01:03:18]` isso o tempo todo, tá certo?
+- `[01:03:21]` E eu tenho um problema muito sério de
+- `[01:03:25]` normalização. Normalização na área de
+- `[01:03:27]` saúde é um problema seríssimo. E por que
+- `[01:03:29]` é muito sério? Porque inclusive as
+- `[01:03:32]` siglas elas mudam de acordo com o país,
+- `[01:03:34]` elas mudam de acordo com o contexto. Tem
+- `[01:03:37]` cara que escreve por extenso, tem cara
+- `[01:03:39]` que escreve a sigla, certo? Então você
+- `[01:03:42]` vai achar vários trabalhos,
+- `[01:03:45]` tá? Esse aqui é 2021, mas tem coisa mais
+- `[01:03:48]` recente que fazem o quê?
+- `[01:03:51]` Eles tentam fazer normalização na área
+- `[01:03:54]` de saúde. O que que esses caras fazem,
+- `[01:03:57]` tá? Eles vão minerar,
+- `[01:04:00]` tá? Um monte de sigla que quer dizer a
+- `[01:04:04]` mesma coisa, tá? É claro que aí tem um
+- `[01:04:07]` outro problema que a gente não vai
+- `[01:04:09]` resolver nesse estágio da disciplina. a
+- `[01:04:10]` gente vai resolver mais na frente que,
+- `[01:04:12]` ah, André, mas a forma como eu resolvo a
+- `[01:04:17]` normalização não deveria ser de acordo
+- `[01:04:19]` com o contexto?
+- `[01:04:20]` Deveria, mas por enquanto a gente não
+- `[01:04:22]` vai resolver isso. Por enquanto vocês só
+- `[01:04:24]` imaginam o seguinte, hoje em dia a gente
+- `[01:04:26]` tem mega vocabulários que diz assim:
+- `[01:04:29]` "Toda essa galera aqui vai virar fulano,
+- `[01:04:33]` toda essa galera aqui vai virar ciclo."
+- `[01:04:36]` Entenderam?
+- `[01:04:37]` Isso é normalização,
+- `[01:04:39]` tá?
+- `[01:04:41]` assentos e diacríticos, tá certo? Eh,
+- `[01:04:46]` tem duas soluções. Você pode tirar os
+- `[01:04:49]` assentos, mas aí você pode ter problema
+- `[01:04:51]` em busca em uma série de coisas, tá
+- `[01:04:54]` certo? Ou você pode usar um sistema eh
+- `[01:04:58]` rico de representação, mas aí você vai
+- `[01:05:01]` ter uma explosão de possibilidades, etc.
+- `[01:05:04]` Você pode usar um Unicode ou você pode
+- `[01:05:06]` usar o TF8 e aí você vai ter uma uma
+- `[01:05:09]` explosão de possibilidades. E isso aí
+- `[01:05:10]` novamente é um cabo de guerra, tá?
+- `[01:05:14]` Eh, mas uma das coisas que é muito comum
+- `[01:05:17]` é a gente usar normalização para isso,
+- `[01:05:19]` tá? Tentar normalizar os tokens para
+- `[01:05:22]` lidar com possíveis variações.
+- `[01:05:25]` Eh, existe o problema de case folding,
+- `[01:05:28]` que a gente chama, tá? que é um outro
+- `[01:05:29]` problema que o pessoal tenta tratar, que
+- `[01:05:33]` é o que que a gente faz com maiúsculas e
+- `[01:05:35]` minúsculas, se a gente deve ou não
+- `[01:05:37]` diferenciar. Uma solução possível é
+- `[01:05:39]` botar tudo em letra minúscula e o mundo
+- `[01:05:42]` que se acabe, tá certo? Eh, isso tem
+- `[01:05:46]` vantagens aí. Esse é um caso clássico de
+- `[01:05:49]` de precision call clássico, tá certo?
+- `[01:05:52]` Tem vantagem, você vai diminuir para
+- `[01:05:54]` caramba o seu dicionário, um monte de
+- `[01:05:56]` coisa.
+- `[01:05:57]` Só que teoricamente tem algumas coisas
+- `[01:05:59]` que você não deveria, tá certo? Por
+- `[01:06:01]` exemplo, é uma sigla que se aparece no
+- `[01:06:03]` meio da frase, o ideal seria que ela
+- `[01:06:06]` ficasse toda em maiúscula, porque ela
+- `[01:06:08]` tem um significado absolutamente
+- `[01:06:09]` diferente de MIT em minúsculo. Então aí
+- `[01:06:13]` você teria que lidar com esse tipo de
+- `[01:06:14]` problema, tá? E aí você pode ter
+- `[01:06:19]` sistemas que o tentam usar o contexto
+- `[01:06:21]` para decidir se vão ou não colocar todo
+- `[01:06:23]` em minúsculo, tá?
+- `[01:06:27]` Eh, tá.
+- `[01:06:31]` Então,
+- `[01:06:33]` se eu faço eh lower cases em todos tudo
+- `[01:06:38]` ler case, eu vou ter uma um aumento de
+- `[01:06:41]` recall e eu vou ter uma redução na
+- `[01:06:43]` precisão, tá certo?
+- `[01:06:46]` Se eu faço diferenciação, eu vou
+- `[01:06:49]` aumentar a precisão e eu vou diminuir o
+- `[01:06:51]` recall. É aquele velho jogo que a gente
+- `[01:06:53]` já viu aqui, tá?
+- `[01:06:57]` Stop words. Eu tô passando bem rápido
+- `[01:07:00]` porque tudo isso vai ser só a base pra
+- `[01:07:02]` gente entender o final do negócio, tá
+- `[01:07:04]` certo? Sopwords é o tipo daquele aquelas
+- `[01:07:07]` palavras que não eh só são conectores,
+- `[01:07:12]` são palavras muito comuns que não ah não
+- `[01:07:17]` acrescentam conteúdo, vamos dizer assim.
+- `[01:07:19]` Elas servem para conectar coisas, para
+- `[01:07:21]` juntar coisas. É muito comum. Alguns
+- `[01:07:24]` sistemas simplesmente jogam fora os
+- `[01:07:25]` stopws. Simplesmente jogam fora. Oi.
+- `[01:07:32]` >> É, mas por que que você tá falando isso?
+- `[01:07:39]` >> Tão agregando sentido pro texto. Então
+- `[01:07:40]` aí o problema é se você jogar fora, tá
+- `[01:07:43]` certo?
+- `[01:07:45]` Você vai perder a função delas de
+- `[01:07:47]` agregar o sentido de conectar as coisas
+- `[01:07:49]` no texto, tá certo? Então, as muitos
+- `[01:07:52]` sistemas, principalmente os mais antigos
+- `[01:07:54]` e mais clássicos, jogavam fora, tá? Eh,
+- `[01:07:58]` depois começou a ter iniciativa dizer
+- `[01:08:01]` assim: "Não, se eu não jogar fora, eu
+- `[01:08:02]` vou melhorar algumas coisas". Aí até
+- `[01:08:06]` hoje tem sistemas que vale a pena jogar
+- `[01:08:08]` fora, porque para o que você está
+- `[01:08:10]` fazendo não interessa. Stop word. Então
+- `[01:08:13]` você vai ver muito comum muitos sistemas
+- `[01:08:16]` jogarem StopW fora porque Stop World não
+- `[01:08:18]` acrescenta para aquele problema. Tá
+- `[01:08:20]` certo? É muito comum isso até hoje. E aí
+- `[01:08:23]` você tem bibliotecas que jogam fora de
+- `[01:08:25]` stopw, tá? A maioria delas é baseada em
+- `[01:08:28]` estatística, inclusive das palavras que
+- `[01:08:30]` são muito comuns e recorrentes em todos
+- `[01:08:31]` os textos,
+- `[01:08:33]` tá?
+- `[01:08:35]` Então, eh, para encontrar stopw se usa
+- `[01:08:38]` muito você olhar os termos por
+- `[01:08:39]` frequência, tá
+- `[01:08:43]` bom? Tem outras formas que eu não vou
+- `[01:08:44]` entrar em detalhes, mas você pode
+- `[01:08:45]` encontrar equivalência de palavras pelo
+- `[01:08:47]` som, tá? chama sdex. Então, Müller e
+- `[01:08:52]` Müller, elas são escritas diferentes,
+- `[01:08:54]` mas a pronúncia delas tem um som
+- `[01:08:56]` semelhante. E aí você vai fazer
+- `[01:08:58]` equivalência por som, tá? E tem casos
+- `[01:09:02]` que você vai usar um tesaur que a gente
+- `[01:09:05]` chama, que é um tipo de dicionário de
+- `[01:09:07]` equivalência para encontrar
+- `[01:09:09]` equivalências entre palavras, mas a
+- `[01:09:10]` gente não vai entrar nisso. Bom, eu
+- `[01:09:12]` tenho que saber mais dois conceitos e
+- `[01:09:14]` depois a gente vai para o paraa solução
+- `[01:09:16]` moderna, certo? Um conceito se chama
+- `[01:09:19]` lematization,
+- `[01:09:21]` tá? O que que é lematization?
+- `[01:09:24]` É tentar reduzir a palavra
+- `[01:09:28]` para a sua forma mais básica, sem a
+- `[01:09:32]` inflexão, certo? Então, por exemplo,
+- `[01:09:37]` eh, se eu tenho aqui, ó, I am, are, tudo
+- `[01:09:41]` isso é do verbo to be, vamos dizer.
+- `[01:09:43]` Então, eu substituo tudo isso, todas
+- `[01:09:45]` essas inflexões por be.
+- `[01:09:48]` Car, cars, car, car. Tudo vai virar car,
+- `[01:09:52]` tá certo? Eh, então, se eu fosse
+- `[01:09:56]` lematizar essa frase, the boys cars are
+- `[01:10:00]` different color, seria the boy car be
+- `[01:10:03]` different color. Não é que tá certa a
+- `[01:10:05]` pronúncia em português ou em inglês, mas
+- `[01:10:08]` pra tokenização isso me ajuda, porque na
+- `[01:10:10]` verdade eu tô interessado no que aquele
+- `[01:10:12]` token quer dizer, tá?
+- `[01:10:15]` Eh,
+- `[01:10:22]` depois a gente tem, quando a gente faz
+- `[01:10:24]` lematization,
+- `[01:10:27]` você consegue fazer uma boa redução das
+- `[01:10:30]` coisas, você vai reduzir seu vocabulário
+- `[01:10:32]` e você consegue melhorar algumas buscas
+- `[01:10:34]` do que você tá fazendo. Por que consegue
+- `[01:10:37]` melhorar algumas buscas que você tá
+- `[01:10:38]` fazendo? Porque você pode encontrar
+- `[01:10:40]` coisas que são semelhantes do ponto de
+- `[01:10:42]` vista conceitual e não porque usam a
+- `[01:10:44]` mesma palavra, tá certo? Mas novamente
+- `[01:10:48]` você pode perder coisas nesse processo
+- `[01:10:50]` aí, tá?
+- `[01:10:52]` Eh, e aí você também tem que lidar com a
+- `[01:10:55]` com a morfologia inflexcional e a
+- `[01:10:57]` derivacional, tá? Eh, por exemplo,
+- `[01:11:01]` destruction vai pode virar destroy,
+- `[01:11:03]` cutting pode virar cut e assim por
+- `[01:11:06]` diante.
+- `[01:11:09]` Stem
+- `[01:11:11]` e eu prometo que esse é o último, é uma
+- `[01:11:14]` técnica, tá certo? Isso é para vocês
+- `[01:11:16]` saberem também. Você não trabalhar com
+- `[01:11:18]` NP, você vai ver lá, ah, o cara fez um
+- `[01:11:20]` stem. Que que é o steming? O stem é uma
+- `[01:11:25]` forma meio eurística, tá certo? de
+- `[01:11:28]` cortar o final das palavras.
+- `[01:11:32]` E são técnicas de fazer cortes ou
+- `[01:11:36]` heurísticas de fazer corte que mesmo sem
+- `[01:11:38]` saber qual é a palavra, na maior parte
+- `[01:11:41]` das vezes dá um bom resultado. Certo?
+- `[01:11:45]` Certo. Eh, é óbvio que essas heurísticas
+- `[01:11:49]` elas dependem da linguagem. Não existe
+- `[01:11:50]` uma uma
+- `[01:11:53]` linguística, uma heurística para tudo,
+- `[01:11:56]` tá certo?
+- `[01:11:58]` A o steming é uma técnica que tenta
+- `[01:12:00]` chegar numa limatização, mas de uma
+- `[01:12:02]` forma mais simples, mais eh baseada em
+- `[01:12:07]` regras, tá certo?
+- `[01:12:10]` Eh,
+- `[01:12:11]` ela vai funcionar tanto para o
+- `[01:12:13]` inflexcional quanto pro derivacional.
+- `[01:12:17]` Então, vamos ver como é que funciona,
+- `[01:12:19]` tá? tem um algoritmo chamado PTER
+- `[01:12:22]` algoritmo, que é muito famoso porque foi
+- `[01:12:24]` um dos primeiros que foi proposto, que
+- `[01:12:27]` funciona da seguinte maneira, eu vou
+- `[01:12:30]` pular esse slide, tem muito texto. Eh,
+- `[01:12:32]` ele funciona assim, ó, ele tem regras e
+- `[01:12:36]` essas regras vão sendo aplicadas
+- `[01:12:38]` sucessivamente. Por exemplo, se a
+- `[01:12:40]` palavra termina com sss, e s, ela só vai
+- `[01:12:44]` ficar com ss. Então, carness vai virar
+- `[01:12:46]` cares.
+- `[01:12:49]` É, se a palavra termina com i é s, vai
+- `[01:12:51]` ficar só com i. Então, poneis vai virar
+- `[01:12:53]` poni, tá certo? E assim por diante. Aí
+- `[01:12:57]` você dis, cara, mas o cara não tá
+- `[01:12:58]` sabendo nem qual é a palavra que tá
+- `[01:13:00]` escrito? Só que o cara fez um estudo
+- `[01:13:01]` muito profundo e viu que na maioria dos
+- `[01:13:03]` casos no inglês funciona muito bem. Esse
+- `[01:13:06]` algoritmo foi é muito usado ou foi muito
+- `[01:13:08]` usado, pelo menos na época clássica, e
+- `[01:13:10]` ele ajudava a gente chegar à raiz das
+- `[01:13:13]` palavras, certo?
+- `[01:13:15]` E aí tem outros algoritmos, tem o Porter
+- `[01:13:17]` Stammer, Loving Stammer,
+- `[01:13:20]` P Stammer, até hoje se fala de stemmer,
+- `[01:13:25]` tá? Eu falei tudo isso para vocês, agora
+- `[01:13:27]` eu vou pegar tudo isso, tudo, tudo,
+- `[01:13:29]` tudo, jogar tudo fora [risadas]
+- `[01:13:32]` e vai dizer assim: "André, a gente faz
+- `[01:13:34]` alguma dessas coisas hoje?" Eu falar,
+- `[01:13:37]` depende. Se a gente tiver falando de
+- `[01:13:38]` chatt, de bert dessas coisas,
+- `[01:13:43]` não. [risadas]
+- `[01:13:46]` Mas a gente vai precisar disso. A gente
+- `[01:13:48]` vai precisar disso, só que não para o
+- `[01:13:51]` que a gente faz hoje. E o que que a
+- `[01:13:52]` gente faz hoje? A revolução do
+- `[01:13:55]` processamento de linguagem natural, e a
+- `[01:13:57]` gente não vai ver só isso hoje, a gente
+- `[01:13:58]` vai ver isso nas próximas aulas, é que a
+- `[01:14:02]` processo de linguagem natural tá virando
+- `[01:14:04]` estatística.
+- `[01:14:06]` A gente tá acabando porque assim, o
+- `[01:14:07]` programa minerário nacional
+- `[01:14:08]` historicamente todo era baseado primeiro
+- `[01:14:11]` na semântica, tentar entender a raiz da
+- `[01:14:13]` palavra, o morfema e não sei o que e a
+- `[01:14:15]` deflexão e barerê barará e mil regras e
+- `[01:14:18]` a linguagem é cada vez mais complicada.
+- `[01:14:19]` E tem várias línguas, tudo vira
+- `[01:14:22]` estatística. E o que eu vou mostrar
+- `[01:14:24]` agora é o primeiro grande exemplo para
+- `[01:14:27]` vocês verem que a gente vai transformar
+- `[01:14:29]` tudo isso em estatística. É insano, mas
+- `[01:14:33]` funciona e é o que é usado hoje. Alguém
+- `[01:14:36]` tem alguma ideia de como a gente poderia
+- `[01:14:38]` usar estatística para isso?
+- `[01:14:44]` >> É baseado em entropia,
+- `[01:14:48]` mas assim, só falando isso não não
+- `[01:14:51]` resolve, né? Como é que você faria isso,
+- `[01:14:56]` né?
+- `[01:15:04]` Boa. Excelente. Ele vai aprendendo. Ele
+- `[01:15:07]` vai aprendendo. E quando a gente fala
+- `[01:15:09]` aprendendo, nesse caso, é uma
+- `[01:15:11]` aprendizagem, mas não é aprendizagem de
+- `[01:15:13]` máquina clássica. A gente tá acostumado.
+- `[01:15:15]` A gente vai aprendendo, fazendo uma
+- `[01:15:17]` análise estatística. Então, no final das
+- `[01:15:19]` contas, e isso é a revolução moderna. E
+- `[01:15:22]` eu quero que vocês prestem atenção que
+- `[01:15:24]` essa revolução ela é muito muito
+- `[01:15:27]` recente. Ela é muito recente, tá? E
+- `[01:15:30]` realmente quando eu falei pandemia ali,
+- `[01:15:32]` somente a partir do momento que surgiu o
+- `[01:15:34]` chat GPT, todas essas coisas, é que foi
+- `[01:15:36]` o bom que a galera disse assim: "Cara,
+- `[01:15:39]` as coisas, não é que o chat GPT só
+- `[01:15:42]` surgiu na pandemia, foi quando ele,
+- `[01:15:44]` digamos [limpando a garganta] assim,
+- `[01:15:45]` atingiu seu ápice, mas é quase como
+- `[01:15:46]` dizer assim: "Cara, agora mudou tudo
+- `[01:15:49]` aquilo ali." O próximo, o próprio
+- `[01:15:51]` Jurassic que dá esse curso, se você
+- `[01:15:53]` olhar as aulas dele antes e depois, elas
+- `[01:15:56]` mudam completamente. Mudou tudo. como é
+- `[01:15:59]` que funciona a questão da estatística.
+- `[01:16:04]` Eh, então
+- `[01:16:09]` a gente até agora, viu, a gente tentou
+- `[01:16:13]` com morfema, mas é muito difícil de
+- `[01:16:15]` definir. Se a gente pegasse caracter é
+- `[01:16:19]` muito pequeno para o que a gente quer.
+- `[01:16:22]` Se a gente pegar a palavra, a gente tem
+- `[01:16:24]` todo o problema de que que é uma
+- `[01:16:25]` palavra, o espaço, não sei o quê. Tará.
+- `[01:16:29]` Então, a gente vai usar os dados para
+- `[01:16:30]` dizer pra gente como a gente tokeniza.
+- `[01:16:33]` Então, a primeira pergunta que a gente
+- `[01:16:35]` faz é por que que a gente quer
+- `[01:16:36]` tokenizar, né? Então, alguém chegou e
+- `[01:16:39]` falou assim: "Mas pera aí, pera aí,
+- `[01:16:40]` vamos parar tudo dizendo assim: "Você
+- `[01:16:42]` quer tokenizar por quê? Por que que você
+- `[01:16:44]` Por que que você quer fazer o token?"
+- `[01:16:46]` Essa é a primeira pergunta. E a resposta
+- `[01:16:49]` para essa pergunta não era tão óbvia. As
+- `[01:16:52]` pessoas achavam que elas tinham que
+- `[01:16:54]` entender o que tinha no texto para
+- `[01:16:57]` escolher o token. E não é isso que a
+- `[01:16:59]` gente quer. A gente só não quer ter um
+- `[01:17:02]` bilhão de variantes para ter que lidar
+- `[01:17:04]` com elas. A gente quer reduzir o nosso
+- `[01:17:06]` universo, tá certo? E o que a gente vai
+- `[01:17:09]` aprender aqui é que a nossa redução de
+- `[01:17:12]` universo, ela vai ser usada de forma
+- `[01:17:15]` estatística, mas no final ela vai
+- `[01:17:17]` alcançar a semântica. É um negócio meio
+- `[01:17:20]` Então vamos lá. Eh,
+- `[01:17:23]` então o que a gente quer, na verdade, é
+- `[01:17:26]` definir uma forma padrão de recortar o
+- `[01:17:30]` texto, que vai ser sempre a mesma
+- `[01:17:33]` reprodutível, mas que não vai ser um
+- `[01:17:35]` caracterezinho. Eu quero fazer isso,
+- `[01:17:37]` certo? Legal.
+- `[01:17:40]` Então, a gente pode eh fazer um texto,
+- `[01:17:45]` [roncando] um uma
+- `[01:17:50]` abordagem, tá certo? Em que a gente não
+- `[01:17:55]` vai mais tentar fazer regras baseadas
+- `[01:17:58]` nas palavras, a gente vai usar pura
+- `[01:18:00]` estatística.
+- `[01:18:02]` Como é que a gente vai fazer isso?
+- `[01:18:04]` Bom, tem dois algoritmos famosos de Subw
+- `[01:18:08]` tokenization. No começo a gente vai
+- `[01:18:10]` falar do BPE, tá certo?
+- `[01:18:14]` O BPE que é o byte pair encoding. E
+- `[01:18:19]` agora a gente tá chegando nos tempos
+- `[01:18:21]` modernos. Agora a gente tá chegando no
+- `[01:18:22]` chat EPT. Chatt usa BPE, por exemplo.
+- `[01:18:26]` Quando você escreve lá, eh, qual é a cor
+- `[01:18:28]` que eu deveria pintar a minha parede,
+- `[01:18:31]` né?
+- `[01:18:32]` Ele vai fazer, qual a primeira coisa que
+- `[01:18:34]` ele vai fazer? Vai aplicar um BPE. E o
+- `[01:18:36]` que que é o BPE? Ele vai fazer o
+- `[01:18:39]` seguinte. O BPE ele é uma técnica
+- `[01:18:42]` puramente estatística. Ele vai pegar as
+- `[01:18:45]` palavras. Então, imagine que eu eu
+- `[01:18:47]` tivesse
+- `[01:18:49]` um monte de palavra A, B, C, D. Eu tenho
+- `[01:18:52]` um vetor de letras. Imagine que esse
+- `[01:18:55]` vetor tivesse
+- `[01:18:58]` todas as letras que são usadas, tá
+- `[01:19:03]` certo? Eh, no corpus. Então, esse aqui é
+- `[01:19:06]` o meu corpus. Isso aqui é uma, imagina
+- `[01:19:08]` que isso fosse uma frase abstrata, essa
+- `[01:19:10]` aqui embaixo, tá vendo?
+- `[01:19:12]` Ah, essa é uma frase. Tudo bem? Então,
+- `[01:19:16]` esqueçam espaço em branco por enquanto.
+- `[01:19:17]` Esqueçam o espaço em branco. Eu vou
+- `[01:19:19]` pegar todas as palavras e vou fazer um
+- `[01:19:21]` vetor, tá bom? Então, primeiro, o meu
+- `[01:19:24]` token é um caractere cada um, tá bom? O
+- `[01:19:26]` meu token é um caracter. Beleza? Agora o
+- `[01:19:28]` que eu vou fazer é que eu vou pegar
+- `[01:19:31]` quais são as palavras, um par, apenas um
+- `[01:19:34]` par, que acontece com mais frequência em
+- `[01:19:37]` conjunto, tá? E aí eu vou ver que o AB
+- `[01:19:41]` acontece muito em conjunto, ó. AB, AB é
+- `[01:19:45]` o que mais acontece. Que que eu vou
+- `[01:19:46]` fazer? Eu vou fundir a B e vou criar um
+- `[01:19:50]` novo token chamado AB. Esse é o novo
+- `[01:19:53]` token, tá certo? Ah, mas o A e o B vão
+- `[01:19:56]` desaparecer? Não, porque o A e o B podem
+- `[01:19:59]` acontecer separados, então eles não vão
+- `[01:20:02]` desaparecer.
+- `[01:20:04]` Ele, eu vou criar um novo token AB. Ah,
+- `[01:20:06]` mas então, mas se eu achar um AB, eu vou
+- `[01:20:08]` dar prioridade ao A, ao B ou AB? sempre
+- `[01:20:11]` é o maior. Então, primeiro, se eu se eu
+- `[01:20:14]` tô olhando uma frase e tem AB junto, ele
+- `[01:20:16]` vai virar o token AB. Note, ele é um
+- `[01:20:18]` token, ele virou um token. Agora
+- `[01:20:20]` consegue entender essa ideia? É um
+- `[01:20:22]` token.
+- `[01:20:24]` Aí eu passo de novo no texto e vou ver a
+- `[01:20:28]` segunda palavra que acontece mais vezes
+- `[01:20:30]` em conjunto.
+- `[01:20:32]` Aí eu tô achando C acontece muito. Mas
+- `[01:20:35]` André, mas C não são três não? Mais
+- `[01:20:37]` porque a B é um token agora. Tá vendo?
+- `[01:20:39]` Isso aqui é um token. Então eu tô
+- `[01:20:41]` olhando esse token e tô vendo que ele
+- `[01:20:42]` aparece muito com esse token aqui. Aí
+- `[01:20:44]` virou CB. Fala
+- `[01:20:48]` aparece.
+- `[01:20:50]` >> É outra coisa. A BC e C são duas coisas
+- `[01:20:52]` diferentes, tá? É diferente. A ordem é
+- `[01:20:54]` importante nesse caso. A B
+- `[01:20:57]` >> é a B e BA também. Também
+- `[01:21:01]` >> você quebra a frase em letras. É em
+- `[01:21:05]` caracteres,
+- `[01:21:07]` >> é caracteres, tá?
+- `[01:21:12]` >> É, você vai usar o o TF ou o Unicode, tá
+- `[01:21:16]` certo? Eu não vou entrar nesse detalhe,
+- `[01:21:18]` mas eles mostram que funciona do mesmo
+- `[01:21:19]` jeito, tá certo? Por quê? Porque essa
+- `[01:21:21]` técnica ela não quer saber de espaço,
+- `[01:21:23]` por exemplo, ela usa o que você quiser,
+- `[01:21:25]` tá? Então vamos ver. E aí eu vou repetir
+- `[01:21:28]` esse processo K vezes. O K é um
+- `[01:21:31]` parâmetro que eu vou mostrar para vocês
+- `[01:21:33]` que ele é importante, tá?
+- `[01:21:36]` Eh, bom, isso aqui ele tá explicando o
+- `[01:21:38]` que eu acabei de explicar, tá? Então
+- `[01:21:40]` vamos ver esse algoritmo aqui, ó. 7 new,
+- `[01:21:43]` new, renet, renu. Isso é uma frase que
+- `[01:21:46]` que o o Jurassic arranjou aí, tá certo?
+- `[01:21:48]` Tudo bem. Aí na primeira aí primeiro eu
+- `[01:21:51]` vou fazer o quê? Eu vou quebrar todo
+- `[01:21:53]` mundo e o espaço também. O espaço
+- `[01:21:56]` também. Note, presta atenção no que eu
+- `[01:21:59]` vou fazer aqui. O que eu tô chamando de
+- `[01:22:01]` corpos, ele decidiu, e isso é muito
+- `[01:22:03]` comum, que cada palavra, o que ele tá
+- `[01:22:07]` chamando de palavra aqui, é qualquer
+- `[01:22:09]` sequência de caracteres que vai ter um
+- `[01:22:11]` delimitador que ele vai escolher. Pode
+- `[01:22:13]` ser espaço, por exemplo, ou pode ser o
+- `[01:22:15]` nício da frase. Então, ele escolheu, por
+- `[01:22:17]` exemplo, new, porque eh tem um espaço
+- `[01:22:21]` que separa ele. Tá vendo? Renil, a mesma
+- `[01:22:24]` coisa. Sete tá no início da frase reset
+- `[01:22:27]` tem um espaço que separa ele. O espaço
+- `[01:22:30]` vai junto, tá? O espaço vai junto. Tudo
+- `[01:22:33]` bem?
+- `[01:22:36]` Então eu criei o meu vocabulário
+- `[01:22:37]` inicial. Concorda comigo? É, aquele ali
+- `[01:22:40]` é o vocabulário inicial baseado nisso
+- `[01:22:42]` aí, incluindo o espaço. Aí eu vou ver
+- `[01:22:45]` que ne é o que acontece mais em
+- `[01:22:48]` conjunto, mais vezes. Então, ne virou um
+- `[01:22:52]` token e eu já posso substituir no texto.
+- `[01:22:56]` Toda vez que tiver o par N, vai virar um
+- `[01:22:58]` token só ne aqui e aqui.
+- `[01:23:02]` Tudo bem?
+- `[01:23:06]` New é o próximo, então é o token ne com
+- `[01:23:09]` o W. Virou um token, eu tô substituindo.
+- `[01:23:12]` Vocês estão acompanhando?
+- `[01:23:17]` E aí eu vou substituindo, tá certo?
+- `[01:23:20]` Agora
+- `[01:23:22]` o próximo passo é aqui, espaço R e o
+- `[01:23:25]` espaço conta. Nesse caso, na associação,
+- `[01:23:29]` espaço R é o próximo, que é o mais
+- `[01:23:31]` frequente, virou um token. Espaço R
+- `[01:23:35]` virou o próximo token. E eu vou fazendo
+- `[01:23:37]` isso, vou fazendo isso, vou fazendo
+- `[01:23:39]` isso. Certo?
+- `[01:23:42]` Bom,
+- `[01:23:44]` esse é o algoritmo, não vou entrar em
+- `[01:23:45]` detalhes.
+- `[01:23:47]` Eh,
+- `[01:23:50]` quando eu rodo N vezes o BPE, eu chego
+- `[01:23:54]` num corpus de 50 a 200, eu posso chegar
+- `[01:23:59]` 50 a 200.000
+- `[01:24:01]` termos, tá certo? Então aqui vocês podem
+- `[01:24:05]` ver um tokenizer, tá? Que é o tick
+- `[01:24:08]` tokenizer,
+- `[01:24:10]` tá?
+- `[01:24:11]` E ele mostra,
+- `[01:24:14]` ó, quem tá saindo, fiquem ligado no
+- `[01:24:17]` Classroom, que tem anúncios importantes
+- `[01:24:19]` para semana que vem, tá?
+- `[01:24:22]` Então, esse cara aqui, ele é um cara que
+- `[01:24:25]` usa essa técnica de BPE. Você escreve um
+- `[01:24:29]` texto e ele transforma, usa o BPE para
+- `[01:24:32]` analisar o texto, tá certo? Então, se eu
+- `[01:24:35]` pegar
+- `[01:24:37]` esse texto aqui, ó. Ah, eu devia ter
+- `[01:24:39]` deixado o texto aqui, n, não sei o quê.
+- `[01:24:42]` Tá, tá, tá. Não, não deixei para eu
+- `[01:24:45]` copiar e colar. Mas o que que ele fez
+- `[01:24:48]` aqui, ó? Ah, eu acho que tá no próximo
+- `[01:24:50]` slide. Tá aqui, ó. Mas também não deixei
+- `[01:24:53]` o texto. Então, vai ser assim. Então,
+- `[01:24:55]` olha só, os Isso aí é BPE. Cada cor é um
+- `[01:24:59]` token, tá? E cada token recebe um
+- `[01:25:02]` código, tá? Então, se vocês olharem
+- `[01:25:06]` usando BPE, eu chego muito perto do que
+- `[01:25:09]` eu queria fazer com as outras técnicas.
+- `[01:25:12]` É claro que tem umas coisas estranhas
+- `[01:25:13]` que ele chama atenção aqui, mas que isso
+- `[01:25:15]` não vai afetar o nosso trabalho. Por
+- `[01:25:16]` exemplo, o n, se o nç com maiúsculo, ele
+- `[01:25:19]` dividiu em n. Se for minúsculo, ele
+- `[01:25:22]` botou tudo junto, tá vendo?
+- `[01:25:26]` Aí tem algumas coisas interessantes no
+- `[01:25:28]` Janes, ele separou o Jane do apóstrofo S
+- `[01:25:31]` e assim por diante. Esse aqui é um
+- `[01:25:34]` aplicativo que é muito legal para você
+- `[01:25:35]` ver o BPE funcionando. Ele vai mostrando
+- `[01:25:38]` passo a passo o BPE, tá?
+- `[01:25:42]` E aqui é só para vocês verem o seguinte,
+- `[01:25:46]` essas técnicas que é o BPE, que é uma
+- `[01:25:49]` técnica de tokenização, é uma técnica
+- `[01:25:52]` que é usada hoje em dia em vários
+- `[01:25:55]` sistemas modernos, como o GPT, por
+- `[01:25:57]` exemplo, e vários outros que vocês já
+- `[01:26:00]` ouviram falar por aí afora, tá? Existe
+- `[01:26:03]` um outro chamado worldce.
+- `[01:26:06]` WordPie é uma técnica que é baseada no
+- `[01:26:08]` que a gente chama de likelihood.
+- `[01:26:11]` assim, falando de uma forma muito
+- `[01:26:12]` resumida, é a probabilidade da palavra
+- `[01:26:16]` acontecer, do par acontecer em conjunto
+- `[01:26:20]` sobre a probabilidade de eles estarem
+- `[01:26:22]` separados, tá? [roncando]
+- `[01:26:24]` A multiplicação das probabilidades deles
+- `[01:26:26]` estarem separado.
+- `[01:26:28]` É uma outra técnica. Uma das coisas
+- `[01:26:30]` diferentes do BPE ou do Wordpiece, quem
+- `[01:26:34]` já viu ele funcionando, é que ele tem
+- `[01:26:37]` isso aqui, ó, play e o wing. Aí ele
+- `[01:26:40]` separa play in para você saber que esse
+- `[01:26:43]` cara é um token que vai se acoplar ao
+- `[01:26:46]` token anterior, tá? E isso é muito
+- `[01:26:49]` interessante. Por exemplo, unbelievable
+- `[01:26:52]` em WordPie, você vai virar isso aqui, ó.
+- `[01:26:54]` Aí você sabe que aquele token é um token
+- `[01:26:56]` independente, mas ele se conecta ao
+- `[01:26:58]` token anterior, tá? E é isso, gente.
+- `[01:27:03]` Eh,
+- `[01:27:05]` foi bem corrido.
+- `[01:27:07]` Eu espero não ter assustado vocês.
+- `[01:27:10]` Eh, eu só queria fazer uns só uma uma
+- `[01:27:13]` uns avisos no final da aula, tá?

@@ -1,0 +1,1939 @@
+# Extração de Informação, Expressões Regulares e Técnicas Estatísticas - NLP 2026
+
+- **YouTube URL:** https://www.youtube.com/watch?v=9FcdrwjBoXA
+- **Video ID:** `9FcdrwjBoXA`
+- **Data de Publicação:** `2026-09-02`
+- **Comando para baixar vídeo/áudio/legenda local via `yt-dlp`:**
+  ```powershell
+  yt-dlp --write-auto-sub --sub-lang pt,en --convert-subs srt -o "C:/Users/gusta/Desktop/Instituto de Computação/MC896 - NLP/knowledge_base/03_youtube_aulas_e_transcricoes/%(title)s.%(ext)s" https://www.youtube.com/watch?v=9FcdrwjBoXA
+  ```
+
+---
+
+## Descrição Oficial e Links dos Slides/Notebooks
+
+```text
+Veja mais detalhes sobre a disciplina em: https://www.ic.unicamp.br/~santanche/teaching/nlp/2026-2/
+```
+
+---
+
+## Transcrição Completa da Aula (1917 segmentos)
+
+- `[00:00:00]` Então,
+- `[00:00:02]` hoje damos continuidade
+- `[00:00:05]` às nossas aulas de NLP e o foco hoje vai
+- `[00:00:09]` ser extração de informação, certo? Antes
+- `[00:00:12]` de entrar em extração de formação, eu
+- `[00:00:15]` quero perguntar, lembrar a vocês, o que
+- `[00:00:17]` que nós vimos na nossa última aula
+- `[00:00:19]` presencial, porque tiveram duas online,
+- `[00:00:22]` né? Que que nós vimos na nossa última
+- `[00:00:24]` aula presencial?
+- `[00:00:28]` Quem é que lembra?
+- `[00:00:30]` tokens
+- `[00:00:34]` problemas
+- `[00:00:37]` >> toda a problemática dos tokens, não é
+- `[00:00:39]` isso? Eu vou repassar ultra ajato aqui,
+- `[00:00:44]` não é? Eh,
+- `[00:00:47]` então, a gente tinha o seguinte
+- `[00:00:49]` problema. Eu tenho um texto, certo?
+- `[00:00:53]` E eu quero saber nesse texto eh como é
+- `[00:00:57]` que eu reparto ele em pedaços para poder
+- `[00:00:59]` trabalhar, certo?
+- `[00:01:02]` Aí a gente começou com problema simples,
+- `[00:01:04]` vamos separar as palavras por espaço. E
+- `[00:01:06]` aí eu comecei a criar um monte de
+- `[00:01:09]` problemas para vocês. Ah, também falei
+- `[00:01:12]` desse negócio de eh revocação,
+- `[00:01:16]` sensibilidade, todo esse negócio, porque
+- `[00:01:18]` a gente analisou que as estratégias que
+- `[00:01:21]` a gente usa eventualmente vão transitar
+- `[00:01:24]` entre um e outro, né? Aí a gente falou
+- `[00:01:27]` sobre o que que é o conceito de token,
+- `[00:01:29]` tipo, termo, e a gente viu um desafio
+- `[00:01:32]` bem complexo,
+- `[00:01:35]` né, de como a gente poderia definir o
+- `[00:01:38]` que que é o meu token, como é que eu
+- `[00:01:40]` reparto o meu texto. E a gente foi em
+- `[00:01:42]` várias estratégias, falou de número,
+- `[00:01:46]` acentos,
+- `[00:01:48]` aí falou de toda a parte de eh
+- `[00:01:52]` lematização,
+- `[00:01:54]` eh, né, morfemas, né, subpalavras,
+- `[00:01:58]` lematização e seguimos todo esse caminho
+- `[00:02:02]` para no final das contas, né, a gente
+- `[00:02:06]` viu vários aspectos da linguagem. Eu
+- `[00:02:07]` acho que é interessante a gente um
+- `[00:02:09]` panorama da linguagem. é o que a gente
+- `[00:02:12]` chamou de estratégias clássicas de
+- `[00:02:14]` normalização,
+- `[00:02:15]` trabalhar com assentos, case folding,
+- `[00:02:18]` stopws, que eu vou mostrar para vocês
+- `[00:02:20]` que a gente vai precisar delas em algum
+- `[00:02:23]` momento, né?
+- `[00:02:26]` Eh, mas no final a gente caiu na
+- `[00:02:29]` estatística, né? E meio que a gente viu
+- `[00:02:33]` que tem uma técnica, não é, que é o byte
+- `[00:02:37]` pair encoding, tá? Eu mostrei uma, mas
+- `[00:02:40]` tem outras e tem n textos mostrando a
+- `[00:02:43]` vantagem dessa daquela. Eu não vou
+- `[00:02:45]` entrar profundamente nesse detalhe. E a
+- `[00:02:48]` gente foi vendo que a gente vai usando
+- `[00:02:49]` uma técnica de de frequência para ir
+- `[00:02:53]` construindo os nossos tokens e formando
+- `[00:02:56]` a linguagem, tá certo? A gente viu que
+- `[00:02:59]` os os modelos de linguagem modernos usam
+- `[00:03:03]` essas técnicas de tokenização, inclusive
+- `[00:03:06]` BPE e outras. E isso é para vocês
+- `[00:03:08]` entenderem que a toquenização tá na base
+- `[00:03:10]` de toda a pirâmide. Tudo que a gente
+- `[00:03:11]` fizer começa com toquenização,
+- `[00:03:14]` tá? Só que agora a gente vai andar mais
+- `[00:03:17]` paraa frente, ó. Aqui, aqui alguns tipos
+- `[00:03:19]` de estratégia de tokenização e os
+- `[00:03:21]` modelos de linguagem, tá legal?
+- `[00:03:25]` [limpando a garganta]
+- `[00:03:26]` Tudo bem. Então, agora a gente vai
+- `[00:03:29]` tentar trabalhar com um, ah, apertei
+- `[00:03:33]` errado, com outro nível.
+- `[00:03:36]` do problema. E esse nível do problema eu
+- `[00:03:40]` vou chamar de extração de informação,
+- `[00:03:42]` certo? E vocês vão entender agora o que
+- `[00:03:45]` que significa, o que que eu tô chamando
+- `[00:03:47]` de extração de informação, tá? Mas eh,
+- `[00:03:52]` então a ideia é, eu vou mostrar para
+- `[00:03:54]` vocês como é que eu extraio as
+- `[00:03:58]` informações estruturadas que eu queria
+- `[00:04:01]` de um texto que eu tô chamando de não
+- `[00:04:03]` estruturado. Como é que eu faço essa
+- `[00:04:05]` extração? Então, a gente só falou de
+- `[00:04:07]` tokenização na última aula, só que agora
+- `[00:04:09]` a gente quer ir mais paraa frente. A
+- `[00:04:10]` gente quer extrair coisas mais
+- `[00:04:12]` complexas, mais sofisticadas. E aí eu
+- `[00:04:15]` vou começar com um problema que parece
+- `[00:04:18]` trivial.
+- `[00:04:20]` mas que foi a base e é até hoje a base
+- `[00:04:25]` de uma discussão longa da linguística.
+- `[00:04:27]` Eu não vou entrar nessa aprofundamento
+- `[00:04:29]` linguístico, senão a gente vai dar só
+- `[00:04:30]` uma aula de linguística, tá certo?
+- `[00:04:33]` Mas a pergunta é: o que que veio
+- `[00:04:36]` primeiro? A linguagem ou a gramática? É
+- `[00:04:40]` a velha pergunta do ovo e da galinha. Ou
+- `[00:04:43]` seja, tinha uma linguagem e alguém olhou
+- `[00:04:46]` para essa linguagem e definiu uma
+- `[00:04:48]` gramática?
+- `[00:04:50]` Ou existe uma gramática pré-existente e
+- `[00:04:52]` a linguagem se forma em torno dela? Que
+- `[00:04:54]` que vocês acham?
+- `[00:05:07]` A linguagem vem antes.
+- `[00:05:09]` Então você,
+- `[00:05:12]` a linguagem ela é resultado de alguma
+- `[00:05:14]` coisa mais ou menos
+- `[00:05:16]` >> comunicação
+- `[00:05:16]` >> aleatória, uma comunicação que vai
+- `[00:05:18]` acontecendo entre as pessoas e aí você
+- `[00:05:19]` define uma gramática.
+- `[00:05:23]` Vocês acham que é isso? Esse é o
+- `[00:05:25]` problema é um complexo de milênios, tá
+- `[00:05:27]` gente?
+- `[00:05:28]` Bom, tem um trabalho muito interessante,
+- `[00:05:31]` eh, que estudou
+- `[00:05:33]` eh a linguagem eh eh que eles tentaram
+- `[00:05:37]` trabalhar com essa pergunta, tá certo?
+- `[00:05:39]` Do de um povo eh de surdos da Nicarágua.
+- `[00:05:45]` A Nicará ela tem um uma questão
+- `[00:05:47]` interessante que até a década de 70 eles
+- `[00:05:50]` não tinham uma linguagem eh de sinais
+- `[00:05:54]` definida no país. Então o as pessoas que
+- `[00:05:58]` eram surdas, as crianças que eram
+- `[00:05:59]` surdas, elas desenvolviam com a própria
+- `[00:06:02]` família formas de meio que se comunicar
+- `[00:06:04]` assim por gestos, alguma coisa, mas não
+- `[00:06:06]` tinha uma estrutura, não tinha uma
+- `[00:06:07]` linguagem, elas não sabiam usar uma
+- `[00:06:09]` lingua de sinais, tá certo? E aí eles
+- `[00:06:12]` resolveram criar um projeto em que eles
+- `[00:06:14]` colocaram numa escola um monte de
+- `[00:06:17]` crianças que tinham que eram surdas
+- `[00:06:21]` todas nessa escola, tá certo? Mas eles
+- `[00:06:24]` não ensinaram para elas uma língua de
+- `[00:06:27]` sinais formal, tá? era eles usavam
+- `[00:06:30]` outras técnicas
+- `[00:06:32]` e as crianças começaram a se comunicar
+- `[00:06:37]` entre si, tentar desenvolver uma técnica
+- `[00:06:40]` entre si de comunicação baseado naquilo
+- `[00:06:42]` que eles tinham, que eles trouxeram de
+- `[00:06:45]` casa. Então eles começaram
+- `[00:06:47]` a a primeira geração que chegou nessa
+- `[00:06:49]` escola começou a se comunicar do jeito
+- `[00:06:51]` que coisas que eles usavam em casa, não
+- `[00:06:54]` é? E coisas assim.
+- `[00:06:57]` Aí eles desenvolveram naturalmente, de
+- `[00:07:01]` forma natural entre eles, uma língua de
+- `[00:07:04]` sinais, tá? E não foi ninguém que montou
+- `[00:07:07]` essa língua. A próxima geração que
+- `[00:07:09]` chegou nessa escola aprendeu essa língua
+- `[00:07:11]` de sinais dos colegas
+- `[00:07:14]` e foi criando um sistema mais
+- `[00:07:18]` sofisticado de gramática paraa
+- `[00:07:20]` linguagem. Então, a gramagem, assim,
+- `[00:07:21]` linguagem foi
+- `[00:07:24]` ganhando um sistema mais sofisticado e
+- `[00:07:26]` com o tempo foi ficando mais sofisticado
+- `[00:07:27]` ainda, tá certo? Inclusive esse artigo
+- `[00:07:29]` ele mostra que tem um um sistema que se
+- `[00:07:33]` encontre outros sistemas de linguagem de
+- `[00:07:36]` sinais que eles não conheciam, que, por
+- `[00:07:39]` exemplo, a dependendo da localização que
+- `[00:07:41]` você faz o gesto, se é no meio, é
+- `[00:07:42]` neutro, se é na lateral, você pode estar
+- `[00:07:45]` indicando um papel daquele símbolo ou
+- `[00:07:48]` indicando alguém, tá?
+- `[00:07:51]` Mas o que isso quer dizer? O que isso
+- `[00:07:53]` quer dizer é que, [roncando] por um
+- `[00:07:56]` lado,
+- `[00:07:58]` a gente eh tenta extrair a gramática da
+- `[00:08:02]` linguagem. Então, por exemplo, se você
+- `[00:08:03]` pegar essa gramática, que foi o livro
+- `[00:08:05]` que você queria, que eu falei na aula de
+- `[00:08:07]` linguagem soris, hã,
+- `[00:08:10]` você já tem esse livro, essa gramática
+- `[00:08:13]` aqui, essa foi uma gramática que
+- `[00:08:14]` revolucionou a minha vida. Essa é bem
+- `[00:08:16]` antiga, tá gente? Mas o que que essa
+- `[00:08:18]` gramática fala? E isso é muito
+- `[00:08:20]` interessante, porque até então quando eu
+- `[00:08:23]` comprei essa gramática, eu sempre achava
+- `[00:08:26]` que alguém tinha definido as regras.
+- `[00:08:29]` Isso uma visão meio jovem ainda, tá? E a
+- `[00:08:34]` língua se formou. É por isso que existe
+- `[00:08:36]` a língua correta ou a língua culta. Mas
+- `[00:08:39]` por quê? Porque alguém fez as regras e
+- `[00:08:41]` as pessoas que são cultas falam conforme
+- `[00:08:44]` as regras. Mas não é isso que acontece
+- `[00:08:46]` no mundo real. A gramática, a língua
+- `[00:08:48]` existe e a gramática é uma hipótese
+- `[00:08:53]` sobre como essa língua se organiza
+- `[00:08:55]` estruturalmente.
+- `[00:08:57]` Então você vai pegar vários textos,
+- `[00:08:59]` vários exemplos e quem quiser se
+- `[00:09:01]` aprofundar nisso, esse livro é muito
+- `[00:09:03]` interessante porque esse livro tem um
+- `[00:09:04]` pedaço que é meio científico. Ele fala
+- `[00:09:06]` as amostras que ele usou, os textos que
+- `[00:09:08]` ele estudou para poder reconstruir a
+- `[00:09:11]` gramática.
+- `[00:09:13]` E isso é uma coisa interessante. E por
+- `[00:09:15]` que que eu tô falando isso nessa aula?
+- `[00:09:18]` Porque todo o processamento de linguagem
+- `[00:09:21]` natural tenta fazer exatamente esse
+- `[00:09:24]` caminho. Existe uma língua. Será que a
+- `[00:09:27]` minha máquina ela consegue
+- `[00:09:30]` reconhecer essa gramática,
+- `[00:09:33]` interpretar essa gramática para
+- `[00:09:34]` interpretar o que que o cidadão tá
+- `[00:09:36]` fazendo?
+- `[00:09:37]` E a gente vai ver que esse caminho que a
+- `[00:09:39]` gente vai seguir hoje, apesar de ter uma
+- `[00:09:41]` parte dele que é clássica, tá certo? Ela
+- `[00:09:45]` foi a base para vocês entenderem toda a
+- `[00:09:47]` parte moderna. No finalzinho da aula, a
+- `[00:09:49]` gente vai começar a usar estatística
+- `[00:09:52]` para entender a construção da linguagem
+- `[00:09:54]` estatisticamente.
+- `[00:09:56]` Então, na verdade, o o que a gente tá o
+- `[00:09:59]` que a gente sofreu ali na década de 90
+- `[00:10:03]` foi uma transição
+- `[00:10:05]` entre o que a gente chamava de simbolic
+- `[00:10:08]` NLP. A gente vai aprender um pouco de
+- `[00:10:10]` simbólic aqui hoje, não só porque ela
+- `[00:10:13]` vai ser útil em outros estágios, mas
+- `[00:10:15]` porque ela é a base para você entender o
+- `[00:10:17]` estatística ou NLP, que é o próximo
+- `[00:10:19]` passo, tá? E essa autora, Rockenmerer,
+- `[00:10:24]` ela inclusive separa, apesar de que para
+- `[00:10:27]` mim
+- `[00:10:29]` e neuro
+- `[00:10:32]` é um subconjunto de estatística ANP, na
+- `[00:10:35]` minha visão, que é proporcionado por
+- `[00:10:37]` redes neurais, mas ela separa porque
+- `[00:10:40]` realmente quando as redes neurais
+- `[00:10:42]` surgiram, elas foram capazes de fazer
+- `[00:10:44]` coisas do ponto de vista do que a gente
+- `[00:10:46]` chama de estatística tão poderosa que
+- `[00:10:48]` elas suplantaram tudo que existia antes.
+- `[00:10:50]` Então ela coloca como uma geração
+- `[00:10:52]` separada,
+- `[00:10:54]` tá? A aula de hoje ela é baseada,
+- `[00:10:58]` continua sendo baseada nesse livro de
+- `[00:11:00]` information retrieval também no
+- `[00:11:03]` Jurassic, não é? Words and do Jurassic é
+- `[00:11:06]` de Natural Language Processing. E também
+- `[00:11:09]` nesse curso da Hckenmer que fala sobre
+- `[00:11:13]` natural language processing além dos
+- `[00:11:15]` slides do CELS, tá?
+- `[00:11:19]` Então, o que que a gente vai começar a
+- `[00:11:20]` fazer aqui? Eu vou começar a mostrar
+- `[00:11:23]` para vocês um ferramental. Isso são
+- `[00:11:25]` ferramentas que vocês vão usar. Essa
+- `[00:11:29]` ferramenta, especificamente, ela nasceu
+- `[00:11:31]` nas linguagens formais. Daqui a pouco eu
+- `[00:11:34]` vou falar um pouquinho sobre linguagens
+- `[00:11:36]` formais. Quem é da disciplina de
+- `[00:11:38]` paradigmas vai ter que falar as coisas
+- `[00:11:40]` aqui, certo? Olha só, olha só, tá rindo
+- `[00:11:42]` ali. Vai ter que falar o que que são as
+- `[00:11:44]` coisas, certo?
+- `[00:11:46]` vai valer ponto,
+- `[00:11:47]` >> vai valer ponto, certo? Então, se o cara
+- `[00:11:49]` for, fez paradigma e não sabe me falar
+- `[00:11:51]` sobre linguagens formais, então o cara
+- `[00:11:53]` não perdeu pelo menos umas três aulas,
+- `[00:11:55]` certo?
+- `[00:11:57]` Eh, e a gente vai começar com as
+- `[00:11:59]` expressões regulares, mas por enquanto
+- `[00:12:01]` eu quero apresentar para vocês as
+- `[00:12:03]` expressões regulares como uma ferramenta
+- `[00:12:06]` e é muito usada em processamento de
+- `[00:12:09]` linguagem natural. Depois eu vou
+- `[00:12:11]` introduzir ela no contexto de eh
+- `[00:12:15]` linguagens formais. Então, eu ia
+- `[00:12:17]` perguntar para você se é uma expressão
+- `[00:12:18]` regular, mas tá escrito aí do lado. Não
+- `[00:12:20]` vejam, não vejam.
+- `[00:12:22]` O que que é uma expressão regular? É uma
+- `[00:12:25]` sequência de caracteres representando um
+- `[00:12:28]` padrão de construção. Quem sabe o que é
+- `[00:12:30]` a expressão regular? Levanta a mão. Quem
+- `[00:12:32]` já usou expressão regular?
+- `[00:12:35]` Então, mais ou menos metade da sala. Eu
+- `[00:12:37]` não sei se a outra metade tá com medo de
+- `[00:12:39]` dizer, mas metade da sala usou expressão
+- `[00:12:41]` regular. Eu preciso chamar atenção para
+- `[00:12:44]` vocês que eu vou passar muito rápido por
+- `[00:12:46]` esse tema. Por quê? Porque essa altura
+- `[00:12:48]` do basquete todo mundo já devia saber o
+- `[00:12:50]` que é expressão regular. Não tem a ver
+- `[00:12:52]` com linguagens formais, não tem a ver
+- `[00:12:54]` com nada. É uma estrutura básica de
+- `[00:12:55]` programação hoje em dia. O cara que não
+- `[00:12:57]` sabe usar expressão regular, ele não é
+- `[00:13:01]` um programador para valer, porque não
+- `[00:13:03]` tem como você fazer as coisas hoje sem
+- `[00:13:05]` expressão regular. Sinto muito, mas é é
+- `[00:13:07]` pura verdade. É, você tá pensando que
+- `[00:13:09]` você pode fazer com modelo de linguagem,
+- `[00:13:11]` né? [risadas]
+- `[00:13:15]` Eh,
+- `[00:13:18]` então por que que eu tô mostrando
+- `[00:13:19]` expressão regular agora? Eu vou encaixar
+- `[00:13:21]` isso no contexto, mas eh expressão
+- `[00:13:23]` regular é a parte de qualquer tarefa de
+- `[00:13:26]` processamento, tá certo?
+- `[00:13:28]` Eh, ela faz um papel do seguinte, você
+- `[00:13:31]` vai criar um padrão que ele vai tentar
+- `[00:13:34]` fazer um MET através do corpus, que eu
+- `[00:13:37]` tô chamando dos textos, não é? E vai
+- `[00:13:39]` retornar todos os textos que fazem o MET
+- `[00:13:42]` nesse padrão, certo?
+- `[00:13:44]` é muito usada na indústria e na
+- `[00:13:46]` academia. Eh, é usada para análises de
+- `[00:13:49]` texto. O trabalho de vocês deveria usar
+- `[00:13:52]` extensivamente expressão regular,
+- `[00:13:55]` projeto vocês estão fazendo e linguagens
+- `[00:13:58]` modernas, aplicativos, planilhas,
+- `[00:14:01]` processadores de textos, todos eles hoje
+- `[00:14:03]` em dia suporta expressão regular. Quem
+- `[00:14:05]` usa VS Code, dá para usar expressão
+- `[00:14:07]` regular no VS Code, dá para usar no no
+- `[00:14:09]` raio que o parta, você consegue usar
+- `[00:14:11]` expressão regular hoje.
+- `[00:14:14]` Então,
+- `[00:14:16]` expressão regular começou a ser tratada
+- `[00:14:19]` ou adotada no universo de processamento
+- `[00:14:22]` de linguagem natural para lidar com o
+- `[00:14:25]` problema, por exemplo, das variações,
+- `[00:14:27]` não é? A gente estudou técnicas
+- `[00:14:30]` lematização, e essas outras coisas, mas
+- `[00:14:33]` existem formas mais simples de a gente
+- `[00:14:35]` construir regras para lidar com
+- `[00:14:37]` variações da linguagem. Por exemplo, eu
+- `[00:14:39]` tô procurando miocardio infal e tem
+- `[00:14:41]` várias regras, várias formas de escrever
+- `[00:14:44]` miocardio em fashion. Como é que eu
+- `[00:14:46]` poderia lidar com elas? Alguém podia
+- `[00:14:48]` dizer: "Todas essas que em maiúscula, eu
+- `[00:14:50]` boto tudo em minúscula". vocês podem ter
+- `[00:14:53]` problemas porque tem certos nomes
+- `[00:14:56]` próprios que é melhor estar em maiúscula
+- `[00:14:58]` para você reconhecer que é o nome
+- `[00:14:59]` próprio. Então você não pode
+- `[00:14:59]` simplesmente botar tudo em minúscula.
+- `[00:15:01]` Então às vezes a expressão regular ela
+- `[00:15:03]` vai me permitir tratar de coisas muito
+- `[00:15:07]` específicas, certo?
+- `[00:15:10]` Bom, que eu vou mostrar agora, eh, vocês
+- `[00:15:14]` podem usar ferramentas para brincar de
+- `[00:15:16]` expressão regular. Aliás, eu recomendo
+- `[00:15:18]` que vocês usem essas coisas no projeto
+- `[00:15:20]` de vocês. E aí, se vocês começarem aer,
+- `[00:15:23]` construir expressões regulares muito
+- `[00:15:25]` complexas, vocês vão perceber que vocês
+- `[00:15:27]` vão precisar desses brinquedinhos. Esse
+- `[00:15:29]` daqui, por exemplo, o Rejex 101, ele
+- `[00:15:34]` permite que você escreva a expressão
+- `[00:15:35]` regular, que você bote o texto embaixo e
+- `[00:15:38]` ele vai te falando os mats. A gente vai
+- `[00:15:40]` brincar com ele daqui a pouco. Tem um
+- `[00:15:43]` também que eu gosto para caramba, mas
+- `[00:15:45]` ele é para JavaScript, PHP, tá? Mas eu
+- `[00:15:48]` usei para JavaScript, tá, gente?
+- `[00:15:50]` Eh, e tem esse cara aqui que ele mostra
+- `[00:15:53]` visualmente só ele foi feito para
+- `[00:15:55]` JavaScript, mas como todos esses
+- `[00:15:58]` dialetos de rejex eles foram originários
+- `[00:16:02]` lá de um dialeto do PHP, não é? Como
+- `[00:16:05]` todos eles foram meio derivados desse do
+- `[00:16:08]` PHP, eh, eles são muito parecidos, eles
+- `[00:16:11]` têm pequenas diferenças entre eles.
+- `[00:16:13]` Então, eu posso usar isso. Esse cara
+- `[00:16:15]` aqui é legal porque ele coloca
+- `[00:16:17]` visualmente para você e às vezes, cara,
+- `[00:16:19]` eu vou mostrar para vocês os exemplos
+- `[00:16:21]` dos tamanhos de expressões regulares que
+- `[00:16:23]` eu construí. São gigantes. E se eu não
+- `[00:16:26]` tiver um negócio desse aqui, eu me perco
+- `[00:16:28]` totalmente. Tudo bem?
+- `[00:16:31]` Bom,
+- `[00:16:34]` eu vou mostrar como é que se escreve eh
+- `[00:16:37]` expressão regular
+- `[00:16:39]` em Python, tá? O que tem, eu falando a
+- `[00:16:44]` forma de escrever o código em Python,
+- `[00:16:47]` mas a expressão em si, ela vai ser muito
+- `[00:16:50]` parecida em Python, JavaScript, PHP, mas
+- `[00:16:53]` a os comandos que você vai usar vão ser
+- `[00:16:55]` diferentes a depender da linguagem. Tudo
+- `[00:16:57]` bem? Em Python você tem aquela história
+- `[00:17:00]` de que você antes da aspa pode botar um
+- `[00:17:04]` caractere para indicar que você tem uma
+- `[00:17:06]` string que tem alguma diferenciação, né,
+- `[00:17:09]` alguma coisa diferente. Tem várias
+- `[00:17:11]` possibilidades de caractericas você pode
+- `[00:17:13]` usar. E se você usar R, você está
+- `[00:17:15]` dizendo pro Python que aquela string é
+- `[00:17:18]` uma expressão regular, certo? Então, o
+- `[00:17:21]` exemplo é esse aqui, ó. Eu posso botar R
+- `[00:17:24]` e a string entre aspas, tá? E eu estou
+- `[00:17:28]` dizendo pro Python que isso não é uma
+- `[00:17:29]` string comum, é uma expressão regular.
+- `[00:17:32]` Tudo bem?
+- `[00:17:35]` Então vamos brincar um pouquinho de
+- `[00:17:37]` expressão regular. Preparem-se porque
+- `[00:17:40]` daqui a pouco tem exercício.
+- `[00:17:43]` Se você escreve só a palavra, por
+- `[00:17:46]` exemplo, tumores, tumors, ele vai fazer
+- `[00:17:50]` um match daquela palavra. Essa foi
+- `[00:17:53]` fácil, não foi? Ou uma letra, ele vai
+- `[00:17:56]` fazer o mat. da letra
+- `[00:17:58]` ou uma exclamação, por exemplo. Essa é
+- `[00:18:02]` uma estratégia que daqui a pouco eu vou
+- `[00:18:04]` diferenciar no Python, que eu chamo de
+- `[00:18:05]` global, porque quando você faz expressão
+- `[00:18:08]` global, você pode pedir para ele fazer o
+- `[00:18:09]` match em tudo ou no primeiro, tá? Se for
+- `[00:18:13]` global, você tá fazendo match em tudo,
+- `[00:18:16]` tá? Se vocês acharem algum bug aí nos
+- `[00:18:18]` meus matchs, me avisa, tá gente? Para
+- `[00:18:21]` corrigir os slides. Bom, tudo bem? Esse
+- `[00:18:24]` cara aqui, colchete. O que que é
+- `[00:18:26]` colchete? É ou tudo que está dentro do
+- `[00:18:29]` colchete é significa que você pode usar
+- `[00:18:32]` um daqueles,
+- `[00:18:34]` certo? Então, por exemplo, A maiúsculo,
+- `[00:18:37]` A minúsculo entre colchetes, quer dizer
+- `[00:18:39]` que pode ser o A maiúsculo seguido de,
+- `[00:18:43]` então ama ou A minúsculo. Então, por
+- `[00:18:45]` exemplo, aqui ele vai pegar, pega isso
+- `[00:18:47]` ou isso ali, ele vai aceitar a ali, tudo
+- `[00:18:49]` bem?
+- `[00:18:51]` TBP, ele vai pegar aqui, está errado. É
+- `[00:18:54]` T ou B ou P. Eu eu, né? Aí ele vai pegar
+- `[00:18:58]` o T aqui, o B ou P aqui, tá certo? E 1 2
+- `[00:19:02]` 3 A é qualquer dígito. Ele vai pegar
+- `[00:19:05]` todos esses caras se eu estiver
+- `[00:19:09]` eh trabalhando com o global,
+- `[00:19:13]` certo?
+- `[00:19:16]` Beleza?
+- `[00:19:18]` Bom,
+- `[00:19:20]` agora daqui a pouco eu vou mostrar mais
+- `[00:19:22]` expressões regulares. Como é que você
+- `[00:19:24]` usa expressão regular em Python, tá?
+- `[00:19:26]` Primeiro você pode dar um compile. Por
+- `[00:19:29]` que existe o compile? O compile pega a
+- `[00:19:31]` expressão regular, primeiro, verifica se
+- `[00:19:33]` você escreveu certo e depois ele vai
+- `[00:19:35]` transformar, colocar num formato que é
+- `[00:19:38]` muito mais eficiente de processar,
+- `[00:19:41]` porque geralmente as pessoas que usam
+- `[00:19:42]` expressão regular, eles querem fazer
+- `[00:19:44]` grandes volumes de met, às vezes num
+- `[00:19:46]` texto inteiro. Então é muito importante
+- `[00:19:48]` que você tenha um formato mais mais eh
+- `[00:19:51]` eficiente. Então o compile compila o
+- `[00:19:54]` search, ele vai procurar a primeira
+- `[00:19:58]` ocorrência apenas.
+- `[00:20:00]` Certo? E o find iter de iteração, ele
+- `[00:20:05]` vai encontrar todas as que dão mat e
+- `[00:20:07]` você itera sobre elas. Tem mais uns 300
+- `[00:20:10]` comandos, tá? Para expressões regulares.
+- `[00:20:13]` Isso aqui não é uma aula de comandos em
+- `[00:20:14]` Python para expressões regulares. Então
+- `[00:20:16]` o resto você vai lá na no guia e
+- `[00:20:17]` aprende, tá certo? Eu vou mostrar só o
+- `[00:20:20]` feijão com arroz.
+- `[00:20:24]` Bom, eh, aqui tem exemplos, se vocês
+- `[00:20:26]` quiserem, então vocês podem abrir aqui
+- `[00:20:28]` no, tem uns notebookzinhos aqui com
+- `[00:20:32]` esses exemplos que eu vou mostrar aqui
+- `[00:20:33]` rodando, se vocês quiserem, tá? Mas são
+- `[00:20:36]` exemplos bem simples, ok? Eh,
+- `[00:20:42]` então eu vou mostrar o primeiro exemplo
+- `[00:20:43]` aqui, só para vocês entenderem como é
+- `[00:20:45]` que se usa o search e como é que se usa
+- `[00:20:47]` o o finder,
+- `[00:20:50]` tá? Como é que você usa o search? Tá, eu
+- `[00:20:53]` tenho lá, eu importo o pacote de
+- `[00:20:54]` expressões regulares, que é o Re. Aí eu
+- `[00:20:58]` dou compile. Vocês estão vendo que eu tô
+- `[00:21:00]` botando um rzinho ali, tumors, certo? Aí
+- `[00:21:04]` eu dou a aquela string que eu vou buscar
+- `[00:21:07]` a palavra tumors. E aí eu dou um pattern
+- `[00:21:10]` search.
+- `[00:21:12]` O pattern é a variável que recebeu o a
+- `[00:21:15]` expressão regular compilada, tá vendo?
+- `[00:21:17]` Então eu dou um pattern search e a
+- `[00:21:20]` string que eu quero. Tudo bem? Aí ele
+- `[00:21:23]` retorna se deu mat ou se não deu mat.
+- `[00:21:25]` Então se mat não for n, quer dizer é
+- `[00:21:28]` assim, se deu mat ele retorna o objeto
+- `[00:21:31]` de mat. Se não deu mat ele retorna, tá?
+- `[00:21:34]` Então se não forn, aí o mat ele tem
+- `[00:21:39]` métodos que permitem que eu recupere
+- `[00:21:42]` características do mat. Por exemplo,
+- `[00:21:44]` qual é o ponto que começa? Qual é o
+- `[00:21:46]` ponto que termina? E qual é o grupo?
+- `[00:21:48]` Grupo eu vou falar daqui a pouco, mas se
+- `[00:21:51]` vocês quiserem ver no notebook,
+- `[00:21:55]` vocês vem aqui o que que ele mostra, ó.
+- `[00:21:59]` Matas fond da posição a posição 27 e o
+- `[00:22:03]` grupo. Ah, o grupo aqui no caso é a
+- `[00:22:05]` palavra mesmo tumors. Tudo bem? Bom,
+- `[00:22:09]` como é que eu find iter? Eu tô indo
+- `[00:22:12]` rápido porque são coisas básicas de
+- `[00:22:15]` programação que não adianta ficar
+- `[00:22:17]` gastando muito tempo, que vocês já são
+- `[00:22:18]` sénior em programação. Eu tô imaginando
+- `[00:22:20]` que depois vocês brincam em casa com
+- `[00:22:22]` isso. Eh, esse aqui é o finder. Note,
+- `[00:22:25]` esse cara aqui eu tô usando aquele
+- `[00:22:27]` padrão que é qualquer dígito, certo?
+- `[00:22:31]` Então, eh, ao invés de dar mat, se eu
+- `[00:22:34]` desse match ou desculpa, se eu desse
+- `[00:22:36]` search, ele ia pegar só o primeiro. Como
+- `[00:22:38]` eu dei um finder, ele vai pegar todos os
+- `[00:22:42]` que dão mat. Aí, primeiro eu testo,
+- `[00:22:45]` eh, eu vou dar um for aqui, certo? Start
+- `[00:22:50]` um, tá?
+- `[00:22:52]` Eh, aí eu vou colocar aqui, ó, um foi
+- `[00:22:56]` encontrado um m número tal, o começo é
+- `[00:22:59]` esse, o final é esse e esse aqui é o
+- `[00:23:02]` grupo, tá certo? E eu acho que esse
+- `[00:23:05]` negócio tá duplicado.
+- `[00:23:07]` Esse negócio tá duplicado. Isso é efeito
+- `[00:23:09]` do copy and paste, tá? Mas o não
+- `[00:23:13]` duplicado tá aqui, ó. Não, aqui também
+- `[00:23:16]` tá duplicado, né?
+- `[00:23:18]` Uai, por que que tem esse outro cara
+- `[00:23:19]` aqui dentro?
+- `[00:23:25]` tá duplicado
+- `[00:23:27]` ou não?
+- `[00:23:29]` Ah, não, é porque ele tá
+- `[00:23:33]` Ah, esse aqui é se eu fizesse subgrupos.
+- `[00:23:37]` Não.
+- `[00:23:49]` É, não entendi. Deixa eu tirar esse cara
+- `[00:23:51]` daqui.
+- `[00:23:52]` Ah, esse aqui não é o não é um ambiente
+- `[00:23:55]` de execução, tá?
+- `[00:23:58]` Tá aqui, ó.
+- `[00:24:02]` Não, não é esse.
+- `[00:24:13]` Não reparei, mas esse cara aqui
+- `[00:24:19]` me parece desnecessário.
+- `[00:24:21]` Deixa eu ver se eu fiz alguma.
+- `[00:24:24]` É, ele desnecessário,
+- `[00:24:27]` tá?
+- `[00:24:28]` Depois eu vou comitar lá, mas esse cara
+- `[00:24:31]` aqui
+- `[00:24:32]` é porque ele tá iterando dentro do
+- `[00:24:34]` grupo, só que a gente não, daqui a pouco
+- `[00:24:37]` vocês vão entender porque que isso é
+- `[00:24:38]` desnecessário nesse momento, tá? Eu vou
+- `[00:24:40]` explicar daqui a pouco, tudo bem? Todo
+- `[00:24:42]` mundo entendeu isso aí? Tá?
+- `[00:24:45]` Vamos lá. Mais expressões regulares.
+- `[00:24:49]` É, eu posso dentro do colchete o é do
+- `[00:24:53]` colchete, eu posso, ah, colocar um
+- `[00:24:56]` tracinho para definir uma faixa. Então,
+- `[00:24:57]` por exemplo, a faixa de todas as letras
+- `[00:25:00]` maiúsculas, pode ser A, tracinho Z,
+- `[00:25:03]` todas as minúsculas, eh, todos os
+- `[00:25:06]` dígitos, certo? Tudo bem?
+- `[00:25:10]` >> [roncando]
+- `[00:25:10]` >> Então aqui é se eu fizer o finder e aqui
+- `[00:25:14]` é se eu fizer o search. Finder vai
+- `[00:25:16]` encontrar todos e search vai encontrar
+- `[00:25:18]` só o primeiro, tá?
+- `[00:25:22]` Eh,
+- `[00:25:24]` agora eu coloquei que é se aqui porque o
+- `[00:25:26]` note é meio chato, então vou botar só o
+- `[00:25:28]` primeiro, tá certo? Então, se dentro,
+- `[00:25:32]` olha só, presta atenção, porque o cara
+- `[00:25:34]` que teve essa ideia, ele certamente vai
+- `[00:25:37]` pro inferno, mas mas a gente precisa
+- `[00:25:39]` conviver com ela, certo? O
+- `[00:25:44]` circunflexo,
+- `[00:25:46]` ele tem três papéis diferentes, tá
+- `[00:25:49]` certo? Porque o cara teve essa ideia, eu
+- `[00:25:51]` não sei, mas é assim, tudo bem? Então,
+- `[00:25:54]` olha só, se o circunflexo estiver dentro
+- `[00:25:57]` do colchete, ele quer dizer not, tá?
+- `[00:26:01]` Então aqui eu quero dizer assim, nenhum
+- `[00:26:03]` caractere maiúsculo, tá vendo? Como eu
+- `[00:26:05]` dei um search, ele vai pegar o primeiro
+- `[00:26:06]` que não é maiúsculo, tá? Eh, aqui eu tô
+- `[00:26:10]` dizendo que não seja S maiúsculo ou
+- `[00:26:12]` minúsculo. Aí ele vai pegar o T, que não
+- `[00:26:15]` é nem S maiúsculo, nem minúsculo. Eu tô
+- `[00:26:16]` usando o search, que é o primeiro, tá
+- `[00:26:18]` certo?
+- `[00:26:19]` Aqui eu tô dizendo, esse ponto é é como
+- `[00:26:23]` ele está tem essa tem essa crocodilagem
+- `[00:26:25]` também, tá? O ponto também tem duas
+- `[00:26:28]` interpretações, quando ele tá dentro ou
+- `[00:26:29]` fora do colchete. O ponto dentro do
+- `[00:26:32]` colchete quer dizer ponto. Então aqui eu
+- `[00:26:35]` estou dizendo, não é um ponto, certo?
+- `[00:26:39]` Eh, aqui se o o circunflexo não vier
+- `[00:26:44]` seguido de nada, ele significa
+- `[00:26:46]` circunflexo.
+- `[00:26:48]` Não é lindo isso? É isso. O cara que
+- `[00:26:50]` teve essa ideia aí era era para fazer
+- `[00:26:53]` prova com pegadinha pros alunos.
+- `[00:26:56]` Eh, tá legal. Se ele estiver fora do
+- `[00:27:00]` colchete, ele não quer dizer note. Se
+- `[00:27:03]` ele estiver fora do colchete, ele quer
+- `[00:27:06]` dizer início da linha.
+- `[00:27:08]` Então aqui eu estou falando uma linha
+- `[00:27:10]` que começa com um caractere maiúsculo de
+- `[00:27:13]` A Z, tá? E o final da linha é
+- `[00:27:19]` o o
+- `[00:27:22]` cifrão, tá? Mas esse cifrão não tem esse
+- `[00:27:26]` colchete aí não, gente.
+- `[00:27:29]` Não tem esse colchete aí não, porque não
+- `[00:27:30]` é colchete ou cifrão. Esse colchete não
+- `[00:27:34]` tem. é exclamação cifrão. É uma linha
+- `[00:27:38]` que termina
+- `[00:27:40]` com exclamação, tá certo?
+- `[00:27:43]` Eh, se eu quiser eh literalmente o
+- `[00:27:47]` circunflexo, eu posso usar um caracter
+- `[00:27:49]` que a gente chama de escape. Para muitos
+- `[00:27:51]` do da dos caracteres reservados, eu
+- `[00:27:53]` posso usar uma contrabarra como escape
+- `[00:27:55]` para usar ela. Tudo bem?
+- `[00:27:58]` Aqui eu eu fiquei com preguiça de sair
+- `[00:28:01]` adaptando os slides. Eu tô pegando as
+- `[00:28:02]` como está os slides do Jurassic. Então,
+- `[00:28:06]` eh o ponto se ele estiver fora do
+- `[00:28:09]` colchete, ele significa qualquer
+- `[00:28:12]` caracter. Por exemplo, ali, ó, aquele
+- `[00:28:15]` perguntou ali, quer dizer, bam, bam.
+- `[00:28:18]` A interrogação significa que o caracter
+- `[00:28:22]` que está ligado nela, colado diretamente
+- `[00:28:24]` nela é opcional. Então esse cara aqui,
+- `[00:28:27]` ó, pode ser um desses dois.
+- `[00:28:31]` Eh, o asterisco significa zero ou mais
+- `[00:28:35]` ocorrências, tá? Então, note que como eu
+- `[00:28:38]` tô falando que zero, eu posso ter o T
+- `[00:28:40]` sem a letra O, tá? E ah, isso aqui é um
+- `[00:28:44]` é uma anotação que a gente chama do
+- `[00:28:45]` stepen Klein, que foi quem eh quem
+- `[00:28:49]` propôs essa anotação. O mais tem um pelo
+- `[00:28:52]` menos obrigatório, então é tu e assim
+- `[00:28:54]` vai. Tudo bem?
+- `[00:28:57]` Legal.
+- `[00:29:00]` Eh,
+- `[00:29:01]` eu posso usar uma barra vertical para
+- `[00:29:03]` dizer que é ou. Então, pode ser esse ou
+- `[00:29:06]` esse. E aí, nesse caso, é a palavra
+- `[00:29:08]` inteira, tá?
+- `[00:29:11]` Aqui também a mesma coisa, tá certo?
+- `[00:29:14]` Aqui eu estou falando que é a letra A, a
+- `[00:29:16]` letra B ou a letra C. É a mesma coisa
+- `[00:29:18]` que isso aqui, mesma coisa, tá? E aqui
+- `[00:29:22]` eu tô usando, como vocês estão vendo,
+- `[00:29:24]` uma combinação, né? Aqui é ground hog
+- `[00:29:27]` com G maiúsculo ou minúsculo ou wood
+- `[00:29:31]` chuck com um W maiúsculo ou minúsculo.
+- `[00:29:33]` Tudo bem? Aí vocês vão ver que a gente
+- `[00:29:35]` vai fazendo um salaminguê, tá?
+- `[00:29:39]` Contrabarra D é qualquer dígito.
+- `[00:29:42]` D maiúsculo é alguma coisa que não seja
+- `[00:29:44]` dígito. Contra barra W, alfa numérico.
+- `[00:29:47]` Maiúsculo, não alfa numérico.
+- `[00:29:50]` S minúsculo é algum tipo de de
+- `[00:29:55]` eh espaçamento em branco, mas não só o
+- `[00:29:57]` espaço. Pode ser tab, pode ser enter,
+- `[00:30:00]` qualquer coisa que separe, né, em branco
+- `[00:30:02]` as duas palavras. E se for maiúsculo é
+- `[00:30:06]` não,
+- `[00:30:08]` não. Eh,
+- `[00:30:10]` voce. Tudo bem?
+- `[00:30:16]` OK.
+- `[00:30:18]` Agora eu vou falar para vocês de grupos.
+- `[00:30:20]` E grupos são uma coisa importante quando
+- `[00:30:21]` a gente for fazer as aplicações. Daqui a
+- `[00:30:23]` pouco eu vou mostrar isso na prática. Às
+- `[00:30:26]` vezes eu quero capturar um conjunto
+- `[00:30:30]` agrupado de coisas. Então, vamos ver
+- `[00:30:32]` esse exemplo aqui, ó.
+- `[00:30:35]` Eh, imaginem que eu tenho zero a, tá?
+- `[00:30:38]` Então agora eu vou introduzir para vocês
+- `[00:30:40]` uma a ferramenta que faz expressões
+- `[00:30:43]` regulares, certo? Então vamos pegar esse
+- `[00:30:45]` careta aqui, ó, que é a ferramenta que
+- `[00:30:48]` faz expressões regulares.
+- `[00:30:50]` Não, não é aqui.
+- `[00:30:54]` Eu vou pegar o 101, tá?
+- `[00:30:58]` E aí eu vou mostrar para vocês como é
+- `[00:31:00]` que é a brincadeira. Eu vou pegar um
+- `[00:31:02]` exemplo que eu tô dando, que é esse
+- `[00:31:04]` número aqui, ó,
+- `[00:31:09]` blood pressure. Então, eu tenho um texto
+- `[00:31:12]` dizendo que a pressão sanguínea
+- `[00:31:15]` está é de 120 por 80. Tudo bem? Bom, aí
+- `[00:31:19]` aqui eu vou fazer uma expressão regular,
+- `[00:31:21]` tá? Falando assim, tá? Qualquer, como é
+- `[00:31:26]` que eu faria para pegar um dígito? um
+- `[00:31:29]` dígito.
+- `[00:31:31]` Hã,
+- `[00:31:32]` pode ser contra barra D. Aí você vai ver
+- `[00:31:35]` que ele vai mostrar para mim
+- `[00:31:38]` todos os dígitos, tá vendo? Só que você
+- `[00:31:41]` tem que observar só o que ele dá met,
+- `[00:31:43]` mas como ele captura. Ele capturou cada
+- `[00:31:46]` dígito separadamente. Então ele deu
+- `[00:31:48]` cinco matchs, certo? Eu também poderia
+- `[00:31:53]` fazer aquele brinquedo do
+- `[00:31:56]` 0 a 9, se eu quiser. Dá no mesmo.
+- `[00:31:59]` Resultado, é o mesmo. Tudo bem? Legal.
+- `[00:32:03]` Então esse é o primeiro aqui, ó.
+- `[00:32:06]` Independente digits.
+- `[00:32:08]` Aí legal, mas e se eu quisesse capturar
+- `[00:32:11]` o número inteiro num bloco só? Como é
+- `[00:32:13]` que eu faria?
+- `[00:32:16]` Coloco mais.
+- `[00:32:18]` Por que mais e não asterisco?
+- `[00:32:27]` É. E se eu botar asterisco faz o que?
+- `[00:32:30]` Acontece o quê?
+- `[00:32:32]` >> Hã? Ele vai dizer que um vazio é um
+- `[00:32:35]` número que não faz sentido. Tudo bem?
+- `[00:32:38]` Então tem que ser o mais. Certo? Legal.
+- `[00:32:41]` Aí agora você vai ver que mudou aqui, ó.
+- `[00:32:43]` Ele tá me dizendo, ó, eu capturei o 120
+- `[00:32:45]` inteiro e 80 inteiro. Tá certo?
+- `[00:32:48]` Boa. Só que agora
+- `[00:32:52]` vamos lá, hein? Tã tã. Acompanha comigo.
+- `[00:32:55]` Eu quero pegar
+- `[00:32:57]` a o formato do blood pressure, tá? Então
+- `[00:33:00]` eu quero pegar a primeira parte barra a
+- `[00:33:03]` segunda parte. Como é que eu faço?
+- `[00:33:08]` Não precisa de contra barra. A barra não
+- `[00:33:10]` é não é nada especial.
+- `[00:33:14]` Como é?
+- `[00:33:16]` Só no JavaScript. No talvez no
+- `[00:33:19]` JavaScript ele precise, talvez, eu não
+- `[00:33:21]` lembro, mas no Python não precisa não.
+- `[00:33:26]` Hã, barra é o quê?
+- `[00:33:32]` Ou é especial? Será que é especial?
+- `[00:33:36]` Ah, você tem razão, é especial. Eu não
+- `[00:33:39]` achava que ela era especial, não é?
+- `[00:33:41]` Então ela é especial,
+- `[00:33:44]` então. Ah, não, mas pera aí, eu tô
+- `[00:33:47]` usando Python. Não, não tô usando
+- `[00:33:48]` Python. Ah,
+- `[00:33:51]` aqui eu tenho que dizer o que eu tô
+- `[00:33:52]` usando, ó. Eu tenho que dizer que é
+- `[00:33:53]` Python, tá vendo? E aí em Python eu acho
+- `[00:33:56]` que barra não é especial.
+- `[00:33:59]` É em Python, não é? Então vocês estão
+- `[00:34:01]` vendo que tem essas pequenas mudanças
+- `[00:34:02]` aí, tá certo? Dependendo da da
+- `[00:34:04]` linguagem, tudo bem? É porque no
+- `[00:34:06]` JavaScript você usa a barra para começar
+- `[00:34:10]` e terminar a expressão regular. É por
+- `[00:34:11]` isso que ela vira especial. No Python
+- `[00:34:13]` não, entre aspas, enfim, a vida é assim
+- `[00:34:16]` cheia de injustiças. Que que ele fez?
+- `[00:34:20]` Ele capturou
+- `[00:34:23]` tudo junto num bloco só. Só que agora eu
+- `[00:34:26]` quero mais do que isso, porque eu sempre
+- `[00:34:28]` quero mais, tá? O que que eu quero mais
+- `[00:34:30]` do que isso? Eu quero capturar o padrão
+- `[00:34:34]` inteiro, mas eu quero que ele separe
+- `[00:34:36]` para mim a primeiro número do segundo
+- `[00:34:40]` número, tá certo? E isso é o que a gente
+- `[00:34:42]` chama de capturar grupos.
+- `[00:34:45]` Como é que se captura grupos? Você usa
+- `[00:34:47]` parênteses, tá? Então você vai usar
+- `[00:34:50]` aqui, ó, um parênteses aqui, ó, do
+- `[00:34:54]` primeiro. Aí você coloca toda a primeira
+- `[00:34:56]` parte entre parênteses,
+- `[00:34:59]` coloca toda a segunda parte entre
+- `[00:35:01]` parênteses.
+- `[00:35:03]` E aí ele vai te mostrar, olha, o MET
+- `[00:35:06]` inteiro é 120/80,
+- `[00:35:09]` só que eu tenho um grupo que é 120 e o
+- `[00:35:12]` outro que é 80. Então ele já faz para
+- `[00:35:14]` você o fatiamento do jeito que você
+- `[00:35:17]` quiser. Isso é maravilhoso quando eu tô
+- `[00:35:20]` querendo extrair informação, porque ele
+- `[00:35:23]` faz o método do pattern todo e separa as
+- `[00:35:26]` partes que me interessam, tá certo? Oi.
+- `[00:35:39]` >> Se o mais fora do parêntese, ele ele não
+- `[00:35:42]` captura o mais.
+- `[00:35:45]` O mais tem que ser dentro do parênteses.
+- `[00:35:47]` Falando mais para fora. Ele só vai falar
+- `[00:35:50]` tudo que tá dentro parênteses. Mais
+- `[00:35:55]` >> é, mas na hora de É, isso que você tá
+- `[00:35:57]` falando é meio sinistro. Eu não sei como
+- `[00:35:58]` é que ele vai se comportar nesse caso,
+- `[00:36:00]` porque o mais quer dizer que aquilo que
+- `[00:36:01]` tá dentro do parêntese vai acontecer
+- `[00:36:02]` várias vezes.
+- `[00:36:04]` >> E como é que ele faz isso? Eu acho que
+- `[00:36:08]` ele vai capturar o que tá dentro do
+- `[00:36:10]` parêntese só uma vez,
+- `[00:36:12]` porque aquilo se repete. Eu nunca fiz
+- `[00:36:14]` isso, na verdade. Eu não sei se alguém
+- `[00:36:15]` pensou em fazer isso, mas que [risadas]
+- `[00:36:18]` mas eu tô, na minha percepção, ele
+- `[00:36:21]` captura o que tem dentro do parênteses
+- `[00:36:22]` só uma vez, tá certo? Eh,
+- `[00:36:28]` no mat ele aceita várias repetições
+- `[00:36:31]` daquilo ali, no Mat, não no group, tá
+- `[00:36:34]` tudo bem?
+- `[00:36:37]` Isso depois eu não vou mostrar porque
+- `[00:36:38]` senão vou ter que dar uma aula profunda,
+- `[00:36:40]` mas você depois pode fazer replace, você
+- `[00:36:43]` pode fazer várias outras coisas e você
+- `[00:36:45]` pode se referenciar o grupo pelo número,
+- `[00:36:47]` primeiro grupo, segundo grupo, terceiro
+- `[00:36:48]` grupo e pode trabalhar com isso. Tudo
+- `[00:36:51]` bem?
+- `[00:36:53]` Alguma dúvida até aí? Não. É bom que
+- `[00:36:56]` vocês agora vão fazer dois exercícios,
+- `[00:36:59]` tá? O primeiro vocês vão fazer logo, o
+- `[00:37:01]` segundo eu vou ver a depender do tempo,
+- `[00:37:03]` porque hoje vocês estão vendo, eu queria
+- `[00:37:05]` que vocês então agora como exercício aí
+- `[00:37:08]` no papel ou no computador, ou seja como
+- `[00:37:10]` vocês quiserem, vocês fizessem uma
+- `[00:37:12]` expressão regular para reconhecer um
+- `[00:37:15]` número com sua parte decimal, tá certo?
+- `[00:37:19]` Mas a parte decimal é opcional, ele não
+- `[00:37:22]` é negativo. Esqueça o mais e o menos,
+- `[00:37:24]` senão vai ficar muito complicado. Não.
+- `[00:37:26]` Então não tem negativo, só tem positivo.
+- `[00:37:27]` Mas eu quero que vocês reconheçam um
+- `[00:37:29]` número
+- `[00:37:31]` com a ou sem a parte fracionária dele.
+- `[00:37:35]` Todo mundo entendeu?
+- `[00:37:37]` Então podem fazer a expressão regular
+- `[00:37:39]` agora.
+- `[00:37:46]` Hã.
+- `[00:37:50]` Ah, opa, pera aí.
+- `[00:37:53]` Não, isso se eu quisesse o chapéu no
+- `[00:37:56]` começo e o dólar no final, é se eu
+- `[00:37:58]` quisesse uma linha que só tem um número,
+- `[00:38:02]` tá certo? Ou uma linha que começa com
+- `[00:38:05]` número. Agora, se eu quiser reconhecer
+- `[00:38:07]` um número em algum lugar, tá certo? Aí
+- `[00:38:10]` não precisa de chapéu, tá tudo bem?
+- `[00:38:19]` Oi.
+- `[00:38:20]` >> Gação
+- `[00:38:22]` >> porque senão ele me obrigaria sempre a
+- `[00:38:24]` ter o ponto e a parte fracionária. E
+- `[00:38:26]` você tá vendo que eu não preciso da
+- `[00:38:28]` parte fracionária,
+- `[00:38:31]` você entendeu? Então a interrogação me
+- `[00:38:33]` diz que essa parte eu posso descartar.
+- `[00:38:36]` Tudo bem? É claro que aqui tem Ah, pera
+- `[00:38:40]` aí, desculpa. Eu tô achando que tá,
+- `[00:38:42]` vocês estão vendo? É isso aqui, ó. Então
+- `[00:38:44]` isso aqui tá descartando essa parte
+- `[00:38:46]` fracionária aqui, tá certo? É claro que
+- `[00:38:49]` aqui eu tô usando parêntese e o
+- `[00:38:50]` parêntese vai acabar capturando o grupo,
+- `[00:38:52]` tá? Tem uma forma de você usar
+- `[00:38:54]` parênteses sem capturar o grupo. Em
+- `[00:38:56]` JavaScript você bota uns dois pontos
+- `[00:38:57]` dentro do parêntese ali começando. Em
+- `[00:38:59]` Python eu não não lembro como é que é,
+- `[00:39:02]` mas tem um jeito vocês vão procurar se
+- `[00:39:05]` vocês quiserem fazer um parênteses sem
+- `[00:39:07]` capturar o grupo, tá certo? Tudo bem?
+- `[00:39:12]` Tá. Exercício dois. Vamos lá pro dois.
+- `[00:39:16]` O dois
+- `[00:39:17]` eu acho que dá tempo de vocês fazerem
+- `[00:39:20]` é esse aqui, ó.
+- `[00:39:24]` Eu quero que vocês reconheçam
+- `[00:39:27]` capturando separadamente
+- `[00:39:30]` as horas e os minutos. Esse também
+- `[00:39:32]` deveria ser fácil, né? Mas é só pra
+- `[00:39:35]` gente exar a captura, tá?
+- `[00:39:39]` Dá para fazer em um minuto.
+- `[00:39:41]` Tudo bem?
+- `[00:39:44]` Passa aí.
+- `[00:39:48]` Oi.
+- `[00:39:52]` >> Eh, a minha resposta
+- `[00:39:55]` não estava considerando as sutilezas.
+- `[00:39:59]` Vocês foram mais
+- `[00:40:01]` perspicazes do que eu nessa solução. A
+- `[00:40:04]` minha resposta tava meio meio Ah, só
+- `[00:40:08]` aqui uma brincadeira. Se pudesse ser, se
+- `[00:40:10]` isso aqui faria o pattern só mat. Ah,
+- `[00:40:14]` não, pera aí, desculpa.
+- `[00:40:18]` Eh, isso aqui, essa solução faz o match
+- `[00:40:21]` só do pattern, não faz a verificação, tá
+- `[00:40:24]` certo? Se esse pudesse ser o padrão,
+- `[00:40:29]` e você pode usar o dois entre parênteses
+- `[00:40:31]` aqui, ó, para dizer que são dois
+- `[00:40:33]` dígitos, tá certo? Isso é bom quando tem
+- `[00:40:36]` três, cinco dígitos para ficar, né? Aí
+- `[00:40:39]` você só bota entre chaves o quanto são,
+- `[00:40:42]` tá? Mas eu vou registrar aqui paraa
+- `[00:40:45]` posteridade
+- `[00:40:46]` a solução que nós fizemos aqui na sala,
+- `[00:40:48]` que de fato está melhor. Certo? 0 a 1
+- `[00:40:52]` aqui,
+- `[00:40:54]` 0 a9.
+- `[00:40:58]` Ah, não tem o ou dois.
+- `[00:41:03]` Depois o que vocês podem fazer se vocês
+- `[00:41:04]` quiserem. Ah, não é 03, né? Porque até
+- `[00:41:07]` 23 horas. É isso mesmo.
+- `[00:41:11]` Eh, aí tem o dois pontos.
+- `[00:41:15]` Eu não lembro se ele é especial não,
+- `[00:41:17]` hein.
+- `[00:41:20]` Bota contrabarra.
+- `[00:41:22]` >> É, tá bom. Botar um contrabarra porque
+- `[00:41:24]` eu não tenho certeza, porque eu sei que
+- `[00:41:26]` eu uso ele, por exemplo, para coisas
+- `[00:41:28]` especiais às vezes. Então eu vou deixar
+- `[00:41:30]` com contrabarra.
+- `[00:41:32]` Porque pode ser que ele seja especial,
+- `[00:41:35]` tá?
+- `[00:41:37]` E aí aqui vai ter
+- `[00:41:42]` >> hã
+- `[00:41:45]` aqui
+- `[00:41:47]` contra barra dupla é quando você quer
+- `[00:41:48]` contra barra, [risadas]
+- `[00:41:51]` tá? 0 a 5,
+- `[00:41:55]` 0 a 9. É isso.
+- `[00:41:58]` Hum. Você colocou as chaves aliar o
+- `[00:42:04]` mais
+- `[00:42:07]` >> não, não, porque a chave se aplica
+- `[00:42:08]` direto. Ah, não, não precisa por causa
+- `[00:42:10]` do capture group. Ah, é boa, boa. Aqui
+- `[00:42:13]` precisa ter o parêntese sim,
+- `[00:42:16]` tá?
+- `[00:42:18]` Precisa ter o parêntese sim para ter o
+- `[00:42:19]` capture group aqui.
+- `[00:42:26]` Certo?
+- `[00:42:27]` Beleza.
+- `[00:42:30]` Vocês estão ficando muito espertinhos,
+- `[00:42:32]` viu? Ai, ai, ai.
+- `[00:42:34]` Vamos lá. Bacana.
+- `[00:42:38]` Se vocês quiserem ver expressões
+- `[00:42:40]` regulares hardcore, eu não me orgulho
+- `[00:42:43]` disso, porque isso aqui é uma linguagem
+- `[00:42:46]` que inclusive,
+- `[00:42:47]` né, estamos desenvolvendo uma nova
+- `[00:42:49]` edição dela [risadas]
+- `[00:42:52]` que eu fiz eh um compilador da forma que
+- `[00:42:54]` não deve ser feito usando expressões
+- `[00:42:56]` regulares, tá [risadas] certo? Então
+- `[00:42:59]` vocês estão vendo, se vocês entrarem
+- `[00:43:00]` nesse link, vocês vão ver como eh eh
+- `[00:43:07]` a linguagem tá toda definida em
+- `[00:43:09]` expressões regulares, tá? E tem umas bem
+- `[00:43:13]` punks. Então, se você quiser ver o que
+- `[00:43:16]` dá para fazer com expressões regulares,
+- `[00:43:18]` tá? E depois eu vou explicar porque que
+- `[00:43:21]` não é a forma correta, porque eh para
+- `[00:43:23]` uma linguagem, essa aqui é uma linguagem
+- `[00:43:25]` de script, que é seria o equivalente a
+- `[00:43:26]` uma linguagem de programação, as
+- `[00:43:28]` expressões regulares só conseguem ver
+- `[00:43:30]` uma parte do problema. Mas como isso
+- `[00:43:32]` aqui não é uma aula de linguagens
+- `[00:43:33]` formais, quem fez linguagem formais sabe
+- `[00:43:35]` por, tá? Mas só quem consegue capturar
+- `[00:43:38]` tudo seria uma gramática. Mas enfim,
+- `[00:43:42]` tá? A gente vai continuar agora o nosso
+- `[00:43:44]` trajeto, certo? Eh, essas essas
+- `[00:43:48]` expressões regulares, eh, elas são muito
+- `[00:43:51]` usadas, eh, na, naquilo que a gente
+- `[00:43:54]` chama de rule based tokenization.
+- `[00:43:57]` E o que que quer dizer rule based
+- `[00:43:58]` tokenization? Então, a gente viu na aula
+- `[00:44:00]` passada, na última aula presencial, uma
+- `[00:44:04]` forma estatística de fazer tokenização,
+- `[00:44:06]` certo? Só que essa forma estatística de
+- `[00:44:08]` fazer tokenização, ela é ruim, por
+- `[00:44:11]` exemplo, para número, tá certo? número,
+- `[00:44:14]` dá para fazer truzilhões e ela pode
+- `[00:44:16]` acabar gastando muito token para ficar
+- `[00:44:19]` pegando todas as variações de número e
+- `[00:44:22]` número é número, eu não preciso, não é?
+- `[00:44:25]` Então, eh,
+- `[00:44:29]` muitas vezes e no processo de
+- `[00:44:32]` tokenização, eu tenho eh etapas de
+- `[00:44:36]` pré-processamento e uma delas é
+- `[00:44:38]` tokenizar número. Tokenizar número,
+- `[00:44:40]` geralmente você tokeniza com expressão
+- `[00:44:43]` regular. Você não precisa ficar criando
+- `[00:44:44]` nenhuma estratégia muito eh complexa
+- `[00:44:48]` para tokenizar número, tá certo?
+- `[00:44:51]` Eh, então, muitos casos em que você vai
+- `[00:44:53]` querer usar expressões regulares, tá
+- `[00:44:55]` certo? Preços, datas, URLs, hashtags,
+- `[00:44:59]` eh, e outras coisas mais. Então, eh,
+- `[00:45:01]` isso vai ser muito importante, porque
+- `[00:45:05]` mesmo aquelas técnicas estatísticas que
+- `[00:45:07]` a gente viu, elas podem não se dar bem
+- `[00:45:10]` nesse tipo de cenário, tá? E aí a gente
+- `[00:45:12]` vai preferir usar tokenizadores e também
+- `[00:45:16]` ô pré-processamento e também porque às
+- `[00:45:18]` vezes eu quero reconhecer que aquilo é
+- `[00:45:20]` uma ORL, eu quero reconhecer que aquilo
+- `[00:45:22]` ali é um hashtag. Então para isso, os
+- `[00:45:25]` tokenizadores eles vão ser muito
+- `[00:45:26]` importantes porque eles vão acrescentar
+- `[00:45:29]` uma camada ou as expressões regulares
+- `[00:45:32]` são muito importantes que eles podem
+- `[00:45:33]` acrescentar uma camada de semântica no
+- `[00:45:34]` que eu tô fazendo. Tudo bem?
+- `[00:45:38]` Bom,
+- `[00:45:40]` agora que eu falei um pouco dessa
+- `[00:45:42]` estratégia, eu vou seguir para a gente
+- `[00:45:46]` começar a subir um nível
+- `[00:45:49]` nas nossas eh na extração de informação.
+- `[00:45:53]` Então, eu quero o que que existe além do
+- `[00:45:54]` token, tá? Então agora a gente vai falar
+- `[00:45:57]` sobre sequency labeling, que é uma
+- `[00:46:00]` técnica, uma estratégia muito usada em
+- `[00:46:03]` extração de informação e também vai ser
+- `[00:46:05]` usada aliada a NLP, tá? Eh, que
+- `[00:46:10]` basicamente eh, se vocês assistiram o
+- `[00:46:13]` meu vídeo de ontologias, vocês já viram
+- `[00:46:16]` um exemplo de sequence labeling,
+- `[00:46:19]` mas no que vocês viram, eu estava usando
+- `[00:46:22]` modelos de linguagem, tá certo? E a
+- `[00:46:24]` gente vai falar um pouco sobre isso,
+- `[00:46:26]` pré-modelos de linguagem. Depois a gente
+- `[00:46:29]` vai falar da importância dos modelos de
+- `[00:46:30]` linguagem. Se der tempo, a gente dá uma
+- `[00:46:33]` passeada aqui de novo. Mas eu tô
+- `[00:46:34]` imaginando que vocês assistiram meu
+- `[00:46:35]` vídeo de ontologia e viram um exemplo
+- `[00:46:38]` prático em que eu pegava um texto, tá
+- `[00:46:41]` certo? Então, se vocês entrarem nesse
+- `[00:46:44]` endereço aqui, tá? Vocês vão ver nesse
+- `[00:46:49]` clinical lrl knowledge graph, não é? um
+- `[00:46:53]` exemplo em que tem um texto, você pode
+- `[00:46:55]` colar seu texto aqui se você quiser, tá
+- `[00:46:57]` certo? E, por exemplo, você faz
+- `[00:47:00]` reconhecimento de entidades, tá? E o que
+- `[00:47:04]` que é isso? E tem coisas novas que vocês
+- `[00:47:07]` que não estavam na na semana passada e
+- `[00:47:09]` que foram acrescentadas essa semana para
+- `[00:47:11]` aula de hoje. Então, a gente vai ver
+- `[00:47:14]` agora algumas coisas que são
+- `[00:47:15]` apresentadas naquele vídeo que eu não
+- `[00:47:17]` falei formalmente que eram aquilo, tá?
+- `[00:47:20]` Então vou pular um pouco isso aqui,
+- `[00:47:21]` depois eu vou voltando lá. Primeiro
+- `[00:47:23]` existe um negócio chamado part of
+- `[00:47:26]` speech. E o que que é uma part of
+- `[00:47:28]` speech? Part of speech é uma é uma
+- `[00:47:31]` técnica muito comum em processamento de
+- `[00:47:33]` linguagem natural em que eu tento
+- `[00:47:36]` caracterizar dentro do meu texto qual é
+- `[00:47:39]` a função daquela parte do texto, tá
+- `[00:47:43]` certo? E aí a gente tem eh categorias
+- `[00:47:47]` que são usadas, não é?
+- `[00:47:50]` Eh,
+- `[00:47:51]` para cada part of spe, verbos,
+- `[00:47:54]` adjetivos, preposições,
+- `[00:47:57]` tá certo? E inclusive a autora Rockmer,
+- `[00:48:01]` ela aponta para esse link aqui que eles
+- `[00:48:04]` começaram a criar uma espécie de padrão
+- `[00:48:09]` de eh especificação de part of speech,
+- `[00:48:13]` que eles escrevem tudo em maiúscula, tá
+- `[00:48:17]` vendo? por exemplo, adjetivo vai ser
+- `[00:48:20]` sempre ADJ,
+- `[00:48:22]` tá? E vocês vão ver várias ferramentas
+- `[00:48:25]` que vão seguir esse padrão, tudo bem?
+- `[00:48:29]` Eh,
+- `[00:48:31]` o que que significa um part of speech?
+- `[00:48:34]` Muitas vezes eu quero pegar um texto, eu
+- `[00:48:37]` quero passar por um post tagger.
+- `[00:48:40]` Postagger é o seguinte, é um cara que
+- `[00:48:43]` vai rotular, vai estampar no texto qual
+- `[00:48:47]` é a parte do discurso que está naquele
+- `[00:48:49]` momento, qual é o part of speech que tá
+- `[00:48:51]` naquele momento, tá certo? Então, por
+- `[00:48:53]` exemplo, ah, vocês estão vendo aqui, ó,
+- `[00:48:58]` um texto, né? E aqui vocês estão vendo
+- `[00:49:02]` um reconhecimento
+- `[00:49:04]` de part of speech. Por exemplo, ele
+- `[00:49:07]` reconheceu que isso aqui é um verbo, tá
+- `[00:49:11]` vendo? E aí ele vai reconhecendo cada
+- `[00:49:15]` parte do seu texto, o que que ele, o que
+- `[00:49:19]` que aquela parte representa no texto.
+- `[00:49:24]` Isso no passado foi muito importante,
+- `[00:49:27]` porque antigamente, principalmente na
+- `[00:49:30]` parte do que eu chamo de NLP simbólica,
+- `[00:49:33]` o pessoal achava que se a gente
+- `[00:49:35]` conseguisse um sistema muito eficiente
+- `[00:49:37]` de reconhecer part of speech, eu
+- `[00:49:39]` conseguiria interpretar o que a pessoa
+- `[00:49:42]` tava falando para poder responder.
+- `[00:49:45]` Então, os sistemas clássicos de NLP,
+- `[00:49:48]` eles faziam muito isso, tá? Eles
+- `[00:49:51]` tentavam transformar tudo em part of
+- `[00:49:53]` speech. E aí eles pela estrutura
+- `[00:49:55]` gramatical eles entendiam,
+- `[00:49:57]` interpretavam, né, o que tava sendo dito
+- `[00:49:59]` para tentar construir um sistema que
+- `[00:50:01]` fosse capaz de responder, certo? Isso se
+- `[00:50:04]` mostrou ao longo dos anos limitado. Até
+- `[00:50:08]` dava para fazer um estrago legal, mas
+- `[00:50:10]` era limitado. Não dá para fazer o que a
+- `[00:50:12]` gente faz hoje, certo? Eh, mas hoje se
+- `[00:50:16]` usa part of speed aliado a modelos de
+- `[00:50:19]` linguagem. a gente vai falar isso mais
+- `[00:50:21]` para frente.
+- `[00:50:23]` Eh, como é que uma vez que o sistema
+- `[00:50:27]` reconhece as partes do discurso, o part
+- `[00:50:29]` of speech, como é que ele faz o que a
+- `[00:50:32]` gente chama de labeling, que é colocar
+- `[00:50:35]` os rótulos? Isso é importante, gente,
+- `[00:50:37]` porque se vocês forem entrar no universo
+- `[00:50:40]` de linguagem natural, vocês precisam
+- `[00:50:42]` conhecer esses padrões e nomenclaturas.
+- `[00:50:46]` Então existe um padrão chamado B
+- `[00:50:49]` encoding. Vocês vão achar isso muito
+- `[00:50:52]` putz, essa sala não continua não
+- `[00:50:53]` resfriando, né?
+- `[00:50:56]` Bio encoding.
+- `[00:51:00]` Eh, pera aí, deixa eu dar uma pausa
+- `[00:51:02]` aqui,
+- `[00:51:06]` tá?
+- `[00:51:08]` Então, a
+- `[00:51:12]` o part of speech ô, desculpa, o bio que
+- `[00:51:15]` eu tava falando, ele surge porque quando
+- `[00:51:18]` a gente quer fazer o labeling e a gente
+- `[00:51:20]` vai fazer não só pro part of speech, mas
+- `[00:51:22]` pros outros, eu não quero rotular só uma
+- `[00:51:25]` palavra ou só um token, eu quero rotular
+- `[00:51:28]` um trecho, tá? que é o que a gente chama
+- `[00:51:31]` de phrase. Então, por exemplo, eu quero
+- `[00:51:35]` rotular que esse cara aqui, PR Vinken, é
+- `[00:51:38]` um nome próprio, tá? Então, eu vou dizer
+- `[00:51:42]` que isso aqui é um phrase pr viking. Eu
+- `[00:51:45]` quero dizer que isso aqui
+- `[00:51:47]` é um não phrase. Isso aqui, isso aqui.
+- `[00:51:49]` Então, eu quero pegar pedaços do texto e
+- `[00:51:52]` dizer que aquele pedaço é o não phrase.
+- `[00:51:54]` Tá? Mas como é que eu faço isso? Certo?
+- `[00:51:58]` A forma mais comum de se fazer isso é
+- `[00:52:01]` usando o que a gente chama de bio
+- `[00:52:03]` encoding, tá? Como é que o bioencoding
+- `[00:52:06]` funciona?
+- `[00:52:07]` Eh, para cada palavra ou para cada token
+- `[00:52:12]` seria o mais correto. Aqui eu tô falando
+- `[00:52:13]` palavra só para facilitar a
+- `[00:52:15]` visualização, mas o correto é falar para
+- `[00:52:17]` cada token, tá? Para cada token eu vou
+- `[00:52:21]` fazer um sufixo se ele é B, I ou o, tá?
+- `[00:52:27]` Então, B quer dizer que eu estou
+- `[00:52:29]` começando o meu no phrase ou o trecho
+- `[00:52:32]` que eu quero. O I quer dizer que é uma
+- `[00:52:35]` parte intermediária ou final do trecho
+- `[00:52:39]` que eu quero, tá certo? Ah, mas como é
+- `[00:52:42]` que eu vou diferenciar o intermediário
+- `[00:52:44]` do final? É porque se ele for o último
+- `[00:52:47]` i, ele é o final, certo? Eu não preciso
+- `[00:52:51]` ter um específico para final. Tudo bem?
+- `[00:52:55]` O o é para quem é, é o que eles chamam
+- `[00:52:58]` de outside, ou seja, ele não é
+- `[00:53:02]` parte de nenhum non phrasing, tá? Então
+- `[00:53:05]` ele é o Tudo bem,
+- `[00:53:09]` todo mundo entendeu esse sistema aí?
+- `[00:53:12]` Olhem aí bem o exemplo para ver se vocês
+- `[00:53:14]` entenderam. E por que que tá tudo
+- `[00:53:16]` seguido de não phrasing? daqui eu vou
+- `[00:53:18]` mostrar que daqui isso aqui vai ser um
+- `[00:53:20]` qualificador, que por enquanto esse
+- `[00:53:22]` qualificador é igual para todo mundo. Tô
+- `[00:53:24]` botando NP, mas daqui a pouco a gente
+- `[00:53:26]` vai ver como é que a gente vai
+- `[00:53:27]` qualificar isso, tá? Legal. Então vamos
+- `[00:53:31]` lá.
+- `[00:53:33]` Agora a gente vai começar a falar de um
+- `[00:53:35]` outro tipo de de reconhecimento e daqui
+- `[00:53:37]` a pouco a gente vai colocar a história
+- `[00:53:39]` do qualificador
+- `[00:53:41]` que é o name entity recognition que eu
+- `[00:53:45]` mostrei também naquele exemplo. Oi.
+- `[00:53:51]` Ele é
+- `[00:53:54]` derivado do ou
+- `[00:54:00]` >> tem um outro. Eu não sei se é, tem um
+- `[00:54:03]` outro que é, eu acho que é o BOS, né,
+- `[00:54:07]` que tem um, tem um que eu acho que
+- `[00:54:09]` define o final, eu acho. E aí o B foi
+- `[00:54:12]` criado sem o final, porque ele não é
+- `[00:54:14]` necessário, pelo que eu lembro, tá? Tem
+- `[00:54:18]` um outro que é menos usado, na verdade,
+- `[00:54:21]` né? Mas sim, tem um outro que eu acho
+- `[00:54:23]` que marca o final, pelo que eu lembro,
+- `[00:54:27]` tá?
+- `[00:54:36]` É, então eu acho que sim.
+- `[00:54:39]` O que você tá perto é que tem um outro
+- `[00:54:41]` sistema que eu acho que era o que eu não
+- `[00:54:44]` sei se era o BOS, você vai ter que
+- `[00:54:45]` procurar. Você procura aí para mim para
+- `[00:54:47]` ver, mas que eu acho que era o BOS que
+- `[00:54:48]` ele tinha pegin intermediate e tinha o
+- `[00:54:51]` final que eu não sei se era BOS e o que
+- `[00:54:55]` era outside. E aí ele foi, ele virou bio
+- `[00:54:58]` porque você não precisa ter o final,
+- `[00:54:59]` você só precisa ter o big intermediário,
+- `[00:55:05]` entendeu?
+- `[00:55:09]` Mas sim, a resposta é tem mais de um,
+- `[00:55:11]` não tem só esse, mas esse é o mais
+- `[00:55:13]` usado, tá?
+- `[00:55:16]` Eh, o que que é named entity
+- `[00:55:18]` recognition? Name entry recognition
+- `[00:55:22]` é uma coisa muito usada, tá? Muito
+- `[00:55:26]` usada. Por quê? Porque em várias tarefas
+- `[00:55:29]` que a gente vai trabalhar aqui de
+- `[00:55:31]` extração de formação e tal, eu preciso
+- `[00:55:34]` saber, eu preciso localizar eh nomes, eu
+- `[00:55:38]` preciso localizar organizações,
+- `[00:55:41]` datas, tá certo? Então, o papel do name
+- `[00:55:45]` recognition é
+- `[00:55:48]` reconhecer
+- `[00:55:50]` não phrases e dar aquele não phrase um
+- `[00:55:54]` rótulo de acordo com o contexto. O o
+- `[00:55:57]` name recognition sempre tem um contexto,
+- `[00:56:00]` tá? Ele pode ser um contexto geral, como
+- `[00:56:03]` sei lá, a você pode querer fazer um name
+- `[00:56:06]` recognition na Wikipedia e tem um
+- `[00:56:08]` projeto chamado DBPIA que faz isso. Aí
+- `[00:56:10]` ele tenta reconhecer nomes próprios.
+- `[00:56:13]` nomes de localizações geográficas,
+- `[00:56:17]` números, tará, tal tará, mas é muito
+- `[00:56:19]` comum, é mais comum a gente fazer
+- `[00:56:21]` específico. Por exemplo, eu vou mostrar
+- `[00:56:22]` o exemplo que eu já vocês já viram na
+- `[00:56:24]` área de saúde. Então você pode trabalhar
+- `[00:56:27]` com um modelo que vai reconhecer coisas
+- `[00:56:29]` na área de saúde, certo?
+- `[00:56:32]` E aí você pode aliar
+- `[00:56:36]` o NR com o bio. Então, por exemplo, se
+- `[00:56:40]` eu quero dizer que aquele primeiro cara
+- `[00:56:42]` ali é uma pessoa, então eu vou dizer que
+- `[00:56:44]` esse cara é begin,
+- `[00:56:46]` intermediário person.
+- `[00:56:49]` Esses caras estão out. Aqui tem um begin
+- `[00:56:51]` organização
+- `[00:56:53]` outin
+- `[00:56:55]` date intermediário date. Tudo bem?
+- `[00:57:00]` Todo mundo entendeu isso aí?
+- `[00:57:05]` Tá? Então, se a gente for lá para aquele
+- `[00:57:07]` exemplo que eu mostrei para vocês, tá? é
+- `[00:57:11]` esse exemplo aqui.
+- `[00:57:14]` Eh,
+- `[00:57:15]` então vocês vão ver que eu mostrei um
+- `[00:57:18]` exemplo aqui de N
+- `[00:57:22]` contexto da saúde. Então, eu tenho um
+- `[00:57:24]` texto médico e no texto médico eu vou
+- `[00:57:27]` reconhecendo
+- `[00:57:29]` NRS. Tá vendo? Esse NR é bem fraquinho,
+- `[00:57:35]` porque eu tô usando uma técnica muito
+- `[00:57:36]` leve. Quando a gente estudar modelos de
+- `[00:57:38]` linguagem, a gente vai estudar melhor
+- `[00:57:40]` isso aí, tá certo? Mas ele, por exemplo,
+- `[00:57:44]` tratamento, ele reconhece bem, ó. Ele tá
+- `[00:57:47]` dizendo que isso aqui é um tratamento,
+- `[00:57:48]` isso aqui é um outro tratamento, tá
+- `[00:57:50]` vendo? E aí eu acrescentei, quem viu no
+- `[00:57:54]` meu vídeo isso não tinha, eu acrescentei
+- `[00:57:56]` pra aula de hoje. Eu botei um bio aqui,
+- `[00:58:00]` tá? Então vocês estão vendo agora que
+- `[00:58:02]` como é que a máquina recebe isso? Ela
+- `[00:58:05]` vai receber o texto assim, ó. Esses três
+- `[00:58:07]` primeiros não tem nenhuma nenhum emente.
+- `[00:58:09]` Aquele ali é begin
+- `[00:58:12]` tudo até aqui. Isso aqui é um problema,
+- `[00:58:14]` tá vendo? Aí vem e assim vai. E assim é
+- `[00:58:18]` que o sistema gera o bio, tá
+- `[00:58:23]` certo?
+- `[00:58:25]` Dá para fazer isso também com anatomia.
+- `[00:58:28]` Então isso que eu quero dizer é que o NR
+- `[00:58:31]` ele pode ser especializado
+- `[00:58:35]` e daqui a pouco a gente vai falar sobre
+- `[00:58:37]` essa história da especialização, tá? E o
+- `[00:58:40]` que é muito comum também é você ter mais
+- `[00:58:43]` de um NR e sobrepor os dois, como eu fiz
+- `[00:58:46]` nesse exemplo aí, tá? Mas se você descer
+- `[00:58:49]` aqui, você vai ver novamente que ele
+- `[00:58:52]` também usa o bio aqui, tá?
+- `[00:58:56]` Eh, e você pode fazer o pós tagging, né,
+- `[00:58:59]` que é o que eu acabei de falar, ó.
+- `[00:59:01]` Então, aqui o part of speech já é
+- `[00:59:03]` diferente, tá vendo? Eu quero saber o
+- `[00:59:05]` que que é adjetivo, o que que é verbo e
+- `[00:59:07]` assim por diante, tá? Eh, e também o
+- `[00:59:12]` part of speech pode ser escrito em bio,
+- `[00:59:16]` tá? E isso aqui está completamente
+- `[00:59:19]` errado. Eu acabei de ver.
+- `[00:59:22]` Aqui embaixo tá certo, aqui em cima tá
+- `[00:59:23]` errado, porque aqui ele tá mostrando
+- `[00:59:25]` problem, ele tá mostrando outro. É um é
+- `[00:59:27]` um bug. Acabei de descobrir o bug, mas
+- `[00:59:29]` aqui baixo tá certo. Tá vendo, ó? Ele tá
+- `[00:59:31]` mostrando eh o o part of speech na forma
+- `[00:59:36]` de bio. Ah, não, ele também tá mostrando
+- `[00:59:38]` pro Ah, não, ele tá mostrando os dois
+- `[00:59:40]` juntos, né?
+- `[00:59:42]` Tá aqui, ele tá mostrando os dois
+- `[00:59:43]` juntos. Tá vendo? Ele tá mostrando part
+- `[00:59:45]` of spe, só que tá errado isso aqui,
+- `[00:59:47]` porque tinha que ser o part of speech e
+- `[00:59:50]` o o bio, ele não fez certo, mas tudo
+- `[00:59:54]` bem.
+- `[00:59:58]` OK, gente.
+- `[01:00:00]` OK.
+- `[01:00:03]` na
+- `[01:00:04]` na aula sobre sobre eh
+- `[01:00:09]` na aula sobre na aula não, na na hora
+- `[01:00:12]` que eu expliquei o projeto, eu falei
+- `[01:00:15]` sobre o uso disso para construir um
+- `[01:00:17]` gráfo de conhecimento, né, que eu faço
+- `[01:00:21]` até um aqui, eu uso todos esses
+- `[01:00:24]` elementos para depois construir um grafo
+- `[01:00:28]` e começando a construir um grafo de
+- `[01:00:30]` conhecimento. Então essa é uma das
+- `[01:00:31]` possíveis aplicações para que a gente
+- `[01:00:34]` pode usar N. A gente até pode, eu eu não
+- `[01:00:37]` vou mostrar aqui, mas você pode usar o
+- `[01:00:40]` Part of Speitch para te ajudar no
+- `[01:00:43]` reconhecimento, porque muitas vezes você
+- `[01:00:45]` pode ver que alguma coisa é um adjetivo
+- `[01:00:47]` que qualifica outra coisa e isso pode te
+- `[01:00:49]` ajudar mais, tá?
+- `[01:01:01]` Legal.
+- `[01:01:03]` Vamos adiante.
+- `[01:01:10]` Eu vou mostrar de uma forma muito breve,
+- `[01:01:13]` muito breve, muito breve, formas
+- `[01:01:16]` clássicas de eh representação
+- `[01:01:20]` de partes do do de como eu de como eu
+- `[01:01:24]` faria, por exemplo, para ir reconhecendo
+- `[01:01:27]` partes do meu texto. elas vão ser
+- `[01:01:30]` importantes pra gente progredir até os
+- `[01:01:32]` tempos de hoje. Então, uma forma é o uso
+- `[01:01:36]` de gramática. E aqui a palavra gramática
+- `[01:01:39]` não é gramática, é é inspirada no na
+- `[01:01:42]` gramática da língua portuguesa, mas não
+- `[01:01:45]` é essa gramática. A palavra gramática
+- `[01:01:47]` aqui é usada no contexto de linguagens
+- `[01:01:49]` formais. É um é um é uma é um tipo de
+- `[01:01:53]` formalismo que a gente usa para
+- `[01:01:55]` representar construções de linguagem,
+- `[01:01:58]` tá? Quem quiser entender mais sobre
+- `[01:02:00]` gramática, no curso de paradigmas, eu
+- `[01:02:03]` dou umas aulas sobre eh linguagens
+- `[01:02:07]` formais. Aí eu falo de expressões
+- `[01:02:09]` regulares e eu falo de gramáticas mais a
+- `[01:02:12]` fundo para quem tiver interesse.
+- `[01:02:15]` Eh, aqui a gente tá vendo um trabalho de
+- `[01:02:18]` Tomski, que é um linguista conhecido que
+- `[01:02:21]` ele transitou entre a linguagem humana e
+- `[01:02:25]` as linguagens chamadas formais, que
+- `[01:02:27]` foram mais aplicadas no contexto de
+- `[01:02:30]` linguagens de programação e linguagens
+- `[01:02:32]` computacionais
+- `[01:02:33]` mais do que a as outras. Então o que eu
+- `[01:02:38]` vou mostrar aqui não tinha intenção,
+- `[01:02:40]` pelo menos nesse artigo, de ser usado
+- `[01:02:42]` para montar as regras do de uma
+- `[01:02:45]` linguagem do inglês, por exemplo, mas
+- `[01:02:47]` ele quis se inspirar na língua inglesa e
+- `[01:02:50]` dizer assim: "Será que inspirado na
+- `[01:02:52]` ideia de que a língua tem regras para
+- `[01:02:55]` construção? A gente não poderia criar um
+- `[01:02:57]` mecanismo formal para fazer isso?" E aí,
+- `[01:03:00]` por exemplo, se você
+- `[01:03:03]` eh olhar uma frase, você vai descobrir
+- `[01:03:06]` que essa frase ela vai ter o que a gente
+- `[01:03:10]` tava chamando de part of spe, não é?
+- `[01:03:14]` Então,
+- `[01:03:16]` eh, será que a gente consegue criar um
+- `[01:03:19]` mecanismo formal para reconhecer essas
+- `[01:03:21]` coisas na frase?
+- `[01:03:24]` Então, a gramática
+- `[01:03:26]` é um mecanismo que é usado para você
+- `[01:03:28]` reconhecer essas sentenças que formam a
+- `[01:03:30]` linguagem, tá certo?
+- `[01:03:33]` Eh, e a gente tem um negócio chamado
+- `[01:03:36]` regras de produção, tá? E o que que são
+- `[01:03:40]` as regras de produção? Bom, eu não vou
+- `[01:03:43]` ter tempo de dar uma aula completa de
+- `[01:03:46]` gramática aqui. Quem quiser aprender
+- `[01:03:48]` tudo sobre gramática, tudo não, uma
+- `[01:03:51]` parte de gramática, assiste a minha aula
+- `[01:03:53]` de linguagens sormais, tá? Não é tudo,
+- `[01:03:57]` porque lá também na disciplina de
+- `[01:03:59]` paradigmas não é uma disciplina de
+- `[01:04:01]` linguagem somis. Mas prendig mais a
+- `[01:04:03]` gente fala sobre essas coisas num
+- `[01:04:05]` semestre inteiro. Aí eu tive que dar em
+- `[01:04:07]` três aulas. Então eu fiz um compacto,
+- `[01:04:09]` mas tá um pouco mais extenso do que o
+- `[01:04:11]` que a gente tá fazendo aqui. Eu vou usar
+- `[01:04:14]` mostrar uma nomenclatura usual.
+- `[01:04:15]` Geralmente, isso não é obrigatório, mas
+- `[01:04:18]` geralmente a gente usa a o a letra
+- `[01:04:21]` maiúscula para o que a gente chama de
+- `[01:04:23]` não terminal e a gente usa a letra
+- `[01:04:25]` minúscula para o que a gente chama de
+- `[01:04:26]` terminal. Então eu vou falar de uma
+- `[01:04:28]` forma muito simplificada. Um símbolo
+- `[01:04:30]` terminal é um símbolo que não pode ser
+- `[01:04:35]` depois derivado
+- `[01:04:38]` para outras coisas, pelo menos não num
+- `[01:04:40]` dos tipos de gramática, tá? Tem um tipo
+- `[01:04:43]` que pode, mas essa daí a gente vai, a
+- `[01:04:46]` gente não normalmente não usa. Então
+- `[01:04:47]` vamos esquecer. Então o símbolo terminal
+- `[01:04:50]` que é representado em minúscula, ele não
+- `[01:04:52]` vai ser derivado para mais nada. Um
+- `[01:04:54]` símbolo terminal ele pode ser derivado.
+- `[01:04:57]` Então funciona assim. O S é sempre o
+- `[01:05:00]` começo do S. Eu derivo, nesse caso, eu
+- `[01:05:04]` tô dizendo que eu derivo para um azinho
+- `[01:05:05]` S ou para um bezinho, tá certo? Então,
+- `[01:05:09]` olha só como é que essa gramática
+- `[01:05:12]` funciona.
+- `[01:05:14]` Por exemplo, com essa gramática, eu
+- `[01:05:17]` consigo construir a sentença A a B. Como
+- `[01:05:21]` eu começo com S e do S eu derivo pra
+- `[01:05:25]` regra AS.
+- `[01:05:27]` Acompanharam?
+- `[01:05:29]` Esse segundo S agora eu derivo de novo
+- `[01:05:32]` pra regra AS,
+- `[01:05:34]` certo? E desses daqui eu derivo para A.
+- `[01:05:39]` Como não tem mais nenhum símbolo não
+- `[01:05:41]` terminal, eu terminei a minha sentença.
+- `[01:05:45]` Então, com essa gramática, eu consigo
+- `[01:05:48]` criar infinitas sentenças válidas dentro
+- `[01:05:51]` dessa gramática. Que sentenças são
+- `[01:05:53]` essas?
+- `[01:05:56]` >> Hã?
+- `[01:05:58]` um ou mais as sempre terminados com um
+- `[01:06:02]` único B. É isso. Então, o que vocês
+- `[01:06:05]` estão vendo é que a gramática ela
+- `[01:06:08]` consegue gerar um conjunto de coisas que
+- `[01:06:11]` eu posso considerar como sendo válidas
+- `[01:06:14]` ou construções válidas. Será [roncando]
+- `[01:06:17]` que eu conseguiria associar a gramática
+- `[01:06:20]` a uma forma de reconhecer coisas numa
+- `[01:06:23]` linguagem?
+- `[01:06:24]` Vamos ver se vocês conseguem pensar isso
+- `[01:06:26]` comigo. Será que eu posso usar essa
+- `[01:06:29]` técnica para poder reconhecer partes de
+- `[01:06:31]` uma construção, part of spe, por
+- `[01:06:33]` exemplo? Será que eu conseguiria?
+- `[01:06:41]` Eu já fiz isso?
+- `[01:06:48]` >> É, eu mostrei o Ah, é, eu mostrei, né?
+- `[01:06:50]` Você sacou? Muito bem, parabéns. Então,
+- `[01:06:53]` ele tá me lembrando aqui que quando eu
+- `[01:06:54]` mostrei o que, eu já mostrei como você
+- `[01:06:56]` consegue usar a gramática para part of
+- `[01:06:59]` speech, tá? Mas eu vou dar um exemplo,
+- `[01:07:03]` tá certo? Olhem essa gramática.
+- `[01:07:07]` Eu não sei quem é que fica botando
+- `[01:07:09]` pterossauro nessas coisas, tá certo?
+- `[01:07:10]` Isso é é aleatório, tá? Só essa, se
+- `[01:07:14]` alguém acha que isso aqui é um
+- `[01:07:16]` dinossauro, tranca uma disciplina,
+- `[01:07:18]` estuda sobre paleontologia e volta no
+- `[01:07:20]` semestre que vem, tá? Isso não é um
+- `[01:07:22]` dinossauro, isso é um piterossauro, isso
+- `[01:07:24]` é muito importante, tá certo? Bom, então
+- `[01:07:27]` essa é uma gramática, tá? Eu quero que
+- `[01:07:30]` vocês estudem essa gramática, olhem essa
+- `[01:07:32]` gramática, tudo bem?
+- `[01:07:36]` Viram bem que vocês vão fazer um
+- `[01:07:37]` exercício com ela. Todo mundo entendeu
+- `[01:07:39]` essa gramática baseada no que eu falei?
+- `[01:07:42]` Ah, tem uma coisa na gramática que eu
+- `[01:07:44]` não mostrei, que é parecido com
+- `[01:07:46]` expressão regular. É esse X aqui. É ou
+- `[01:07:49]` quer dizer que esse cara eu posso
+- `[01:07:50]` derivar para esse ou eu posso derivar
+- `[01:07:52]` para esse. Tudo bem?
+- `[01:07:55]` Tá. Então agora exercício.
+- `[01:08:00]` Eu quero que você produza as regras de
+- `[01:08:03]` derivação
+- `[01:08:05]` para a frase o piterossauro Hunz. caça,
+- `[01:08:09]` o pitanossauro caça. Eu quero que vocês
+- `[01:08:10]` montem a sequência de derivação para
+- `[01:08:14]` esta frase. Vocês lembram como é que é a
+- `[01:08:16]` sequência de derivação? Todo mundo
+- `[01:08:18]` lembra? Eu vou copiar aqui uma essa
+- `[01:08:21]` daqui, ó, só para vocês lembrarem como é
+- `[01:08:23]` que se faz uma sequência de derivação,
+- `[01:08:26]` tá?
+- `[01:08:29]` Vocês lembrarem como é que é o
+- `[01:08:30]` formalismo.
+- `[01:08:32]` Então, o formalismo da sequência de
+- `[01:08:33]` derivação é assim, ó. Vocês vão
+- `[01:08:35]` montando, como é que você vai montando
+- `[01:08:38]` as regras
+- `[01:08:40]` para chegar onde você quer,
+- `[01:08:43]` certo?
+- `[01:08:49]` Todo mundo entendeu o que eu pedi?
+- `[01:08:51]` Sim.
+- `[01:08:54]` Então nós chegamos
+- `[01:08:57]` a
+- `[01:08:59]` esse resultado, tá aqui da task 3, não,
+- `[01:09:04]` essa aqui é a quatro, na verdade. Bom,
+- `[01:09:07]` mas a três é essa aqui que a gente viu
+- `[01:09:09]` aqui, é toda essa derivação, né? Não tá
+- `[01:09:12]` aqui, mas tudo bem. Vocês viram como é
+- `[01:09:14]` que é a derivação. A gente foi
+- `[01:09:15]` derivando, né?
+- `[01:09:18]` E aí eu pergunto para vocês o seguinte:
+- `[01:09:21]` o que que nós aprendemos quando a gente
+- `[01:09:23]` fez a derivação do The Dinossaur antes?
+- `[01:09:28]` Que que para que que serviria uma
+- `[01:09:29]` gramática? Eu queria que vocês me
+- `[01:09:30]` dissessem para que alguém criou esse
+- `[01:09:32]` treco.
+- `[01:09:44]` Oi?
+- `[01:09:46]` é um mecanismo formal para definir uma
+- `[01:09:48]` linguagem, mas
+- `[01:09:50]` para se a gente pudesse construir uma
+- `[01:09:53]` gramática de uma língua com uma língua
+- `[01:09:54]` inglesa, que depois eu vou mostrar
+- `[01:09:56]` vários problemas dela, mas se a gente
+- `[01:09:58]` pudesse, que coisas ela ajudaria a gente
+- `[01:10:00]` a fazer?
+- `[01:10:08]` >> Eu poderia ter uma frase válida ou não.
+- `[01:10:09]` Por exemplo, será que eu consigo
+- `[01:10:11]` construir the hunt?
+- `[01:10:15]` Não, né? Não tem como eu derivar de
+- `[01:10:17]` nessa gramática, tá? Então, eh, não tem,
+- `[01:10:21]` eu não consigo construir porque não tem
+- `[01:10:23]` como eu sair e dali chegar em Hunters.
+- `[01:10:26]` Então, a gramática, ela me diz o que que
+- `[01:10:30]` é o que se pode e o que não se pode
+- `[01:10:33]` fazer, certo? Tá? Então, isso é um uma
+- `[01:10:36]` das funções da gramática. Ela vai me
+- `[01:10:38]` dizer se aquela construção tá correta. É
+- `[01:10:40]` por isso que ela é usada em linguagem de
+- `[01:10:41]` programação, porque a linguagem de
+- `[01:10:42]` programação é muito mais precisa, certo?
+- `[01:10:45]` Que mais ela me faz, ela me conseguiu
+- `[01:10:47]` fazer aqui?
+- `[01:10:52]` Não sei se é isso que você quis dizer,
+- `[01:10:53]` mas na hora que a gente foi passando por
+- `[01:10:56]` cada um desses pedaços aqui, tá certo?
+- `[01:11:00]` Cada pedaço já tá me dando a semântica
+- `[01:11:02]` daquele trecho, concorda? Não é? Por
+- `[01:11:05]` exemplo, eu já sei que aquele trecho ali
+- `[01:11:06]` é um verbo. Então, no fundo, no fundo, a
+- `[01:11:10]` gramática, se eu conseguisse sempre usar
+- `[01:11:12]` a gramática, ela poderia me trazer o
+- `[01:11:16]` part of speech, não é? Eu conseguiria ir
+- `[01:11:19]` através da gramática reconhecendo part
+- `[01:11:21]` of speech, tá? E tem trabalhos nessa
+- `[01:11:24]` direção. Tem trabalhos nessa direção,
+- `[01:11:26]` certo? Tá? Ah, mas por que que a então
+- `[01:11:31]` gramática não foi tão longe? em
+- `[01:11:35]` processamento e linguagem natural,
+- `[01:11:36]` porque em linguagem de programação ainda
+- `[01:11:39]` hoje é usada, tanto que eu falo na
+- `[01:11:41]` disciplina de paradigmas. Mas por que
+- `[01:11:43]` que em processamento de linguagem
+- `[01:11:44]` natural não foi tão longe?
+- `[01:11:50]` Contexto, essa é a palavra contexto. Por
+- `[01:11:53]` quê? Por se ao invés de
+- `[01:11:59]` piterossauro ou gavião eu tivesse livro,
+- `[01:12:05]` tá?
+- `[01:12:07]` Livro poderia ser classificado como
+- `[01:12:08]` nome, mas eu não poderia dizer the book
+- `[01:12:12]` hunts,
+- `[01:12:14]` certo? Então a gramática ela não
+- `[01:12:18]` consegue
+- `[01:12:20]` detectar esse contexto. Tudo bem?
+- `[01:12:23]` Legal, tá? Eh, expressões regulares
+- `[01:12:27]` versus gramática. Isso aqui, se vocês
+- `[01:12:29]` quiserem saber depois, eh, existe uma
+- `[01:12:33]` hierarquia chamada de Tomsk que mostra
+- `[01:12:35]` que existem poderes diferentes de
+- `[01:12:38]` representação, tá? E o,
+- `[01:12:42]` o
+- `[01:12:44]` as expressões regulares estão nesse
+- `[01:12:46]` regular expression. Depois tem as
+- `[01:12:49]` gramáticas estão no context free, quer
+- `[01:12:51]` dizer que elas são eh
+- `[01:12:55]` mais cada vez a a gramática consegue
+- `[01:12:59]` representar mais coisas
+- `[01:13:02]` do que, por exemplo, um autô ou uma
+- `[01:13:06]` expressão regular, mas eu não vou entrar
+- `[01:13:07]` no detalhe disso aí.
+- `[01:13:10]` Extração de informação na prática. Para
+- `[01:13:12]` que todas essas coisas que a gente
+- `[01:13:13]` aprendeu aqui? Porque, por exemplo, você
+- `[01:13:16]` pode usar essas estratégias para extrair
+- `[01:13:20]` informações. Imagina que eu tenho uma
+- `[01:13:22]` notícia e eu quero reconhecer qual é o
+- `[01:13:25]` tipo de incidente que aconteceu, qual
+- `[01:13:27]` foi a data, em que lugar, quem foi que
+- `[01:13:29]` fez, qual foi o alvo. Então, extração de
+- `[01:13:33]` informação serve para isso e vai servir
+- `[01:13:36]` para eu poder classificar coisas, não é?
+- `[01:13:38]` encontrar por assunto. Ah, eu queria as
+- `[01:13:41]` notícias que aconteceram e é o Salvador.
+- `[01:13:44]` Ele vai me dar isso aí, tá?
+- `[01:13:48]` Alguém já deve ter visto que no Google
+- `[01:13:51]` Calendar você pode ter um um pluginzinho
+- `[01:13:55]` lá, um carinha que reconhece uma data já
+- `[01:14:00]` no seu e-mail e você dá um adit
+- `[01:14:01]` calendar. Mas para reconhecer essa data,
+- `[01:14:04]` ele vai usar estratégias como essas que
+- `[01:14:05]` a gente viu aqui, tá?
+- `[01:14:08]` também eh em artigos científicos,
+- `[01:14:12]` título, autores, abstract, isso é muito
+- `[01:14:14]` importante, tá? Eh, nas páginas,
+- `[01:14:19]` enfim, é isso. Agora eu vou dar uma
+- `[01:14:23]` visão bem inicial para vocês. A gente
+- `[01:14:26]` vai sair, a gente vai pegar toda essa
+- `[01:14:28]` parte simbólica e vai começar a se
+- `[01:14:32]` deslocar pra parte estatística. a gente
+- `[01:14:33]` vai começar a introduzir estatística na
+- `[01:14:35]` história. E a parte estatística, ela vai
+- `[01:14:38]` ser fundamental, mas a gente não vai
+- `[01:14:41]` concluir ela aqui hoje. Eu só vou
+- `[01:14:43]` mostrar o início da estatística, porque
+- `[01:14:45]` é, se vocês entenderem isso, vocês vão
+- `[01:14:48]` começar a entender a revolução moderna
+- `[01:14:50]` das linguagens, tá? Então, a revolução
+- `[01:14:54]` moderna se deu eh no fato de que a gente
+- `[01:14:58]` não consegue definir regras muito
+- `[01:15:00]` precisas, todos esses mecanismos de
+- `[01:15:02]` gramática. eles não vão muito longe e
+- `[01:15:05]` que a gente começou a precisar trabalhar
+- `[01:15:09]` com modelos estatísticos, tá certo? E
+- `[01:15:12]` antes dos dos modernos modelos baseados
+- `[01:15:15]` em redes profundas que a gente vai
+- `[01:15:17]` estudar lá na frente, tinham várias
+- `[01:15:20]` outras iniciativas. A gente não vai
+- `[01:15:22]` estudar elas a fundo porque elas
+- `[01:15:24]` inclusive estão perdendo espaço, mas eu
+- `[01:15:26]` vou mostrar uma que são os hidden markov
+- `[01:15:30]` models, tá?
+- `[01:15:32]` Então, o que que é um hidden Markov
+- `[01:15:34]` model? Ele é um modelo estatístico. Eu
+- `[01:15:37]` não quero que vocês saibam Hidden Marcov
+- `[01:15:39]` Model a fundo, tá? A gente não vai usar
+- `[01:15:42]` isso aqui, mas ele vai ser importante
+- `[01:15:44]` para vocês entenderem a raiz de todo o
+- `[01:15:47]` processo que desenvolveu para chegar nos
+- `[01:15:50]` modelos de linguagem modernos. Então
+- `[01:15:53]` essa é uma das raízes, porque o que que
+- `[01:15:56]` os Hiden Markov Models fizeram? Eles
+- `[01:15:59]` começaram a pensar de que as relações
+- `[01:16:03]` entre as palavras, elas podem ser
+- `[01:16:05]` representadas de uma forma estatística e
+- `[01:16:09]` não mais usando regras duras e fixas,
+- `[01:16:12]` tá? Como é que a gente faz isso?
+- `[01:16:15]` Ah, podia ser o piterossauro, né? The
+- `[01:16:19]` Hulk Flies. Maravilha.
+- `[01:16:23]` Como é que eu sei se eu posso escrever
+- `[01:16:25]` isso? se está correto, se é uma frase
+- `[01:16:27]` que faz sentido. Então agora eu vou
+- `[01:16:30]` pegar a gramática
+- `[01:16:32]` e a gente vai transformar tudo isso em
+- `[01:16:34]` estatística.
+- `[01:16:36]` Então o Hidden Markov Model, ele
+- `[01:16:38]` trabalha da seguinte maneira. Você tem
+- `[01:16:42]` estados que são chamados observáveis,
+- `[01:16:45]` que é aquilo que você tá vendo, é o
+- `[01:16:46]` texto que você tá vendo, aquilo é
+- `[01:16:48]` observado. E por trás do observado
+- `[01:16:51]` existe o que ele tá chamando de hidden.
+- `[01:16:53]` E é por isso que é um hidden markov
+- `[01:16:55]` model.
+- `[01:16:56]` Ridem. Por quê? Porque a gente poderia
+- `[01:17:00]` inferir aquele estado, mas ele não está
+- `[01:17:03]` explícito. A gente poderia dizer que ele
+- `[01:17:05]` tá latente ali. Você inferiria ele, mas
+- `[01:17:08]` ele não está lá visível, certo? O nosso
+- `[01:17:11]` papel é conseguir inferir quem são esses
+- `[01:17:16]` estados e a relação entre eles. E é isso
+- `[01:17:20]` que o Hidden Markov Model faz, tá? Como
+- `[01:17:24]` é que ele faz isso?
+- `[01:17:26]` Ele faz isso em dois movimentos que
+- `[01:17:29]` vocês vão entender de uma forma muito
+- `[01:17:30]` suscinta. Isso aqui não é uma aula
+- `[01:17:32]` completa de Hening Markov Mods, tá
+- `[01:17:34]` gente?
+- `[01:17:35]` Eh, primeiro ele tenta descobrir a
+- `[01:17:38]` probabilidade
+- `[01:17:40]` deste cara ser uma expressão
+- `[01:17:45]` daquele estado hidden e ele tenta
+- `[01:17:49]` descobrir a probabilidade de da
+- `[01:17:51]` sequência de estados, certo? Então, The
+- `[01:17:56]` Hulk Flies, ele tenta descobrir a
+- `[01:18:00]` probabilidade de ser um determinante, um
+- `[01:18:02]` nome e um verbo, tá?
+- `[01:18:06]` Na verdade, a tradução é seria sujeito,
+- `[01:18:08]` né? Aí,
+- `[01:18:12]` eh, [limpando a garganta] então, e ele
+- `[01:18:15]` tenta descobrir ou tenta estabelecer a
+- `[01:18:18]` probabilidade que a gente chama de
+- `[01:18:20]` transição.
+- `[01:18:22]` Notem aqui, eu fiz uma simplificação
+- `[01:18:24]` absurda, só para vocês entenderem, isso
+- `[01:18:26]` não é um hidden markov modelo, real. É
+- `[01:18:29]` um hipotético para vocês entenderem o
+- `[01:18:31]` modelo. Então, a ideia é o seguinte.
+- `[01:18:34]` Qual a probabilidade de um determinante
+- `[01:18:37]` eu ir para um nome? Eu vou criar uma
+- `[01:18:38]` probabilidade ali. Qual a probabilidade
+- `[01:18:40]` de um determinante eu ir para um verbo?
+- `[01:18:42]` Ah, quase nenhuma. Não tem muita chance
+- `[01:18:45]` de acontecer isso. Qual a probabilidade
+- `[01:18:47]` de um nome eu ir para um verbo? Ah, não,
+- `[01:18:49]` essa tem bastante. De um nome ir pro
+- `[01:18:51]` outro nome? Não, isso aí não tem muito.
+- `[01:18:53]` Então eu vou criando essas
+- `[01:18:55]` probabilidades, tá certo?
+- `[01:18:58]` Eh, e eu também vou criar as
+- `[01:19:00]` probabilidades com a probabilidade do
+- `[01:19:02]` determinante CD. Então, eu tô saindo do
+- `[01:19:05]` não observável pro observável. Aí eu
+- `[01:19:08]` tenho uma probabilidade do nome ser
+- `[01:19:11]` Hulk, tem uma probabilidade do nome ser
+- `[01:19:13]` fli não fli não é um nome, então não tem
+- `[01:19:16]` probabilidade de baixa e assim por
+- `[01:19:18]` diante. Tudo bem? Fala.
+- `[01:19:22]` palavras que podem ser tanto verde
+- `[01:19:24]` quanto
+- `[01:19:26]` fis é o exemplo é o plural de músculas.
+- `[01:19:29]` Então, tipo, a gente vai resolver isso.
+- `[01:19:31]` Você tem razão, você tem toda a razão.
+- `[01:19:33]` Como é que eu trabalho com o contexto,
+- `[01:19:35]` né? Dá para resolver, só que vai ficar
+- `[01:19:38]` super complexo, tá? Mas dá para
+- `[01:19:39]` resolver. É porque agora eu vou ligar as
+- `[01:19:41]` duas coisas, tá certo? Então, o que
+- `[01:19:44]` vocês estão vendo nas bolinhas
+- `[01:19:46]` são os estados que estão hiden, que
+- `[01:19:51]` estão escondidos, tá? E esses labels
+- `[01:19:54]` finais são o que a gente chama de
+- `[01:19:56]` outcoms, que é aquilo que você está
+- `[01:19:58]` lendo ou que você está vendo. As
+- `[01:20:01]` setinhas preenchidas, elas são
+- `[01:20:04]` transições
+- `[01:20:05]` possíveis dos estados hiden. E essas
+- `[01:20:10]` setinhas tracejadas são a probabilidade
+- `[01:20:13]` de sair de um estado e chegar naquele
+- `[01:20:15]` outcom, certo? Então, essa daqui seria a
+- `[01:20:22]` rede, eh, uma possível rede. Gente,
+- `[01:20:25]` aqui, sinceramente, todas as
+- `[01:20:27]` probabilidades foram estimadas, chutadas
+- `[01:20:30]` por um modelo de linguagem. Não tem nada
+- `[01:20:32]` a ver com o mundo real, só para vocês
+- `[01:20:33]` saberem. Mas é assim, você estabelece
+- `[01:20:35]` probabilidade. Agora, da onde eu tirei
+- `[01:20:36]` as probabilidades? De lugar nenhum. Eu
+- `[01:20:38]` pedi para o chatt criar essas
+- `[01:20:39]` probabilidades, porque eu tinha que
+- `[01:20:41]` mostrar um exemplo rápido para vocês e
+- `[01:20:43]` não ia dar tempo de eu montar um HMM em
+- `[01:20:45]` tempo real para mostrar, certo?
+- `[01:20:47]` Então,
+- `[01:20:49]` o que que ele tá me mostrando aqui? As
+- `[01:20:51]` probabilidades de sair de um uma parte
+- `[01:20:54]` para outra. Tá vendo?
+- `[01:20:57]` Então, vocês estão vendo que a
+- `[01:20:58]` probabilidade de sair de determinante
+- `[01:21:00]` para verbo é muito pequena, tá certo?
+- `[01:21:03]` Esse esse modelo tá incompleto porque um
+- `[01:21:06]` HMM tem transição de tudo para tudo.
+- `[01:21:10]` Então, na verdade tá faltando a
+- `[01:21:11]` transição do determinante pro
+- `[01:21:12]` determinante do tá tá faltando transição
+- `[01:21:15]` aqui. Eu pedi para ele botar só as
+- `[01:21:17]` transições que me interessam explicar
+- `[01:21:19]` aqui na sala para não ficar um negócio
+- `[01:21:20]` super poluído. Ele fez um todo poluído,
+- `[01:21:23]` não dava para ler nada. Eu disse: "Não,
+- `[01:21:24]` tira". E põ só as que interessam. Então
+- `[01:21:26]` aqui, por exemplo, tá mostrando que do
+- `[01:21:28]` determinante para seu é 90%. e assim por
+- `[01:21:33]` diante. Vocês estão vendo? Então, o que
+- `[01:21:35]` que a gente tá fazendo aqui? A gente tá
+- `[01:21:38]` transformando
+- `[01:21:39]` esse cara
+- `[01:21:41]` num sistema complexo, tá? De eh
+- `[01:21:48]` interpretação de probabilidades. Agora
+- `[01:21:50]` entra o contexto. Aí você me falou
+- `[01:21:52]` assim: "Ah, não, mas pera aí.
+- `[01:21:54]` Ah, sei lá, a palavra book, ela pode ser
+- `[01:21:58]` o objeto book ou pode ser o verbo, né?
+- `[01:22:01]` Quando você reserva alguma coisa, como é
+- `[01:22:03]` que esse cara vai saber? Bom, primeiro
+- `[01:22:06]` aqui embaixo, você tá vendo flies from
+- `[01:22:09]` verb, eu poderia ter book from verb e
+- `[01:22:13]` book from
+- `[01:22:16]` noun, por exemplo, tá certo? E aí,
+- `[01:22:18]` apesar da palavra ser a mesma, ele vai
+- `[01:22:21]` virar dois objetos no meu HDD, no Hiden,
+- `[01:22:24]` no HMM, no Hidden Markov Model, tá
+- `[01:22:26]` certo? E aí ele vai entrar em
+- `[01:22:28]` construções diferentes nos estados. que
+- `[01:22:31]` estão hidem, tá certo? Outra coisa
+- `[01:22:33]` importante você entender é que eu tô
+- `[01:22:35]` mostrando um exemplo didático em que eu
+- `[01:22:36]` tô dando nomes muito precisos pros
+- `[01:22:39]` estados, mas muitas vezes a rede, eu vou
+- `[01:22:41]` mostrar, vai virar uma macarronada de
+- `[01:22:43]` estados que o sistema vai aprender. Deus
+- `[01:22:46]` sabe o nome daquelas bolinhas, tá certo?
+- `[01:22:49]` A única coisa que eu sei são os
+- `[01:22:52]` observáveis, porque os observáveis vão
+- `[01:22:54]` ser os os os
+- `[01:22:56]` eh os tokens, por exemplo, do meu texto,
+- `[01:22:58]` não é? Mas o que tá hi vai virar alguma
+- `[01:23:01]` coisa, tá? Todo mundo entendeu isso
+- `[01:23:03]` aqui? Isso aqui vocês vão ver que vai
+- `[01:23:06]` ser a raiz para o que eu vou chamar de
+- `[01:23:08]` modelo de linguagem, porque a gente vai
+- `[01:23:10]` começar a traçar qual é a probabilidade
+- `[01:23:12]` da próxima palavra ser tal palavra. a
+- `[01:23:14]` gente vai começar, a gente vai construir
+- `[01:23:16]` o modelo de linguagem a partir disso
+- `[01:23:18]` aqui. Esse exercício eu vou deixar só se
+- `[01:23:20]` der tempo, porque eu quero falar um
+- `[01:23:21]` pouquinho sobre trabalho.
+- `[01:23:24]` Eh, então aí eu consigo calcular a
+- `[01:23:27]` probabilidade de ser um determinante do
+- `[01:23:29]` determinante CD do determinante do do
+- `[01:23:34]` nome ser seguir o determinante, do nome
+- `[01:23:37]` ser Hulk, do verbo seguir o nome e de
+- `[01:23:41]` fly ser o verbo. Aí eu consigo calcular
+- `[01:23:44]` a probabilidade daquela frase acontecer,
+- `[01:23:46]` tá? E aí eu consigo validar inclusive,
+- `[01:23:50]` né, se aquela frase outra frase é mais
+- `[01:23:53]` provável, tá? E esse sistema aí entra a
+- `[01:23:56]` história do book, tá vendo? O book
+- `[01:23:58]` quando entra aqui no meio, eu posso eh
+- `[01:24:02]` trabalhar a palavra sozinha não é
+- `[01:24:04]` suficiente. Eu tenho que associar ela a
+- `[01:24:07]` a classificações diferentes para poder
+- `[01:24:09]` trabalhar em contextos diferentes, tá?
+- `[01:24:13]` Eh, porque Marcov, eu não vou entrar
+- `[01:24:16]` aqui no no detalhe, tá? Existem redes
+- `[01:24:19]` beisianas e redes de Marcov. Vocês
+- `[01:24:21]` estudaram isso em algum momento na no
+- `[01:24:23]` curso? Vocês estudaram o quê? Marcov,
+- `[01:24:26]` Benziana, as duas.
+- `[01:24:30]` Hã?
+- `[01:24:33]` >> Ah, é. Mas vocês estudaram só as redes
+- `[01:24:36]` Marcov ou o HMM especificamente?
+- `[01:24:40]` Hã, só Marcov.
+- `[01:24:43]` Tá
+- `[01:24:44]` bom. Mas a as de Marcov elas sempre
+- `[01:24:47]` dependem do estado anterior. A
+- `[01:24:48]` probabilidade é sempre do estado
+- `[01:24:50]` anterior, tá certo? E por aí vai. aqui
+- `[01:24:53]` algumas aplicações interessantes. Então,
+- `[01:24:55]` tem um artigo científico muito
+- `[01:24:57]` interessante aqui que usa esses modelos
+- `[01:25:00]` de HMM para reconhecer partes de um
+- `[01:25:02]` artigo, para sair reconhecendo as
+- `[01:25:04]` partes. Ah, porque eu mostrei no nível
+- `[01:25:06]` da palavra, mas você pode usar no nível
+- `[01:25:08]` de um bloco, tá? E aí você pode usar eh
+- `[01:25:13]` ah, quem qual qual a probabilidade de
+- `[01:25:15]` seu título, autor, e-mail? Aí vocês vão
+- `[01:25:18]` ver os cálculos, né? Existe a
+- `[01:25:20]` probabilidade de transição que ele
+- `[01:25:22]` chama. Aí tem uma forma de calcular que
+- `[01:25:23]` eu não vou entrar em detalhes. Tem a
+- `[01:25:25]` probabilidade de emissão, tá?
+- `[01:25:29]` Eh, eh,
+- `[01:25:31]` na verdade eu falei redes de marcov, mas
+- `[01:25:34]` é um cadeias de Marcovio, né? Cadeias de
+- `[01:25:37]` eh e aqui tem uma rede
+- `[01:25:42]` de um um caso real da da detecção de
+- `[01:25:47]` partes de um artigo científico, tá? Um
+- `[01:25:50]` trabalho real, certo? E aí tem, tá aí
+- `[01:25:55]` regras para você construir essa rede.
+- `[01:25:57]` Uma das coisas que eu quero chamar a
+- `[01:25:58]` atenção de vocês, quem vai dizer as
+- `[01:26:01]` probabilidades dessa rede? Ninguém. Você
+- `[01:26:04]` vai aprender a partir de um corpus.
+- `[01:26:06]` Então você vai treinar um modelo que vai
+- `[01:26:08]` montando a rede a partir de uma análise
+- `[01:26:10]` extensiva de milhões de de textos em um
+- `[01:26:14]` corpus, por exemplo. Aí ele vai montar
+- `[01:26:15]` um HMM para você. Tudo bem?
+- `[01:26:18]` Mas aí você precisa ter esse negócio
+- `[01:26:20]` rotulado, por exemplo, né?
+- `[01:26:24]` Então, OK, gente, ficou um exercício,
+- `[01:26:28]` mas eu só vou deixar pro final ou quem
+- `[01:26:30]` não conseguir ficar pro final em casa,
+- `[01:26:31]` tá? Eu só quero comentar rapidinho sobre
+- `[01:26:34]` o trabalho,
+- `[01:26:36]` que é esse exercício aqui, ó, que é você
+- `[01:26:39]` adaptar esse esse diagrama para colocar
+- `[01:26:41]` o pterossauro. É claro, vocês estavam
+- `[01:26:43]` com saudade, né? eh considerar eh dois
+- `[01:26:49]` e pterossaurk e considerar dois verbos
+- `[01:26:51]` flies and hunts, tá? Então vou deixar aí
+- `[01:26:54]` para vocês
+- `[01:26:57]` e legal. E agora eu vou concluir só pra
+- `[01:27:01]` gente
+- `[01:27:03]` pra gente falar rapidamente sobre o
+- `[01:27:05]` trabalho, tá?

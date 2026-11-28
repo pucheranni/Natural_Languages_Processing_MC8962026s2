@@ -1,0 +1,2231 @@
+# Encoder/Decoder in Genomics and Graph Attention Network (GAT) - Science|Visualization|Data|Health 2026
+
+- **YouTube URL:** https://www.youtube.com/watch?v=A0wnKCrU-6s
+- **Video ID:** `A0wnKCrU-6s`
+- **Data de Publicação:** `2026-06-15`
+
+---
+
+## Descrição Oficial e Links dos Slides/Notebooks
+
+```text
+Revisão da aplicação de arquiteturas baseadas em Transformers (Encoder-Decoder) na biologia e na criação de espaços vetoriais (embeddings). Detalhamento do BERT e o seu mecanismo de atenção. Sites que apresentam visualmente mecanismos de atenção operando sobre texto. Treinamento do encoder com foco no BERT. Encoder e BERT aplicados à classificação. Detalhamento do decoder e modelos generativos. Treinamento do decoder com foco no Llama. Árvore de evolução dos modelos Encoder, Decoder e Encoder-Decoder. Tamanho dos modelos (encoder e decoder). Fine-tuning e suas etapas. Categorização de modelos de acordo com o fine-tuning.
+
+Como vetores permitem capturar relações semânticas e estruturais, e exploramos o uso de ferramentas e bases de dados essenciais da área, como Ensembl BioMart, BioTransformer, MetXBioDB e WikiPathways. Também discutimos o mecanismo de atenção e como ele evoluiu para as Redes de Atenção em Grafos (Graph Attention Networks - GAT) na análise profunda de redes de regulação biológica.
+
+A partir daí, exploramos como esses espaços vetoriais e modelos de linguagem possibilitam tarefas como:
+
+* previsão de reações orgânicas complexas (abordagem "Found in Translation")
+* geração de sequências funcionais de proteínas pertencentes a diversas famílias
+* avaliação da capacidade de raciocínio de LLMs através de caminhos extraídos de grafos
+
+Por fim, discutimos como esses princípios fundamentam o uso de arquiteturas modernas de linguagem para o avanço da bioinformática e da pesquisa biomédica. Exemplo do projeto recente chamado CARBON (https://huggingface.co/spaces/HuggingFaceBio/carbon-demo). Mapeado genomas no espaço e geração de genes.
+
+Esta é uma aula da disciplina de Ciência e Visualização de Dados em Saúde. Veja detalhes na página: https://datasci4health.github.io
+```
+
+---
+
+## Transcrição Completa da Aula (2201 segmentos)
+
+- `[00:00:00]` Na aula passada
+- `[00:00:02]` nós falamos dos modelos de linguagem,
+- `[00:00:05]` certo? Deixa eu ver assim.
+- `[00:00:08]` E na verdade eu acho que é feito para
+- `[00:00:11]` ser assim, né?
+- `[00:00:12]` E vocês
+- `[00:00:15]` lembram que eu dei uma ênfase muito
+- `[00:00:17]` grande nos embedings, como é que eles
+- `[00:00:19]` funcionam, o que que eles são, porque eu
+- `[00:00:22]` falei que tudo estava em torno deles.
+- `[00:00:25]` Hoje a gente vai dar continuidade a essa
+- `[00:00:27]` saga
+- `[00:00:29]` e vai entender um pouco melhor alguns
+- `[00:00:31]` mecanismos
+- `[00:00:33]` do que a gente chama de modelos de
+- `[00:00:34]` linguagem para entender. E eu vou trazer
+- `[00:00:37]` exemplos práticos de como as pessoas
+- `[00:00:39]` estão usando isso na área de biologia
+- `[00:00:41]` para descobrir coisas, tá certo?
+- `[00:00:46]` Então, só repassando, a gente falou que
+- `[00:00:48]` era um modelo de linguagem, não é? E o
+- `[00:00:51]` que eu falei para vocês é que o modelo
+- `[00:00:53]` de linguagem é um tipo de modelo que
+- `[00:00:56]` tenta, dado uma sequência de de palavras
+- `[00:01:00]` ali, estabelecer a probabilidade de
+- `[00:01:02]` acontecer uma outra palavra. É isso que
+- `[00:01:04]` é um modelo de linguagem.
+- `[00:01:06]` a gente viu a história dos vetores e viu
+- `[00:01:09]` que a gente pode representar
+- `[00:01:13]` o as nossas o nosso texto como um vetor,
+- `[00:01:18]` não é? E esse vetor é como se fosse uma
+- `[00:01:21]` espécie de semântica, né? Vetor de
+- `[00:01:23]` semântica. A gente viu que dá para fazer
+- `[00:01:25]` operações sobre ele, que a gente poderia
+- `[00:01:28]` comparar coisas, né? Perguntar se uma
+- `[00:01:30]` coisa é mais próxima do que a outra. Eu
+- `[00:01:33]` tô passando rápido que isso a gente viu
+- `[00:01:35]` na aula passada, tá? Se alguém tiver
+- `[00:01:36]` dúvida é só perguntar e que com isso a
+- `[00:01:39]` gente pode calcular deslocamento, etc. E
+- `[00:01:42]` aí a gente falou dos em, tá escrito em
+- `[00:01:44]` beds, mas é bedings, tá? Deixa eu
+- `[00:01:47]` corrigir esse negócio que esse negócio
+- `[00:01:48]` me incomoda. Pessoal usa embedings,
+- `[00:01:53]` tá? Então a gente falou dos embedings,
+- `[00:01:56]` tá?
+- `[00:01:59]` E o que que são os embedings? a gente
+- `[00:02:02]` viu
+- `[00:02:03]` eh que são uma representação que é
+- `[00:02:06]` aprendida pela máquina, tá certo? A
+- `[00:02:10]` partir da análise ou do estudo de
+- `[00:02:15]` truzilhões de documentos ou truzilhões
+- `[00:02:18]` de entradas.
+- `[00:02:20]` E então ele vai aprendendo a construir
+- `[00:02:22]` esses embedings, certo? E eu mostrei
+- `[00:02:27]` para vocês com esse exemplo do dos
+- `[00:02:29]` animais, né?
+- `[00:02:31]` como o sistema prende
+- `[00:02:33]` um embeding
+- `[00:02:36]` eh no espaço. Então, cada
+- `[00:02:41]` termo cada elemento, ele vai ter um
+- `[00:02:43]` badging, certo?
+- `[00:02:46]` Eh, uma coisa importante que eu não sei
+- `[00:02:49]` se eu enfatizei o suficiente na aula
+- `[00:02:51]` passada, né, é que o beding ele tem uma
+- `[00:02:56]` função importante também. Deixa eu abrir
+- `[00:02:58]` aqui o o outro slide que foi o slide da
+- `[00:03:01]` aula passada,
+- `[00:03:04]` só para relembrar para vocês uma coisa
+- `[00:03:06]` importante, tá certo?
+- `[00:03:09]` Eh, quando eu mostrei como um embeding é
+- `[00:03:12]` aprendido, tá?
+- `[00:03:14]` Eu sempre mostrei
+- `[00:03:17]` uma sentença,
+- `[00:03:19]` não é?
+- `[00:03:20]` E uma lacuna. E aí falei para vocês
+- `[00:03:23]` assim: "Olha, o que o sistema vai
+- `[00:03:25]` aprender é que por alguma razão nesse
+- `[00:03:28]` contexto que é essa frase, esses caras
+- `[00:03:31]` se encaixam e esses caras não." Então
+- `[00:03:36]` isso vai ser expresso nesse embeding,
+- `[00:03:39]` não é? O sistema vai ser capaz através
+- `[00:03:42]` dos embedings de decidir quem entra e
+- `[00:03:44]` quem não entra, tá?
+- `[00:03:47]` Hoje a gente vai aprofundar um pouco
+- `[00:03:48]` mais sobre isso
+- `[00:03:51]` e na verdade a gente vai tentar entender
+- `[00:03:54]` um pouco melhor como esses embedings eh
+- `[00:03:59]` são aprendidos e usados no contexto das
+- `[00:04:02]` máquinas, certo? Porque até agora eu
+- `[00:04:04]` mostrei para vocês tudo meio informal,
+- `[00:04:08]` mostrei que os embedings podem colocar
+- `[00:04:09]` coisas no espaço, né? e que com isso a
+- `[00:04:13]` gente pode fazer classificações, por
+- `[00:04:14]` exemplo,
+- `[00:04:16]` tá? Agrupamentos
+- `[00:04:20]` e assim por diante,
+- `[00:04:22]` tá? Isso aqui também eu mostrei que eu
+- `[00:04:25]` posso botar documentos inteiros no
+- `[00:04:26]` espaço, porque quando eu gero embedings
+- `[00:04:29]` hoje a gente vai ver isso mais a fundo.
+- `[00:04:31]` Eu posso ter um token que é de
+- `[00:04:32]` classificação que vai me permitir
+- `[00:04:34]` colocar o documento inteiro no espaço,
+- `[00:04:37]` mas isso a gente vai ver daqui a pouco.
+- `[00:04:39]` Então a gente viu que a gente pode fazer
+- `[00:04:41]` esse tipo de coisa. Então, o assunto
+- `[00:04:43]` hoje é uma arquitetura
+- `[00:04:46]` chamada Transformers ou Transformer. É
+- `[00:04:49]` Transformer. Acho que é Transformer. É
+- `[00:04:51]` porque tem o Transformers que é o
+- `[00:04:53]` desenho, né? Eu acho que foi meio que
+- `[00:04:55]` inspirado naquilo, mas eu não lembro se
+- `[00:04:58]` é com ou sem s. Aí eu sempre
+- `[00:05:01]` Essa foi uma arquitetura
+- `[00:05:04]` que revolucionou
+- `[00:05:07]` a aprendizagem de máquina, tá? Eh, se
+- `[00:05:10]` vocês estão vendo hoje essa revolução de
+- `[00:05:12]` chat GPT,
+- `[00:05:14]` eh, Cloud, né, o pessoal já tá chamando
+- `[00:05:17]` por aí de Cláudio, meu amigo Cláudio
+- `[00:05:19]` ali, tem outros aí de psique, etc.,
+- `[00:05:22]` todos eles são transformer, todos.
+- `[00:05:26]` Então, essa arquitetura quando ela foi
+- `[00:05:28]` criada, ela revolucionou completamente a
+- `[00:05:30]` área de machine learning. Ela mudou
+- `[00:05:32]` tudo, tá?
+- `[00:05:35]` E ela tem um conceito que a gente chama
+- `[00:05:37]` de encoder decoder. E entender o que é
+- `[00:05:40]` encoder e o que é decoder é fundamental
+- `[00:05:43]` quando você vai escolher a ferramenta
+- `[00:05:45]` certa para resolver o seu problema.
+- `[00:05:47]` Então você precisa entender o que cada
+- `[00:05:49]` uma delas faz, certo?
+- `[00:05:53]` Então, eh, para entender a arquitetura
+- `[00:05:56]` transformer e para entender o encoder
+- `[00:05:58]` decoder e e se quem é da computação e eh
+- `[00:06:04]` esse J Alamar, ele é muito bom, é um
+- `[00:06:06]` cara que ele produz uns tutoriais,
+- `[00:06:10]` certo, visuais, ele é muito bom para
+- `[00:06:13]` você começar a entender antes de ler os
+- `[00:06:15]` artigos mais pesados, tá certo?
+- `[00:06:18]` Quem não é, até vai ver umas coisas
+- `[00:06:21]` legais assim, tá? Eh,
+- `[00:06:25]` e aí o J Alamar ele mostra uma das
+- `[00:06:27]` revoluções que essa arquitetura
+- `[00:06:29]` Transformers fez. Então, aqui tem o que
+- `[00:06:32]` a gente chama sequence to sequence
+- `[00:06:34]` model. Por exemplo, imagina que os caras
+- `[00:06:37]` queriam fazer um negócio para fazer
+- `[00:06:38]` tradução. Isso é bem comum, é um caso
+- `[00:06:41]` bem comum, do francês, por exemplo, pro
+- `[00:06:43]` inglês, tá certo? Então, antigamente
+- `[00:06:46]` você tentava achar um negócio que você
+- `[00:06:49]` enfiava o inglês e saía o francês e saiu
+- `[00:06:53]` o inglês. Isso tem alguns problemas. Por
+- `[00:06:55]` exemplo, se você olhar ali, ó, ali tem
+- `[00:06:58]` três palavras, aqui tem quatro, tá
+- `[00:07:00]` certo? E aí isso, só isso já era uma
+- `[00:07:03]` coisa difícil pra máquina, porque a
+- `[00:07:06]` máquina de alguma maneira
+- `[00:07:08]` ela não conseguia de certa forma. Tá,
+- `[00:07:11]` mas espera aí, eu vou sair quatro. Eu
+- `[00:07:13]` vai ter palavra que eu vou ter que pular
+- `[00:07:15]` ou duas vão virar uma. Então isso era um
+- `[00:07:18]` problema pra máquina, tá?
+- `[00:07:21]` Como é que funciona a arquitetura
+- `[00:07:23]` encoder decoder?
+- `[00:07:25]` Eh, ela tem um cara chamado encoder que
+- `[00:07:30]` vai pegar essa entrada e vai transformar
+- `[00:07:34]` em embedings com o contexto.
+- `[00:07:38]` E uma das coisas que é interessantíssimo
+- `[00:07:41]` é que o número de embedings não é
+- `[00:07:45]` igual necessariamente ao número de
+- `[00:07:47]` palavras, tá certo? Os embedings eles
+- `[00:07:51]` estão mais próximos do significado do
+- `[00:07:53]` que das palavras.
+- `[00:07:55]` E por essa razão você consegue
+- `[00:07:57]` transformar eh duas palavras num
+- `[00:08:00]` embeding, um embedês,
+- `[00:08:10]` joga no encoder, isso vai gerar um
+- `[00:08:12]` conjunto de beds com contexto. Aí depois
+- `[00:08:14]` você joga no decoder que vai gerar o
+- `[00:08:16]` inglês, tá?
+- `[00:08:19]` Todo mundo deve usar o Google Translate
+- `[00:08:21]` hoje em dia. Vocês viram que isso aí
+- `[00:08:22]` chegou a um estado excepcional, não é?
+- `[00:08:26]` Excepcional. E ele usa basicamente esse
+- `[00:08:28]` tipo de arquitetura,
+- `[00:08:31]` tá? Basicamente, certo? Então, eh, isso
+- `[00:08:35]` foi a origem dos Transformers. Então,
+- `[00:08:38]` quando se começou a pensar nisso, se
+- `[00:08:41]` começou a pensar nesse tipo de problema,
+- `[00:08:43]` tá?
+- `[00:08:46]` Tá? Aí aí tem,
+- `[00:08:48]` então vamos entender agora, vamos olhar
+- `[00:08:50]` com uma lupa o que que acontece, certo?
+- `[00:08:54]` E eu vou mostrar no caso de um texto,
+- `[00:08:56]` mas no fundo hoje em dia pode entrar
+- `[00:08:59]` qualquer coisa. Hoje em dia a gente tem
+- `[00:09:01]` encoder paraa imagem, a gente tem
+- `[00:09:03]` encoder para sequência de DNA, a gente
+- `[00:09:07]` coner para tudo. Então pode ser qualquer
+- `[00:09:10]` coisa, tá? Inclusive, a primeira vez que
+- `[00:09:13]` eu vi Zar encoder pra imagem, eu fiquei
+- `[00:09:15]` pasmo, porque eu fiquei falando, mas pô,
+- `[00:09:17]` que que a imagem tem a ver com isso?
+- `[00:09:18]` Você vai pegar os É, e funciona, tá? Até
+- `[00:09:21]` hoje, se me perguntar é meio mágico para
+- `[00:09:24]` mim. Eu sei que você bota numa
+- `[00:09:25]` sequência, enfia lá dentro e funciona de
+- `[00:09:26]` alguma maneira. Não me peça para
+- `[00:09:28]` explicar, mas funciona. Mas texto é mais
+- `[00:09:31]` fácil de entender. Você vai pegar o
+- `[00:09:33]` texto, vai passar no encoder, o que que
+- `[00:09:36]` o encoder vai fazer?
+- `[00:09:39]` ele vai gerar um conjunto de embedings,
+- `[00:09:42]` tá? E uma coisa que é muito importante
+- `[00:09:45]` vocês entenderem, eu não tô mostrando
+- `[00:09:46]` essa ilustração, mas eu poderia, eu vou
+- `[00:09:49]` fazer uma nova versão futura com essa
+- `[00:09:50]` ilustração, é que é o seguinte, lembra
+- `[00:09:52]` que eu mostrei para vocês todo aquele
+- `[00:09:55]` exercício de aprender os embedings de
+- `[00:09:57]` cada coisa? Lembram disso? Bom, o que
+- `[00:10:00]` esse cara faz no começo é que ele pega
+- `[00:10:02]` as palavras e ele tem um dicionário que
+- `[00:10:05]` a gente chama estático, que tem os
+- `[00:10:07]` embedings de cada, a gente chama de cada
+- `[00:10:10]` token, mas para simplificar nessa aula,
+- `[00:10:12]` vamos considerar que uma palavra é um
+- `[00:10:13]` token. Nem sempre é, mas a gente não vai
+- `[00:10:15]` fazer isso agora. Então, a gente vai
+- `[00:10:17]` pegar o embeding de cada palavra dessa,
+- `[00:10:19]` tá? Só que esse embeding é estático. O
+- `[00:10:22]` que que quer dizer um embeding estático?
+- `[00:10:24]` Se você pegar a palavra barrel, que
+- `[00:10:26]` seria barril, eh o embeding estático
+- `[00:10:30]` dela, que é do dicionário, é pra palavra
+- `[00:10:32]` barril em qualquer situação.
+- `[00:10:35]` Seja barril de verdade.
+- `[00:10:38]` Se você tiver na Bahia, barril, quer
+- `[00:10:40]` dizer que o hã
+- `[00:10:41]` >> barril dobrado,
+- `[00:10:42]` >> barril dobrado na Bahia já é uma uma
+- `[00:10:45]` expressão, tá certo? Que é um problema
+- `[00:10:47]` grande, né? barril dobrado. Se você
+- `[00:10:50]` tiver na medicina, ele tá falando do
+- `[00:10:53]` formato do do tórax, certo? Então, o
+- `[00:10:57]` mesmo beding
+- `[00:10:59]` >> neste momento estático, ele tá
+- `[00:11:00]` representando qualquer uma das coisas.
+- `[00:11:03]` Porém, quando você coloca na frase,
+- `[00:11:06]` o encoder agora vai refazer esse
+- `[00:11:10]` embeding no contexto. Ele vai trazer um
+- `[00:11:13]` embeding agora que representa aquela
+- `[00:11:16]` palavra dentro desse contexto, certo?
+- `[00:11:19]` Então esse barrel aí já é um barrel do
+- `[00:11:22]` formato de barril de um peito que ele
+- `[00:11:24]` aprendeu e tem um embeding para aquilo
+- `[00:11:26]` ali,
+- `[00:11:27]` tá?
+- `[00:11:30]` Aí a ideia é que ele vai jogar esses
+- `[00:11:32]` caras todos
+- `[00:11:35]` para o decoder. Aí o que que o decoder
+- `[00:11:38]` vai fazer? Por exemplo, aqui é um
+- `[00:11:40]` exemplo, tá gente? Depois eu vou mostrar
+- `[00:11:41]` que isso vira 100 milhões de coisas
+- `[00:11:43]` diferentes.
+- `[00:11:45]` Eh, ele vai virar uma frase, por
+- `[00:11:47]` exemplo, numa outra língua.
+- `[00:11:49]` Eh,
+- `[00:11:52]` quando ele gerar essa frase,
+- `[00:11:55]` ele vai traduzir adequadamente de acordo
+- `[00:11:58]` com o contexto, tá certo?
+- `[00:12:03]` Bom, então o transformer é essa
+- `[00:12:06]` arquitetura, tá? Existe um artigo, eh, e
+- `[00:12:11]` isso aqui é pro pessoal da computação,
+- `[00:12:13]` tá?
+- `[00:12:14]` Eh, realmente não vale a pena alguém que
+- `[00:12:17]` é da computação tentar entender os os a
+- `[00:12:19]` parte interna. Isso é realmente
+- `[00:12:22]` complexo. Existe não exige não só
+- `[00:12:24]` conhecimento de computação mais algebra
+- `[00:12:26]` linear. Eu mesmo toda vez que tenho que
+- `[00:12:28]` explicar o funcionamento interno, eu
+- `[00:12:30]` tenho que ler o artigo original de novo
+- `[00:12:31]` para lembrar dos detalhes, porque é
+- `[00:12:33]` muito complexo, não é de não é fácil,
+- `[00:12:36]` tá? Então, o que eu tô fazendo aqui é
+- `[00:12:38]` uma é dando uma
+- `[00:12:40]` visão muito superficial do que que o
+- `[00:12:42]` Transformers faz.
+- `[00:12:44]` E aí o transformer é assim, você tem um
+- `[00:12:47]` lado que a gente chama de encoder e o
+- `[00:12:50]` decoder. Na verdade eu fiz aqui, eu tô
+- `[00:12:52]` fazendo essa curva aqui, mas a a conexão
+- `[00:12:56]` não é tão linear assim, tem umas camadas
+- `[00:12:59]` que se liga em outros. não vou entrar em
+- `[00:13:00]` detalhes aqui. Bom,
+- `[00:13:03]` eh, daí daí quando essa arquitetura foi
+- `[00:13:06]` publicada, o pessoal começou a construir
+- `[00:13:11]` coisas que a gente chama de
+- `[00:13:16]` encoder only, por exemplo, o Bert. O
+- `[00:13:19]` Bert na verdade devia tá invertido aí,
+- `[00:13:21]` né? Tudo bem, a vida é assim. O Bert é
+- `[00:13:24]` encoder only. Que que o Bert faz?
+- `[00:13:28]` O Bert ele só gera os tokens dentro de
+- `[00:13:33]` um contexto.
+- `[00:13:36]` E isso se mostrou útil para um monte de
+- `[00:13:39]` coisa, classificação, um monte de coisa.
+- `[00:13:41]` Então nem sempre eu preciso do decoder,
+- `[00:13:46]` tá? Surgiu uma pun uma uma porção de
+- `[00:13:48]` aplicações que pegam só o encoder e usam
+- `[00:13:51]` só ele. O que ninguém pensava e o
+- `[00:13:54]` pessoal começou a fazer isso é que você
+- `[00:13:57]` podia ter decoder only. O GPT surgiu
+- `[00:14:01]` assim. O GPT surgiu decolder only. Que
+- `[00:14:04]` que quer dizer decolder only? Quer dizer
+- `[00:14:07]` que ele pega aqueles embedings estáticos
+- `[00:14:10]` que eu falei para vocês, lemam os
+- `[00:14:11]` estáticos que eram sem contexto? você
+- `[00:14:14]` joga os invés estáticos direto dentro
+- `[00:14:16]` dele e ele consegue
+- `[00:14:19]` decodificar.
+- `[00:14:21]` Mas aí tem toda uma história por trás
+- `[00:14:23]` disso aí. Mas os
+- `[00:14:27]` sistemas que vocês usam, chat, GPT,
+- `[00:14:30]` Cloud, todos esses, eles são decoder
+- `[00:14:32]` only, tá? Eles funcionam dessa maneira.
+- `[00:14:37]` Então vamos falar do do encoder, vamos
+- `[00:14:39]` relembrar um pouco o encoder.
+- `[00:14:42]` O BERT é um é um tipo clássico de
+- `[00:14:45]` encoder e o bidirecional aqui trouxe a o
+- `[00:14:49]` formato clássico que se usa para
+- `[00:14:53]` encoder, tá certo? Então o que que o
+- `[00:14:57]` BERT faz? O BERT é um tipo de encoder,
+- `[00:15:00]` tem N por aí a tá certo? Por exemplo, na
+- `[00:15:03]` aula passada a gente usou o protein que
+- `[00:15:06]` é uma variante para proteínas. Então ele
+- `[00:15:09]` pega as palavras, as cada uma dessas
+- `[00:15:12]` palavras foi passando por dentro dele e
+- `[00:15:14]` foi gerando um embedding, tá? Então ele
+- `[00:15:18]` vai pegar palavras que estão
+- `[00:15:21]` inicialmente são bedings
+- `[00:15:24]` eh sem contexto, são embedings gerais e
+- `[00:15:28]` vai entregar de volta em bedings dentro
+- `[00:15:31]` do contexto. É isso que o que o Bert
+- `[00:15:33]` faz. Como é que ele aprende a fazer
+- `[00:15:36]` isso? Eu falei em linhas gerais na aula
+- `[00:15:39]` passada. Então ele começa com embedings
+- `[00:15:41]` que a gente chama de individuais
+- `[00:15:44]` e ele te entrega embedings na sentença,
+- `[00:15:48]` certo?
+- `[00:15:50]` Como é que ele eh
+- `[00:15:53]` como é que ele faz isso? Existe uma
+- `[00:15:55]` técnica de treinamento que foi usada
+- `[00:15:57]` nele chamada FMASK Training. Vamos
+- `[00:16:00]` aprender como é que é o FMASK Training.
+- `[00:16:04]` O que eles fazem
+- `[00:16:06]` é que eles têm um token especial. É um
+- `[00:16:09]` negócio especial que o Albert aprendeu a
+- `[00:16:11]` interpretar, que quer dizer que naquele
+- `[00:16:14]` lugar ali a gente não vai colocar para
+- `[00:16:18]` ele a palavra, ele vai ter que
+- `[00:16:21]` adivinhar, certo? Então ele não vai
+- `[00:16:24]` saber a palavra, ele vai ter que
+- `[00:16:25]` adivinhar. Quando eu tô falando palavra,
+- `[00:16:27]` eu tô falando o embeding da palavra, na
+- `[00:16:30]` verdade é isso, tá? Só que eu quero que
+- `[00:16:33]` vocês prestem atenção numa coisa, é que
+- `[00:16:35]` quando a gente fala que é bidirecional,
+- `[00:16:37]` significa que ele recebe tudo que vem
+- `[00:16:39]` antes e tudo que vem depois para
+- `[00:16:41]` adivinhar quem tá aqui. Ele não recebe
+- `[00:16:43]` só o que vem antes, ele recebe o que vem
+- `[00:16:46]` antes, o que vem depois e ele tem que
+- `[00:16:47]` adivinhar aquele que tá ali em qualquer
+- `[00:16:49]` posição, tá certo? Bom, então você
+- `[00:16:52]` imagina que você é uma rede neural,
+- `[00:16:54]` certo? E você vai lá e chuta. Então a
+- `[00:16:59]` palavra que se espera é barrel, né? é o
+- `[00:17:01]` que se espera. Mas você gerou um
+- `[00:17:04]` embeding de buss, por exemplo, tá certo?
+- `[00:17:08]` O que que o sistema vai fazer? Ele vai
+- `[00:17:10]` te dar uma um feedback negativo, um
+- `[00:17:13]` choque, dizendo assim, ó, não é bus,
+- `[00:17:17]` tenta de novo.
+- `[00:17:19]` É assim que funcionam as redes neurais.
+- `[00:17:21]` É estímulo resposta. Do mesmo jeito que
+- `[00:17:23]` o PEV Love fez lá atrás.
+- `[00:17:27]` Aí ele tenta ear também, não é?
+- `[00:17:31]` choque de novo.
+- `[00:17:33]` Aí ele tenta barrel. Ah, é esse sim.
+- `[00:17:36]` Recompensa. Então, na verdade o Bert ele
+- `[00:17:40]` foi treinado com esse processo, só que
+- `[00:17:43]` com trilhões de textos, certo? Então,
+- `[00:17:47]` ele aprendeu a achar um embeding, certo?
+- `[00:17:51]` Em qualquer lugar, ele foi fazendo isso,
+- `[00:17:53]` tá? Eu não vou entrar em detalhes da
+- `[00:17:55]` rede neural que faz isso, mas é isso que
+- `[00:17:57]` ele faz e é isso que o encoder faz.
+- `[00:18:00]` Tem uma coisa que foi revolucionária
+- `[00:18:03]` nesse processo, na verdade, eh, e quem
+- `[00:18:06]` for fazer minha disciplina de LLP no
+- `[00:18:08]` semestre que vem vai ver isso. Tem uma
+- `[00:18:11]` história linda de como a coisa foi
+- `[00:18:13]` evoluindo, como vários trabalhos
+- `[00:18:15]` convergiram, não é?
+- `[00:18:18]` Uma das coisas que foi extremamente
+- `[00:18:21]` importante nessa área é que antigamente
+- `[00:18:24]` tinha aquela história de ah, você olha
+- `[00:18:26]` quem veio antes, ah, você olha quem veio
+- `[00:18:28]` depois e tinha uma história de memória.
+- `[00:18:30]` Você ficava lendo a frase
+- `[00:18:33]` e ele tinha que saber quanta máquina
+- `[00:18:34]` memorizava do que ele viu antes, tá
+- `[00:18:37]` certo? Eh, aí tinha um negócio chamado
+- `[00:18:40]` short terminha
+- `[00:18:43]` memória curta, certo? Mas aí se você
+- `[00:18:46]` tivesse uma memória curta, você só se
+- `[00:18:48]` importava com o que vinha logo antes. Se
+- `[00:18:51]` vinha alguma coisa lá distante, você não
+- `[00:18:53]` prestava atenção. Aí o cara fazia
+- `[00:18:56]` longterm memory. Longterm memory. A
+- `[00:18:59]` memória era grande. Ah, mas aí você
+- `[00:19:03]` acabava pegando muito ruído, muita
+- `[00:19:05]` coisa, porque você só você olhava muita
+- `[00:19:07]` coisa antes. Aí teve um cara criou
+- `[00:19:10]` longterm
+- `[00:19:11]` memory, que é uma mistura do short com o
+- `[00:19:14]` long. E o pessoal ficava nesse negócio.
+- `[00:19:17]` Até que alguém escreveu um artigo, eu
+- `[00:19:18]` devia ter colocado ele aqui, attention
+- `[00:19:20]` is all you need. E ele desenvolveu uma
+- `[00:19:23]` ideia que se chama mecanismo de atenção.
+- `[00:19:27]` E isso é revolucionário. Inclusive teve
+- `[00:19:30]` uma equipe que me impressionou e eu vou
+- `[00:19:32]` fazer uma, mostrar um pouquinho com
+- `[00:19:34]` graph attention network. E o graph
+- `[00:19:36]` attention network é resultado desse
+- `[00:19:38]` conceito. Então você tem que entender o
+- `[00:19:41]` que é o attention mechanism para
+- `[00:19:43]` entender o que que vai acontecer.
+- `[00:19:45]` Bom, vamos lá. Eh, se você abrir,
+- `[00:19:49]` eh, eu acho que é melhor, os dois
+- `[00:19:52]` notebooks fazem a mesma coisa, mas eu
+- `[00:19:54]` acho que é melhor abrir o do J Al, tá?
+- `[00:19:58]` Esse aqui é um notebook que roda
+- `[00:20:01]` um mecanismo de atenção, tá? Isso aqui é
+- `[00:20:04]` um software que tá mostrando o seguinte,
+- `[00:20:09]` eh,
+- `[00:20:10]` tem uma frase de entrada, tá vendo, ó?
+- `[00:20:13]` The animal didn't cross the street
+- `[00:20:16]` because it was too tired. Tá certo?
+- `[00:20:21]` E ele tá traduzindo isso para alemão,
+- `[00:20:25]` tá? Para vocês verem melhor isso, tira
+- `[00:20:28]` este all aqui de cima e coloca input.
+- `[00:20:31]` input
+- `[00:20:33]` somente ou não, input, output, talvez
+- `[00:20:35]` input, output
+- `[00:20:38]` é que input, output vai ficar o alemão
+- `[00:20:40]` na saída. Bota input input.
+- `[00:20:43]` Então, input input, ele vai botar a
+- `[00:20:45]` frase em inglês dos dois lados, tá
+- `[00:20:47]` certo?
+- `[00:20:49]` E na hora que ele bota a frase inglês
+- `[00:20:50]` dos dois lados,
+- `[00:20:52]` a gente vai se perguntar o seguinte:
+- `[00:20:56]` quando a rede neural está gerando um
+- `[00:21:00]` embeding da palavra
+- `[00:21:04]` it,
+- `[00:21:06]` que ré, que outras partes da frase ele
+- `[00:21:10]` está prestando atenção? E por que
+- `[00:21:12]` prestar atenção é importante? Porque
+- `[00:21:15]` para o sistema, ele tem que saber a quem
+- `[00:21:18]` se refere it, não é? It se refere a a a
+- `[00:21:23]` à rua, tá certo? It se refere ao animal,
+- `[00:21:28]` a quem se refere o it? E é isso que o
+- `[00:21:31]` mecanismo de atenção vai resolver, tá?
+- `[00:21:35]` Então vamos pegar uma camada lá para
+- `[00:21:38]` três. Que que é essa camada? Não vou
+- `[00:21:39]` entrar em detalhes agora, mas isso é uma
+- `[00:21:41]` rede neural. A rede neural, ela é
+- `[00:21:43]` composta de várias camadas, tá certo?
+- `[00:21:46]` Que são conectadas entre si, tá?
+- `[00:21:51]` E eu não vou não vou dar uma aula de
+- `[00:21:53]` rede de redes neurais aqui, tá? Mas eh a
+- `[00:21:57]` camada, na medida que você vai avançando
+- `[00:22:00]` nas camadas, de uma forma muito
+- `[00:22:02]` simplificada, ele vai refinando a
+- `[00:22:05]` percepção que ele tem sobre aquilo ali.
+- `[00:22:08]` E vamos pegar só uma dessas cabeças
+- `[00:22:11]` aqui. Você dá um duplo clique. O que que
+- `[00:22:13]` são as cabeças? As cabeças, eu também
+- `[00:22:15]` não vou entrar nesse detalhe, é um
+- `[00:22:16]` detalhe da arquitetura. Significa que
+- `[00:22:19]` ele, eu vou pegar só a vermelhinha, tá?
+- `[00:22:22]` significa que ele faz vários vários eh
+- `[00:22:28]` várias eh sistemas de atenção em
+- `[00:22:30]` paralelo, tá? Mas eu não vou entrar
+- `[00:22:33]` nesse detalhe aqui, senão realmente essa
+- `[00:22:35]` arquitetura não é tão fácil de entender.
+- `[00:22:38]` Aí se eu for com o meu eh com o meu eh
+- `[00:22:42]` eh
+- `[00:22:44]` se eu for aqui com o mouse em cima das
+- `[00:22:47]` palavras, tá vendo, ó? Ele vai te
+- `[00:22:50]` mostrar. Eu não sei se é no layer 3
+- `[00:22:53]` aqui. Isso aqui é meio,
+- `[00:22:56]` deixa eu tentar no layer 2. Vai
+- `[00:23:03]` ler um.
+- `[00:23:06]` Os leios finais ele já meio que
+- `[00:23:09]` Ah, o layer 5. Tá bom.
+- `[00:23:13]` No layer 5. Eu não vou entrar em
+- `[00:23:15]` detalhes aqui, mas se você clicar no IT,
+- `[00:23:19]` você tá vendo que ele tá dando grande
+- `[00:23:21]` atenção ou grande ênfase ao animal ali,
+- `[00:23:24]` tá vendo?
+- `[00:23:26]` Então isso significa
+- `[00:23:29]` que eh na hora que ele tá gerando o
+- `[00:23:34]` embeding de cada palavra, tá certo?
+- `[00:23:39]` Ele tem pesos diferentes
+- `[00:23:44]` para as coisas. E é isso que a gente vai
+- `[00:23:48]` chamar de atenção. Ou seja, ele vai
+- `[00:23:51]` olhar para cada elemento e dar um peso
+- `[00:23:54]` diferente. Por exemplo, quando ele tá
+- `[00:23:57]` interpretando o it, o because
+- `[00:24:01]` não é muito importante nesse contexto,
+- `[00:24:04]` na verdade. Ah, mas tem uma outra
+- `[00:24:06]` camada, um outro negócio que o because
+- `[00:24:08]` tem. Eh,
+- `[00:24:11]` é importante, é porque depende do que a
+- `[00:24:13]` rede neural naquele momento tá tentando
+- `[00:24:16]` fazer. Então, isso não é tão fácil de
+- `[00:24:17]` explicar,
+- `[00:24:19]` mas nesse momento ou nesse processo ele
+- `[00:24:22]` está prestando atenção no animal, tá
+- `[00:24:25]` vendo? Que atravessou a rua. Então, ele
+- `[00:24:30]` sabe que o IT tá se referindo a isso aí.
+- `[00:24:33]` Então isso é o mecanismo de atenção. Ele
+- `[00:24:35]` funciona dessa maneira e é assim que ele
+- `[00:24:38]` cria embedings com contexto, tá certo?
+- `[00:24:42]` Por quê? Porque na hora de de preparar o
+- `[00:24:45]` embeding dele, ele tá dando atenção a
+- `[00:24:47]` algumas coisas, tá?
+- `[00:24:50]` Ah,
+- `[00:24:52]` vamos ver se a gente consegue, eu quero
+- `[00:24:54]` fazer um exercício com vocês, como eu
+- `[00:24:56]` mapearia isso para redes
+- `[00:25:00]` eh de proteínas, por exemplo.
+- `[00:25:03]` Alguém pode tentar fazer um exercício
+- `[00:25:05]` mental comigo de mapear essa ideia para
+- `[00:25:08]` redes de proteínas?
+- `[00:25:20]` Pode colocar ponto de expressão, por
+- `[00:25:23]` exemplo.
+- `[00:25:25]` >> Qual expressão?
+- `[00:25:33]` >> Sim, sim. Pode ter uma correlação de
+- `[00:25:36]` coexpressão com atenção. Pode, pode ter.
+- `[00:25:40]` Eu eu não fiz esse experimento para ver
+- `[00:25:42]` se existe, mas seria um experimento
+- `[00:25:45]` interessante, né? Porque vamos tentar
+- `[00:25:48]` pensar o que que quer dizer a tensão.
+- `[00:25:52]` Vamos pensar num numa num peço aí
+- `[00:25:54]` linear, um cara que l uma linha só.
+- `[00:25:56]` Vamos pensar nisso aqui, certo? Eu posso
+- `[00:25:59]` pegar um pés linear e imaginar como se
+- `[00:26:02]` fosse uma frase, certo? E como se fosse
+- `[00:26:06]` cada proteína entrando ou reagindo lá no
+- `[00:26:09]` processo, uma palavra, tá certo?
+- `[00:26:13]` Bom, o que que é um embeding
+- `[00:26:18]` sem contexto,
+- `[00:26:20]` certo? Um embeding sem contexto é o que
+- `[00:26:23]` a gente fez na aula passada.
+- `[00:26:26]` A gente só pegou as proteínas sem
+- `[00:26:29]` mostrar para ele nada de contexto,
+- `[00:26:32]` passou no moedor de carne, que é o
+- `[00:26:34]` protein birt. Ele faz exatamente isso. E
+- `[00:26:37]` o protein birt gerou pra gente os
+- `[00:26:40]` embeding. Só que a questão é que eu não
+- `[00:26:43]` dei proin nenhum contexto. Eu não montei
+- `[00:26:45]` os péss para ele, certo? Então, Protein
+- `[00:26:48]` Bird me entregou os os embedings
+- `[00:26:52]` basicões de cada coisa, certo?
+- `[00:26:59]` O protein bed ele conseguiria
+- `[00:27:02]` eh
+- `[00:27:03]` gerar um embeding com contexto? Sim, se
+- `[00:27:06]` eu desse para ele a sequência do Pway,
+- `[00:27:09]` tá?
+- `[00:27:11]` Então, a gente vai progredir nessa
+- `[00:27:12]` direção. Vocês entenderam essa diferença
+- `[00:27:14]` de uma coisa e outra?
+- `[00:27:17]` Então, a o mecanismo de atenção num peço
+- `[00:27:20]` seria o seguinte, quando eu tá
+- `[00:27:22]` acontecendo isso aqui, tá? Esse cara
+- `[00:27:25]` aqui, para quem eu tô dando mais
+- `[00:27:28]` atenção, certo? Isso é meio maluco na
+- `[00:27:31]` nossa cabeça, porque a gente tá
+- `[00:27:33]` entendendo isso numa frase, mas é
+- `[00:27:35]` difícil imaginar isso num persway, mas
+- `[00:27:37]` esse é o desafio moderno, não é?
+- `[00:27:41]` Tá, vamos adiante então.
+- `[00:27:46]` Oi,
+- `[00:27:59]` >> sim, sim. Você poderia, você poderia, e
+- `[00:28:04]` é um pouco isso que eu vou tentar
+- `[00:28:07]` mostrar um exercício, que é o seguinte,
+- `[00:28:09]` eh,
+- `[00:28:12]` a quem eu tô dando atenção, vão imaginar
+- `[00:28:15]` que você tem
+- `[00:28:17]` um melanoma, você tem alguma coisa e
+- `[00:28:19]` você tem uma proteína modificada, tá
+- `[00:28:22]` certo?
+- `[00:28:23]` Bom, na hora que eu tô lendo aquilo e
+- `[00:28:26]` aquela proteína tá modificada, será que
+- `[00:28:28]` o meu sistema vai dar atenção aos caras
+- `[00:28:31]` que estão funcionando diferente, por
+- `[00:28:33]` exemplo, né? Então,
+- `[00:28:36]` eh, a, por que que isso são perguntas em
+- `[00:28:38]` abertos? Eu não tô trazendo respostas
+- `[00:28:40]` porque eu tô chegando exatamente na
+- `[00:28:41]` fronteira. A gente tá olhando a
+- `[00:28:43]` fronteira que a galera tá buscando
+- `[00:28:45]` solução ainda. Não, muita coisa não tem
+- `[00:28:47]` resposta, muita coisa tem umas coisas,
+- `[00:28:50]` uns ensaios iniciais, tá certo? Mas essa
+- `[00:28:53]` é a área que tá crescendo muito, tá?
+- `[00:28:59]` Então, uma coisa que eu quero que vocês
+- `[00:29:01]` prestem atenção, e isso é muito
+- `[00:29:02]` importante, é que o encoder ele eh ele
+- `[00:29:08]` só mascara um elemento
+- `[00:29:12]` na hora de treinar, ele mascara um dos
+- `[00:29:14]` elementos, mas ele consegue ver o que
+- `[00:29:17]` vem antes e o quem vem depois. Tudo bem?
+- `[00:29:22]` Bom,
+- `[00:29:25]` como é que a gente usa encoder para
+- `[00:29:27]` fazer classificação?
+- `[00:29:29]` Certo?
+- `[00:29:34]` Eh, então o Bert
+- `[00:29:38]` e qualquer outro cara, você pode, quando
+- `[00:29:40]` você tem, por exemplo, uma sentença,
+- `[00:29:43]` você, isso é comum, você introduz um
+- `[00:29:46]` ícone especial que tem aquele, aquela
+- `[00:29:49]` cara ali, a gente chama CLS, que quer
+- `[00:29:50]` dizer classification.
+- `[00:29:53]` Você insere esse cara.
+- `[00:29:55]` E o resultado é que a rede vai colocar
+- `[00:29:58]` nesse embeding aqui um embeding que
+- `[00:30:02]` representa a sentença inteira, tá?
+- `[00:30:06]` Esse embeding representa sentença.
+- `[00:30:08]` Então, muita gente usa esse embeding
+- `[00:30:12]` quando você quer classificar documentos.
+- `[00:30:15]` o documento ou uma frase do Twitter, por
+- `[00:30:17]` exemplo, você usa o class para
+- `[00:30:21]` representar tudo aquilo que foi escrito.
+- `[00:30:23]` Tem muita gente também que ao invés
+- `[00:30:25]` desse class prefere fazer a média. Você
+- `[00:30:28]` pega os todos os embedes e faz uma
+- `[00:30:30]` média, tá?
+- `[00:30:33]` Como é que você faz isso? Se você for
+- `[00:30:36]` usar o class, que que você faz? Você vai
+- `[00:30:38]` colocar ele num classificador,
+- `[00:30:41]` não é? Então, imagina que eh você tem
+- `[00:30:46]` essa frase e você quer se perguntar,
+- `[00:30:49]` essa frase é o quê, né? Essa frase tá me
+- `[00:30:52]` indicando o quê? Aí o meu classificador
+- `[00:30:54]` vai pegar esse embed e vai dizer: "Não,
+- `[00:30:56]` essa frase tá me tá um sintoma, tá?"
+- `[00:31:02]` Eh,
+- `[00:31:03]` ou por exemplo, eh,
+- `[00:31:07]` essa outra frase tá me dizendo que não
+- `[00:31:09]` tem nada errado, é alguma coisa regular
+- `[00:31:11]` que tá acontecendo na pessoa, tá?
+- `[00:31:16]` Como é que ele faz isso?
+- `[00:31:19]` E daqui a pouco eu vou mostrar o
+- `[00:31:20]` treinamento, mas basicamente existe um
+- `[00:31:23]` embeding que representa aquilo que eu
+- `[00:31:25]` quero classificar, certo?
+- `[00:31:28]` E eu posso imaginar esse embed no espaço
+- `[00:31:31]` e eu vou usar algum modelo de
+- `[00:31:32]` classificação
+- `[00:31:34]` para separar no espaço. Tem todo tipo de
+- `[00:31:37]` classificador que a galera usa. Eu já vi
+- `[00:31:39]` o pessoal usar desde os classificadores
+- `[00:31:41]` mais clássicos, tá certo? Para quem
+- `[00:31:44]` sabe, entende machine learning, você
+- `[00:31:46]` pode usar aqueles da da aprendizagem
+- `[00:31:49]` máquina tradicional,
+- `[00:31:51]` tá certo?
+- `[00:31:53]` Até uma outra rede neural que
+- `[00:31:55]` classifica. Você pode fazer isso também,
+- `[00:31:58]` tá?
+- `[00:32:00]` E aí você faz a classificação.
+- `[00:32:06]` Eh, e aí você vai usar isso para definir
+- `[00:32:11]` o que que é cada coisa.
+- `[00:32:14]` Eh, uma das coisas que se faz
+- `[00:32:18]` para preparar um classificador
+- `[00:32:22]` é o que a gente chama de fine turuning,
+- `[00:32:24]` tá? Eu vou mostrar para vocês o que que
+- `[00:32:27]` é o fine turunning, porque eu vou
+- `[00:32:29]` mostrar como é que isso é usado num
+- `[00:32:31]` negócio chamado reconhecimento de
+- `[00:32:33]` entidades, que também é uma é uma forma
+- `[00:32:37]` de classificar coisas, tá?
+- `[00:32:41]` Então, é muito comum que eu tenha, por
+- `[00:32:43]` exemplo, um texto e eu quero que a
+- `[00:32:45]` máquina nesse texto reconheça o que que
+- `[00:32:47]` é doença, o que que é sintoma, o que que
+- `[00:32:50]` é não sei o quê, parará. Isso a gente
+- `[00:32:52]` chama de entity recognition,
+- `[00:32:56]` tá?
+- `[00:32:58]` E a gente pode usar o BET para isso.
+- `[00:33:00]` Como é que a gente faz?
+- `[00:33:04]` A primeira coisa que eu vou fazer, e
+- `[00:33:05]` isso é muito comum, eu vou fazer um fine
+- `[00:33:09]` turunning. Que que quer dizer isso?
+- `[00:33:11]` O fine tunning, eu já tinha mencionado
+- `[00:33:13]` isso na aula passada, é um treinamento
+- `[00:33:16]` que eu faço sobre outro treinamento, é
+- `[00:33:18]` um refinamento daquele treinamento, tá
+- `[00:33:22]` certo? Então o Bet já estava treinado
+- `[00:33:25]` para criar esses eh embedings
+- `[00:33:28]` contextuais aí, não é?
+- `[00:33:31]` Só que agora eu vou fazer o seguinte,
+- `[00:33:33]` find. Eu vou começar a treinar o modelo
+- `[00:33:37]` não só com a frase, mas mostrando para
+- `[00:33:40]` ele como eu classifiquei essa frase,
+- `[00:33:45]` certo? Por exemplo, barial chest, eu vou
+- `[00:33:47]` colocar o tag physical, tá?
+- `[00:33:51]` Então ele agora
+- `[00:33:53]` eh o embeding já não é exatamente o
+- `[00:33:56]` mesmo, porque agora o embeding já tá a
+- `[00:33:59]` considerando esse outro elemento de
+- `[00:34:00]` contexto que é uma classificação, tá
+- `[00:34:03]` certo? Então ele já vai criar embedings
+- `[00:34:07]` preparados paraa classificação. O que
+- `[00:34:09]` que quer dizer isso? Quer dizer que
+- `[00:34:11]` todos os embedings das palavras que se
+- `[00:34:14]` relacionarem com características físicas
+- `[00:34:17]` no espaço, elas vão estar mais próximas
+- `[00:34:19]` entre si.
+- `[00:34:21]` Tá?
+- `[00:34:23]` Então você vai ter que isso aqui é
+- `[00:34:25]` físico,
+- `[00:34:26]` tá? Então eh esse tipo de aspecto que é
+- `[00:34:31]` o fine turunning, ele vai permitir que o
+- `[00:34:34]` meu classificador funcione melhor. Fala.
+- `[00:34:37]` Ah, tem que o meu classificador funcione
+- `[00:34:40]` melhor. Por quê? Porque os embedings, eu
+- `[00:34:43]` fiz um treinamento prévio preparando
+- `[00:34:46]` melhor os embedings para lidar com o
+- `[00:34:50]` espaço de classificação que eu vou usar,
+- `[00:34:53]` certo?
+- `[00:34:57]` OK.
+- `[00:34:59]` Então
+- `[00:35:01]` agora a gente vai mudar de canal. Agora
+- `[00:35:04]` a gente vai falar do decoder, tá certo?
+- `[00:35:08]` Agora vocês vão entender
+- `[00:35:13]` tudo que vocês queriam saber sobre
+- `[00:35:14]` jachat GPT e ninguém nunca teve coragem
+- `[00:35:18]` de contar para vocês, tá certo?
+- `[00:35:22]` Aí a pessoa chora e diz: "É verdade que
+- `[00:35:25]` o chat GPT não gosta de mim, né?" Porque
+- `[00:35:28]` tem gente que usa ele como psicólogo,
+- `[00:35:30]` né?
+- `[00:35:31]` E aí eu acho que se o cara assistir essa
+- `[00:35:34]` apresentação, o cara que usa o chattogo,
+- `[00:35:37]` acho que ele vai dar uma pirada na
+- `[00:35:38]` batatinha, né? Mas vamos lá. Eh,
+- `[00:35:43]` o que que é um decoder? Olha só o que é
+- `[00:35:46]` um decoder.
+- `[00:35:49]` Enquanto o encoder ele olha um cara
+- `[00:35:55]` que tá eh mascarado, ele tem a visão do
+- `[00:35:59]` todo, o decoder, ele é preparado para
+- `[00:36:03]` gerar o próximo token. Isso aí ele é um
+- `[00:36:06]` é uma é um gerador. Você pode imaginar
+- `[00:36:07]` um decoder como se fosse um geral, um
+- `[00:36:09]` cara que gera, certo?
+- `[00:36:12]` Se ele é um cara que gera, ele não pode
+- `[00:36:15]` saber o que vem depois, porque seria um
+- `[00:36:17]` spoiler. Eu tenho que treinar ele para
+- `[00:36:21]` só sabendo o que vem antes conseguir
+- `[00:36:24]` deduzir o que vem depois. É isso que o
+- `[00:36:26]` decoder faz, tá? Então, a forma de
+- `[00:36:31]` treinar um cara como GPT é diferente.
+- `[00:36:35]` Uma, a máscara dele é que ele não vê nem
+- `[00:36:38]` o token que ele tá sendo treinado e nem
+- `[00:36:42]` os próximos. Ele só vem o que vem antes.
+- `[00:36:45]` Então ele é treinado para deduzir o que
+- `[00:36:47]` vem depois, olhando o que vem antes, tá?
+- `[00:36:53]` Então, como é que o sistema vai aprender
+- `[00:36:56]` a gerar sentenças? como essa aí, tá? Ou
+- `[00:36:59]` vai aprender a probabilidade das
+- `[00:37:01]` próximas palavras, tá? Então vamos pegar
+- `[00:37:04]` o lhama. O lhama ele é tal como chatt,
+- `[00:37:08]` tal como o cloud, ele é um um encoder,
+- `[00:37:13]` tá? Eh, então, na verdade, o que vai
+- `[00:37:16]` acontecer é que ele vai recebendo os
+- `[00:37:19]` tokens, tá?
+- `[00:37:22]` E uma coisa interessante, eu não mostrei
+- `[00:37:24]` aí, mas é que ele
+- `[00:37:27]` também vai gerar embedings.
+- `[00:37:30]` Então, olha só o que que ele vai fazer,
+- `[00:37:32]` ó. Você tá vendo? Pin radiate to the. Aí
+- `[00:37:36]` você quer que ele deduza o que vai ser
+- `[00:37:39]` escrito ali.
+- `[00:37:42]` Imagina que eu tô treinando ele. Tô
+- `[00:37:44]` treinando, tá? E a minha expectativa, a
+- `[00:37:47]` frase que eu tenho para treinar é: "Pain
+- `[00:37:49]` radiate to the chest".
+- `[00:37:52]` Só que ele foi lá e falou: "Bus, que que
+- `[00:37:54]` eu vou fazer?" Eu vou dizer para ele bus
+- `[00:37:57]` não tá.
+- `[00:38:01]` To the ear também não. To the chest. Aí,
+- `[00:38:06]` parabéns. Você toca as cornetas e você
+- `[00:38:08]` aprendeu. Que que ele tá aprendendo? Ele
+- `[00:38:10]` tá aprendendo a gerar o próximo token ou
+- `[00:38:15]` gerar a próxima coisa, certo?
+- `[00:38:21]` Ah, tem uma coisa curiosa que pouca
+- `[00:38:24]` gente sabe é que nesse tipo de modelo
+- `[00:38:28]` existe uma questão probabilística
+- `[00:38:31]` nesses modelos de linguagem. Por que a
+- `[00:38:33]` gente tem uma coisa probabilística?
+- `[00:38:34]` Alguém pode me dizer por que existe uma
+- `[00:38:36]` probabilidade aqui?
+- `[00:38:44]` Exatamente. Então, depois de pain
+- `[00:38:47]` radiating to the
+- `[00:38:50]` tem possibilidades.
+- `[00:38:54]` Hã,
+- `[00:38:56]` >> é exatamente, é uma exatamente isso. É
+- `[00:38:58]` uma probabilidade condicional. Então tem
+- `[00:39:01]` um conjunto, existe um conjunto de
+- `[00:39:03]` coisas que geram uma probabilidade dessa
+- `[00:39:06]` palavra acontecer
+- `[00:39:08]` ou não acontecer, certo?
+- `[00:39:12]` Então isso tem a ver também com o que a
+- `[00:39:15]` gente chama de temperatura, que é o quão
+- `[00:39:17]` criativo é o meu sistema. Por quê?
+- `[00:39:20]` Porque se tiver várias aqui, ele vai
+- `[00:39:22]` escolher uma, tá certo? Ele tem que
+- `[00:39:25]` escolher uma, tá? Pode ser que tenha uma
+- `[00:39:28]` que seja mais provável e ele pode
+- `[00:39:30]` escolher essa, mas pode ser também que
+- `[00:39:31]` tenha um range grande de possibilidades,
+- `[00:39:34]` ele vai escolher alguma outra, tá certo?
+- `[00:39:37]` André, mas então é por isso que se você
+- `[00:39:40]` fizer a mesma pergunta duas vezes pro
+- `[00:39:42]` modelo de linguagem, ele vai trazer duas
+- `[00:39:44]` respostas diferentes. Aliás, quem usa o
+- `[00:39:47]` o chat GPT, ele às vezes ele faz um
+- `[00:39:49]` negócio que ele te dá duas opções de
+- `[00:39:51]` resposta que ele daria e pede para você
+- `[00:39:53]` escolher uma, né? É exatamente isso. Ele
+- `[00:39:57]` é probabilístico. Então ele pode gerar
+- `[00:39:59]` qualquer coisa, certo? Qualquer coisa
+- `[00:40:01]` não, desculpa, ele pode gerar várias
+- `[00:40:03]` coisas dentro daquele daquela daquela
+- `[00:40:06]` probabilidade condicional, certo? Mas
+- `[00:40:09]` como é que ele gera uma sentença longa?
+- `[00:40:12]` Ele gera uma sentença longa token por
+- `[00:40:15]` token, não é verdade? Tá? Então, quando
+- `[00:40:18]` você escreve uma pergunta pro chattendo
+- `[00:40:22]` a resposta, o que que ele faz? Ele entra
+- `[00:40:25]` toda a sua pergunta,
+- `[00:40:28]` os tokens entram no encoder e aí ele diz
+- `[00:40:32]` assim: "Tá, qual é o próximo token?" Vai
+- `[00:40:36]` ser a primeira palavra da resposta dele,
+- `[00:40:38]` tá? E aí é como se fosse assim,
+- `[00:40:40]` considerando que eu comecei assim, qual
+- `[00:40:42]` é o próximo token? Aí vai ser a segunda
+- `[00:40:44]` palavra da resposta dele e assim vai. E
+- `[00:40:47]` aí ele monta a resposta. Aí você vai
+- `[00:40:49]` dizer assim: "Mas André, ele monta um
+- `[00:40:52]` negócio super sofisticado, complexo, ele
+- `[00:40:55]` vai fazendo assim." É, é. Ele vai pegar
+- `[00:40:58]` qual é a próxima? A to. Se tiver pain
+- `[00:41:01]` radiate to, qual é a próxima? D. Qual é
+- `[00:41:04]` a próxima? Chest. E assim vai.
+- `[00:41:08]` Então, é assim que ele gera aquelas
+- `[00:41:09]` respostas enormes hoje em dia com
+- `[00:41:11]` com não sei quê. É exatamente
+- `[00:41:13]` assim, ele vai gerando token por token.
+- `[00:41:16]` É claro que eu tô falando de um modelo
+- `[00:41:18]` ultra sofisticado que tem truzilhões,
+- `[00:41:22]` truzilhões de neurônios, tá? Então é por
+- `[00:41:25]` isso que ele gera um negócio que a
+- `[00:41:26]` gente, eu mesmo fico impressionado. Hoje
+- `[00:41:29]` em dia eu olho e falo: "Cara, como é
+- `[00:41:30]` possível isso?" Certo? Mas é assim, eh,
+- `[00:41:35]` uma coisa que eu quero chamar atenção
+- `[00:41:36]` para vocês, porque daqui a pouco a gente
+- `[00:41:38]` vai falar de um cara que explora isso e,
+- `[00:41:40]` na verdade, para mim foi novidade porque
+- `[00:41:42]` eu não tava acostumado a ver eles
+- `[00:41:44]` explorarem isso. O encoder ele também
+- `[00:41:48]` gera embedings na saída, certo? Ele
+- `[00:41:51]` também gera embedings, tá?
+- `[00:41:54]` seja em bedings da parte que ele gerou,
+- `[00:41:57]` seja em bedings da parte que ele
+- `[00:41:59]` recebeu, ele gera embedings isso também,
+- `[00:42:02]` tá?
+- `[00:42:03]` Eh, qual é a diferença dos embedings do
+- `[00:42:07]` encoder para os embedings do decoder?
+- `[00:42:11]` Certo? Aí tem uma briga, tá? Mas vamos
+- `[00:42:15]` lá. O encoder ele só dá o contexto do
+- `[00:42:21]` que veio antes, tá? Então, se eu pegar a
+- `[00:42:25]` palavra chest aqui, ele só vai ter o
+- `[00:42:28]` contexto de chest com o que veio antes,
+- `[00:42:31]` nunca o que veio depois, porque ele não
+- `[00:42:33]` olha para o que vem depois, certo?
+- `[00:42:37]` O decoder, olha os dois lados. Aí você
+- `[00:42:40]` vai dizer, André, então quer dizer que
+- `[00:42:41]` eu toda vez que eu quiser gerar
+- `[00:42:43]` embedings
+- `[00:42:45]` representando, eu vou usar decoder. A
+- `[00:42:48]` palavra depende, certo? Por que depende?
+- `[00:42:54]` Tem trabalhos recentes que estão usando
+- `[00:42:56]` o encoder. Eu vou mostrar um, não é? E
+- `[00:43:01]` por que que alguns trabalhos recentes
+- `[00:43:02]` estão usando o encoder? Porque às vezes
+- `[00:43:05]` você tem um encoder que é um modelo
+- `[00:43:07]` muito maior, foi treinado com muito mais
+- `[00:43:10]` coisa
+- `[00:43:11]` e por mais que ele só olhe o que veio
+- `[00:43:14]` antes, as pesquisas estão mostrando que
+- `[00:43:17]` ele pode ser tão bom ou melhor do que o
+- `[00:43:20]` decoder, tá certo? Então, a gente vai
+- `[00:43:23]` ver cenários desse tipo que você vai
+- `[00:43:26]` usar, ó, vai prestar atenção nos
+- `[00:43:28]` embedings do encoder, tá?
+- `[00:43:32]` Ah, essa coisa do entognition slema eu
+- `[00:43:35]` vou pular, mas eh basicamente você vai
+- `[00:43:39]` colocar um prompt. Vocês já tão vocês já
+- `[00:43:42]` sabem sobre prompt, eu não vou entrar
+- `[00:43:44]` nesse detalhe.
+- `[00:43:47]` Então vocês já devem ter ouvido falar
+- `[00:43:50]` das famílias, dos modelos, tamanhos e
+- `[00:43:54]` parâmetros, tá certo? E o que que a
+- `[00:43:56]` gente tem que saber disso?
+- `[00:43:59]` Bom, primeiro essa essa árvore ela tá um
+- `[00:44:02]` pouco desatualizada, mas essa árvore ela
+- `[00:44:04]` tá mostrando que tem
+- `[00:44:08]` a galera que é somente decoder. Tá vendo
+- `[00:44:13]` essa galera? Vocês estão vendo que tá
+- `[00:44:15]` crescendo para caramba, né? Então esse
+- `[00:44:18]` pessoal aqui é o pessoal que tá
+- `[00:44:20]` explodindo mesmo, certo?
+- `[00:44:23]` Essa galera é somente encoder.
+- `[00:44:27]` Ele tem os caras importantes como o Bet
+- `[00:44:31]` e tal, dependendo do que você vai fazer,
+- `[00:44:32]` mas vocês estão vendo que não, né? E tem
+- `[00:44:35]` um encoder decoder também, que é uma
+- `[00:44:38]` galera que tá apostando nas duas coisas.
+- `[00:44:42]` Vamos ver sobre isso, tá?
+- `[00:44:46]` Ah, isso aqui é um é um tutorial do J
+- `[00:44:49]` Alamar, aquele que eu falei falando
+- `[00:44:51]` sobre parâmetros. É legal se você quiser
+- `[00:44:52]` entender o que que é os parâmetros. Por
+- `[00:44:54]` quê? Porque tem uma coisa que algumas
+- `[00:44:56]` pessoas não sabem interpretar ainda, que
+- `[00:44:58]` é o tamanho do modelo, tá?
+- `[00:45:02]` Por exemplo, André, por que que você na
+- `[00:45:04]` sala usou o Bert ou o
+- `[00:45:09]` Protein Bert para fazer aquele trabalho?
+- `[00:45:12]` Você não pediu pro chat GPT fazer?
+- `[00:45:14]` Então, olha só o tamanho do Bert. Tá
+- `[00:45:15]` aqui, ó. Isso aqui é o tamanho do BET.
+- `[00:45:19]` Ele tem34
+- `[00:45:21]` bilhões de parâmetros. Ele é um modelo
+- `[00:45:23]` pequeno. Ele roda numa máquina nossa
+- `[00:45:26]` assim, suave, sem problema nenhum, não
+- `[00:45:28]` dá nenhum trabalho. Tá certo?
+- `[00:45:32]` Eh, olha o lhama 3.1,
+- `[00:45:36]` que já é um bicho que já faz eh um
+- `[00:45:39]` barulho, tá certo? 405
+- `[00:45:43]` bilhões de parâmetros,
+- `[00:45:45]` tá? Aqui a gente nunca bota o Geminar e
+- `[00:45:48]` o chat GPT, porque esses dados não são
+- `[00:45:50]` públicos, a gente não sabe exatamente o
+- `[00:45:52]` tamanho do danado, certo? Eles são
+- `[00:45:54]` privados, mas eles são muito maiores do
+- `[00:45:56]` que tudo que vocês estão vendo aí, tá
+- `[00:45:58]` certo?
+- `[00:45:59]` O que que isso significa em termos de
+- `[00:46:02]` processamento?
+- `[00:46:04]` Quanto maior o modelo,
+- `[00:46:07]` tá? Quanto maior o modelo,
+- `[00:46:11]` eh, mais hardware você precisa. Então
+- `[00:46:15]` você precisa ter eh GPU, né, que é o
+- `[00:46:20]` hardware específico para processar essas
+- `[00:46:22]` coisas, ou TPU, que é uma coisa mais
+- `[00:46:24]` nova,
+- `[00:46:25]` poderosa, você precisa ter bastante
+- `[00:46:28]` memória, muita memória, tá certo? RAM.
+- `[00:46:33]` Então, essas coisas elas exigem muito
+- `[00:46:37]` hardware, muito processamento, muita
+- `[00:46:39]` energia elétrica, tá?
+- `[00:46:42]` Eh,
+- `[00:46:44]` agora é claro, se você tem um modelo
+- `[00:46:47]` maior,
+- `[00:46:49]` ele vai ter uma capacidade maior, certo?
+- `[00:46:53]` Eh, no caso dos modelos generativos, a
+- `[00:46:57]` gente consegue ver na prática, né, que
+- `[00:46:59]` ele vai ficando cada vez mais sabido,
+- `[00:47:02]` vamos falar entre aspas assim, né, cada
+- `[00:47:04]` vez mais capaz de fazer as coisas, tá?
+- `[00:47:08]` Mas isso vale também para esses encoders
+- `[00:47:11]` aqui. Por exemplo, a gente usou o
+- `[00:47:12]` Protein Bert. O Protein Bert ele é
+- `[00:47:15]` pequenininho.
+- `[00:47:16]` Se eu pegar um cara maior,
+- `[00:47:19]` tem um do Facebook, eu não instalei
+- `[00:47:21]` ainda na minha máquina, mas tem um do
+- `[00:47:22]` Facebook que é maior, ele provavelmente
+- `[00:47:25]` vai dar um resultado melhor e ele é um
+- `[00:47:27]` encoder, tá?
+- `[00:47:29]` Então, eh, esse é o jogo. É claro que
+- `[00:47:32]` existe um jogo moderno. Eu não vou
+- `[00:47:34]` entrar nesse assunto nessa aula, mas eu
+- `[00:47:35]` tenho uma aula no YouTube, se vocês
+- `[00:47:37]` quiserem, só sobre isso, que são os
+- `[00:47:40]` pequenos.
+- `[00:47:42]` Na verdade, assim, é é o nome é estranho
+- `[00:47:45]` porque eh tem large language model, eles
+- `[00:47:48]` são slm, small language models, mas o
+- `[00:47:51]` small ainda é bem grande, só que não é
+- `[00:47:54]` tão grande, tá certo? Então, tem uma
+- `[00:47:57]` galera que fica aqui no meio e que
+- `[00:48:00]` consegue, tem um poder de fogo e
+- `[00:48:02]` consegue fazer um estrago bem grande,
+- `[00:48:05]` porque muitas pesquisas modernas estão
+- `[00:48:07]` avançando no como essas redes neurais
+- `[00:48:10]` funcionam e muitas vezes eles percebem
+- `[00:48:12]` que usando certas estratégias você
+- `[00:48:14]` consegue diminuir a rede e ter
+- `[00:48:16]` resultados praticamente iguais a uma
+- `[00:48:19]` rede maior. E isso tá ficando cada vez
+- `[00:48:21]` mais interessante, tá certo?
+- `[00:48:24]` E uma das apostas que muitos estão
+- `[00:48:26]` fazendo
+- `[00:48:28]` é que eh
+- `[00:48:31]` os modelos menores
+- `[00:48:34]` eles
+- `[00:48:35]` podem se especializar. Então posso ter
+- `[00:48:38]` um modelo menor em medicina, por
+- `[00:48:40]` exemplo, tá? Então aqui vocês estão
+- `[00:48:42]` vendo os encoders, tá vendo? Os encoders
+- `[00:48:46]` eles foram crescendo, mas os encoders em
+- `[00:48:50]` geral, ó, 7 bilhões já é um encoder
+- `[00:48:54]` grande, tá vendo? Mas não passa muito
+- `[00:48:56]` disso. Tem esses XLMV aí que eles
+- `[00:49:00]` apostaram mais, mas ele fica ali dentro
+- `[00:49:02]` de um certo patamar. Existe um cara
+- `[00:49:05]` chamado Modern Birt, que foi criado para
+- `[00:49:08]` substituir o Bird. Ele não tá aí, mas
+- `[00:49:10]` ele é um cara grande também.
+- `[00:49:13]` Eh, bom, a gente já fez a prática no
+- `[00:49:16]` Huging Face,
+- `[00:49:19]` eh, e essa prática eu não tinha mostrado
+- `[00:49:22]` em detalhes, mas agora a gente pode ver
+- `[00:49:24]` um pouco melhor.
+- `[00:49:27]` Eh, é que eu mostrei no Huging Face um
+- `[00:49:30]` negócio que é fine turunning. E o fine
+- `[00:49:33]` tunning ele é muito usado. O que que
+- `[00:49:35]` você faz? Primeiro, você tem um modelo
+- `[00:49:38]` pré-treinado, então, por exemplo, Bird
+- `[00:49:41]` ou qualquer outro desses modelos, o GPT,
+- `[00:49:43]` ele é pré-treinado, tá?
+- `[00:49:46]` Por que que você vai começar com modelo
+- `[00:49:48]` pré-treinado? Porque para construir um
+- `[00:49:51]` modelo desse, o cara gastou alguns
+- `[00:49:53]` bilhões de dólares treinando esse treco.
+- `[00:49:57]` Então, você quer o seu modelo, você não
+- `[00:49:59]` vai gastar esses bilhões. Você vai pegar
+- `[00:50:00]` o que o cara já gastou, bilhões e vai
+- `[00:50:03]` fazer o quê? Você vai especializar ele,
+- `[00:50:06]` você vai pegar esse modelo pré-treinado
+- `[00:50:08]` e vai adicionar um dataset especializado
+- `[00:50:12]` para fazer o que a gente chama de fine
+- `[00:50:14]` turuning, tá?
+- `[00:50:17]` Então, a ideia básica é que você tinha
+- `[00:50:20]` uma rede neural, você treinou essa rede
+- `[00:50:23]` neural. Por exemplo, vou imaginar que eu
+- `[00:50:25]` quero criar uma rede neural que vai na
+- `[00:50:28]` área de de saúde. Eu vou pegar treinar
+- `[00:50:33]` ela no geral, geralmente, tá?
+- `[00:50:37]` Eh, depois eu vou fazer o fine
+- `[00:50:40]` turunning.
+- `[00:50:41]` Quando eu faço fine, o que eu faço é
+- `[00:50:46]` eu geralmente eu congelo algumas
+- `[00:50:48]` camadas. Eu não quero retreinar tudo. Eu
+- `[00:50:50]` congelo algumas camadas e treino somente
+- `[00:50:53]` as camadas finais, tá? E essas camadas
+- `[00:50:57]` finais eu vou dar para ela vários textos
+- `[00:50:58]` na área de saúde ou alguma área que eu
+- `[00:51:01]` queira fazer o fine tunning. E aí ela
+- `[00:51:04]` vai eh virar uma rede especializada, tá?
+- `[00:51:09]` Eh, então tem ah, por exemplo, se você
+- `[00:51:13]` pegar o próprio Bird, a gente tem o eh
+- `[00:51:17]` Biobirt, clinical birt, cybird, pubmed
+- `[00:51:21]` Bird, Bio XLM, então legal birt. Então
+- `[00:51:25]` você tem birt, por exemplo, em várias
+- `[00:51:27]` áreas muito específicas.
+- `[00:51:31]` E na prática
+- `[00:51:33]` a gente eh
+- `[00:51:39]` a gente já viu
+- `[00:51:41]` isso. Na verdade aqui não tá aparecendo.
+- `[00:51:44]` Deixa eu ver se eu
+- `[00:51:49]` eh Mas
+- `[00:51:52]` por exemplo, se você pegar a frase, né?
+- `[00:51:55]` a
+- `[00:51:57]` fiva. Se você rodar no clinical birt e
+- `[00:52:00]` se você rodar no bird padrão, você vai
+- `[00:52:03]` ver que os embedings eles vão dar
+- `[00:52:05]` diferentes, porque o clinical birt ele
+- `[00:52:08]` vai eh criar embedings contextualizados
+- `[00:52:12]` na área de saúde. Já se eu pegasse uma
+- `[00:52:15]` frase mais geral, teoricamente a
+- `[00:52:19]` distância entre os dois deveria ser
+- `[00:52:20]` menor, tá?
+- `[00:52:25]` Eh, e assim por diante, tá
+- `[00:52:31]` bom? Isso aqui eu acho que é mostrando
+- `[00:52:34]` que o birtine tunning, eu já mostrei
+- `[00:52:36]` isso, na verdade tá repetido.
+- `[00:52:40]` Eh, o cenário de embedings ele pode
+- `[00:52:43]` gerar várias coisas, tá certo? Eu posso
+- `[00:52:46]` fazer com isso, eh, visualização de
+- `[00:52:48]` dados. A gente já fez isso aqui. Eu
+- `[00:52:51]` posso fazer eh,
+- `[00:52:54]` por exemplo, tem um negócio chamado reg,
+- `[00:52:57]` né, que eh eu não sei se vocês lembram
+- `[00:53:00]` quando eu mostrei grafo de conhecimento,
+- `[00:53:03]` que eu mostrei que tem, por exemplo, o
+- `[00:53:06]` Genontology, que ele tem uma porrada de
+- `[00:53:09]` conhecimento na forma de ontologia, né,
+- `[00:53:12]` mas muitas vezes eu quero buscar lá
+- `[00:53:14]` alguma coisa aproximada.
+- `[00:53:16]` Então eu posso pegar o genontólog, criar
+- `[00:53:19]` embedings de tudo que eu tenho lá dentro
+- `[00:53:21]` e fazer busca por aproximação. Isso é
+- `[00:53:24]` muito comum. É uma área que a gente
+- `[00:53:25]` chama de hag, onde eh a gente vai usar o
+- `[00:53:29]` modelo de linguagem eh associado
+- `[00:53:33]` a um banch de dados. E é muito comum que
+- `[00:53:36]` esse banco de dados trabalhe com
+- `[00:53:38]` embedes. Então a gente vai ter
+- `[00:53:40]` classificação, eu mostrei o exemplo de
+- `[00:53:42]` classificação, detecção de anomalia,
+- `[00:53:44]` enfim, tem várias áreas que quando a
+- `[00:53:47]` gente usa encoder, em Bis do encoder, a
+- `[00:53:50]` gente consegue fazer, tá?
+- `[00:53:54]` Tudo isso tá dentro desse desse cenário.
+- `[00:53:57]` Agora eu quero mostrar uns slides, vão
+- `[00:54:00]` ser os outros slides que eu vou mostrar
+- `[00:54:02]` para vocês
+- `[00:54:04]` a parte de saúde, tá? Então agora deixa
+- `[00:54:09]` eu ver onde eu enfiei esses slides.
+- `[00:54:12]` Não sei mais. Eles deveriam estar aqui
+- `[00:54:13]` em algum lugar.
+- `[00:54:16]` É que agora o
+- `[00:54:19]` Google ele mudou o ícone dos slides e eu
+- `[00:54:21]` não tô mais reconhecendo. É um ícone
+- `[00:54:23]` diferente agora que ele usou. Eu não sei
+- `[00:54:26]` porque que as pessoas fazem isso nessa
+- `[00:54:28]` vida.
+- `[00:54:30]` Enfim, eu acho que eu vou abrir ele de
+- `[00:54:31]` novo.
+- `[00:54:33]` É esse aqui, tá aí para vocês. É ox. É
+- `[00:54:36]` aquele mesmo da aula passada, só que tem
+- `[00:54:37]` mais coisas que a gente ainda não viu,
+- `[00:54:40]` tá?
+- `[00:54:41]` Então, eh, vamos lá. Eu
+- `[00:54:47]` acho que a gente começou a falar um
+- `[00:54:50]` pouco desse mix e language models. Eu
+- `[00:54:53]` falei que no começo a gente falava de
+- `[00:54:55]` metabolomics, mas que a gente não vai
+- `[00:54:58]` estudar aqui essa parte de metabolômics,
+- `[00:55:00]` que são aqueles subprodutos, moléculas
+- `[00:55:02]` pequenas
+- `[00:55:04]` e reações metabólicas.
+- `[00:55:07]` Mas eu usei isso para mostrar para vocês
+- `[00:55:10]` uma aplicação interessante, que é essa
+- `[00:55:13]` aplicação que eu vou só passar por alto
+- `[00:55:15]` aqui, que é uma área que se usa bastante
+- `[00:55:19]` a ideia de encoder e decoder, que é
+- `[00:55:23]` imagina que eu tenho uma reação e eu
+- `[00:55:26]` quero predizer o que vai acontecer nessa
+- `[00:55:28]` reação. Então eu posso pegar a parte
+- `[00:55:31]` anterior dessa reação, né? Posso jogar
+- `[00:55:35]` num encoder,
+- `[00:55:37]` posso fazer isso, alimentar um decoder
+- `[00:55:39]` para predizer qual vai ser o resultado
+- `[00:55:41]` da reação. Mas isso eu vou mostrar mais
+- `[00:55:44]` paraa frente. Tem um tem uma coisa assim
+- `[00:55:46]` lá na frente, tá? E aí existe o conceito
+- `[00:55:49]` de metabolic pers, né? Um pouco parecido
+- `[00:55:52]` com o que a gente já viu lá.
+- `[00:55:56]` Ah, isso aqui eu já mostrei que seria a
+- `[00:55:58]` abordagem de redes para reações
+- `[00:56:00]` químicas,
+- `[00:56:02]` né?
+- `[00:56:04]` Isso tudo. Eh,
+- `[00:56:11]` aqui eu não vou mostrar porque a gente
+- `[00:56:13]` não tá eh dando enfoque nessas vias
+- `[00:56:17]` metabólicas, mas se alguém quiser, eu
+- `[00:56:20]` até posso ver se eu compartilho, mas
+- `[00:56:22]` você vai achar no meu canal. Eu acho que
+- `[00:56:24]` na no oferecimento dessa disciplina há
+- `[00:56:27]` dois anos atrás, o exemplo que eu
+- `[00:56:29]` mostrei pra galera foi usando essas vias
+- `[00:56:34]` metabólicas, tá?
+- `[00:56:36]` Então eu mostrei
+- `[00:56:38]` eh como é que elas eram construídas.
+- `[00:56:44]` E por exemplo,
+- `[00:56:46]` a ideia básica é do mesmo jeito que eu
+- `[00:56:49]` mostrei para vocês que as sentenças
+- `[00:56:51]` elas podem passar por um encoder,
+- `[00:56:54]` gerar embeddens e o decoder poderia
+- `[00:56:57]` gerar uma tradução, né?
+- `[00:57:00]` Você pode ter essa mesma perspectiva
+- `[00:57:04]` usando eh toda essa parte de biologia,
+- `[00:57:08]` tá?
+- `[00:57:11]` Então vamos ver. Nessa parte de
+- `[00:57:13]` biologia, qual é a perspectiva do
+- `[00:57:17]` encoder, tá?
+- `[00:57:21]` Eh,
+- `[00:57:22]` moléculas no espaço. Então, aqui isso
+- `[00:57:26]` aqui tem uma aula que eu mostro isso,
+- `[00:57:28]` tá?
+- `[00:57:29]` Eh,
+- `[00:57:32]` tem um estudo que
+- `[00:57:35]` ah, tenta usar essa arquitetura
+- `[00:57:39]` para predizer reações orgânicas, tá?
+- `[00:57:44]` Muita gente estudando isso, tá? Então,
+- `[00:57:47]` essa galera, eles criaram embedings
+- `[00:57:52]` das formulações
+- `[00:57:55]` das moléculas. Então, cada molécula,
+- `[00:57:59]` não é, cada construção de molécula, eles
+- `[00:58:01]` criaram imbédium e eles colocaram esses
+- `[00:58:04]` caras no espaço. O que que eles
+- `[00:58:06]` conseguiram com isso? Eles conseguiram
+- `[00:58:09]` perceber, por exemplo, se eles
+- `[00:58:11]` clasterizassem,
+- `[00:58:12]` que iam ter eh moléculas com
+- `[00:58:16]` características semelhantes que iam
+- `[00:58:19]` estar próximas nesse espaço de projeção,
+- `[00:58:22]` tá certo?
+- `[00:58:25]` Reagentes também. Tá vendo, ó? Então
+- `[00:58:27]` você vê ali, ó, se você olhar ali, ó,
+- `[00:58:30]` ácidos inorgânicos
+- `[00:58:32]` ou então sei lá, aqui essa galera aqui,
+- `[00:58:35]` ó, são
+- `[00:58:38]` bases inorgânicas,
+- `[00:58:40]` então você vai ver que elas estão mais
+- `[00:58:42]` ou menos próximas
+- `[00:58:44]` no espaço de embedings, tá
+- `[00:58:51]` bom? A, aqui isso aqui a gente já fez em
+- `[00:58:53]` sala de aula. Baseado nessa ideia de que
+- `[00:58:56]` eu posso pegar uma um composto e eu
+- `[00:58:59]` posso criar um embeding dele. Ah, na
+- `[00:59:03]` aula passada, não foi? Na aula passada a
+- `[00:59:05]` gente usou esse ensemble aqui para
+- `[00:59:09]` extrair sequências
+- `[00:59:12]` que representam
+- `[00:59:14]` eh a construção de proteínas, né?
+- `[00:59:19]` A gente extraiu essas sequências.
+- `[00:59:21]` E a gente usou
+- `[00:59:24]` eh esse Bert para fazer os embedings,
+- `[00:59:29]` né?
+- `[00:59:31]` Aí eu introduzi para vocês o protein
+- `[00:59:34]` birt.
+- `[00:59:35]` O que que é o protein birt? O protein
+- `[00:59:38]` birt ele é um birth fine turned para
+- `[00:59:40]` trabalhar com proteínas. Então ele foi
+- `[00:59:43]` eh eh ele foi refinado para trabalhar
+- `[00:59:48]` com proteínas.
+- `[00:59:50]` E nesse processo de treinamento, ele ele
+- `[00:59:54]` foi aprendendo
+- `[00:59:56]` a a caracterizar as proteínas dentro de
+- `[01:00:00]` um certo contexto onde aquela proteína
+- `[01:00:03]` aparece, tá certo? E aí a gente
+- `[01:00:07]` construiu os embedings usando protein
+- `[01:00:10]` bird.
+- `[01:00:12]` Eh, e
+- `[01:00:16]` a gente colocou no espaço, né?
+- `[01:00:20]` Não tô com ele aqui agora, mas vocês
+- `[01:00:22]` lembram, a gente fez aquele
+- `[01:00:24]` eh, a gente fez aquele
+- `[01:00:27]` workflow no orange e a gente colocou no
+- `[01:00:31]` espaço. Todo mundo lembra disso, tá?
+- `[01:00:35]` Eh,
+- `[01:00:38]` tem também um notebook que foi criado
+- `[01:00:41]` em, eu acho que foi há dois anos atrás
+- `[01:00:43]` ou no ano passado, eu não lembro, que
+- `[01:00:46]` tem essa aula, se vocês quiserem, vocês
+- `[01:00:47]` podem ver no YouTube que eu pego os
+- `[01:00:49]` metabólitos, né? Então, eu peguei um
+- `[01:00:52]` dataset que tem esses metab, tem a
+- `[01:00:56]` formulação química desses metabólitos,
+- `[01:00:59]` tá? usando uma representação de
+- `[01:01:02]` formulações químicas e ele gera os
+- `[01:01:04]` embedings desses caras. E aí eu mostro
+- `[01:01:07]` que a gente consegue pegar esses
+- `[01:01:09]` metabólitos e colocar no espaço, tá? E
+- `[01:01:13]` aí a gente consegue inclusive
+- `[01:01:15]` clasterizar e classificar e estudar as
+- `[01:01:17]` propriedades desses metabólitos, que que
+- `[01:01:19]` eles fazem, etc, etc. Tá?
+- `[01:01:23]` Então, tá tudo aqui.
+- `[01:01:25]` Também tem uma outra aula
+- `[01:01:29]` e essa você vai ver no vídeo do semestre
+- `[01:01:31]` passado, tá? Que eu peguei em bedings de
+- `[01:01:35]` Pways inteiros,
+- `[01:01:37]` tá? Por quê? Porque eu posso pegar um
+- `[01:01:41]` passway e posso ver qual é a distância
+- `[01:01:44]` de um outro passway, tá?
+- `[01:01:48]` Então são, eu eu peguei dados desse Wick
+- `[01:01:50]` Pface, tá?
+- `[01:01:53]` Ele é mais fácil de fazer um download
+- `[01:01:55]` das sequências.
+- `[01:01:57]` Então, eu peguei essas sequências e aí
+- `[01:02:00]` no vídeo eu vou fazendo passo a passo
+- `[01:02:01]` com o pessoal. Passamos por um workflow
+- `[01:02:04]` no orang
+- `[01:02:07]` e construímos, tem até uma tarefa que
+- `[01:02:11]` vocês não vão fazer, mas construímos
+- `[01:02:13]` eh
+- `[01:02:16]` um um
+- `[01:02:18]` colocamos esses péssis no espaço, tá
+- `[01:02:26]` bom?
+- `[01:02:28]` Hoje a gente vai fazer uma prática que é
+- `[01:02:31]` a seguinte.
+- `[01:02:33]` A gente vai explorar o mecanismo de
+- `[01:02:36]` atenção no grafo, tá? E isso, na
+- `[01:02:40]` verdade, é graças a uma equipe que eu
+- `[01:02:41]` não lembro qual é. Aqui trouxe aqui o
+- `[01:02:45]` Graph Attention Network. Eu dei uma
+- `[01:02:47]` estudada, ainda preciso aprender mais
+- `[01:02:49]` sobre ela, porque é um território
+- `[01:02:51]` gigantesco,
+- `[01:02:52]` mas
+- `[01:02:54]` eh
+- `[01:02:56]` a ideia por trás vocês assim, eu não vou
+- `[01:03:00]` conseguir nessa aula eh sintetizar tudo,
+- `[01:03:03]` porque o universo para você chegar no
+- `[01:03:05]` graphension network, ele é bem grande.
+- `[01:03:08]` Você tem que entender como é que você
+- `[01:03:10]` usa redes neurais para representar
+- `[01:03:12]` coisas em grafos. Então eu vou eu vou
+- `[01:03:15]` dar uma como eu tenho feito com tudo
+- `[01:03:17]` aqui, eu vou dar uma simplificada,
+- `[01:03:20]` mas eu quero partir daquilo que eu
+- `[01:03:21]` acabei de falar das atenções, né? Então
+- `[01:03:24]` você imagina aqui numa frase, toda vez
+- `[01:03:26]` que eu interpreto uma palavra eu tô
+- `[01:03:27]` prestando atenção em algumas outras com
+- `[01:03:30]` pesos diferentes, tá certo?
+- `[01:03:35]` Eh, bom, isso aqui é o modelo de
+- `[01:03:37]` atenção. O aqui tem um artigo excelente
+- `[01:03:41]` que fala sobre eh Graph attention
+- `[01:03:44]` networks, tá? É um é um review e vale a
+- `[01:03:49]` pena, ele vai mostrar. Então, essa é uma
+- `[01:03:50]` área que já tá aí correndo há muito
+- `[01:03:52]` tempo e é como tudo na computação, tá
+- `[01:03:56]` correndo há muito tempo e eu não
+- `[01:03:57]` conhecia, mas é isso aí, tá certo? tem
+- `[01:04:00]` trusilhões de trabalhos nessa área.
+- `[01:04:03]` Basicamente o que que um graphension
+- `[01:04:05]` network faz, tá?
+- `[01:04:09]` Eh, ele tenta prestar atenção, dado um
+- `[01:04:13]` nó, ele tenta, ele presta atenção nos
+- `[01:04:17]` nós,
+- `[01:04:20]` né, nos nós que, eh, o alcançam, não é?
+- `[01:04:27]` Então, quando você chega num certo nó, é
+- `[01:04:30]` como se esse nó, ao chegar nele, você
+- `[01:04:33]` tivesse prestando atenção no que tá em
+- `[01:04:35]` volta. Para vocês entenderem como isso
+- `[01:04:38]` funciona, a eh não é muito simples, mas
+- `[01:04:43]` eu quero partir da seguinte ideia. Vocês
+- `[01:04:46]` conseguem lembrar quando eu falei para
+- `[01:04:48]` vocês sobre
+- `[01:04:51]` eh page rank? Eu não sei se vocês
+- `[01:04:53]` lembram de page rank. Vamos voltar pro
+- `[01:04:55]` page rank aqui só para vocês lembrarem,
+- `[01:04:58]` porque aí do page rank a gente vai pular
+- `[01:05:00]` para esse mecanismo de atenção, tá?
+- `[01:05:05]` Deixa eu pegar aqui.
+- `[01:05:23]` Então, eh, não é um page rank, mas eu
+- `[01:05:27]` quero só que você consegue
+- `[01:05:30]` conceitualmente partir do page rank para
+- `[01:05:33]` depois entender como é que funciona a
+- `[01:05:35]` tensão das redes, tá certo?
+- `[01:05:38]` Quando você faz o page rank, eu não sei
+- `[01:05:41]` se todos vocês lembram, o page rank é
+- `[01:05:42]` uma medida de centralidade. E aí você
+- `[01:05:45]` diz assim: "Olha, eh, eu vou ser tão
+- `[01:05:48]` importante
+- `[01:05:50]` quanto
+- `[01:05:52]` a a o tanto de nós que apontam para mim
+- `[01:05:55]` e a importância deles, né? São as duas
+- `[01:05:58]` coisas. Então, por exemplo, esse nó
+- `[01:06:00]` aqui, ele é super importante. Por quê?
+- `[01:06:02]` Porque esse nó que é o mais importante,
+- `[01:06:04]` aponta só para ele. Então ele se tornou
+- `[01:06:07]` muito importante. Não importa só quantos
+- `[01:06:09]` nós apontam para mim. Por exemplo, esse
+- `[01:06:11]` cara aqui, ele ele
+- `[01:06:15]` tem um monte de nó que aponta para ele,
+- `[01:06:17]` mais do que aquele cara lá de cima. Só
+- `[01:06:18]` que esses nós que apontam para ele não
+- `[01:06:21]` são muito importantes. Por que não são?
+- `[01:06:23]` Porque ninguém aponta para eles. Então
+- `[01:06:24]` eles são menos importantes. Então esse é
+- `[01:06:26]` um processo que funciona mais ou menos
+- `[01:06:28]` assim. É esse processo que a gente vai
+- `[01:06:30]` tentar falar no graph attention
+- `[01:06:32]` networks, não é? O graph attention
+- `[01:06:35]` networks tem um mecanismo parecido. Dado
+- `[01:06:38]` o nó, se esse nó aponta para vários nós,
+- `[01:06:42]` eu vou pegar e vou distribuir a minha
+- `[01:06:45]` importância pelos nós que eu aponto, tá
+- `[01:06:47]` certo? Então, por exemplo, todo mundo
+- `[01:06:50]` começa com o mesmo número de de
+- `[01:06:52]` importância, tá? Que que acontece na
+- `[01:06:55]` primeira interação? Eu não sei se vocês
+- `[01:06:58]` lembram. Mas a gente vai fazer assim, ó.
+- `[01:07:00]` Se esse cara tinha 25, ele vai dividir
+- `[01:07:02]` por dois e vai entregar metade para cada
+- `[01:07:05]` nó que ele aponta, tá certo? E os outros
+- `[01:07:08]` são exatamente assim. Esse cara aqui só
+- `[01:07:10]` aponta para um, então ele vai transferir
+- `[01:07:12]` os 25 dele para para esse cara. Esse
+- `[01:07:15]` aqui vai dividir por três, né? E aí eu
+- `[01:07:18]` faço uma intereração
+- `[01:07:20]` e no próximo ciclo a minha importância
+- `[01:07:22]` vai passar a ser a soma das importâncias
+- `[01:07:25]` que as pessoas transferiram para mim. A
+- `[01:07:27]` minha importância eu passei paraa frente
+- `[01:07:30]` e eu recebo a soma das importâncias.
+- `[01:07:32]` Então agora, eh, esse cara, por exemplo,
+- `[01:07:36]` ninguém aponta para ele, ele transfere
+- `[01:07:37]` para todo mundo, ele ficou com zero, né?
+- `[01:07:40]` Eh, esse cara aqui, ele recebeu eh de
+- `[01:07:44]` muita gente, ele ficou mais importante.
+- `[01:07:46]` E você vai itterando nesse processo de
+- `[01:07:49]` novo até você convergir a um valor. Você
+- `[01:07:53]` pode ter um número fixo de interações ou
+- `[01:07:55]` você pode estabelecer um limear que se
+- `[01:07:57]` não mudar a partir dali você para e
+- `[01:08:00]` assim por diante. Então, todo mundo
+- `[01:08:02]` entendeu? Quer dizer, é como se eu
+- `[01:08:04]` tivesse uma ideia de o que ele chama de
+- `[01:08:07]` passagem de mensagem. Eu vou
+- `[01:08:09]` distribuindo para as pessoas que eu
+- `[01:08:11]` conecto. Qual é a diferença do attention
+- `[01:08:14]` networks? E esse é o tchananã dos
+- `[01:08:17]` attention networks, tá?
+- `[01:08:21]` E isso, gente,
+- `[01:08:28]` uai, eu consegui sumir com meus slides
+- `[01:08:33]` até aqui, né?
+- `[01:08:37]` Qual a diferença do Attention Networks?
+- `[01:08:39]` É que o page rank ele eh ignora
+- `[01:08:44]` o o que é cada nó. Para ele não importa.
+- `[01:08:47]` Para ele só imposta as arestas e para
+- `[01:08:50]` que essas arestas pontam. Então ele é
+- `[01:08:52]` agnóstico em relação ao nó. Ele não quer
+- `[01:08:54]` saber o que tem no nó, tá certo? Já o
+- `[01:08:57]` graph attention network não, ele vai
+- `[01:09:00]` computar em bedings para cada nó, tá
+- `[01:09:03]` certo? E nesse próo, nesse processo, o
+- `[01:09:07]` processo de computar embedings para cada
+- `[01:09:09]` nó considera os vizinhos. E nesse
+- `[01:09:14]` processo de computar o embed do nó e
+- `[01:09:16]` considerar os vizinhos, eu vou ter um
+- `[01:09:19]` mecanismo de atenção,
+- `[01:09:21]` certo? Porque na hora que eu olho pros
+- `[01:09:24]` meus vizinhos, eu vou usar. É difícil a
+- `[01:09:27]` gente pensar, dá uma pirada na cabeça
+- `[01:09:30]` assim, você
+- `[01:09:32]` toma um pouco de ar e e pensa. André fez
+- `[01:09:36]` esse mecanismo de atenção linear, né?
+- `[01:09:38]` Agora pensa o grafo. Eu tenho vários
+- `[01:09:40]` vizinhos, é como se eu tivesse prestando
+- `[01:09:43]` atenção diferente desses vizinhos. Mas
+- `[01:09:45]` essa atenção diferente é baseada em quê?
+- `[01:09:48]` Vamos pensar. Quando você tem uma
+- `[01:09:51]` atenção numa frase, certo, que eu
+- `[01:09:54]` encontrei o it, tá certo? E tinha várias
+- `[01:09:58]` outras palavras.
+- `[01:10:01]` Ah, como é que a máquina sabe que ela
+- `[01:10:03]` tem que prestar atenção para dog, por
+- `[01:10:06]` exemplo, tá?
+- `[01:10:08]` Não é só pela frase em si,
+- `[01:10:11]` mas porque ela viu milhões de frases
+- `[01:10:14]` semelhantes àquela e ela aprendeu
+- `[01:10:18]` através da rede neural que na hora que
+- `[01:10:21]` ele tá vendo aquele it, aquele dog é
+- `[01:10:24]` importante para dar atenção.
+- `[01:10:27]` Aqui acontece exatamente a mesma coisa.
+- `[01:10:30]` Imagine que esse cara viu, vamos
+- `[01:10:32]` imaginar que eu tô falando de péssis.
+- `[01:10:34]` Imagina que esse cara viu trilhões de
+- `[01:10:37]` péssis.
+- `[01:10:39]` Na hora que ele olha uma proteína,
+- `[01:10:42]` ele sabe que ele tem que prestar mais
+- `[01:10:44]` atenção para essa daqui, tá? E isso vai
+- `[01:10:49]` entrar no peso da rede. Mas não só isso,
+- `[01:10:52]` porque ele vai fazer um processo
+- `[01:10:53]` interativo parecido com o que a gente
+- `[01:10:55]` viu no P rank e vai gerando uma uma
+- `[01:10:59]` expansão. Expansão. Por quê? Porque note
+- `[01:11:02]` que do jeito que ele tá fazendo aqui,
+- `[01:11:05]` ele tá olhando só os vizinhos, tá?
+- `[01:11:08]` No mecanismo de atenção original, ele
+- `[01:11:10]` não olha só as palavras que estão do
+- `[01:11:12]` lado, ele olha palavras distantes. Ele
+- `[01:11:14]` resolve isso aqui fazendo um processo de
+- `[01:11:17]` várias camadas, tá? Então a gente vai
+- `[01:11:20]` ver isso na prática agora. O que que a
+- `[01:11:22]` gente vai fazer?
+- `[01:11:24]` Lembra aquela rede que a gente construiu
+- `[01:11:26]` que tinha micro RNA,
+- `[01:11:28]` funcional units
+- `[01:11:31]` e peço? Lembram daquela rede? Todo mundo
+- `[01:11:33]` lembra? Lembram dela?
+- `[01:11:35]` Vamos relembrar o processo. Vamos
+- `[01:11:37]` repassar aqui o processo, tá? Porque
+- `[01:11:39]` esse processo vai ser importante porque
+- `[01:11:41]` vocês vão ver. Agora passo número um, a
+- `[01:11:44]` gente pegou uma rede de câncer de
+- `[01:11:48]` tireoide, foi isso?
+- `[01:11:51]` A gente calculou a expressão diferencial
+- `[01:11:55]` dos micrás,
+- `[01:11:58]` certo? No câncer de tireoide,
+- `[01:12:02]` a gente pegou os micro RNAs
+- `[01:12:06]` diferencialmente expressos e puxou
+- `[01:12:11]` os RNAs,
+- `[01:12:13]` os genes para os quais eles apontam. Foi
+- `[01:12:16]` isso? Tá?
+- `[01:12:19]` Aí a gente pegou somente pra rede não
+- `[01:12:22]` ficar gigante, porque microrna aponta
+- `[01:12:23]` para todo mundo, é uma confusão.
+- `[01:12:26]` Só os que estavam diferencialmente
+- `[01:12:28]` expressos. Você lembram disso? Só os os
+- `[01:12:31]` RNAs mensageiros diferente Express. Todo
+- `[01:12:33]` mundo lembra? Bom, só que tinha uma
+- `[01:12:36]` versão alternativa que eu não trabalhei
+- `[01:12:38]` muito com vocês que era a que eu peguei
+- `[01:12:41]` só um passway, só o mapk, só o passway,
+- `[01:12:44]` tá certo?
+- `[01:12:46]` Então agora eu quero que vocês imaginem
+- `[01:12:48]` que eu tenho no câncer de tireoide um
+- `[01:12:50]` conjunto de de genes diferencialmente
+- `[01:12:52]` expressos,
+- `[01:12:54]` certo?
+- `[01:12:56]` E como eles interagem com MAP K só. Por
+- `[01:13:01]` que eu fiz isso? Paraa rede não ficar
+- `[01:13:04]` muito complicada, senão a gente não vai
+- `[01:13:05]` conseguir visualizar nada.
+- `[01:13:07]` Mas isso é didático, tá gente?
+- `[01:13:11]` Que que a gente vai fazer agora? A gente
+- `[01:13:12]` vai fazer uma rede de atenção, certo?
+- `[01:13:15]` Bom,
+- `[01:13:17]` e vai olhar ela, tá bom?
+- `[01:13:21]` Se você quiser computar a rede de
+- `[01:13:24]` atenção, isso tá lá no GitHub, nesse
+- `[01:13:26]` projeto aqui, tá? Só que, gente,
+- `[01:13:32]` eu e o Cláudio passamos um fim de semana
+- `[01:13:35]` grande trabalhando nesse negócio. Não
+- `[01:13:37]` deu tempo de transformar no plugin do do
+- `[01:13:40]` Orange e tem um problema de transformar
+- `[01:13:43]` isso no plugin do Orange, que isso usa
+- `[01:13:44]` uns umas paradas de de
+- `[01:13:48]` computação de modelos de linguagem,
+- `[01:13:51]` Transformers, que é super pesado, você
+- `[01:13:54]` entendeu? Então é o mesmo problema que
+- `[01:13:57]` eu tinha do R. Se eu for fazer um
+- `[01:13:58]` negócio para instalar no Orange e a
+- `[01:14:00]` gente ia ter outra outra daquelas aulas,
+- `[01:14:03]` a minha máquina não tá rodando aqui, não
+- `[01:14:05]` tem memória.
+- `[01:14:07]` Então eu não fiz no Orange, não deu
+- `[01:14:09]` tempo também.
+- `[01:14:11]` Então aqui eu tenho, na verdade, um
+- `[01:14:13]` pipeline de
+- `[01:14:15]` eh eh programas em Python, tá? Se alguém
+- `[01:14:19]` quiser depois rodar por conta própria, o
+- `[01:14:21]` cara que faz isso é esse GAT Pipeline
+- `[01:14:24]` aqui, ó.
+- `[01:14:25]` Tá? E eu documentei aqui, depois eu vou
+- `[01:14:29]` tentar melhorar isso, tá gente? Mas eu
+- `[01:14:32]` documentei aqui as redes que eu fui
+- `[01:14:34]` criando, como é que eu chamei. Mas
+- `[01:14:36]` basicamente
+- `[01:14:39]` se vocês lembrarem que a gente fazia um
+- `[01:14:41]` knowledge graph mostrando quem são os
+- `[01:14:45]` genes, quem são os functional units,
+- `[01:14:47]` quem são os micro RNAs e as conexões,
+- `[01:14:50]` ele basicamente vai pegar esse knowledge
+- `[01:14:52]` graph, é o mesmo, inclusive o documento
+- `[01:14:54]` aqui da onde eu peguei lá nas aulas
+- `[01:14:56]` anteriores,
+- `[01:14:58]` vai pegar as sequências desses caras.
+- `[01:15:00]` Lembam que a gente foi lá no Ensemble
+- `[01:15:02]` pegar as sequências? Vai pegar as
+- `[01:15:03]` sequências desses caras e vai construir
+- `[01:15:06]` a rede de atenção, tá?
+- `[01:15:09]` Eh, então vocês vão chamar aqui o
+- `[01:15:11]` visualizador de rede de atenção, que é
+- `[01:15:13]` esse cara aqui, ó. Certo?
+- `[01:15:19]` Tá? Eh, isso aí. Eu tenho que agradecer
+- `[01:15:22]` o Cláudio que ele me ajudou no final de
+- `[01:15:24]` semana a trabalhar nesse negócio aí. Que
+- `[01:15:27]` que esse cara faz?
+- `[01:15:30]` Primeiro, eh, é porque não dava para, eu
+- `[01:15:33]` não sei como fazer isso no, no
+- `[01:15:35]` Citoscape, então eu apelei para um
+- `[01:15:37]` software próprio. Um dia eu vou virar um
+- `[01:15:40]` especialista em plugins do Citoscake,
+- `[01:15:42]` mas ainda não chegou esse dia. Vocês
+- `[01:15:44]` baixaram aí,
+- `[01:15:46]` eh, vocês baixaram aí
+- `[01:15:50]` o um zip que eu deixei. O zip é o que tá
+- `[01:15:54]` aqui, ó. Se você abrir esse projeto aqui
+- `[01:15:56]` no GitHub,
+- `[01:15:58]` ele está aqui, ó, nesse TC, então é
+- `[01:16:00]` dentro do data for health language
+- `[01:16:03]` model, que é graphic eh graphic
+- `[01:16:07]` attention networks. Ah, mas por que que
+- `[01:16:09]` ele bota graf, por que que ele bota GAT
+- `[01:16:12]` para graphic attention networks? Tá? A
+- `[01:16:14]` minha explicação, eu não olhei a origem,
+- `[01:16:16]` mas é porque já existe um uma um GAN já
+- `[01:16:20]` tem uma uma eh já tem uma, digamos
+- `[01:16:25]` assim, uma essa sigla já é usada em
+- `[01:16:27]` outra coisa, em redes neurais, tá certo?
+- `[01:16:29]` Então é por isso que eu acho que eles
+- `[01:16:30]` botaram GAT, eu acho, tá? Eh, então a
+- `[01:16:34]` gente tá nesse TCA, THCA, que é que é o
+- `[01:16:38]` câncer de tireoide,
+- `[01:16:41]` eh, MAPC only, tá? Isso é o que tá no
+- `[01:16:44]` zip de vocês aí. Na verdade, o que tá no
+- `[01:16:46]` zip é o que tá dentro desse gate aqui.
+- `[01:16:48]` São esses quatro arquivos, não é isso?
+- `[01:16:52]` Bom, aí o que que vocês vão fazer? Eu
+- `[01:16:54]` vou abrir aqui no meu também esses
+- `[01:16:56]` quatro arquivos.
+- `[01:17:00]` Então, tá aqui, ó, language model.
+- `[01:17:09]` Tá? Que que você vai arrastar para cá?
+- `[01:17:13]` pro visualizador. Então você abriu aí o
+- `[01:17:15]` visualizador, tem um link aí pro
+- `[01:17:17]` visualizador, você vai abrir ele. Aí os
+- `[01:17:19]` quatro arquivos pelo nome você arrasta,
+- `[01:17:21]` tá certo? Então node embedings você
+- `[01:17:24]` arrasta para node embedings.
+- `[01:17:27]` Eh, node metade data, você arrasta para
+- `[01:17:30]` node metadata. Metade data, você arrasta
+- `[01:17:32]` para ed metadata. E a tension weight se
+- `[01:17:35]` arrasta para tension weights. Bom, vamos
+- `[01:17:38]` entender o que é cada um desses caras
+- `[01:17:40]` aqui.
+- `[01:17:41]` Aqui são os dados
+- `[01:17:44]` que a gente já tinha lá dos nós. O tipo,
+- `[01:17:48]` lembra que tem o tipo, a lógica, aquelas
+- `[01:17:50]` coisas.
+- `[01:17:51]` Eh, aqui a gente tem os dados
+- `[01:17:55]` dos das arestas.
+- `[01:17:57]` Aqui a gente tem aqueles embedings que
+- `[01:17:59]` eu ensinei na aula passada a vocês
+- `[01:18:00]` calcularem, tá certo?
+- `[01:18:03]` O embeding do nó é calculado pelo
+- `[01:18:05]` protein birtos dos genes. O embeding do
+- `[01:18:09]` micro RNA, eu usei um treco genérico lá
+- `[01:18:12]` porque não tem, eu não achei nenhum
+- `[01:18:14]` encoder especializado em micrna, quem
+- `[01:18:17]` sabe a gente queria um. Então, e aí ele
+- `[01:18:20]` criou Attention Network baseado naquele
+- `[01:18:22]` algoritmo que eu falei para vocês. Se
+- `[01:18:24]` vocês derem um click load visualizer,
+- `[01:18:27]` ele vai mostrar para vocês a rede, tá?
+- `[01:18:31]` Com cores diferentes
+- `[01:18:33]` a depender do tipo de nó.
+- `[01:18:37]` E se você clicar no nó,
+- `[01:18:41]` ele vai mostrar quem ele tá prestando
+- `[01:18:44]` atenção. Eu quero chamar atenção que
+- `[01:18:46]` isso tá bem bem bem primitivo. Eu não
+- `[01:18:50]` fiz testes suficientes para ver o quanto
+- `[01:18:52]` isso tá funcionando bem, tá certo?
+- `[01:18:55]` Inclusive, tem uma coisa que é
+- `[01:18:56]` interessante, que é o seguinte, você
+- `[01:18:58]` pode, essa é uma rede de várias camadas
+- `[01:19:02]` e cada camada vai abstraindo uma
+- `[01:19:04]` característica diferente, tá certo?
+- `[01:19:07]` Então você pode escolher a camada da
+- `[01:19:08]` rede que você quer usar e você pode
+- `[01:19:11]` também
+- `[01:19:13]` eh
+- `[01:19:15]` na na construção você pode usar mais
+- `[01:19:18]` layers se você quiser, tá?
+- `[01:19:22]` E aí aqui você pode dizer assim: "O que
+- `[01:19:25]` que é hops?" Hops é quantos
+- `[01:19:29]` saltos ou quantos níveis de atenção você
+- `[01:19:32]` quer olhar a partir daquele nó? Então
+- `[01:19:34]` aqui, por exemplo, o micro RNA tá
+- `[01:19:37]` olhando diretamente para dois genes, tá
+- `[01:19:40]` certo? Ah, mas eu quero chegar no
+- `[01:19:43]` passway, então eu posso botar dois hops.
+- `[01:19:46]` Então agora ele já tá chegando
+- `[01:19:51]` nos
+- `[01:19:53]` PESways que ele tá ligado no nos
+- `[01:19:55]` funcional units e consecutivamente nos
+- `[01:19:58]` PES. E ele já tá olhando um outro micro
+- `[01:20:00]` RNA que interage com esse cara aqui e um
+- `[01:20:03]` outro que interage com esse. Você tá
+- `[01:20:05]` vendo? Inclusive
+- `[01:20:08]` ele dá uma opa, cliquei. É, vocês já
+- `[01:20:12]` viram que esse negócio não tá tão
+- `[01:20:16]` Você vai É que eu, se você quiser
+- `[01:20:19]` reorganizar a rede visualmente, eu fiz
+- `[01:20:21]` isso também, mas vocês viram que eu não
+- `[01:20:23]` tô tão acostumado com isso, mas você tem
+- `[01:20:25]` que botar em layout. Aí você pode dar
+- `[01:20:27]` uma arrumada aqui, ó. Ele, se você botar
+- `[01:20:30]` em layout, ele vai deixar você mexer os
+- `[01:20:31]` nós sem recalcular a tensão. Tá vendo?
+- `[01:20:38]` Ele não tá deixando mexer aqui, ó. E aí
+- `[01:20:41]` você vê também que mesmo jeito que vocês
+- `[01:20:45]` viram lá no no negócio de atenção,
+- `[01:20:49]` o fading ele ele vai dizer o que que se
+- `[01:20:52]` ele tá prestando mais ou menos atenção
+- `[01:20:54]` ali, tá certo?
+- `[01:20:57]` Como é que eu interpreto isso? Sei lá, é
+- `[01:21:00]` para vocês definirem. Eu devia passar
+- `[01:21:02]` uma tarefa para casa para ver se vocês
+- `[01:21:04]` resolvem isso, né?
+- `[01:21:05]` Mas, né? Não teia, não é legal. E aí o
+- `[01:21:08]` cara, mas como é que vocês acham que
+- `[01:21:10]` vocês interpretariam isso? Lembrando,
+- `[01:21:12]` gente, a gente tá mostando a fronteira,
+- `[01:21:15]` tá? Então, a galera tá fazendo isso
+- `[01:21:17]` agora e a galera tá interpretando isso
+- `[01:21:20]` agora.
+- `[01:21:22]` Certo?
+- `[01:21:23]` Mas o que que isso tá me dizendo, gente?
+- `[01:21:25]` Isso tá me dizendo o quê? que de alguma
+- `[01:21:27]` maneira,
+- `[01:21:30]` ah,
+- `[01:21:32]` olha só,
+- `[01:21:34]` primeiro isso aqui não tá tão bom por
+- `[01:21:36]` várias razões, poderia ficar muito
+- `[01:21:38]` melhor. Quais são as razões que não tá
+- `[01:21:40]` tão bom? Eu usei um encoder simpló que é
+- `[01:21:43]` o Protein Bird. Tem outros melhores já.
+- `[01:21:46]` Tá certo. Eu não fiz o negócio todo do
+- `[01:21:49]` jeito que tinha que ser, tá? Passando
+- `[01:21:52]` pelos pés. tem muita coisa que eu podia
+- `[01:21:54]` melhorar nesse processo, tá certo? O que
+- `[01:21:56]` que isso vai me dizer? Isso vai me dizer
+- `[01:21:59]` o seguinte: dado um cara, tá, pelo que o
+- `[01:22:03]` sistema aprendeu durante vários modelos,
+- `[01:22:07]` vários péss várias coisas que ele olhou
+- `[01:22:09]` ao longo do tempo, ao longo do
+- `[01:22:11]` treinamento dele, para quem ele está
+- `[01:22:14]` prestando atenção, porque aquilo é
+- `[01:22:17]` importante, como interpretar isso? Eu
+- `[01:22:19]` também não sei direito ainda, mas é
+- `[01:22:21]` legal, não é? Não, mas assim, vocês
+- `[01:22:23]` estão vendo que isso ele gera uma forma
+- `[01:22:27]` eh eh, por exemplo, deixa eu deixa eu
+- `[01:22:30]` fazer um paralelo. Eu não sei se vocês
+- `[01:22:32]` lembram que a gente falou sobre motives.
+- `[01:22:35]` Então, motifs era como se você
+- `[01:22:37]` identificasse certos padrões recorrentes
+- `[01:22:41]` que significavam mecanismos que estavam
+- `[01:22:43]` acontecendo.
+- `[01:22:45]` Aqui ele tá ele tá reconhecendo coisas
+- `[01:22:48]` recorrentes de uma maneira diferente.
+- `[01:22:50]` Ele tá reconhecendo semânticas
+- `[01:22:52]` recorrentes. O que que é uma semântica
+- `[01:22:54]` recorrente? Imagina que ele vê muito.
+- `[01:22:58]` Eh, bom, uma das coisas que a gente vai
+- `[01:23:00]` ter que melhorar, porque isso aqui
+- `[01:23:03]` certamente tá bagunçando o meio de
+- `[01:23:04]` campo, é que a funcional unit, como
+- `[01:23:06]` Murilo já falou, ela não tem nome de
+- `[01:23:08]` nada. Então, o sistema não sabe como ele
+- `[01:23:11]` interpreta isso aqui, tá certo?
+- `[01:23:14]` Mas, por exemplo, pode ser que o sistema
+- `[01:23:17]` tenha visto várias vezes esses dois
+- `[01:23:20]` micro RNAs aqui regulando esse cara
+- `[01:23:23]` aqui, certo? Muitas vezes. E se eu se eu
+- `[01:23:28]` fizesse essa rede realmente refinada,
+- `[01:23:31]` mesmo que tivessem 10 micro RNA aqui, o
+- `[01:23:35]` sistema tá prestando atenção nesse,
+- `[01:23:38]` porque em vários outros contextos ele
+- `[01:23:41]` viu esses dois caras trabalhando juntos.
+- `[01:23:43]` E é isso que o mecanismo de atenção vai
+- `[01:23:45]` fazer. Ele vai filtrar para mim o que
+- `[01:23:48]` que é importante, tá?
+- `[01:23:52]` Então, hã,
+- `[01:23:53]` >> hã,
+- `[01:23:55]` >> eu treino a rede inteira. É,
+- `[01:23:59]` >> hã,
+- `[01:24:00]` >> os dados de treinamento no aqui, ó. Se
+- `[01:24:03]` vocês olharem aqui no GitHub,
+- `[01:24:06]` o diretório GAT é o resultado. Os dados
+- `[01:24:11]` não não é não é treinei uma rede, não,
+- `[01:24:13]` não treinei não. Eu gerei a rede a
+- `[01:24:16]` partir de os dados de origem são esses
+- `[01:24:18]` que estão aqui, tá certo? E aí que
+- `[01:24:21]` basicamente esses dados de origem são os
+- `[01:24:23]` mesmos que a gente usou naquela aula que
+- `[01:24:24]` eu mostrei o gráfico de conhecimento com
+- `[01:24:27]` os nós. É a mesma coisa. Aqui estão os
+- `[01:24:28]` nós aqui, ó, os nós, as arestas. Se você
+- `[01:24:33]` olhar o arquivo, você vai reconhecer.
+- `[01:24:34]` Inclusive no readm lá eu mostro da onde
+- `[01:24:36]` veio. E aqui estão as sequências. A
+- `[01:24:40]` sequência do gene eu gerei naquele
+- `[01:24:43]` ensemble que eu mostrei na aula passada.
+- `[01:24:45]` A sequência do micro RNA eu puxei direto
+- `[01:24:48]` do Mirwalk, que o Mirwalk ele gera a
+- `[01:24:50]` sequência do micro RNA. Usei ela porque
+- `[01:24:52]` o ficou dando umas capotadas lá, ele não
+- `[01:24:55]` trazia, não sei o que que tá, tava
+- `[01:24:56]` fazendo alguma coisa errada. Então eu
+- `[01:24:58]` fui pelo Mirwalk, tá?
+- `[01:25:01]` Então se alguém quiser reproduzir depois
+- `[01:25:03]` eu posso mostrar, mas é um arquivo de
+- `[01:25:04]` Python. Eu passo o negócio, ele gera a
+- `[01:25:07]` rede, tá?
+- `[01:25:10]` Com a o grafo de atenção, tá?
+- `[01:25:14]` Eh, bom, então vocês começam a ver e a o
+- `[01:25:19]` intuito dessa aula é mostrar para vocês
+- `[01:25:23]` que
+- `[01:25:25]` eh machine learning, essas coisas, não é
+- `[01:25:28]` só
+- `[01:25:29]` chat de EPT, não é só perguntar um
+- `[01:25:32]` negócio e ele te responder, tá certo?
+- `[01:25:35]` Mas tem mais, a festa não acabou ainda.
+- `[01:25:38]` Ah,
+- `[01:25:40]` tem gente que usa encoder e decoder para
+- `[01:25:43]` predizer alguma coisa. Então, vamos
+- `[01:25:45]` olhar isso aqui, ó. Esse cara aqui,
+- `[01:25:49]` ele começou a a usar ele começou a usar
+- `[01:25:52]` o mecanismo de atenção dentro da
+- `[01:25:54]` molécula. A mesma coisa que a gente fez
+- `[01:25:56]` no grafo inteiro, o cara pega a molécula
+- `[01:26:01]` e diz assim: "Quando eu tô numa certa
+- `[01:26:04]` parte da molécula, para quem ele tá
+- `[01:26:06]` prestando atenção, por exemplo, tá? Para
+- `[01:26:09]` fazer uma reação, por exemplo, certo?
+- `[01:26:12]` Então, os caras pensam em atenção em
+- `[01:26:14]` tudo, tá? E você vai encontrar eh vários
+- `[01:26:19]` trabalhos que tão usando, por exemplo,
+- `[01:26:21]` encoder e decoder que eu mostrei para
+- `[01:26:23]` vocês para tentar predizer uma reação.
+- `[01:26:26]` Ele pega a entrada, joga no encoder,
+- `[01:26:29]` passa num decoder e esse decoder vai
+- `[01:26:32]` predizir qual vai ser a ação de saída,
+- `[01:26:35]` tá certo?
+- `[01:26:36]` Então, transformar a entrada, que é são
+- `[01:26:40]` os produtos numa saída, que é o
+- `[01:26:42]` resultado da reação, é a mesma coisa que
+- `[01:26:44]` traduzir de uma linguagem para outra.
+- `[01:26:46]` Quer dizer, a mesma coisa, né? É o mesmo
+- `[01:26:48]` processo.
+- `[01:26:49]` O modelo, então o modelo que é treinado
+- `[01:26:52]` para traduzir de uma linguagem para
+- `[01:26:53]` outra, ele vai ficar sendo treinado para
+- `[01:26:55]` fazer sempre de uma para outra, de uma
+- `[01:26:57]` para outra. Aqui não, ele vai ser
+- `[01:26:58]` treinado sempre para eh componentes e
+- `[01:27:01]` entrada. O que que a reação gera?
+- `[01:27:02]` Componentes de entrada, o que que a
+- `[01:27:03]` reação gera, tá?
+- `[01:27:09]` É, na verdade tem duas formas de
+- `[01:27:12]` representar a molécula mais usadas, né?
+- `[01:27:14]` Uma é o Smiles, só que ele ele não tem
+- `[01:27:18]` alguns dados estruturais. Aí tem um
+- `[01:27:20]` outro que eu nunca lembro o nome, mas
+- `[01:27:22]` tem um outro que é um competidor moderno
+- `[01:27:25]` que ele representa a molécula, mas ele
+- `[01:27:26]` representa como uma string linear assim,
+- `[01:27:29]` tá certo? E ele é usado assim, né? E aí
+- `[01:27:32]` tem umas regras para você dizer que é a
+- `[01:27:34]` reação. Como é que você diz que tá
+- `[01:27:35]` acontecendo uma reação? Não sei se tem
+- `[01:27:37]` que botar um maizinho, não lembro. E aí
+- `[01:27:40]` ele ele aprende depois a gerar a mesma
+- `[01:27:42]` coisa na saída, tá?
+- `[01:27:49]` Eh, aqui também ele tá, esse cara aqui,
+- `[01:27:54]` ele usou um encoder decoder
+- `[01:27:58]` para tentar
+- `[01:28:00]` eh, por exemplo, eh, se você começar a
+- `[01:28:03]` dizer a sequência de uma proteína, dizer
+- `[01:28:05]` quais seriam os próximos aminoácidos que
+- `[01:28:08]` fariam sentido naquela proteína,
+- `[01:28:11]` predizer o resto da sequência, tá? Você
+- `[01:28:15]` vai ver gente predizindo todo tipo de
+- `[01:28:17]` coisa que você imaginar, inclusive
+- `[01:28:20]` porque você pode querer ver uma certa
+- `[01:28:22]` transformação. O que que acontece se
+- `[01:28:24]` você mudar alguma coisa, tá?
+- `[01:28:28]` E agora chega o carbon, né, que é um
+- `[01:28:33]` modelo
+- `[01:28:35]` que,
+- `[01:28:37]` como é teu nome mesmo?
+- `[01:28:39]` Luiz Henrique mostrou na aula passada e
+- `[01:28:42]` eu fui fuçar o carbon
+- `[01:28:45]` e ele traz algumas coisas interessantes
+- `[01:28:47]` pra gente. O carbon ele é interessante a
+- `[01:28:49]` gente ver porque ele é um decoder. Ele é
+- `[01:28:52]` um modelo recente
+- `[01:28:55]` criado pelo Huging Face junto com um
+- `[01:28:57]` monte de universidade. Aí
+- `[01:29:00]` o que que o Carvon faz? Bom, a primeira
+- `[01:29:03]` coisa é que o Carvon é um decoder.
+- `[01:29:06]` Que que quer dizer que ele é um decoder?
+- `[01:29:08]` Ele foi treinado naquele esquema que eu
+- `[01:29:10]` mostrei. Tá vendo como agora vocês
+- `[01:29:11]` começam a entender quem é quem quem são
+- `[01:29:14]` os players? Ele foi treinado naquela
+- `[01:29:16]` ideia de ele viu uma sequência, ele foi
+- `[01:29:19]` treinado com DNA, certo? Primeira coisa,
+- `[01:29:22]` ele é DNA, tá?
+- `[01:29:25]` Ele foi treinado da seguinte maneira e a
+- `[01:29:27]` o sistema mostrava para ele um pedaço da
+- `[01:29:30]` sequência do DNA e ele tinha que tentar
+- `[01:29:32]` predizer o resto, certo? Aí ele foi
+- `[01:29:35]` aprendendo a fazer predição de DNA,
+- `[01:29:38]` certo? Para que que serve isso? Essa é
+- `[01:29:42]` uma boa pergunta.
+- `[01:29:44]` Uma das coisas que eu quero mostrar para
+- `[01:29:46]` vocês e tem relação e isso aqui é lindo
+- `[01:29:48]` de ver aí, Murilo, entra nessa página aí
+- `[01:29:50]` que você vai gostar de ver isso aqui, ó.
+- `[01:29:52]` Isso aqui é lindo, ó. Que que eles
+- `[01:29:55]` fizeram? Isso aqui que deu uma bugada na
+- `[01:29:57]` minha cabeça. Eles usaram os embedings
+- `[01:29:59]` do encoder, tá?
+- `[01:30:03]` Eh, como eu falei para vocês, você pode
+- `[01:30:06]` usar o embeding do encoder, como você
+- `[01:30:08]` usa o embeding do decoder, certo? E
+- `[01:30:11]` existe aquela teoria que tá crescendo
+- `[01:30:13]` cada vez mais forte, que como esses
+- `[01:30:15]` encoders eles são bem grandes, eles
+- `[01:30:18]` podem resultar, mesmo que eles não
+- `[01:30:19]` tenham a visão antes e depois, eles vão
+- `[01:30:22]` gerar resultados tão bons quantos,
+- `[01:30:24]` porque depois de ver trusilhões, só
+- `[01:30:26]` vendo o que vem antes, eles conseguem
+- `[01:30:29]` predizer. Aí o que que eles fizeram?
+- `[01:30:32]` Eles pegaram o DNA de um monte de bicho,
+- `[01:30:36]` tá certo?
+- `[01:30:38]` E
+- `[01:30:40]` eh geraram os embedings do encoder, tá
+- `[01:30:45]` certo?
+- `[01:30:47]` E aí colocaram no espaço, foi o que a
+- `[01:30:49]` gente fez na aula passada. É claro que
+- `[01:30:51]` esses caras fizeram com um conjunto de
+- `[01:30:53]` dados infinitamente maior que o nosso,
+- `[01:30:55]` mas tudo bem. em um processo muito maior
+- `[01:30:57]` e eles gastaram alguns bilhões para
+- `[01:30:59]` fazer isso. É, a diferença da aula
+- `[01:31:01]` passada é essa, tá? Mas fora isso, aqui
+- `[01:31:04]` está o que eles produziram. Então, notem
+- `[01:31:07]` que coisa interessante, eles colocaram
+- `[01:31:09]` os embedens no espaço. Então, vocês
+- `[01:31:10]` estão vendo os embedens dos DNAs desses
+- `[01:31:13]` animais aí. Aqui eles botaram as cores
+- `[01:31:15]` das plantas, vertebrados. Aqui é uma
+- `[01:31:18]` forma melhor de você entender como o
+- `[01:31:21]` embeding você é é quase como se dissesse
+- `[01:31:24]` assim: "A gente agora vai mudar a forma
+- `[01:31:29]` de pensar sobre esses seres". É, como é
+- `[01:31:32]` que a gente classificava no passado, era
+- `[01:31:35]` baseado no fenótipo, né? Eles faziam
+- `[01:31:38]` anatomia comparativa, eles pegavam os
+- `[01:31:40]` bichos, né? E olhava e via, né? Então
+- `[01:31:43]` tinha aqueles biólogos que ficavam
+- `[01:31:45]` descrevendo eh ah, essa folha aqui até
+- `[01:31:48]` hoje tem isso porque tem bicho que não
+- `[01:31:51]` tem DNA, por exemplo, porque é fóssil,
+- `[01:31:53]` né? Você não tem o DNA dos fósseis. Aí
+- `[01:31:55]` você dinossauro, é por isso que eu acho
+- `[01:31:58]` que o cara que é ruts, o cara que é
+- `[01:31:59]` raiz, ele trabalha com pegada de Não é
+- `[01:32:02]` nem nem o dinossauro, é a pegada do
+- `[01:32:04]` dinossauro, né? Né? Isso aí é bonito.
+- `[01:32:09]` Hã?
+- `[01:32:09]` >> Urina.
+- `[01:32:10]` >> Urina. é
+- `[01:32:12]` a marca do cocô do dinossauro.
+- `[01:32:16]` Mas vamos lá. Eh, então começou fazendo
+- `[01:32:20]` anatomia comparada, né? Depois o DNA
+- `[01:32:24]` passou a ser comparado, só que o DNA
+- `[01:32:26]` passou a ser comparado à sequência do
+- `[01:32:29]` DNA inteiro.
+- `[01:32:32]` Isso aqui transforma o DNA no embeding e
+- `[01:32:35]` coloca o embeding no espaço, tá? Então
+- `[01:32:38]` tem uma outra visão da coisa, né? Eu
+- `[01:32:41]` consigo colocar no espaço,
+- `[01:32:43]` principalmente porque os embedings eles
+- `[01:32:46]` vão ter todos o mesmo tamanho,
+- `[01:32:49]` certo? Então eu consigo definir o
+- `[01:32:51]` conjunto de dimensões e colocar eles no
+- `[01:32:53]` espaço, tá certo? E olha que
+- `[01:32:55]` interessante, as plantas estão aqui
+- `[01:32:56]` todas juntas, os vertebrados e assim por
+- `[01:32:58]` diante, tá? E aqui você consegue
+- `[01:33:01]` inclusive eh mudar, né? Aqui ele tá por
+- `[01:33:04]` espécie, mas tem biótipo, certo? Deus
+- `[01:33:08]` sabe o que é isso aí. Só o pessoal da
+- `[01:33:10]` biologia que sabe. É isso aí. Tá vendo,
+- `[01:33:12]` ó? Prot coding. Sabe lá o que é isso aí?
+- `[01:33:17]` O strend.
+- `[01:33:19]` E aí vai, ó, ele vai fazendo os os
+- `[01:33:22]` desenhozinhos, tá certo?
+- `[01:33:25]` Eh, aí esse cara, esse carbon, né, ele
+- `[01:33:30]` também aí depois quem quem se interessar
+- `[01:33:34]` por por DNA,
+- `[01:33:36]` ele e certamente mais para frente eles
+- `[01:33:39]` vão trazer isso para outras coisas, né?
+- `[01:33:42]` Mas ele mostra, por exemplo, eh, ele
+- `[01:33:45]` traz alguns cenários, como ele é um
+- `[01:33:48]` encoder, como ele faz predições, né?
+- `[01:33:53]` Então ele mostra cenários onde eh
+- `[01:33:56]` considerando que eu modifiquei um DNA,
+- `[01:34:01]` né? Ele pode fazer predições a partir
+- `[01:34:03]` disso, tá? Porque ele é um encoder, ele
+- `[01:34:06]` consegue eh você consegue, inclusive se
+- `[01:34:09]` você quiser fazer fine tunning nele para
+- `[01:34:12]` predizer alguma coisa, ah, eu trabalho
+- `[01:34:14]` com um vírus e quero predizer certos
+- `[01:34:18]` comportamentos.
+- `[01:34:19]` Eh, por exemplo, vou dar um exemplo
+- `[01:34:22]` aqui. Um vírus usa uma certa sequência.
+- `[01:34:27]` Nem sempre o vírus é de DNA, né? Mas eu
+- `[01:34:29]` acho que com RNA dá para fazer a mesma
+- `[01:34:30]` coisa, só fazer um nesse caso, né?
+- `[01:34:32]` Porque como ele usa o RNA para codificar
+- `[01:34:34]` as coisas, eh, usa um um uma sequência
+- `[01:34:38]` para produzir uma proteína que conecta,
+- `[01:34:40]` por exemplo, na superfície da célula,
+- `[01:34:42]` né? Será que se eu mudar a cor qual é o
+- `[01:34:45]` impacto se eu mudar a a alguma coisa? na
+- `[01:34:49]` codificação da proteína da superfície,
+- `[01:34:51]` por exemplo, tá?
+- `[01:34:54]` Aí quando eu falo isso, eu posso usar um
+- `[01:34:57]` encoder para predizer certas coisas, né?
+- `[01:35:01]` Se eu tiver essa informação, tá? Então,
+- `[01:35:05]` no final, qual é a mensagem final que é
+- `[01:35:08]` que você vai levar para casa? É que
+- `[01:35:12]` nesse contexto de aprendizagem de
+- `[01:35:15]` máquina, tá certo?
+- `[01:35:18]` A gente tá
+- `[01:35:20]` realmente
+- `[01:35:21]` eh
+- `[01:35:23]` impressionado,
+- `[01:35:25]` todos nós, tá?
+- `[01:35:27]` Eu que sou da computação, tô
+- `[01:35:28]` impressionado, né? Vocês aqui é outra
+- `[01:35:31]` prática que tem outro vídeo que eu fiz,
+- `[01:35:33]` não vou entrar nisso agora, mas assim, a
+- `[01:35:36]` mensagem final é o seguinte: nós estamos
+- `[01:35:39]` realmente impressionados
+- `[01:35:42]` com o que os modelos de linguagem estão
+- `[01:35:44]` fazendo, principalmente os grandes, né?
+- `[01:35:47]` Eh, e o que eles respondem pra gente e
+- `[01:35:51]` eles têm sido importantes, tá certo? Eh,
+- `[01:35:54]` tem uma coisa que
+- `[01:35:57]` muita gente não tá usando ainda, mas que
+- `[01:36:00]` tem muitos pesquisadores que estão
+- `[01:36:01]` chamando atenção. Por exemplo, eu
+- `[01:36:04]` mostrei para vocês esse exemplo do graph
+- `[01:36:06]` attention networks que eu construí junto
+- `[01:36:09]` com o Cloud.
+- `[01:36:11]` Mas uma coisa que é legal é que não foi
+- `[01:36:14]` só Cloud faz esse software para mim. e
+- `[01:36:17]` magicamente saiu o software. Não foi
+- `[01:36:18]` assim. Eu fui trazendo pro cloud os as
+- `[01:36:23]` questões. Olha só, eu tenho essa rede
+- `[01:36:25]` aqui, eh, que eu fiz em sala, que é
+- `[01:36:28]` desse jeito. Que que você acha que a
+- `[01:36:29]` gente vai fazer? Aí ele vai discutindo.
+- `[01:36:32]` Aí ele na hora de usar o encoder, ele
+- `[01:36:34]` usou um encoder que não tinha contexto
+- `[01:36:36]` de proteína. Eu falo: "Clou, pô, mas
+- `[01:36:38]` você usou um negócio que não vai ter o
+- `[01:36:40]` contexto da proteína." Aí ele falou:
+- `[01:36:42]` "Ah, é, você tem razão. Eu sempre tenho
+- `[01:36:43]` razão, tá? Quando eu converso com ele,
+- `[01:36:45]` você, nossa, você tem razão. Ou fal,
+- `[01:36:48]` você foi direto ao ponto, é, não sei o
+- `[01:36:50]` qu, né, né? El, eles agora estão
+- `[01:36:52]` treinando vários tipos de elogio
+- `[01:36:53]` diferentes. Eh, então aí o Cloud fala:
+- `[01:36:57]` "Não, realmente a gente pode mudar para
+- `[01:36:59]` esse encoder aqui".
+- `[01:37:01]` Aí eu falo para ele: "Ah, mas esa aí,
+- `[01:37:03]` por que que você só tá me mostrando o
+- `[01:37:06]` primeiro nível?"
+- `[01:37:07]` Aí ele vai e ele explica aí e eu vou
+- `[01:37:11]` interagindo e aí eu vou não, vamos fazer
+- `[01:37:13]` assim, vamos alterar o software para
+- `[01:37:14]` mostrar dois níveis, três níveis, aí
+- `[01:37:16]` altera. Ah, mas eh
+- `[01:37:20]` e uma pergunta que eu fiz para ele
+- `[01:37:22]` interessante. Eu tô usando gen, eh,
+- `[01:37:27]` functional unit e
+- `[01:37:30]` e micro RNA. Será que não é melhor tirar
+- `[01:37:33]` functional units? Falei para ele, né?
+- `[01:37:35]` porque pode estar atrapalhando. Aí ele
+- `[01:37:37]` falou: "Não, eu não acho bom tirar
+- `[01:37:39]` functional unit". Aí ele começou a fazer
+- `[01:37:41]` todo um arrazoado. Por que que ele não
+- `[01:37:44]` acha bom tirar funcional unit? Que
+- `[01:37:45]` elementos que eu vou perder se eu tirar
+- `[01:37:48]` o funcional unit do negócio? Então, uma
+- `[01:37:50]` das coisas que eu acho que vocês têm que
+- `[01:37:53]` começar a se acostumar a usar os modelos
+- `[01:37:55]` de linguagem
+- `[01:37:57]` é que tem aquela coisa que a gente usa
+- `[01:37:59]` como aluno, deixa o modelo fazer as
+- `[01:38:02]` coisas para mim, né? Isso, né?
+- `[01:38:05]` Mas o vocês têm que dar o próximo passo,
+- `[01:38:07]` que é você pensar que o modelo de
+- `[01:38:09]` linguagem ele ele é como se fosse um
+- `[01:38:11]` cara que você pode ir pensando com ele,
+- `[01:38:14]` você pode ir refletindo, você pode dar
+- `[01:38:16]` elementos para ele, você pode questionar
+- `[01:38:18]` decisões dele, não é? E aí ele vai te
+- `[01:38:22]` explicar e ele vai fazer assim, ele vai
+- `[01:38:24]` fazer assado. Então eu fui, na medida
+- `[01:38:27]` que eu fui trabalhando com o graphic, o
+- `[01:38:29]` exemplo do graphic attention networks,
+- `[01:38:31]` eu fui interagindo com ele. E o que eu
+- `[01:38:34]` tô mostrando para vocês é um produto
+- `[01:38:36]` desse processo de ir questionando,
+- `[01:38:39]` olhando, será que e a se acredita muito,
+- `[01:38:43]` e eu acho que isso vai acontecer em
+- `[01:38:44]` algum momento, que se a gente se
+- `[01:38:47]` acostumar a usar dessa maneira
+- `[01:38:49]` e esses modelos vão dar suporte às
+- `[01:38:52]` próximas algumas conclusões científicas,
+- `[01:38:56]` certo? Eu tô falando se usar dessa
+- `[01:38:58]` maneira, porque os trabalhos estão
+- `[01:39:00]` mostrando que tem muita gente que tá se
+- `[01:39:02]` acomodando no modelo de linguagem. O que
+- `[01:39:04]` que é se acomodar no modelo de
+- `[01:39:05]` linguagem? É chegar lá e falar assim:
+- `[01:39:07]` "Faz uma revisão desse assunto para
+- `[01:39:10]` mim", né? E hoje esses modelos fazem e
+- `[01:39:12]` produzem o resultado até em laté, se
+- `[01:39:14]` você quiser, né? Você faz, você pega,
+- `[01:39:17]` coloca no seu texto, vida que segue.
+- `[01:39:19]` Você virou um super poderoso porque
+- `[01:39:21]` agora você faz uma revisão da literatura
+- `[01:39:23]` em dois dias, né?
+- `[01:39:25]` E isso é ruim porque os estudos estão
+- `[01:39:28]` mostrando, tem um artigo que mostra só
+- `[01:39:30]` isso,
+- `[01:39:32]` que n a isso faz com que a inovação
+- `[01:39:35]` comece a cair. Por que que começa a cair
+- `[01:39:37]` a inovação? Porque o modelo de linguagem
+- `[01:39:40]` ele ele é treinado dentro de uma esfera
+- `[01:39:43]` e ele vai te entregar o resultado dentro
+- `[01:39:44]` daquela esfera que ele foi treinado, por
+- `[01:39:46]` mais fantástico que ele seja, tá certo?
+- `[01:39:49]` Quando um ser humano entra, o ser humano
+- `[01:39:51]` tem a variável de ele não conhece tudo e
+- `[01:39:53]` ele pode furar essa esfera, ele pode
+- `[01:39:56]` pegar coisas fora, ele pode fazer
+- `[01:39:58]` associações que ninguém fez e isso gera
+- `[01:40:01]` inovação, tá? Então isso também é uma
+- `[01:40:05]` questão de vocês pensarem, né? E entra
+- `[01:40:08]` uma questão que a gente discute muito em
+- `[01:40:10]` computação, tá? muito na computação
+- `[01:40:13]` moderna. A gente tem duas frentes. A
+- `[01:40:16]` gente vai usar machine learning para
+- `[01:40:19]` fazer computação, foi o que eu usei para
+- `[01:40:22]` construir esse software que vocês usaram
+- `[01:40:23]` aqui. E computação explorando machine
+- `[01:40:27]` learning. Foi o que a gente fez na hora
+- `[01:40:29]` que a gente criou graphion network, na
+- `[01:40:32]` hora que a gente gerou encoder, etc,
+- `[01:40:34]` etc. Essa segunda parte, a primeira
+- `[01:40:37]` parte exige que você saiba escrever
+- `[01:40:39]` prompt, interagir com a máquina com
+- `[01:40:41]` prompt, baralá, baralá, tá certo? A
+- `[01:40:44]` segunda parte depende de que você
+- `[01:40:47]` entenda o que é um encoder, o que que
+- `[01:40:48]` ele consegue fazer, o que que é um
+- `[01:40:50]` decoder, o que que ele consegue fazer, o
+- `[01:40:51]` que que são os edades, o que que é embed
+- `[01:40:53]` com contexto, sem contexto, porque se
+- `[01:40:55]` você aprender a mexer essas peças, eh,
+- `[01:40:59]` são as peças que vão se mexer no futuro
+- `[01:41:01]` com essa parte de aprendizagem máquina,
+- `[01:41:03]` beleza?
+- `[01:41:06]` Valeu, gente. Então, nos vemos na
+- `[01:41:08]` próxima aula.

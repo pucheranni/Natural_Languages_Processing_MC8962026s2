@@ -1,0 +1,1421 @@
+# Language Models, Knowledge Graphs, and Neuro-symbolic Programming - Paradigms 2026 (Prof. André Santanchè)
+
+- **YouTube URL:** https://www.youtube.com/watch?v=r3GPwdzi6QY
+- **Video ID:** `r3GPwdzi6QY`
+- **Data de Publicação:** `2026-10-01`
+
+---
+
+## Descrição Oficial e Links dos Slides/Notebooks
+
+```text
+Semântica formal (ontologias e grafos de conhecimento) versus semântica de vetores (embeddings). Conectando os dois. Exemplo de uso de NER (Named Entity Recognition) associado a um grafo de conhecimento. Conceito de entity resolution e entity alignment.
+
+Exemplo do paciente semântico. Programação Neurosimbólica (Neurosymbolic Programming). Exemplo simples usando o paciente semântico. Ligando sintomas extraídos do texto (NER) a uma dedução de doença com regras em Prolog.
+
+Exemplo prático no Hugging Face em: https://huggingface.co/spaces/santanche/clinical-ner-kg
+```
+
+---
+
+## Transcrição Completa da Aula (1399 segmentos)
+
+- `[00:00:00]` Esse vídeo traz alguns elementos para a
+- `[00:00:04]` questão de é possível integrar
+- `[00:00:08]` eh, modelos de linguagem
+- `[00:00:10]` com programação lógica.
+- `[00:00:13]` Eh, esse vídeo é parte de uma disciplina
+- `[00:00:17]` de paradigmas em que a gente viu
+- `[00:00:19]` programação lógica usando
+- `[00:00:22]` Prolog.
+- `[00:00:23]` E o Prolog vai ser usado
+- `[00:00:26]` nessa nessa apresentação, então eu
+- `[00:00:28]` recomendo que você
+- `[00:00:30]` assista os vídeos anteriores falando
+- `[00:00:32]` tanto de LLM
+- `[00:00:34]` quanto de Prolog.
+- `[00:00:37]` Então, eh,
+- `[00:00:40]` a gente vai, eh, passar rapidamente por
+- `[00:00:43]` alguns elementos,
+- `[00:00:45]` não é?
+- `[00:00:46]` Eh,
+- `[00:00:49]` e
+- `[00:00:50]` uma das coisas
+- `[00:00:52]` que a gente vem falando aqui no curso e
+- `[00:00:55]` a gente só vai fazer um paralelo, eu não
+- `[00:00:56]` vou aprofundar porque a gente viu isso
+- `[00:00:58]` em vídeos anteriores,
+- `[00:01:00]` é a representação do formato do
+- `[00:01:01]` conhecimento
+- `[00:01:02]` versus a lógica de vetores, tá?
+- `[00:01:06]` Então, eh,
+- `[00:01:09]` a gente pode
+- `[00:01:10]` pensar na forma de representar o
+- `[00:01:12]` conhecimento, não é, confrontando duas
+- `[00:01:15]` maneiras diferentes.
+- `[00:01:16]` Uma,
+- `[00:01:17]` eh, a gente viu
+- `[00:01:19]` ah, quando falou de modelos de linguagem
+- `[00:01:21]` no vídeo anterior, que é a representação
+- `[00:01:23]` na forma de
+- `[00:01:25]` vetores.
+- `[00:01:26]` E a outra, a gente também estudou quando
+- `[00:01:29]` falou de grafos de conhecimento,
+- `[00:01:32]` que é uma representação formal,
+- `[00:01:34]` não é?
+- `[00:01:36]` E, ah, se a gente fosse falar dos
+- `[00:01:40]` dos
+- `[00:01:41]` personagens nesses nesses dois cenários,
+- `[00:01:43]` a gente tem os embeddings, que a gente
+- `[00:01:45]` falou na nos modelos de linguagem, e os
+- `[00:01:48]` grafos de conhecimento.
+- `[00:01:50]` E a gente vai ver nesse vídeo a questão
+- `[00:01:53]` de
+- `[00:01:54]` da de, eh, eh, formas ou modalidades de
+- `[00:01:57]` integração das duas coisas, né?
+- `[00:02:01]` Então, para que que servem os modelos?
+- `[00:02:02]` Os modelos, eles vão ser importantes, e
+- `[00:02:04]` a gente já falou isso quando falou
+- `[00:02:06]` sobre, por exemplo,
+- `[00:02:07]` grafos de conhecimento, para você fazer
+- `[00:02:09]` a comunicação,
+- `[00:02:10]` para você se comunicar com as máquinas,
+- `[00:02:12]` ele pode ser importante.
+- `[00:02:14]` E, por outro lado, os modelos também vão
+- `[00:02:16]` ser importantes para você interpretar
+- `[00:02:19]` o que que a máquina está fazendo. E a
+- `[00:02:22]` gente vai trabalhar bastante com essa
+- `[00:02:23]` ideia de colocar modelos, especialmente
+- `[00:02:26]` grafos de conhecimento,
+- `[00:02:28]` ou regras em lógica,
+- `[00:02:31]` para que, fazer essa interação
+- `[00:02:33]` com as máquinas, tá certo?
+- `[00:02:35]` Eh, bom,
+- `[00:02:38]` quando a gente falou de embeddings,
+- `[00:02:39]` então, embeddings tem
+- `[00:02:41]` um conjunto enorme de possíveis
+- `[00:02:44]` aplicações, em várias áreas que você
+- `[00:02:47]` pode usar,
+- `[00:02:48]` né? Como
+- `[00:02:49]` sistemas de recomendação, banco de
+- `[00:02:52]` dados,
+- `[00:02:53]` eh, que fazem em buscas aproximadas,
+- `[00:02:56]` classificação de textos,
+- `[00:02:59]` e várias outras coisas. A gente vai ver,
+- `[00:03:02]` eh, algumas coisas aqui, como, por
+- `[00:03:04]` exemplo, vamos falar de entity linking,
+- `[00:03:08]` que é uma das coisas para o qual ele
+- `[00:03:10]` é bastante utilizado,
+- `[00:03:13]` tá certo? E a gente vai ver outras
+- `[00:03:15]` coisas, como,
+- `[00:03:17]` eh,
+- `[00:03:18]` não, esses dois a gente não vai ver não.
+- `[00:03:20]` De memória de agente e graph embeddings,
+- `[00:03:22]` são, são, são coisas que são usadas, mas
+- `[00:03:24]` a gente vai ver aqui principalmente o
+- `[00:03:25]` entity linking.
+- `[00:03:27]` É porque os grafos de conhecimento,
+- `[00:03:29]` eles podem ser usados também
+- `[00:03:32]` para você construir a memória do,
+- `[00:03:37]` do agente. E uma outra forma de juntar
+- `[00:03:40]` essas esferas é o que a gente chama de
+- `[00:03:42]` usar embeddings nos grafos, né? É uma
+- `[00:03:44]` outra forma,
+- `[00:03:46]` mas a gente não vai ver nesse vídeo,
+- `[00:03:47]` especificamente, essa questão, tá certo?
+- `[00:03:51]` Então, a gente já viu em vídeo anterior
+- `[00:03:53]` o que que é um grafo de conhecimento
+- `[00:03:55]` e uma das
+- `[00:03:57]` formas, né, um uma das das raízes foi a
+- `[00:04:01]` origem da web semântica, onde se
+- `[00:04:03]` pretendia fazer máquinas
+- `[00:04:05]` conversarem com máquinas.
+- `[00:04:07]` E aí, naquela época, surgiu o termo de
+- `[00:04:09]` ontologia, que era a representação
+- `[00:04:11]` formal
+- `[00:04:12]` de uma conceitualização. Eu estou
+- `[00:04:14]` passando rápido
+- `[00:04:15]` porque são coisas que a gente viu em
+- `[00:04:16]` vídeo anterior, certo?
+- `[00:04:19]` Eh, e a gente viu uma forma muito
+- `[00:04:21]` simples e direta de representar um grafo
+- `[00:04:24]` de conhecimento
+- `[00:04:25]` que é
+- `[00:04:27]` um nó representa um conceito,
+- `[00:04:29]` né?
+- `[00:04:30]` E a aresta vai ser a relação entre
+- `[00:04:33]` conceitos e existe
+- `[00:04:35]` por aí afora uma infinidade de grafos de
+- `[00:04:38]` conhecimento
+- `[00:04:40]` que usam esse tipo de representação,
+- `[00:04:43]` né?
+- `[00:04:44]` Eh, então, a gente geralmente vai dizer
+- `[00:04:46]` que os nós vão ser conceitos
+- `[00:04:48]` e a aresta é o relacionamento entre os
+- `[00:04:50]` conceitos, tá certo?
+- `[00:04:53]` E o relacionamento não precisa ser só is
+- `[00:04:55]` a, mas pode ser parte de, por exemplo.
+- `[00:04:58]` Então, o núcleo é uma parte de uma
+- `[00:05:00]` eh, eh,
+- `[00:05:02]` anatomia, né?
+- `[00:05:04]` Eh, intracelular, tá?
+- `[00:05:07]` E a gente viu que há bases que
+- `[00:05:10]` compartilham esses grafos de
+- `[00:05:12]` conhecimento, como o Gene Ontology,
+- `[00:05:15]` tá?
+- `[00:05:16]` Eh, existe o projeto DBpedia, não é, que
+- `[00:05:18]` pegou páginas da Wikipedia e foi
+- `[00:05:20]` transformando num grafo de conhecimento.
+- `[00:05:24]` E a gente viu essa uma das formas de
+- `[00:05:26]` representar conhecimento
+- `[00:05:28]` que é o recurso propriedade valor,
+- `[00:05:31]` né? Por exemplo, o termo dos milagres,
+- `[00:05:33]` que é como um nó desse grafo, a gente
+- `[00:05:36]` pode chamar de recurso,
+- `[00:05:38]` o o a propriedade é o autor e o valor é
+- `[00:05:41]` Jorge Amado. Depois eu posso dizer que
+- `[00:05:43]` Jorge Amado é um recurso, a propriedade
+- `[00:05:45]` é Birthplace e o autor é Itabuna.
+- `[00:05:48]` Essa é uma forma de se representar
+- `[00:05:51]` um grafo de conhecimento que usa um
+- `[00:05:52]` formalismo conhecido como RDF
+- `[00:05:55]` que é bastante usado
+- `[00:05:57]` eh, para fazer esse tipo de
+- `[00:05:58]` representação, mas tem outras também,
+- `[00:06:01]` não é?
+- `[00:06:02]` Mas só com essa ideia de recurso,
+- `[00:06:04]` propriedade, valor, eu posso fazer
+- `[00:06:05]` grafos
+- `[00:06:07]` de qualquer
+- `[00:06:08]` eh,
+- `[00:06:10]` complexidade, de qualquer tamanho, como
+- `[00:06:12]` vocês estão vendo nesse exemplo.
+- `[00:06:15]` Tem esse artigo que está citado lá no
+- `[00:06:17]` final
+- `[00:06:18]` que fala um pouco sobre grafos de
+- `[00:06:20]` conhecimento
+- `[00:06:22]` e vai mostrando, não é, eh, exatamente
+- `[00:06:24]` essa ideia
+- `[00:06:26]` não é, que basicamente vão ter conceitos
+- `[00:06:28]` interligados por arestas e que a gente
+- `[00:06:30]` pode representar por essas triplas
+- `[00:06:32]` recurso, propriedade, valor.
+- `[00:06:36]` Então, tendo falado isso, a gente vai
+- `[00:06:38]` fazer um pequeno exercício aqui
+- `[00:06:41]` tá certo?
+- `[00:06:42]` Eh, e esse pequeno exercício
+- `[00:06:45]` ele vai
+- `[00:06:46]` eh, tentar interligar a ideia de grafo
+- `[00:06:50]` de conhecimento
+- `[00:06:51]` com a representação vetorial do
+- `[00:06:53]` conhecimento, tá?
+- `[00:06:56]` E, para isso, a gente vai entrar na
+- `[00:06:58]` minha
+- `[00:06:59]` página do Hugging Face, como essa aqui
+- `[00:07:02]` tá?
+- `[00:07:05]` E
+- `[00:07:06]` por enquanto, eu vou só mostrar
+- `[00:07:09]` a ideia do grafo de conhecimento e falar
+- `[00:07:12]` intuitivamente dos modelos de linguagem
+- `[00:07:15]` e depois a gente vai entender como as
+- `[00:07:18]` coisas se conectam melhor. Primeiro eu
+- `[00:07:20]` quero mostrar a aplicação
+- `[00:07:22]` tá?
+- `[00:07:24]` Então, eh, se você entrar nesse endereço
+- `[00:07:27]` que eu tô indicando aí
+- `[00:07:29]` você vai eh,
+- `[00:07:31]` chegar na minha página do Hugging Face,
+- `[00:07:34]` que é essa aqui que eu tô trazendo aqui.
+- `[00:07:36]` Tá?
+- `[00:07:37]` Tem vários aplicativos que eu desenvolvo
+- `[00:07:39]` aqui
+- `[00:07:40]` todos eles educacionais, você pode ver
+- `[00:07:43]` alguns vídeos meus que vão tratar de
+- `[00:07:45]` vários desses aplicativos.
+- `[00:07:47]` Mas hoje a gente está interessado nesse
+- `[00:07:49]` Clinical NR Knowledge Graph.
+- `[00:07:51]` Tá?
+- `[00:07:53]` É
+- `[00:07:53]` e aqui você vai encontrar a interface,
+- `[00:07:57]` tá? Que a gente vai trabalhar hoje.
+- `[00:08:01]` E o que que tem aqui? Eu quero começar
+- `[00:08:02]` aqui, a gente tem um texto,
+- `[00:08:04]` certo?
+- `[00:08:05]` E esse texto
+- `[00:08:07]` ele tem, é
+- `[00:08:10]` uma descrição de um caso clínico, né?
+- `[00:08:14]` E, é,
+- `[00:08:16]` com sintomas, etc.
+- `[00:08:18]` E o desafio que eu quero propor aqui
+- `[00:08:22]` é, será que a gente consegue combinar
+- `[00:08:25]` grafos de conhecimento de modelos de
+- `[00:08:27]` linguagem
+- `[00:08:29]` para
+- `[00:08:30]` é, diagnosticar
+- `[00:08:32]` por exemplo, o que tem esse paciente,
+- `[00:08:35]` tá?
+- `[00:08:36]` É
+- `[00:08:37]` primeira parte, eu vou mostrar só alguns
+- `[00:08:39]` conceitos
+- `[00:08:41]` antes de resolver a questão inteira.
+- `[00:08:43]` Então, primeiro eu vou falar de Named
+- `[00:08:45]` Entity Recognition.
+- `[00:08:47]` O que que é Named Entity Recognition?
+- `[00:08:49]` Por exemplo, se eu clicar aqui em
+- `[00:08:51]` Clinical Named Entity Recognition,
+- `[00:08:55]` ele vai mostrar para mim
+- `[00:08:57]` que nesse texto ele reconheceu algumas
+- `[00:08:59]` entidades, por exemplo, dois
+- `[00:09:01]` medicamentos ou duas coisas associadas
+- `[00:09:04]` ao tratamento,
+- `[00:09:05]` que é um medicamento
+- `[00:09:07]` e que ele serve para aliviar a dor.
+- `[00:09:10]` Que ele reconheceu um exame, que é o
+- `[00:09:13]` ultrassom
+- `[00:09:15]` e que ele reconheceu sintomas como
+- `[00:09:17]` é, é, dor severa no abdômen e no
+- `[00:09:20]` estômago e
+- `[00:09:22]` dificuldade de
+- `[00:09:24]` é
+- `[00:09:25]` de
+- `[00:09:26]` respirar, não é?
+- `[00:09:29]` É, é, esse reconhecimento, é, aqui está,
+- `[00:09:33]` não é? Cada uma das coisas que ele
+- `[00:09:34]` reconheceu, a posição e a classificação
+- `[00:09:37]` e tem um score também de certeza que ele
+- `[00:09:39]` tem, que aquilo foi classificado
+- `[00:09:42]` corretamente.
+- `[00:09:44]` E a título de exercício, como a gente
+- `[00:09:47]` está trabalhando
+- `[00:09:49]` com isso em
+- `[00:09:51]` eh
+- `[00:09:52]` a gente vai integrar isso com a ideia de
+- `[00:09:53]` programação e lógica.
+- `[00:09:56]` Eu quero trazer para vocês aqui
+- `[00:09:59]` eh como isso foi re seria representado,
+- `[00:10:01]` por exemplo, em Prolog. Então eu resolvi
+- `[00:10:03]` criar fatos.
+- `[00:10:05]` Tá?
+- `[00:10:06]` Cada anotação dessa de cima vai virar um
+- `[00:10:08]` fato em Prolog. Então, por exemplo, você
+- `[00:10:10]` tem um fato
+- `[00:10:12]` eh dizendo que eu tenho um problema, o
+- `[00:10:14]` problema é o texto lá da da
+- `[00:10:18]` tá escrito lá.
+- `[00:10:20]` Aqui tá numerado, 0 1 2 3 4 5, aqui tem
+- `[00:10:23]` a posição inicial e final e o grau de
+- `[00:10:25]` certeza que ele tem.
+- `[00:10:26]` Então isso vai virar um conjunto de
+- `[00:10:28]` fatos em Prolog.
+- `[00:10:30]` Tá?
+- `[00:10:32]` Eu poderia fazer outros tipos de
+- `[00:10:33]` reconhecimento. Por exemplo, esse cara,
+- `[00:10:36]` ele é especializado em classificar as
+- `[00:10:38]` entidades como problema
+- `[00:10:41]` tratamento e teste, que seria exame, não
+- `[00:10:44]` é?
+- `[00:10:45]` Mas eu poderia, por exemplo, querer
+- `[00:10:48]` eh
+- `[00:10:49]` classificar a anatomia.
+- `[00:10:51]` Tá?
+- `[00:10:52]` Então eu vou passar um outro entidor eh
+- `[00:10:54]` eh reconhecedor de entidades
+- `[00:10:56]` que é especializado
+- `[00:10:59]` eh em anatomia, tá?
+- `[00:11:02]` E notem que ele reconheceu que aqui tá
+- `[00:11:04]` falando do abdômen, do estômago, dos
+- `[00:11:06]` pulmões e do
+- `[00:11:08]` eh
+- `[00:11:10]` fígado, não é?
+- `[00:11:12]` Então ele reconheceu quatro elementos de
+- `[00:11:14]` anatomia, inclusive eu fiz aqui uma
+- `[00:11:17]` interfacezinha
+- `[00:11:18]` que mostra, não é?
+- `[00:11:21]` Em que partes, então veja que
+- `[00:11:22]` interessante essa tradução que eu tô
+- `[00:11:24]` fazendo, em que partes do corpo
+- `[00:11:26]` esse texto se refere,
+- `[00:11:28]` não é?
+- `[00:11:30]` E aqui eu também transformei em fatos em
+- `[00:11:33]` Prolog. Então eu tenho vários fatos,
+- `[00:11:35]` cada um deles pega
+- `[00:11:37]` uma das partes anatômicas, então é a
+- `[00:11:39]` mesma ideia do outro, tá? No fundo,
+- `[00:11:41]` depois eu pensei, eu devia chamar de
+- `[00:11:43]` entity também.
+- `[00:11:44]` Porque também são entidades, só que da
+- `[00:11:46]` categoria anatomy, ao invés de ser
+- `[00:11:48]` daquelas outras três categorias. Então
+- `[00:11:50]` isso precisa melhorar ainda nesse
+- `[00:11:52]` software, né?
+- `[00:11:53]` Depois eu tenho aqui as partes, a
+- `[00:11:56]` posição inicial e final e o grau de
+- `[00:11:59]` certeza que ele tem.
+- `[00:12:02]` Eh, tá. Então eu
+- `[00:12:05]` reconheci entidades
+- `[00:12:08]` nesse texto, né?
+- `[00:12:10]` Só em ter a em termos de curiosidade,
+- `[00:12:14]` eh, existe um outro tipo de
+- `[00:12:16]` reconhecimento chamado POS tagging. O
+- `[00:12:19]` POS tagging
+- `[00:12:20]` ele reconhece, eh,
+- `[00:12:23]` papel de cada
+- `[00:12:25]` parte do texto. Por exemplo,
+- `[00:12:27]` eh, POS quer dizer part of speech.
+- `[00:12:32]` Então, por exemplo, ele diz que assim,
+- `[00:12:34]` olha, eh,
+- `[00:12:36]` complaints, por exemplo, é
+- `[00:12:39]` um verbo,
+- `[00:12:42]` né?
+- `[00:12:42]` Eh, e aí vai, ó. Cada um cada abdômen é
+- `[00:12:47]` um é um nome, né?
+- `[00:12:49]` Eh,
+- `[00:12:51]` e assim por diante, tá? Aquele
+- `[00:12:53]` classificou como adjetivo, não é bem,
+- `[00:12:54]` porque eu acho que ele
+- `[00:12:56]` classificou errado, considerando que é
+- `[00:12:57]` uma patient poderia ser uma pessoa que
+- `[00:12:59]` tem paciência, então
+- `[00:13:02]` paciente no sentido de ter paciência,
+- `[00:13:04]` então isso foi como adjetivo.
+- `[00:13:06]` Então ele comete alguns erros, mas ele
+- `[00:13:08]` tenta classificar as partes.
+- `[00:13:10]` E isso também pode ser interessante
+- `[00:13:13]` numa análise de um texto, tá?
+- `[00:13:15]` Agora eu quero que vocês imaginem que
+- `[00:13:16]` essas isso foi combinado, não é? Eu
+- `[00:13:19]` combino em vários
+- `[00:13:20]` né, eh, ah, eu tenho que clicar aqui em
+- `[00:13:22]` combined.
+- `[00:13:25]` E aí ele vai mostrar para vocês
+- `[00:13:28]` a todos eles combinados aqui, tá vendo?
+- `[00:13:32]` Que é o o entities, os anatomies, os
+- `[00:13:35]` post tags.
+- `[00:13:36]` Tá.
+- `[00:13:37]` Legal.
+- `[00:13:40]` Eh, aí agora eu quero ligar isso com o
+- `[00:13:42]` knowledge graph. Vocês imaginam
+- `[00:13:45]` que eu poderia pegar
+- `[00:13:48]` eh
+- `[00:13:50]` cada uma dessas coisas e transformar
+- `[00:13:54]` esse texto que vocês viram
+- `[00:13:56]` num grafo de conhecimento.
+- `[00:13:58]` Vamos pensar sobre isso.
+- `[00:14:01]` Eh, aqui, ó, por exemplo, deixa eu
+- `[00:14:03]` arrumar isso aqui mais bonitinho aqui
+- `[00:14:05]` para
+- `[00:14:06]` para ilustração, né?
+- `[00:14:09]` Eu tenho o quê? Eh, vamos pensar que
+- `[00:14:11]` esse nó aqui representa um paciente, tá
+- `[00:14:14]` certo?
+- `[00:14:16]` Então, aqui ele criou arestas dizendo
+- `[00:14:18]` que esse paciente tem ou tem anatomia,
+- `[00:14:22]` então tudo isso aqui faz são
+- `[00:14:23]` características desse paciente, né?
+- `[00:14:27]` E aí essas três características daqui
+- `[00:14:29]` estão classificadas como problema, essa
+- `[00:14:31]` aqui como teste, você tá vendo que eu
+- `[00:14:32]` transformei em arestas, né?
+- `[00:14:35]` No grafo, então isso o ultrassom é um
+- `[00:14:37]` teste.
+- `[00:14:38]` Ibuprofeno e Benuron são tratamentos.
+- `[00:14:41]` Esses quatro aqui são anatomia, então eu
+- `[00:14:43]` posso imaginar
+- `[00:14:45]` que eu posso te construir num grafo,
+- `[00:14:47]` então é como se eu tivesse pegando um
+- `[00:14:49]` texto e transformando esse texto num
+- `[00:14:51]` grafo que representa aquele paciente.
+- `[00:14:54]` Tá.
+- `[00:14:56]` Eh, vamos voltar, então,
+- `[00:14:58]` eh daqui a pouco a gente volta para essa
+- `[00:15:00]` ferramenta, vamos discutir algumas
+- `[00:15:02]` coisas do que a gente viu nessa
+- `[00:15:03]` ferramenta aqui, tá?
+- `[00:15:06]` Eh, então agora eu vou fazer uma conexão
+- `[00:15:09]` que eu ainda não tinha feito,
+- `[00:15:11]` que é dos modelos de linguagem com os
+- `[00:15:13]` grafos de conhecimento. Como?
+- `[00:15:16]` Eh, eu peguei um texto livre e
+- `[00:15:18]` transformei num grafo de conhecimento ou
+- `[00:15:20]` em conhecimento estruturado, vamos
+- `[00:15:22]` chamar assim. Mas, como foi que eu fiz
+- `[00:15:23]` isso?
+- `[00:15:24]` Aí entram os modelos de linguagem.
+- `[00:15:27]` Tá?
+- `[00:15:28]` Eh, então, eh, os modelos de linguagem,
+- `[00:15:31]` eu já mostrei isso em vídeos anteriores,
+- `[00:15:34]` eles são muito bons para reconhecer
+- `[00:15:37]` coisas num texto, não é?
+- `[00:15:40]` Para atribuir, eh, eh, uma representação
+- `[00:15:43]` vetorial semântica, que a gente chama de
+- `[00:15:45]` embeddings,
+- `[00:15:46]` embeddings, a elementos do texto, tá?
+- `[00:15:49]` Por exemplo, imagine que eu tenho essa
+- `[00:15:51]` sentença aqui na minha frente: condições
+- `[00:15:52]` normais de temperatura e pressão, tá?
+- `[00:15:56]` Bom,
+- `[00:15:57]` eh, eu posso usar um modelo de
+- `[00:15:59]` linguagem, daqui a pouco a gente vai
+- `[00:16:00]` falar mais sobre isso,
+- `[00:16:02]` eh, e se eu passar isso aqui por um
+- `[00:16:05]` modelo de linguagem, o que ele vai
+- `[00:16:06]` fazer,
+- `[00:16:08]` e a gente falou isso, não é, quando eu
+- `[00:16:10]` falei de modelo de linguagem, falei, ele
+- `[00:16:11]` vai gerar embeddings, não é?
+- `[00:16:14]` E esses embeddings são uma representação
+- `[00:16:16]` vetorial de cada uma dessas sentenças
+- `[00:16:19]` que ele destacou aí.
+- `[00:16:21]` Essa representação vetorial,
+- `[00:16:24]` eh,
+- `[00:16:25]` ela vai, ah, representar no espaço, de
+- `[00:16:29]` forma vetorial,
+- `[00:16:31]` eh, e ela foi reconhecida
+- `[00:16:34]` por um encoder, um modelo encoder, tá
+- `[00:16:36]` certo?
+- `[00:16:38]` Eu poderei, eu posso, e isso é muito
+- `[00:16:41]` comum,
+- `[00:16:42]` eu posso usar essa representação
+- `[00:16:43]` vetorial para associar cada um desses
+- `[00:16:46]` termos
+- `[00:16:47]` num grafo de conhecimento. Então, eu
+- `[00:16:49]` posso usar a representação vetorial
+- `[00:16:52]` para encontrar o equivalente desse cara
+- `[00:16:54]` num grafo de conhecimento. Por exemplo,
+- `[00:16:56]` eu quero
+- `[00:16:57]` encontrar a pressão.
+- `[00:16:59]` Isso aqui é um embed, não é?
+- `[00:17:01]` Eh, muitas vezes o que o pessoal faz é,
+- `[00:17:04]` o nó no grafo de conhecimento que
+- `[00:17:06]` representa a pressão,
+- `[00:17:08]` ele também vai ter um embed, e por
+- `[00:17:10]` proximidade eu consigo ver
+- `[00:17:12]` se os dois se casam.
+- `[00:17:14]` E aí eu associo esses elementos ao grafo
+- `[00:17:17]` de conhecimento.
+- `[00:17:19]` tá?
+- `[00:17:21]` Não foi o que eu fiz exatamente lá,
+- `[00:17:24]` porque lá eu simplesmente eu não tinha
+- `[00:17:26]` um grafo prévio, eu construí um grafo
+- `[00:17:29]` a partir do texto, mas eu poderia, se eu
+- `[00:17:32]` quisesse,
+- `[00:17:33]` ter um grafo prévio e fazer as
+- `[00:17:36]` associações, tá?
+- `[00:17:39]` Eh, mas, ah, vou Vocês estão vendo a
+- `[00:17:42]` frase e vocês percebem que esses caras
+- `[00:17:46]` eles remetem a um conceito mais amplo,
+- `[00:17:48]` que é aquilo que se aprendeu no colégio,
+- `[00:17:51]` né? CNTP, lembra?
+- `[00:17:53]` Então tá faltando alguma coisa, tá
+- `[00:17:55]` faltando você
+- `[00:17:57]` fazer algum tipo de
+- `[00:17:59]` inferência disso aí, não é?
+- `[00:18:02]` Eh, existe um tipo de de conceito que o
+- `[00:18:05]` pessoal da medicina estuda muito, que se
+- `[00:18:07]` chama encapsulamento,
+- `[00:18:09]` que é quando você pega vários conceitos
+- `[00:18:12]` num nível
+- `[00:18:14]` eh, menor,
+- `[00:18:15]` e converte eles
+- `[00:18:18]` num nível maior,
+- `[00:18:20]` né? Num nível de abstração maior.
+- `[00:18:23]` Eh, e esse pensamento, que é o
+- `[00:18:26]` pensamento de encapsulamento,
+- `[00:18:28]` é um tipo de pensamento hierárquico,
+- `[00:18:30]` né?
+- `[00:18:31]` Com o grafo de conhecimento, eu consegui
+- `[00:18:34]` inferir que esses caras aqui de baixo,
+- `[00:18:36]` né, condições normais de pressão e
+- `[00:18:38]` temperatura, eles correspondem a um
+- `[00:18:41]` eh, conceito no nível mais alto,
+- `[00:18:44]` chamado CNTP, que também pode ter um
+- `[00:18:46]` embedding associado a ele
+- `[00:18:48]` no grafo,
+- `[00:18:49]` certo?
+- `[00:18:51]` Bom, então eu quero mostrar para vocês
+- `[00:18:53]` como é que, por exemplo, eh, isso tá,
+- `[00:18:56]` eu, hum, por exemplo, na minha pesquisa,
+- `[00:18:58]` eu tô usando isso na prática
+- `[00:19:01]` para construir uma ideia de
+- `[00:19:02]` paciente eh, semântico, né? Digital
+- `[00:19:05]` semântico.
+- `[00:19:07]` Que que é esse paciente digital
+- `[00:19:08]` semântico?
+- `[00:19:09]` É tentar construir a partir do de de
+- `[00:19:12]` elementos que eu
+- `[00:19:14]` que eu tenho de um paciente, um grafo de
+- `[00:19:16]` conhecimento que representa aquele
+- `[00:19:18]` paciente, tá?
+- `[00:19:20]` Eh, então, eh, uma das coisas
+- `[00:19:23]` que a gente pode fazer
+- `[00:19:26]` é que você pode, por exemplo,
+- `[00:19:28]` pegar prontuários de um paciente
+- `[00:19:32]` e fazer reconhecimento de entidades
+- `[00:19:34]` desse prontuário, não é?
+- `[00:19:36]` E aí você faz um processo que a gente
+- `[00:19:38]` chama de entity link.
+- `[00:19:40]` Então, para fazer esse processo aqui,
+- `[00:19:43]` a gente usa um modelo de linguagem, tá?
+- `[00:19:50]` Então, como exatamente o modelo de
+- `[00:19:52]` linguagem pega o texto
+- `[00:19:55]` e transforma e faz esse entity
+- `[00:19:57]` recognition, ele reconhece essas
+- `[00:19:59]` entidades. Isso é uma coisa importante.
+- `[00:20:02]` Isso é uma tarefa que a gente chama de
+- `[00:20:04]` named entity recognition, não é?
+- `[00:20:08]` Eh,
+- `[00:20:09]` que é uma tarefa de automaticamente
+- `[00:20:11]` reconhecer e localizar menções de
+- `[00:20:14]` entidades no texto e classificá-las
+- `[00:20:16]` em
+- `[00:20:17]` eh, categorias pré-definidas,
+- `[00:20:20]` como nomes, organizações, localizações,
+- `[00:20:23]` etc.
+- `[00:20:24]` Então, você imagina que o modelo de
+- `[00:20:25]` linguagem, ele tá passando no texto
+- `[00:20:28]` e ele reconhece um certo trecho.
+- `[00:20:31]` O próximo passo que ele vai fazer,
+- `[00:20:34]` ele vai transformando os trechos em
+- `[00:20:35]` embeddings, o próximo passo vai ser
+- `[00:20:37]` fazer
+- `[00:20:38]` o que a gente chama de classificação.
+- `[00:20:41]` Ele vai tentar pegar aquele trecho e
+- `[00:20:42]` classificar, como vocês viram, não é?
+- `[00:20:45]` Então, como é que ele faz essa
+- `[00:20:46]` classificação?
+- `[00:20:48]` A gente viu no vídeo passado a ideia de
+- `[00:20:51]` encoder e a gente vai mostrar como é que
+- `[00:20:53]` isso tá ligado à classificação,
+- `[00:20:55]` tá?
+- `[00:20:56]` Basicamente, eh,
+- `[00:20:59]` por exemplo, você imagina
+- `[00:21:02]` que o
+- `[00:21:03]` um texto, você tem uma frase, ela
+- `[00:21:06]` poderia ser classificada,
+- `[00:21:08]` o documento inteiro poderia ser
+- `[00:21:10]` classificado. A gente tem um token
+- `[00:21:12]` especial, quando a gente usa encoders
+- `[00:21:14]` como o BERT,
+- `[00:21:15]` que a gente chama de CLS, né?
+- `[00:21:18]` Esse encoder é colocado numa posição,
+- `[00:21:20]` que ele acaba recebendo um embedding que
+- `[00:21:22]` representa todo aquele trecho ali, né?
+- `[00:21:26]` E você entende que aquele trecho, e aí a
+- `[00:21:30]` gente pode entender trecho,
+- `[00:21:33]` poderia ser uma sentença que eu
+- `[00:21:35]` classificar, que eu quero reconhecer.
+- `[00:21:37]` Aqui eu tô mostrando um trecho inteiro,
+- `[00:21:39]` mas podem ser sentenças.
+- `[00:21:41]` Essas sentenças, como você deve ter
+- `[00:21:43]` visto no exemplo que eu mostrei lá, pode
+- `[00:21:44]` ter vários tamanhos.
+- `[00:21:46]` É, e eu não vou entrar em detalhes de
+- `[00:21:47]` como é que ele faz esse reconhecimento
+- `[00:21:49]` de tamanho, mas você imagina que você
+- `[00:21:51]` vai ter um um um trecho e esse trecho
+- `[00:21:54]` pode ter
+- `[00:21:56]` esse elemento de de classificação. Ou
+- `[00:21:59]` você pode usar outras estratégias, como
+- `[00:22:01]` a média
+- `[00:22:02]` dos embeddings e outras coisas assim.
+- `[00:22:06]` Eu mostrei lá que o embedding,
+- `[00:22:09]` basicamente, é um conjunto de valores
+- `[00:22:12]` que representam dimensões.
+- `[00:22:15]` O que significa que eu posso colocar
+- `[00:22:16]` esses elementos no espaço. A gente, você
+- `[00:22:18]` imagina sentenças que eu reconheci,
+- `[00:22:21]` eu posso colocar elas no espaço.
+- `[00:22:23]` E com isso, eu posso, é, usar essa
+- `[00:22:26]` representação no espaço para fazer um
+- `[00:22:28]` classificador,
+- `[00:22:30]` não é? Aqui eu tô mostrando um
+- `[00:22:31]` classificador simples. Eu poderia, por
+- `[00:22:33]` exemplo, se eu tivesse classificando
+- `[00:22:35]` é,
+- `[00:22:36]` impressões positivas, negativas e
+- `[00:22:38]` neutras,
+- `[00:22:40]` eu passaria esse classificador e ele, é,
+- `[00:22:42]` é,
+- `[00:22:43]` classificaria essas
+- `[00:22:44]` sentenças baseado no seu posicionamento
+- `[00:22:47]` no espaço.
+- `[00:22:48]` Então, basicamente, é, por exemplo, no
+- `[00:22:51]` caso dos sintomas e etc,
+- `[00:22:53]` a gente vai pegar um um embedding que
+- `[00:22:56]` representa aquele trecho que eu tô
+- `[00:22:59]` querendo, eu Eu passar num
+- `[00:23:00]` classificador, ele vai me dizer: "Ah,
+- `[00:23:02]` esse aqui é um sintoma. Isso aqui é
+- `[00:23:04]` alguma coisa regular, não é um sintoma".
+- `[00:23:06]` E assim por diante, né?
+- `[00:23:09]` No nosso exemplo, a gente viu que a
+- `[00:23:10]` classificação de problema, teste
+- `[00:23:13]` e tratamento. Ele vai fazer a mesma
+- `[00:23:15]` coisa, ele vai pegar trechos do texto
+- `[00:23:18]` e vai passar por um classificador e vai
+- `[00:23:19]` tentar achar
+- `[00:23:21]` eh, qual é a categoria que aquilo se
+- `[00:23:23]` encaixa, tá certo? Então, ele vai pegar
+- `[00:23:25]` ali um trecho, vai tentar classificar
+- `[00:23:26]` como problema.
+- `[00:23:28]` E assim por diante, tá?
+- `[00:23:31]` Eh, então, se a gente voltar lá naquela
+- `[00:23:34]` aplicação que eu mostrei para vocês, tá?
+- `[00:23:37]` Deixa eu voltar nela.
+- `[00:23:41]` Vocês vão ver exatamente isso que ele
+- `[00:23:42]` fez, né? Se a gente olhar aqui a aba de
+- `[00:23:45]` clinical NER,
+- `[00:23:46]` que que ele fez? Ele foi reconhecendo
+- `[00:23:48]` certos trechos, usando o modelo de
+- `[00:23:51]` linguagem,
+- `[00:23:52]` que gerou embeddings
+- `[00:23:53]` e ele passou por um classificador e aí
+- `[00:23:56]` disse: "Não, isso aqui é um problema.
+- `[00:23:57]` Isso aqui é um tratamento. Isso aqui é
+- `[00:23:59]` um teste". E assim por diante. Ele foi
+- `[00:24:02]` fazendo esse tipo de eh, classificação,
+- `[00:24:07]` tá?
+- `[00:24:08]` Depois tem a ideia de entity linking.
+- `[00:24:10]` Que que é a ideia de entity linking? Ah,
+- `[00:24:11]` eu reconheci entidades, só que agora eu
+- `[00:24:14]` quero ligá-las,
+- `[00:24:16]` essas entidades num grafo de
+- `[00:24:17]` conhecimento, tá?
+- `[00:24:19]` Então, eh, eu, imagina que eu tenho
+- `[00:24:23]` entidades que eu poderia destacar. Aqui
+- `[00:24:25]` eu tô mostrando um exemplo manual, mas
+- `[00:24:27]` atualmente a gente faz bastante com
+- `[00:24:29]` modelo de linguagem, né?
+- `[00:24:31]` E a nossa ideia é pegar essas entidades
+- `[00:24:34]` e ir construindo um grafo.
+- `[00:24:36]` Só que o grafo que eu mostrei para
+- `[00:24:38]` vocês, que é esse grafo aqui, é, essa é
+- `[00:24:41]` a ideia, não é? Eu fui colocando
+- `[00:24:44]` num grafo, né?
+- `[00:24:46]` Só que aqui, a rigor, a gente ainda não
+- `[00:24:49]` tá chamando de entity linking. Por quê?
+- `[00:24:51]` Porque eu só peguei a representação e
+- `[00:24:52]` converti num grafo, né?
+- `[00:24:54]` Entity linking seria o seguinte, eu vou
+- `[00:24:56]` ter um grafo de conhecimento de
+- `[00:24:58]` referência. Por exemplo,
+- `[00:25:00]` existe um grafo de conhecimento ou uma
+- `[00:25:02]` ontologia de
+- `[00:25:04]` partes anatômicas, não é?
+- `[00:25:07]` Aí eu poderia pegar esse trecho,
+- `[00:25:09]` abdômen,
+- `[00:25:10]` e buscar nesse grafo de referência, que
+- `[00:25:14]` é o que é, digamos assim, padrão
+- `[00:25:17]` internacional,
+- `[00:25:18]` ou quem é o termo que representa
+- `[00:25:21]` abdômen? Quem é o termo que representa
+- `[00:25:23]` estômago, não é? E assim por diante.
+- `[00:25:25]` Isso é o processo de entity linking.
+- `[00:25:29]` Qual é a vantagem disso? É que eu vou
+- `[00:25:31]` ter uma representação, não só uma
+- `[00:25:33]` palavra no nó, mas eu vou ter uma
+- `[00:25:35]` representação, vamos chamar assim,
+- `[00:25:37]` universal daquele conceito. Isso permite
+- `[00:25:40]` eu ligar
+- `[00:25:41]` o meu conhecimento à própria base onde
+- `[00:25:44]` eu estou me ligando, não é?
+- `[00:25:46]` Ou bases entre si.
+- `[00:25:50]` Tá certo?
+- `[00:25:52]` Então, por exemplo, olha, deixa eu ver
+- `[00:25:53]` se eu tenho aqui
+- `[00:25:55]` uma base de referência aqui, olha. Eu
+- `[00:25:57]` tinha mostrado um exemplo aqui em cima,
+- `[00:26:00]` que agora me ocorreu que é interessante
+- `[00:26:01]` mostrar para vocês,
+- `[00:26:03]` que é uma base de conhecimentos que é
+- `[00:26:05]` esse aqui, olha.
+- `[00:26:07]` Que é uma ontologia de doenças, tá
+- `[00:26:09]` vendo?
+- `[00:26:10]` E essa ontologia, ela pega uma doença
+- `[00:26:13]` que está em
+- `[00:26:14]` eh chronic myeloid leukemia,
+- `[00:26:17]` e ela vai dizendo, olha, isso aqui é o
+- `[00:26:19]` tipo de leucemia, isso aqui se chama
+- `[00:26:21]` disease ontology,
+- `[00:26:23]` tá?
+- `[00:26:24]` É um tipo de
+- `[00:26:25]` leucemia mieloide, que é um tipo de
+- `[00:26:27]` leucemia, que é um câncer hematológico e
+- `[00:26:30]` assim por diante. Note,
+- `[00:26:32]` isso é uma doença, é um câncer.
+- `[00:26:34]` Então, imagine que eu encontrasse lá no
+- `[00:26:36]` meu texto chronic myeloid leukemia, eu
+- `[00:26:39]` poderia ligar aquele trecho nesta
+- `[00:26:42]` ontologia, e isso é um entity linking.
+- `[00:26:45]` E com isso eu ganho todo esse
+- `[00:26:46]` conhecimento que está representado aqui.
+- `[00:26:48]` Por exemplo, poderia fazer uma pergunta:
+- `[00:26:50]` esse paciente está com câncer?
+- `[00:26:52]` Eu posso inferir a partir do Chronic
+- `[00:26:54]` Myeloid Leukemia, pela hierarquia, que
+- `[00:26:56]` sim, ele tem um câncer, tá?
+- `[00:26:59]` Então, essa é a ideia do entity linking,
+- `[00:27:02]` tá?
+- `[00:27:03]` Eh
+- `[00:27:07]` Então, eh retomando, essa árvore que eu
+- `[00:27:09]` mostrei para vocês ainda não tem o
+- `[00:27:11]` entity linking.
+- `[00:27:14]` Mas eu queria mostrar para vocês como
+- `[00:27:16]` ligar, por exemplo, a parte anatômica,
+- `[00:27:19]` né?
+- `[00:27:20]` Então, vou descer aqui, ó.
+- `[00:27:22]` E aqui vocês vão ver que quando eu falo
+- `[00:27:24]` de entity linking, eu tenho o
+- `[00:27:27]` Foundational Model Anatomy, não é?
+- `[00:27:30]` Deixa eu trazer ela aqui.
+- `[00:27:32]` Então, e isso aqui é um site que guarda
+- `[00:27:35]` ontologias, se chama BioPortal.
+- `[00:27:38]` E ele tem várias ontologias na área de
+- `[00:27:41]` biologia e saúde,
+- `[00:27:42]` né? Eh ontologia ou grafo de
+- `[00:27:44]` conhecimento, para você ver a diferença,
+- `[00:27:46]` se eu
+- `[00:27:47]` é importante que assista uma aula minha
+- `[00:27:49]` que eu falo sobre isso.
+- `[00:27:51]` Mas, eh aqui você tem essa Foundational
+- `[00:27:55]` Model Anatomy, que é uma anatomia, é uma
+- `[00:27:57]` ontologia, é um grafo de conhecimento
+- `[00:28:01]` das partes anatômicas. Então, se você
+- `[00:28:02]` entrar aqui classes, eu posso escrever
+- `[00:28:05]` aqui, por exemplo, abdômen,
+- `[00:28:07]` né?
+- `[00:28:09]` Aí ele vai mostrar para mim várias
+- `[00:28:10]` opções dentro da ontologia, porque tem
+- `[00:28:12]` várias, né? Abdômen do embrião, próprio,
+- `[00:28:15]` mas você pode pegar só abdômen, não é?
+- `[00:28:19]` E aí você vai ver que existe um conceito
+- `[00:28:21]` na ontologia que é um abdômen,
+- `[00:28:24]` tem aqui uma um
+- `[00:28:25]` uma URL que liga a ela e aqui você vai
+- `[00:28:28]` ver, ó, abdômen é uma subdivisão do
+- `[00:28:31]` tronco, não é?
+- `[00:28:33]` Eh que é uma subdivisão do do corpo e
+- `[00:28:35]` assim por diante.
+- `[00:28:37]` Isso significa que se eu ligasse aquelas
+- `[00:28:40]` entidades que eu reconheci no texto a
+- `[00:28:42]` essas ontologias, é isso que se chama
+- `[00:28:44]` entity linking,
+- `[00:28:46]` eu conseguiria
+- `[00:28:48]` eh, obter muito mais conhecimento,
+- `[00:28:50]` interligar muito mais conhecimento. Além
+- `[00:28:51]` disso, eu quero mostrar aqui, não é?
+- `[00:28:54]` Então, eu mostrei essa construção.
+- `[00:28:56]` Imaginem, então, que é, esse, esse
+- `[00:28:59]` prontuário que eu transformei num grafo,
+- `[00:29:01]` fosse, usasse
+- `[00:29:03]` eh,
+- `[00:29:04]` eh, entidades de um, de grafos de
+- `[00:29:07]` conhecimento, não é?
+- `[00:29:10]` Então, aqui eu tô ligando um
+- `[00:29:11]` eletrocardiograma. Aí, tem uma ideia que
+- `[00:29:13]` se chama
+- `[00:29:14]` alinhamento de entidades. Por exemplo,
+- `[00:29:16]` eu peguei outro paciente
+- `[00:29:18]` com outro prontuário
+- `[00:29:20]` e transformei num outro grafo.
+- `[00:29:23]` Como eu liguei em entidades
+- `[00:29:25]` de ontologias que são universais, as
+- `[00:29:28]` coisas que são comuns, não é?
+- `[00:29:31]` Como aqui eu liguei um ultrassom também
+- `[00:29:33]` para mostrar que eu posso ligar imagens.
+- `[00:29:35]` Por exemplo, existe um conceito comum
+- `[00:29:37]` que é chest
+- `[00:29:38]` que não é só a palavra, é um conceito
+- `[00:29:40]` que vai estar ligado a uma
+- `[00:29:42]` ontologia que é único, não é?
+- `[00:29:44]` Então, eu posso pegar esses conceitos e
+- `[00:29:47]` posso alinhar. Esse chest é o mesmo
+- `[00:29:49]` desse, esse heart é o mesmo desse.
+- `[00:29:52]` E eu posso combinar esses conhecimentos
+- `[00:29:54]` e eu posso até imaginar, os dois
+- `[00:29:56]` pacientes têm pericardite aguda. Será
+- `[00:29:58]` que eu posso ir combinando esses grafos
+- `[00:30:01]` e formando um grafo que compila o
+- `[00:30:03]` conhecimento
+- `[00:30:04]` de pericardite aguda?
+- `[00:30:06]` Então, a ideia de entity linking é essa,
+- `[00:30:08]` que você vai ligando a grafos
+- `[00:30:10]` que vão tornando, eh,
+- `[00:30:12]` eh, vão, vão, digamos assim, resolvendo
+- `[00:30:15]` de forma única cada coisa que eu vou
+- `[00:30:17]` achando na ontologia, tá?
+- `[00:30:19]` E aí, com isso
+- `[00:30:21]` eh, inclusive, eu posso
+- `[00:30:24]` usar as ontologias, e muita gente usa
+- `[00:30:26]` para fazer verificação de conhecimento.
+- `[00:30:28]` Por exemplo,
+- `[00:30:29]` imagine que eu tenho vários sintomas e
+- `[00:30:33]` que eu quero usar um modelo de linguagem
+- `[00:30:34]` para deduzir
+- `[00:30:35]` que aquilo é uma certa doença. Só que eu
+- `[00:30:37]` quero fazer alguma, algum check.
+- `[00:30:40]` Então, esses grafos de conhecimento,
+- `[00:30:42]` eles podem me ajudar para ver se dentro
+- `[00:30:44]` do grafo
+- `[00:30:45]` se faz sentido, né? Se eu tenho um grafo
+- `[00:30:47]` que faz sentido ligar aqueles sintomas
+- `[00:30:50]` àquela doença. A gente fez aqui na sala,
+- `[00:30:52]` inclusive, um exercício
+- `[00:30:54]` que a gente fez isso através do Prolog,
+- `[00:30:56]` não é?
+- `[00:30:58]` É, uma coisa interessante é que essas
+- `[00:30:59]` várias camadas de entidades que eu vou
+- `[00:31:02]` reconhecendo, elas podem ser agrupadas.
+- `[00:31:05]` Foi isso que eu fiz lá no software,
+- `[00:31:06]` quando eu juntei anatomia
+- `[00:31:08]` com sintomas, com medicamentos, eu eu
+- `[00:31:11]` fui agrupando e fui formando
+- `[00:31:14]` o meu modelo.
+- `[00:31:17]` Bom,
+- `[00:31:18]` agora eu quero pegar tudo isso que eu
+- `[00:31:20]` mostrei para vocês agora de ligação
+- `[00:31:23]` entre
+- `[00:31:24]` eh, modelos de linguagem e
+- `[00:31:27]` e grafos de conhecimento e a parte
+- `[00:31:31]` lógica, não é? Porque eu mostrei fatos
+- `[00:31:33]` em Prolog
+- `[00:31:35]` para falar sobre
+- `[00:31:37]` eh, inteligência artificial
+- `[00:31:40]` neurosimbólica,
+- `[00:31:42]` tá? Então, o que que é isso?
+- `[00:31:44]` Eh,
+- `[00:31:46]` a gente está vendo o super a explosão,
+- `[00:31:49]` né?
+- `[00:31:50]` Dos grafos de conhecimento, do ou
+- `[00:31:52]` desculpa, dos modelos de linguagem
+- `[00:31:54]` que parecem que estão resolvendo tudo.
+- `[00:31:57]` Mas a gente tem alguns problemas em
+- `[00:31:58]` aberto, né?
+- `[00:32:00]` Sobre será que a gente pode confiar na
+- `[00:32:02]` resposta que o modelo deu?
+- `[00:32:05]` Pode na na segurança, na
+- `[00:32:06]` interpretabilidade, na na ele pode
+- `[00:32:10]` prestar contas sobre aquela conclusão
+- `[00:32:12]` que ele tirou.
+- `[00:32:14]` Então, tudo isso ainda são problemas em
+- `[00:32:16]` aberto hoje em dia, porque os modelos de
+- `[00:32:18]` linguagem
+- `[00:32:20]` eles trabalham com uma um sistema
+- `[00:32:22]` probabilístico,
+- `[00:32:24]` não é? É difícil,
+- `[00:32:26]` né?
+- `[00:32:27]` E aí, o que que é
+- `[00:32:29]` essa proposta de de
+- `[00:32:33]` programação, codificação neurosimbólica
+- `[00:32:35]` propõe?
+- `[00:32:37]` Eh,
+- `[00:32:38]` trazer a ideia de redes neurais, né, que
+- `[00:32:41]` traz toda essa história, modelos de
+- `[00:32:43]` linguagem, todo esse tipo de pensamento,
+- `[00:32:45]` com
+- `[00:32:46]` eh, raciocínio e explicabilidade.
+- `[00:32:49]` Então, a gente precisa ligar ou
+- `[00:32:52]` conectar, eh, representações simbólicas
+- `[00:32:55]` com esses
+- `[00:32:56]` modelos neurais,
+- `[00:32:58]` tá?
+- `[00:33:00]` Eh, então, eu vou mo- mostrar isso com
+- `[00:33:03]` um exemplo simplificado e depois eu vou
+- `[00:33:05]` trazer,
+- `[00:33:07]` eh, toda uma discussão
+- `[00:33:09]` que é apresentada em artigos nessa área.
+- `[00:33:13]` Então, não vou mostrar o su- tudo sobre,
+- `[00:33:16]` eh, programação neurosimbólica, mas eu
+- `[00:33:19]` quero dar uma ideia. Inclusive, eu vou
+- `[00:33:22]` mostrar para vocês como é que isso se
+- `[00:33:25]` liga
+- `[00:33:26]` com outras coisas interessantes, eh, no
+- `[00:33:29]` Prolog, que é o o contexto em que a
+- `[00:33:32]` gente tá vendo nessa disciplina. Certo?
+- `[00:33:36]` Então, eu vou voltar para aquele exemplo
+- `[00:33:38]` que a gente desenvolveu em sala de aula,
+- `[00:33:40]` onde a gente pegou um conjunto de
+- `[00:33:41]` doenças,
+- `[00:33:43]` não é, e sintomas
+- `[00:33:46]` e a gente, eh, fez uma associação,
+- `[00:33:48]` inclusive, construiu regras. Será que a
+- `[00:33:50]` partir dos sintomas eu consigo concluir
+- `[00:33:53]` qual é a doença? A gente fez isso de
+- `[00:33:55]` duas maneiras, uma forma mais
+- `[00:33:56]` simplificada que é essa, só sintomas e
+- `[00:33:59]` doenças, e outra que a gente colocou,
+- `[00:34:00]` inclusive, pesos. E eu mostrei que esses
+- `[00:34:03]` pesos tem gente que publica trabalhos
+- `[00:34:05]` extraindo esses pesos
+- `[00:34:07]` da internet.
+- `[00:34:09]` Isso que eu vou mostrar agora ficaria
+- `[00:34:10]` muito melhor com aquele modelo com
+- `[00:34:11]` pesos, mas eu resolvi pegar um modelo
+- `[00:34:14]` simplificado para mostrar a ideia.
+- `[00:34:15]` Depois vocês podem exercitar, se
+- `[00:34:17]` quiserem, fazer o modelo com pesos.
+- `[00:34:19]` O que eu quero fazer é o seguinte, eu
+- `[00:34:21]` quero juntar a ideia dos modelos de
+- `[00:34:23]` linguagem
+- `[00:34:24]` com a ideia de que eu posso fazer um
+- `[00:34:27]` raciocínio baseado em regras
+- `[00:34:29]` sobre uma doença. Então, eu quero
+- `[00:34:31]` conectar esses dois universos.
+- `[00:34:33]` De um lado, eu vou ter os modelos de
+- `[00:34:35]` linguagem, que eu vou mostrar nesse
+- `[00:34:37]` exemplo,
+- `[00:34:38]` eu vou usar para
+- `[00:34:39]` pegar o o
+- `[00:34:41]` conhecimento, né?
+- `[00:34:43]` E associar
+- `[00:34:45]` eh e extrair desse conhecimento
+- `[00:34:47]` conhecimento estruturado, fazendo
+- `[00:34:49]` reconhecimento de entidades.
+- `[00:34:51]` E o outro lado, eu vou usar o Prolog
+- `[00:34:54]` para a parte simbólica, onde eu vou
+- `[00:34:56]` definir regras para tirar deduções a
+- `[00:34:59]` partir desse conhecimento.
+- `[00:35:01]` Tá certo?
+- `[00:35:03]` Então, eh vocês se lembram
+- `[00:35:06]` que a gente desenvolveu em sala um um
+- `[00:35:09]` módulozinho, has has diseases,
+- `[00:35:12]` que recebia uma lista de sintomas
+- `[00:35:14]` e dizia quais eram as doenças
+- `[00:35:17]` candidatas. Tá certo?
+- `[00:35:19]` Então, a gente vai voltar para o nosso
+- `[00:35:20]` ambiente lá, porque esse ambiente, ele
+- `[00:35:23]` ele tem uma configuração
+- `[00:35:25]` para, eh, a gente trabalhar também
+- `[00:35:29]` com essa parte. Então, eu vou mostrar
+- `[00:35:30]` agora como é que funciona essa
+- `[00:35:32]` configuração.
+- `[00:35:33]` Certo?
+- `[00:35:35]` Bom,
+- `[00:35:35]` eh, ele tem uma aba aqui
+- `[00:35:38]` eh especial,
+- `[00:35:40]` que é a aba do tal Prolog.
+- `[00:35:42]` O tal Prolog é aquele que a gente vem
+- `[00:35:44]` usando em sala de aula,
+- `[00:35:46]` que é um Prolog que roda direto no
+- `[00:35:48]` navegador.
+- `[00:35:49]` Então, agora a gente vai pegar coisas
+- `[00:35:51]` que a gente extraiu do texto, vai trazer
+- `[00:35:53]` para cá e vai fazer raciocínio em cima
+- `[00:35:55]` daquilo.
+- `[00:35:57]` Certo?
+- `[00:35:58]` Como é que a gente vai fazer isso?
+- `[00:36:00]` Bom,
+- `[00:36:01]` primeiro, eu vou trazer o material que a
+- `[00:36:04]` gente, eh, desenvolveu
+- `[00:36:07]` eh
+- `[00:36:09]` na
+- `[00:36:11]` na na disciplina. Ele já tá aqui nesse
+- `[00:36:14]` link aqui em cima, ele já tá organizado
+- `[00:36:17]` aqui nesse link.
+- `[00:36:18]` Então, se você clicar nesse link,
+- `[00:36:20]` vai aparecer esta página aqui.
+- `[00:36:23]` E aqui você vai começar tendo um caso de
+- `[00:36:25]` base. Tá certo?
+- `[00:36:27]` Eu vou mostrar para vocês que eu vou
+- `[00:36:29]` fazer um modelo muito simples e depois
+- `[00:36:31]` eu vou até discutir como é que a gente
+- `[00:36:32]` pode melhorar ele.
+- `[00:36:34]` E por isso eu realmente
+- `[00:36:36]` criei um exemplo bastante, eh,
+- `[00:36:39]` direcionado para dar certo, tá?
+- `[00:36:43]` Então eu peguei um texto clínico aqui,
+- `[00:36:45]` né?
+- `[00:36:47]` E esse aqui descreve um caso clínico. E
+- `[00:36:49]` eu vou pegar esse caso clínico e vou
+- `[00:36:51]` colar.
+- `[00:36:53]` Deixa eu juntar as duas abas aqui.
+- `[00:36:56]` Cadê a aba do
+- `[00:36:58]` esse aqui.
+- `[00:36:59]` Então eu vou juntar as duas abas que aí
+- `[00:37:01]` fica mais fácil
+- `[00:37:02]` passar de um para o outro, certo?
+- `[00:37:06]` Eh, esse aqui eu vai ser o caso clínico.
+- `[00:37:09]` Eu vou pegar esse caso clínico
+- `[00:37:11]` e vou colar aqui.
+- `[00:37:13]` Legal, eu tenho um caso clínico, tá?
+- `[00:37:16]` E eu vou dar um clinical NR aqui.
+- `[00:37:20]` Quando eu der o clinical NR, você vai
+- `[00:37:22]` ver que ele vai reconhecer vários
+- `[00:37:24]` sintomas,
+- `[00:37:26]` eh,
+- `[00:37:28]` eh, exames que foram feitos, tratamento
+- `[00:37:30]` e assim por diante,
+- `[00:37:32]` certo?
+- `[00:37:34]` Bacana.
+- `[00:37:35]` Agora,
+- `[00:37:36]` eh, que que eu vou fazer? Eu quero
+- `[00:37:38]` transferir isso aqui para o tal Prolog,
+- `[00:37:41]` né? Eu tenho uma interface do tal Prolog
+- `[00:37:43]` aqui. Mas antes de transferir isso,
+- `[00:37:46]` eu vou montar aqui o meu, o meu, a minha
+- `[00:37:48]` base de fatos e de regras. Então vocês
+- `[00:37:50]` se lembram, eu trouxe aqui de novo, se
+- `[00:37:53]` vocês quiserem,
+- `[00:37:54]` vocês podem tanto fazer download
+- `[00:37:57]` e upload lá ou vocês podem abrir aqui,
+- `[00:38:00]` copiar esse careta e colar lá, tá?
+- `[00:38:03]` Então eu quero que vocês se lembrem
+- `[00:38:06]` quais são os fatos aqui que a gente tem.
+- `[00:38:09]` A gente tem basicamente
+- `[00:38:11]` fatos dizendo quem são os sintomas,
+- `[00:38:14]` né?
+- `[00:38:15]` Aqueles estados, tá vendo?
+- `[00:38:18]` Aqui à esquerda, quem são os sintomas.
+- `[00:38:20]` Depois a gente tem aqui quem são as
+- `[00:38:22]` doenças.
+- `[00:38:23]` Tá vendo? Flu, common cold, pneumonia,
+- `[00:38:26]` para lá, para lá.
+- `[00:38:28]` E aqui eu tenho a ligação, o
+- `[00:38:30]` manifestation é a ligação da da doença
+- `[00:38:33]` com o sintoma. Tá vendo?
+- `[00:38:36]` Aí eu tenho todas elas. A gente usa isso
+- `[00:38:37]` em sala
+- `[00:38:39]` para
+- `[00:38:39]` fazer deduções, por exemplo, se
+- `[00:38:42]` eh, deixa eu pegar aqui.
+- `[00:38:45]` Eh.
+- `[00:38:48]` Eu tenho eu eh, deixa eu deixa eu pegar
+- `[00:38:50]` aqui.
+- `[00:38:52]` A regra, é que essa regra já tá mais
+- `[00:38:54]` sofisticada.
+- `[00:38:55]` Mas
+- `[00:38:57]` deixa eu pegar outra regra que é a regra
+- `[00:39:00]` eh, mais simples, pera aí.
+- `[00:39:02]` Aqui, eu vou trazer a regra mais simples
+- `[00:39:05]` que a gente fez aqui na sala.
+- `[00:39:07]` Que é esse aqui, ó, por exemplo, has
+- `[00:39:09]` disease.
+- `[00:39:11]` Eh, eu tenho uma lista de sintomas.
+- `[00:39:14]` Eu tenho uma
+- `[00:39:16]` eh, uma uma doença e ele vai
+- `[00:39:19]` associar, né? Dizer se essa doença tem
+- `[00:39:21]` essa lista de sintomas.
+- `[00:39:24]` E como a gente tá acostumado no Prolog
+- `[00:39:27]` eh, eu posso, vou dar o load facts and
+- `[00:39:30]` rules.
+- `[00:39:31]` E aqui eu posso eh, colocar
+- `[00:39:35]` eh, has disease in fever
+- `[00:39:37]` rash, que é um vetor de sintomas e posso
+- `[00:39:41]` deixar variável doença em aberto. Quando
+- `[00:39:43]` eu der o query
+- `[00:39:44]` ele vai trazer para mim, olha, para
+- `[00:39:46]` esses sintomas eu tenho a flu
+- `[00:39:48]` eu tenho a pneumonia, eu tenho a
+- `[00:39:50]` Covid-19, eu tenho
+- `[00:39:52]` eh, measles,
+- `[00:39:54]` que eu não lembro se é catapora, alguma
+- `[00:39:57]` coisa assim, né?
+- `[00:40:00]` Eh.
+- `[00:40:02]` Measles é sarampo. Ô nomezinho, né?
+- `[00:40:05]` Não parece nada com sarampo esse nome.
+- `[00:40:07]` Tudo bem.
+- `[00:40:09]` Ah, e ainda tenho eh, strep throat.
+- `[00:40:14]` Que é uma faringite. Tá certo?
+- `[00:40:17]` OK.
+- `[00:40:18]` Ah.
+- `[00:40:20]` E não mar solutions. Beleza.
+- `[00:40:23]` Tá. Então a gente tem isso aqui. Só que
+- `[00:40:25]` agora
+- `[00:40:26]` eu quero
+- `[00:40:28]` ah, extrair esses sintomas
+- `[00:40:31]` não eu não quero dar uma lista de
+- `[00:40:33]` sintomas como essa aqui, ó.
+- `[00:40:35]` Certo?
+- `[00:40:37]` Eu quero
+- `[00:40:38]` é
+- `[00:40:41]` que ele extraia isso do texto.
+- `[00:40:43]` Tá?
+- `[00:40:44]` Então vamos lá. Como é que eu vou fazer
+- `[00:40:45]` isso? Eu vou fazer isso aqui um processo
+- `[00:40:47]` manual para você ver passo a passo como
+- `[00:40:49]` é que é, mas eu poderia automatizar esse
+- `[00:40:52]` processo inteiro.
+- `[00:40:53]` Tá?
+- `[00:40:54]` Então eu vou vir aqui para o clinical NR
+- `[00:40:57]` e eu criei um recursinho aqui.
+- `[00:41:00]` Ele criou, tá vendo, ó? As entidades
+- `[00:41:03]` para esse careta aqui, ó. E eu vou dar
+- `[00:41:05]` um transfer. Que que esse transfer faz?
+- `[00:41:08]` Ah, ficou legal esse transfer. Ele vai
+- `[00:41:10]` colocar os caras aqui, ó.
+- `[00:41:12]` No tal Prolog. Ah, ficou legal. Você
+- `[00:41:15]` gostou disso aí, né? É. Então.
+- `[00:41:18]` Aí agora, o que que a gente vai fazer? A
+- `[00:41:20]` gente vai
+- `[00:41:22]` adaptar essa essa regra não para receber
+- `[00:41:25]` um vetor com sintomas. Ele vai
+- `[00:41:29]` pegar dessas entidades aí. Tá certo?
+- `[00:41:32]` Eu vou fazer uma adaptação aqui. Ela tá
+- `[00:41:33]` aqui, ó. Se você precisar, é essa aqui,
+- `[00:41:36]` ó. Essa rule ML aqui.
+- `[00:41:38]` Certo?
+- `[00:41:39]` Que que ela vai fazer? Vocês aprenderam
+- `[00:41:41]` um pouco disso na última tarefa que
+- `[00:41:43]` vocês tiveram que fazer.
+- `[00:41:46]` É, porque na última tarefa, eu não sei
+- `[00:41:47]` se vocês lembram, é é eu usei esse find
+- `[00:41:50]` all para pegar várias
+- `[00:41:52]` é, vários fatos
+- `[00:41:54]` e transformar num vetor. Não é isso que
+- `[00:41:56]` eu tô fazendo aqui.
+- `[00:41:58]` Especificamente, eu tô pegando todo
+- `[00:41:59]` mundo que é problem, porque tem outras
+- `[00:42:01]` coisas que é test, o tratamento que eu
+- `[00:42:03]` não quero pegar. Eu pego o problem.
+- `[00:42:06]` Eu transformo nessa
+- `[00:42:09]` patient symptoms e o resto eu faço igual
+- `[00:42:12]` ao has disease.
+- `[00:42:13]` E eu testo rest disease. Então, o que
+- `[00:42:14]` que eu vou fazer? Eu vou pegar as
+- `[00:42:16]` entidades que foram reconhecidas
+- `[00:42:18]` pelo pelo pelo modelo de linguagem,
+- `[00:42:21]` então eu tô ligando o modelo de
+- `[00:42:22]` linguagem, que lembra, toda essa NER foi
+- `[00:42:24]` feita pelo modelo de linguagem, é uma
+- `[00:42:27]` rede neural,
+- `[00:42:28]` e vou usar as regras pra tentar deduzir
+- `[00:42:31]` qual é a doença,
+- `[00:42:32]` certo?
+- `[00:42:33]` Bom, eu quero mostrar as limitações
+- `[00:42:35]` desse dessa questão.
+- `[00:42:37]` Vocês tão vendo que tem coisa que ele
+- `[00:42:38]` reconhece assim, ó, pain, ele tá
+- `[00:42:40]` reconhecendo só como the pain,
+- `[00:42:42]` né?
+- `[00:42:44]` Eh, e então isso não é bom, mas tem uns
+- `[00:42:47]` que tá dando certo, fever, cough, ele tá
+- `[00:42:49]` reconhecendo certo.
+- `[00:42:52]` Bom, vamos ver se vai funcionar. Eu vou
+- `[00:42:54]` ler os fatos em rows,
+- `[00:42:56]` tá?
+- `[00:42:57]` E vou dar um query aqui, só que agora eu
+- `[00:42:59]` não vou usar o rest disease, eu vou usar
+- `[00:43:01]` é o rest disease, e agora não tem mais
+- `[00:43:03]` esse vetor.
+- `[00:43:04]` O rest disease agora, ele só vai
+- `[00:43:06]` perguntar quais são as doenças.
+- `[00:43:09]` Certo?
+- `[00:43:10]` Eu vou dar o query,
+- `[00:43:12]` aí ele vai dizer, a partir dos sintomas
+- `[00:43:15]` que eu extraí do texto, um dos
+- `[00:43:17]` candidatos é flu,
+- `[00:43:19]` outro candidato é common cold,
+- `[00:43:22]` às vezes eu tenho que dar duas vezes
+- `[00:43:24]` next aqui, eu não sei exatamente por
+- `[00:43:26]` quê, tá? E
+- `[00:43:28]` a outra candidata é pneumonia,
+- `[00:43:31]` tá? O outra é covid,
+- `[00:43:34]` o outro é
+- `[00:43:36]` sarampo, foi isso que a gente viu?
+- `[00:43:38]` O outro é faringite,
+- `[00:43:40]` e nenhuma solução mais.
+- `[00:43:42]` Bom, eu eu não sei por que aqui, eu
+- `[00:43:44]` tenho que ver depois o que que eu fiz
+- `[00:43:45]` errado aqui, que eu às vezes eu tô tendo
+- `[00:43:47]` que dar dois cliques pra ele
+- `[00:43:50]` pra ele ir pro próximo, ele gera dois
+- `[00:43:52]` fatos, enfim.
+- `[00:43:55]` Mas o que que é importante vocês verem
+- `[00:43:56]` aqui? O que que eu fiz aqui? Eu fiz um
+- `[00:43:58]` exemplo simplificado de programação
+- `[00:44:01]` neurosimbólica, do a rede neural pegou o
+- `[00:44:03]` texto e transformou
+- `[00:44:06]` num conjunto de de
+- `[00:44:08]` entidades que eu poderia dizer que
+- `[00:44:11]` é um grafo de conhecimento ou se eu
+- `[00:44:13]` quisesse eu poderia ligar num grafo de
+- `[00:44:14]` conhecimento e eu criei regras que tiram
+- `[00:44:17]` deduções a partir desse conhecimento.
+- `[00:44:20]` O que que podia melhorar nisso aqui?
+- `[00:44:22]` Bom,
+- `[00:44:23]` vocês estão vendo esses caras aqui, ó,
+- `[00:44:25]` por exemplo, de pen.
+- `[00:44:28]` O ideal é que isso fosse transformado em
+- `[00:44:30]` pen. Como é que eu faço isso?
+- `[00:44:33]` Uma das formas e é uma forma muito usada
+- `[00:44:35]` hoje em dia e você vai ver lá no artigo
+- `[00:44:37]` que ele menciona isso, é o seguinte:
+- `[00:44:40]` você imagina
+- `[00:44:42]` que eu vou pegar esse cara aqui, ó,
+- `[00:44:45]` né?
+- `[00:44:47]` E vou transformar, por exemplo, o de
+- `[00:44:50]` pen, cadê o de pen?
+- `[00:44:53]` Esse cara aqui que é de pen,
+- `[00:44:55]` eu vou transformar isso num embedding.
+- `[00:44:57]` Então eu vou, ele, na verdade ele já é
+- `[00:44:59]` um embedding, né? Quando ele passou no
+- `[00:45:01]` classificador ele já é um embedding, tá?
+- `[00:45:03]` Só que ao invés de criar um nó de pen,
+- `[00:45:05]` eu vou ter um grafo de conhecimento
+- `[00:45:09]` que tenha sintomas,
+- `[00:45:11]` certo?
+- `[00:45:12]` E existe um grafo
+- `[00:45:14]` de conhecimento desse, desse tipo de,
+- `[00:45:17]` que é o symptoms ontology.
+- `[00:45:19]` Deixa eu achar ele aqui.
+- `[00:45:22]` Tá aqui, ó.
+- `[00:45:24]` Então o symptoms ontology,
+- `[00:45:26]` ele é também um grafo de conhecimento ou
+- `[00:45:29]` uma ontologia na área de sintomas, tá
+- `[00:45:31]` certo?
+- `[00:45:32]` E aí eu posso pegar, por exemplo, o pen,
+- `[00:45:36]` né?
+- `[00:45:37]` Pen.
+- `[00:45:39]` Tá aqui, olha, ele é um sintoma, tá
+- `[00:45:40]` vendo?
+- `[00:45:42]` Ele é um sintoma que tá aqui, ó,
+- `[00:45:44]` novamente é um grafo de conhecimento.
+- `[00:45:45]` Então você vai ver a hierarquia aqui, ó,
+- `[00:45:47]` pen é uma percepção do sistema nervoso,
+- `[00:45:50]` é um sintoma,
+- `[00:45:51]` certo?
+- `[00:45:52]` Mas aí você vai dizer: "Mas André, você
+- `[00:45:54]` teve que escrever a palavra pen".
+- `[00:45:55]` Exatamente, você tem toda a razão.
+- `[00:45:59]` Como é que eu vou ligar este pen ao de
+- `[00:46:02]` pen que achei no texto. O que se faz
+- `[00:46:04]` hoje em dia é que eu vou pegar esse
+- `[00:46:06]` grafo inteiro e cada termo dele vai
+- `[00:46:09]` virar um embed
+- `[00:46:10]` tá?
+- `[00:46:11]` Eh,
+- `[00:46:12]` e o contexto ele pode ser dado, por
+- `[00:46:15]` exemplo, que se você pegar o termo pen
+- `[00:46:18]` aqui
+- `[00:46:19]` você vai ver muitas vezes a descrição
+- `[00:46:21]` dele e você pode
+- `[00:46:23]` criar um embed com contexto pela
+- `[00:46:25]` descrição ou pela estrutura do onde ele
+- `[00:46:27]` está no grafo, é muito comum também.
+- `[00:46:30]` Isso vai virar um embed, tá?
+- `[00:46:32]` E por proximidade eu posso ligar esse
+- `[00:46:35]` the pen com ele. Provavelmente o termo
+- `[00:46:37]` mais próximo que ele vai ficar de todos
+- `[00:46:39]` é do pen. Aí eu digo esse cara tá
+- `[00:46:42]` associado aquele cara lá da ontologia,
+- `[00:46:44]` não é?
+- `[00:46:45]` E as minhas regras no Prolog, ao invés
+- `[00:46:48]` de tratarem
+- `[00:46:50]` com as minhas regras, quer dizer, a
+- `[00:46:52]` associação entre os sintomas e as
+- `[00:46:53]` doenças, elas podem estar a partir
+- `[00:46:55]` desses grafos, tá?
+- `[00:46:57]` Inclusive tem trabalhos, não é?
+- `[00:47:00]` Que ligam o grafo de conhecimento de
+- `[00:47:03]` sintomas ao grafo de conhecimento de
+- `[00:47:05]` doenças, tá?
+- `[00:47:08]` E aí eu posso usar isso para fazer a
+- `[00:47:11]` dedução
+- `[00:47:12]` de uma forma mais robusta
+- `[00:47:15]` do do do conhecimento. Tá certo?
+- `[00:47:18]` Então isso são eh aplicações que a gente
+- `[00:47:22]` pode fazer
+- `[00:47:23]` eh
+- `[00:47:25]` disso, tá certo? Aqui eu tenho
+- `[00:47:28]` eh um curso de ciência e visualização de
+- `[00:47:30]` dados que eu mostro muito mais coisas
+- `[00:47:31]` interessantes se você quiser esse, tá tá
+- `[00:47:33]` desatualizado, eu já tenho de 2026 e
+- `[00:47:37]` vocês vão ver muitas coisas aí pela
+- `[00:47:39]` frente, tá?
+- `[00:47:41]` Eh,
+- `[00:47:42]` se vocês quiserem, eu vou colocar depois
+- `[00:47:44]` as referências, mas se vocês quiserem
+- `[00:47:47]` eh vale a pena, por exemplo, ler esse
+- `[00:47:50]` artigo aqui, olha, neurosymbolic AI, a
+- `[00:47:54]` terceira onda, não é? E aqui,
+- `[00:47:57]` na verdade esse aqui não é bem esse,
+- `[00:47:59]` porque esse aqui é o do
+- `[00:48:02]` é é é no archive, eu acho que é uma
+- `[00:48:04]` prévia, é melhor esse aqui, ó.
+- `[00:48:06]` É o mesmo texto, termo,
+- `[00:48:08]` tá?
+- `[00:48:09]` É e aqui é um artigo
+- `[00:48:12]` e aí
+- `[00:48:13]` é
+- `[00:48:15]` ele tem toda uma neuro ou símbolos e aí
+- `[00:48:18]` ele vai mostrar de uma forma muito mais
+- `[00:48:21]` consistente, não é?
+- `[00:48:23]` Isso que eu falei aqui muito por alto
+- `[00:48:26]` sobre a ligação entre
+- `[00:48:30]` é e o conhecimento neuro probabilístico
+- `[00:48:33]` neural, não é? Tem toda a
+- `[00:48:35]` fundamentação
+- `[00:48:37]` e é
+- `[00:48:39]` a lógica,
+- `[00:48:40]` tá?
+- `[00:48:41]` Inclusive ele traz alguns problemas
+- `[00:48:43]` relacionados até mesmo ao Prolog, não é?
+- `[00:48:47]` E no caso do Prolog especificamente tem
+- `[00:48:50]` projetos bem interessantes associados ao
+- `[00:48:52]` pró ao próprio Prolog, isso
+- `[00:48:55]` pode ser uma ponte pro
+- `[00:48:56]` o Prolog
+- `[00:48:58]` começar a ser mais usado nesse contexto
+- `[00:49:01]` é de
+- `[00:49:04]` de machine learning, não é?
+- `[00:49:06]` Por exemplo, existe esse projeto aqui,
+- `[00:49:08]` ó, que é o Deep Prob ProbLog, não é?
+- `[00:49:12]` O Deep ProbLog, ele veio de um projeto
+- `[00:49:15]` anterior chamado ProbLog.
+- `[00:49:17]` Que que o Prob ProbLog faz? O ProbLog
+- `[00:49:21]` é é a junção do Prolog logic program
+- `[00:49:26]` com
+- `[00:49:27]` conhecimento probabilístico. Então ele
+- `[00:49:30]` ele ele já tentou ligar, não é? A ideia
+- `[00:49:32]` do Prolog com conhecimento
+- `[00:49:33]` probabilístico.
+- `[00:49:35]` E aí o Deep ProbLog, ele traz do ProbLog
+- `[00:49:39]` e associa a redes neurais. Quer dizer,
+- `[00:49:43]` a gente tem na disciplina feito essas
+- `[00:49:46]` coisas de forma informal, no sentido de
+- `[00:49:48]` que a gente
+- `[00:49:49]` trabalhou
+- `[00:49:51]` com doenças usando pesos que poderiam
+- `[00:49:54]` ser tratados como probabilidades. Então
+- `[00:49:56]` você imagina que o ProbLog
+- `[00:49:58]` ele trabalharia isso melhor.
+- `[00:50:01]` E aqui eu mostrei um exemplo
+- `[00:50:03]` é, simples, né? Ligando redes neurais,
+- `[00:50:05]` mas que poderia ser muito mais
+- `[00:50:06]` aprofundado.
+- `[00:50:07]` Então eu acho que essa é uma uma visão
+- `[00:50:10]` moderna e bastante importante
+- `[00:50:13]` sobre a importância dessas linguagens de
+- `[00:50:15]` programação e lógica, das regras, de
+- `[00:50:18]` como as coisas todas
+- `[00:50:19]` se ligam.
+- `[00:50:20]` Ok?
+- `[00:50:22]` É.
+- `[00:50:25]` Finalmente
+- `[00:50:26]` eu atualizei aqui
+- `[00:50:28]` as referências, né?
+- `[00:50:31]` É, dos vídeos. Então esse aqui é o curso
+- `[00:50:34]` de
+- `[00:50:35]` ciência e visualização de dados saúde
+- `[00:50:37]` 2026
+- `[00:50:39]` que eu recomendo, se vocês quiserem
+- `[00:50:41]` é, é,
+- `[00:50:42]` aprofundar
+- `[00:50:44]` é
+- `[00:50:44]` conhecimento nesse contexto na área de
+- `[00:50:46]` saúde. E aqui do lado tem um curso que
+- `[00:50:48]` eu dei sobre NL para engenharia de
+- `[00:50:50]` software que também aprofunda um monte
+- `[00:50:52]` de coisa
+- `[00:50:54]` mostra, por exemplo, como você faz NER
+- `[00:50:57]` de uma forma mais aprofundada
+- `[00:50:59]` mostra a questão de busca aproximada em
+- `[00:51:01]` banco de dados usando embeddings e assim
+- `[00:51:03]` por diante.
+- `[00:51:04]` Tá?
+- `[00:51:05]` É.
+- `[00:51:07]` Essa tarefa eu não vou passar. Aqui
+- `[00:51:09]` estão as referências
+- `[00:51:11]` é, que usei
+- `[00:51:13]` nesse curso. Muito obrigado.

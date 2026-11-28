@@ -1,0 +1,1440 @@
+# Visão Geral da Disciplina MC896 - Processamento de Línguas Naturais
+
+- **YouTube URL:** https://www.youtube.com/watch?v=ssHTV73Jg1M
+- **Video ID:** `ssHTV73Jg1M`
+- **Data de Publicação:** `2026-08-10`
+- **Comando para baixar vídeo/áudio/legenda local via `yt-dlp`:**
+  ```powershell
+  yt-dlp --write-auto-sub --sub-lang pt,en --convert-subs srt -o "C:/Users/gusta/Desktop/Instituto de Computação/MC896 - NLP/knowledge_base/03_youtube_aulas_e_transcricoes/%(title)s.%(ext)s" https://www.youtube.com/watch?v=ssHTV73Jg1M
+  ```
+
+---
+
+## Descrição Oficial e Links dos Slides/Notebooks
+
+```text
+Apresentação dos 3 blocos da disciplina: (1) Recuperação de Informação, (2) Fundamentos Estatísticos de PLN e Espaços Vetoriais, (3) Redes Neurais, Transformers e LLMs.
+```
+
+---
+
+## Transcrição Completa da Aula (Extraída via yt-dlp)
+
+- `[00:00:00]` Bem vindos, ao curso de NLP, Natural
+- `[00:00:03]` Language Processing, tá?
+- `[00:00:06]` É
+- `[00:00:07]` Então agora eu vou dar uma visão geral
+- `[00:00:09]` do que a gente vai ver na disciplina.
+- `[00:00:12]` É, eu vou pedir desculpas porque
+- `[00:00:14]` realmente
+- `[00:00:16]` foi um trabalhão fazer esses slides,
+- `[00:00:18]` porque eu tinha que pegar coisa que eu
+- `[00:00:19]` ia falar no curso inteiro e tentar
+- `[00:00:20]` arrumar, eu fiquei bastante tempo
+- `[00:00:22]` trabalhando neles, mas
+- `[00:00:23]` tem uma parte que ficou meio desordenada
+- `[00:00:25]` e eu vou ter que meio que arrumar on the
+- `[00:00:27]` fly.
+- `[00:00:28]` Mas tudo bem.
+- `[00:00:29]` Tá certo?
+- `[00:00:31]` É,
+- `[00:00:32]` o que eu vou mostrar para vocês então é
+- `[00:00:34]` mais ou menos como essa disciplina
+- `[00:00:37]` está organizada. Aliás, tem uma parte
+- `[00:00:39]` que é muito importante que não tá no
+- `[00:00:41]` slide, mas que depois eu vou mostrar no
+- `[00:00:43]` plano de curso.
+- `[00:00:44]` Então primeiro eu vou mostrar para vocês
+- `[00:00:46]` um pouco
+- `[00:00:48]` o que que é o propósito da disciplina, o
+- `[00:00:49]` que que a gente quer aprender nessa
+- `[00:00:50]` disciplina.
+- `[00:00:52]` Depois eu eu vou abrir o plano com vocês
+- `[00:00:54]` e vou falar da estrutura, avaliação e
+- `[00:00:57]` todos esses detalhes, tá?
+- `[00:01:03]` Eu quero fazer aqui um agradecimento,
+- `[00:01:04]` tá? Muitos slides
+- `[00:01:06]` são inspirados no slide desse do Celso,
+- `[00:01:09]` o Celso é um colega
+- `[00:01:11]` lá do
+- `[00:01:12]` lá da UTFPR, ele já ensina essa
+- `[00:01:15]` disciplina há muitos anos.
+- `[00:01:18]` E eu sempre gosto de
+- `[00:01:20]` é, aproveitar da experiência de quem já
+- `[00:01:23]` ministra há bastante tempo, então vão
+- `[00:01:25]` ter muitos slides
+- `[00:01:26]` e inclusive a estrutura do curso que vão
+- `[00:01:28]` ser baseados nas nos conselhos dele.
+- `[00:01:31]` Daqui para frente o que tiver certo é
+- `[00:01:33]` dele, o que tiver errado fui eu que mexi
+- `[00:01:35]` e não devia. Não, mas eu tô só dizendo,
+- `[00:01:37]` eu adaptei algumas coisas, tá? Então
+- `[00:01:39]` pode ser.
+- `[00:01:41]` Olha, para esse curso
+- `[00:01:43]` tem duas referências que vão ser muito
+- `[00:01:45]` importantes.
+- `[00:01:47]` E vocês vão ver elas recorrentemente.
+- `[00:01:50]` Tem outras também que eu vou falando ao
+- `[00:01:52]` longo do curso, mas essas duas
+- `[00:01:54]` elas vão ser vistas
+- `[00:01:56]` bastante, tá?
+- `[00:01:58]` Eh,
+- `[00:01:59]` o Jurafsky, aí,
+- `[00:02:02]` ele tem um Ele é uma autoridade na área
+- `[00:02:05]` de processamento de linguagem natural,
+- `[00:02:07]` ele tem um curso
+- `[00:02:09]` que ele já ministrou
+- `[00:02:11]` n vezes.
+- `[00:02:13]` Tem slides e tem
+- `[00:02:16]` um livro que tá disponível online e tá
+- `[00:02:18]` nas referências de vocês. Ele tá
+- `[00:02:21]` disponível online.
+- `[00:02:22]` Eh, e muita coisa eu vou basear nesse no
+- `[00:02:25]` no Jurafsky.
+- `[00:02:26]` Eu não sei nem como é que pronuncia o
+- `[00:02:28]` sobrenome dele, Jurafsky.
+- `[00:02:31]` É assim que se escreve, Jurafsky, mas eu
+- `[00:02:32]` não sei como é que pronuncia.
+- `[00:02:34]` Mas
+- `[00:02:37]` vai ser um um material muito importante.
+- `[00:02:39]` Quem quiser ler o livro dele, eu
+- `[00:02:40]` recomendo, é excelente,
+- `[00:02:43]` tá?
+- `[00:02:45]` e o outro que vai ser muito importante
+- `[00:02:48]` também é o Manning,
+- `[00:02:49]` porque, como vocês vão ver,
+- `[00:02:53]` o primeiro terço da disciplina vai vai
+- `[00:02:56]` se basear em recuperação de informação,
+- `[00:02:59]` E por que
+- `[00:03:01]` vai se basear? Porque, na verdade,
+- `[00:03:03]` existe uma parcela
+- `[00:03:05]` da do processamento de linguagem natural
+- `[00:03:07]` que tem uma intersecção imensa com
+- `[00:03:10]` com information retrieval. Tanto que
+- `[00:03:13]` você vai pegar lá os primeiros capítulos
+- `[00:03:14]` do Jurafsky e você vai ver que tem muita
+- `[00:03:16]` relação com os primeiros capítulos do
+- `[00:03:18]` Manning.
+- `[00:03:19]` Então, eu acho que vale a Por que que a
+- `[00:03:20]` gente vai fazer o primeiro
+- `[00:03:23]` primeiro terço vai falar de recuperação
+- `[00:03:24]` de informação?
+- `[00:03:26]` Primeiro porque é muito importante e é
+- `[00:03:27]` uma disciplina que vocês não têm aqui na
+- `[00:03:30]` na Unicamp, pelo menos eu acho que não,
+- `[00:03:32]` né?
+- `[00:03:33]` E, na verdade, a a Google é a Google por
+- `[00:03:35]` causa de recuperação de informação.
+- `[00:03:36]` Então, é para ter uma ideia de como é
+- `[00:03:38]` importante é isso.
+- `[00:03:39]` E
+- `[00:03:40]` e segundo,
+- `[00:03:42]` por causa dessa dessa forte intersecção.
+- `[00:03:45]` Então, vai ser um É claro, não é um
+- `[00:03:47]` curso completo de recuperação de
+- `[00:03:48]` informação, porque esse é um curso de
+- `[00:03:49]` natural language processing, mas a gente
+- `[00:03:52]` vai conseguir brincar, fazer algumas
+- `[00:03:54]` coisas
+- `[00:03:55]` eh, interessantes no primeiro
+- `[00:03:57]` na primeira parte, na primeira, né?
+- `[00:04:01]` Brincando
+- `[00:04:02]` só com o Information Retrieval, antes
+- `[00:04:04]` até mesmo de fazer coisas com
+- `[00:04:06]` Natural Language Processing, tá? Então
+- `[00:04:09]` esse segundo livro, ele já é mais
+- `[00:04:11]` voltado, ele é antigo, mas é um clássico
+- `[00:04:13]` tá? Que mostra conceitos fundamentais
+- `[00:04:16]` de
+- `[00:04:17]` Natural Language Processing.
+- `[00:04:19]` Tá?
+- `[00:04:21]` Bom.
+- `[00:04:22]` Então, eh,
+- `[00:04:25]` que que a gente vai
+- `[00:04:27]` ver nesse curso, né? Qual é o
+- `[00:04:29]` qual é o nosso trajeto aqui?
+- `[00:04:31]` Certo?
+- `[00:04:33]` E aí o nosso trajeto, ele ele
+- `[00:04:36]` ele vai ser entendido
+- `[00:04:38]` a partir desse gráfico que o Celso fez,
+- `[00:04:41]` que eu acho genial esse gráfico.
+- `[00:04:44]` Porque, eh,
+- `[00:04:47]` no fundo, a gente pode
+- `[00:04:50]` eh, imaginar
+- `[00:04:52]` que existe essa
+- `[00:04:55]` eh,
+- `[00:04:56]` essa progressão, né?
+- `[00:04:59]` De textos
+- `[00:05:01]` grafos
+- `[00:05:02]` eh, árvores,
+- `[00:05:04]` tabelas, né?
+- `[00:05:06]` E na medida que a gente vai nesses
+- `[00:05:08]` modelos e todos vocês deveriam conhecer
+- `[00:05:11]` todos esses modelos, vocês viram isso aí
+- `[00:05:12]` pelo menos em estrutura de dados.
+- `[00:05:15]` Talvez uma parte em banco de dados.
+- `[00:05:17]` Mas vocês têm que
+- `[00:05:18]` conhecer esses todos os modelos. Então,
+- `[00:05:20]` a gente pode dizer que esses modelos
+- `[00:05:23]` na medida que cada um deles
+- `[00:05:25]` eles vão saindo do que a gente chama de
+- `[00:05:27]` não estruturado
+- `[00:05:30]` para o
+- `[00:05:31]` estruturado.
+- `[00:05:34]` E quanto menos estruturado, e por
+- `[00:05:36]` incrível que pareça, isso é curioso, a
+- `[00:05:38]` gente vai ver isso aqui
+- `[00:05:40]` mais
+- `[00:05:41]` human friendly, né? Por quê? Porque o a
+- `[00:05:45]` o a forma
+- `[00:05:47]` mais recorrente que a gente usa há
+- `[00:05:49]` milênios na humanidade
+- `[00:05:52]` são textos escritos, não estruturados.
+- `[00:05:54]` Então isso é considerado o que os seres
+- `[00:05:55]` humanos humanos conseguem
+- `[00:05:58]` tratar melhor.
+- `[00:06:01]` Quanto mais você se move para o espectro
+- `[00:06:04]` que a gente chama de estruturado
+- `[00:06:10]` machine friendly.
+- `[00:06:14]` Então
+- `[00:06:16]` tem uma
+- `[00:06:19]` antes disso, né?
+- `[00:06:20]` Tem uma uma
+- `[00:06:25]` é uma citação do
+- `[00:06:27]` do Manning
+- `[00:06:28]` que ele fala que information retrieval,
+- `[00:06:30]` que é aquela base que a gente vai ver na
+- `[00:06:32]` disciplina
+- `[00:06:33]` é
+- `[00:06:35]` é encontrar material, usualmente
+- `[00:06:36]` documentos
+- `[00:06:38]` é de natureza não estruturada
+- `[00:06:42]` que satisfaçam
+- `[00:06:43]` a necessidade de informação em grandes
+- `[00:06:45]` coleções, tá?
+- `[00:06:47]` É e aqui
+- `[00:06:49]` a gente vai
+- `[00:06:51]` na verdade eu esse é um slide que eu
+- `[00:06:53]` esqueci de colocar, depois eu
+- `[00:06:55]` vou passar uma atividade para vocês,
+- `[00:06:57]` depois a gente eu vou trazer esse slide
+- `[00:07:02]` para definir exatamente o que que a
+- `[00:07:04]` gente chama
+- `[00:07:05]` de estruturado, não estruturado, tá
+- `[00:07:08]` certo?
+- `[00:07:10]` porque isso vai ser importante nesse
+- `[00:07:11]` curso.
+- `[00:07:13]` E no fundo
+- `[00:07:15]` o que a gente fala em information
+- `[00:07:16]` retrieval e que tem um impacto imenso
+- `[00:07:19]` na na
+- `[00:07:23]` no natural language processing é que a
+- `[00:07:24]` gente tem uma quantidade
+- `[00:07:26]` é gigantesca de informação não
+- `[00:07:28]` estruturada, texto livre, né?
+- `[00:07:31]` E a gente aprendeu nos últimos anos e é
+- `[00:07:34]` por isso que houve uma revolução no
+- `[00:07:35]` mundo
+- `[00:07:36]` a importância
+- `[00:07:38]` da informação não estruturada na hora
+- `[00:07:41]` que a gente começou a ver
+- `[00:07:43]` que
+- `[00:07:44]` máquinas poderiam aprender
+- `[00:07:47]` inclusive a conversar com a gente
+- `[00:07:49]` só sendo treinadas com informação não
+- `[00:07:51]` estruturada.
+- `[00:07:53]` Porque existe uma semântica que a gente
+- `[00:07:54]` vai discutir aqui
+- `[00:07:56]` que é uma semântica implícita
+- `[00:07:58]` nas informações
+- `[00:08:00]` e que a máquina ela consegue
+- `[00:08:03]` eh aprender
+- `[00:08:06]` essa essa forma de representar semântica
+- `[00:08:09]` eh apenas
+- `[00:08:11]` eh
+- `[00:08:12]` treinando uma rede olhando
+- `[00:08:15]` trilhões de textos.
+- `[00:08:18]` E no fundo hoje em dia a gente tá
+- `[00:08:20]` revendo inclusive a forma como nós seres
+- `[00:08:23]` humanos aprendemos e tem mais um monte
+- `[00:08:25]` de consequência.
+- `[00:08:27]` Mas a gente pode dizer que uma das bases
+- `[00:08:30]` do que a gente vai trabalhar aqui
+- `[00:08:32]` é isso aqui.
+- `[00:08:35]` E eu vou fazer uma pequena atividade com
+- `[00:08:37]` vocês para a gente discutir por que que
+- `[00:08:39]` isso é a base do que a gente tá falando.
+- `[00:08:42]` Então a gente de uma certa maneira vai
+- `[00:08:44]` trabalhar nesse espectro aqui. E para
+- `[00:08:46]` trabalhar nesse espectro
+- `[00:08:47]` eu trouxe um texto para vocês.
+- `[00:08:51]` Então vou dar uma pausa.
+- `[00:08:57]` esse texto e daqui a pouco a gente vai
+- `[00:08:59]` discutir mais
+- `[00:09:01]` ele como exemplo
+- `[00:09:03]` de base para a gente entender o que que
+- `[00:09:04]` a gente faz em processamento de
+- `[00:09:05]` linguagem natural
+- `[00:09:07]` esse texto é um caso clínico.
+- `[00:09:12]` Eh
+- `[00:09:14]` então
+- `[00:09:16]` eu tô muito acostumado a trabalhar com
+- `[00:09:18]` isso não porque eu sou médico mas eu
+- `[00:09:19]` trabalho com médicos e a gente trabalha
+- `[00:09:22]` muito com eh esse tipo de conhecimento
+- `[00:09:26]` que é
+- `[00:09:28]` eh quando os
+- `[00:09:30]` chega um paciente
+- `[00:09:32]` você relata
+- `[00:09:33]` né a situação que aquele paciente tem o
+- `[00:09:36]` que que ele tem que sintomas ele tem que
+- `[00:09:37]` não sei o que, que não sei o que.
+- `[00:09:39]` E você vai treinar médicos
+- `[00:09:41]` para dar um diagnóstico.
+- `[00:09:44]` Isso é muito comum na, na, isso na
+- `[00:09:46]` verdade é um artigo científico, tá aí
+- `[00:09:49]` nas referências, tá?
+- `[00:09:51]` É muito comum na literatura, na, no, na
+- `[00:09:54]` preparação de médicos,
+- `[00:09:56]` eles lerem casos como esse e eles
+- `[00:09:58]` tentarem chegar a diagnósticos
+- `[00:10:01]` baseado nesses casos. Tá certo?
+- `[00:10:04]` Bom,
+- `[00:10:05]` que que eu quero que vocês façam agora
+- `[00:10:06]` como atividade?
+- `[00:10:08]` Eu quero que vocês imaginem
+- `[00:10:11]` que vocês vão colocar esse e mais uma
+- `[00:10:14]` porção de textos como esse,
+- `[00:10:17]` tá? Esse é só um exemplo.
+- `[00:10:19]` Isso podia, porque senão eu ia ter que
+- `[00:10:21]` fazer um monte de texto
+- `[00:10:23]` de caso clínico e ia ficar muito, né?
+- `[00:10:25]` Então eu peguei só um exemplo.
+- `[00:10:27]` Aleatório, na verdade, eu não tive tempo
+- `[00:10:28]` de pegar um melhor caso possível.
+- `[00:10:33]` é, vocês vão pegar esse texto e vocês
+- `[00:10:36]` vão me dizer o seguinte, imaginem
+- `[00:10:39]` que vocês têm
+- `[00:10:40]` é, um banco com 90.000 casos.
+- `[00:10:44]` E eu tenho esse banco e a gente vai usar
+- `[00:10:46]` esse banco na disciplina. São 90.000
+- `[00:10:49]` textos como esse.
+- `[00:10:52]` São 90.000 casos clínicos diferentes.
+- `[00:10:55]` Cada um tratando de um problema
+- `[00:10:56]` diferente, sintomas diferentes, etc,
+- `[00:10:59]` etc.
+- `[00:11:00]` Então eu queria que vocês me falassem
+- `[00:11:02]` duas coisas.
+- `[00:11:04]` Primeiro,
+- `[00:11:05]` se vocês têm esse banco com 90.000
+- `[00:11:07]` casos,
+- `[00:11:08]` como
+- `[00:11:10]` o que perguntas vocês responderiam
+- `[00:11:14]` ou que problemas vocês resolveriam com
+- `[00:11:17]` esses, com esse banco de 90.000 casos?
+- `[00:11:19]` Certo? Essa é a primeira coisa.
+- `[00:11:22]` Então você tem um banco, 90.000 textos.
+- `[00:11:25]` Na verdade, esse texto não tá nem
+- `[00:11:26]` completo, ele é maior, só que eu cortei
+- `[00:11:28]` um pedaço, senão ia ficar muito grande.
+- `[00:11:31]` como vocês não vão entender nada mesmo,
+- `[00:11:32]` tanto faz se eu cortei ou não, porque
+- `[00:11:35]` É, é,
+- `[00:11:36]` então,
+- `[00:11:37]` é, a, a questão é, o que que vocês
+- `[00:11:40]` fariam
+- `[00:11:42]` com um banco com 90.000 casos como esse
+- `[00:11:45]` daí, tá? Isso é uma pergunta que vocês
+- `[00:11:48]` vão começar respondendo aqui na sala,
+- `[00:11:49]` mas que depois vai fazer parte de um
+- `[00:11:50]` projeto que vocês vão desenvolver. Não
+- `[00:11:52]` necessariamente com esse banco,
+- `[00:11:54]` mas, é, mais ou menos nessa linha na
+- `[00:11:57]` área de saúde. Então, o que que vocês
+- `[00:11:59]` fariam com isso? Que perguntas ou que
+- `[00:12:01]` problemas vocês resolveriam com esse
+- `[00:12:03]` banco? Tá certo? Bom,
+- `[00:12:05]` é, a segunda questão que eu quero
+- `[00:12:07]` provocar vocês, porque isso vai ser a
+- `[00:12:09]` base do debate que eu vou mostrar para o
+- `[00:12:11]` resto da disciplina,
+- `[00:12:15]` o que vocês,
+- `[00:12:18]` é,
+- `[00:12:20]` como vocês
+- `[00:12:21]` organizariam ou estruturariam o
+- `[00:12:24]` conhecimento que tem nesse texto
+- `[00:12:28]` para resolver o problema de vocês, tá?
+- `[00:12:31]` Então, quando eu falo organizaria, você
+- `[00:12:33]` vai vai fazer tabela, vai botar em
+- `[00:12:35]` tabela, você vai tentar achar
+- `[00:12:38]` elementos nesse texto
+- `[00:12:40]` que vão servir para responder o teu
+- `[00:12:42]` problema, você vai extrair, né? Porque a
+- `[00:12:45]` gente vai falar aqui de extração. Vai
+- `[00:12:47]` ter muito momento que a gente vai falar
+- `[00:12:48]` de extração. Mesmo quando a gente usa
+- `[00:12:50]` modelos de linguagem, a gente faz
+- `[00:12:51]` extração. E existe uma razão para isso
+- `[00:12:54]` que a gente vai ver. Então,
+- `[00:12:56]` o que você faria em termos de,
+- `[00:13:02]` modelo, como você proporia um modelo
+- `[00:13:05]` para,
+- `[00:13:07]` trabalhar ou para processar esse texto
+- `[00:13:10]` para responder o problema que você tá
+- `[00:13:13]` propondo.
+- `[00:13:14]` Todo mundo entendeu o que é a tarefa?
+- `[00:13:16]` Vocês podem fazer no verso da folha se
+- `[00:13:17]` quiserem ou em outra folha, como vocês
+- `[00:13:19]` acharem melhor, para mim tanto faz. Tá
+- `[00:13:22]` Beleza? Então, eu vou dar um tempinho
+- `[00:13:24]` para vocês se divertirem, daqui a pouco,
+- `[00:13:26]` eu volto.
+- `[00:13:31]` É, essa atividade, ela foi uma desculpa
+- `[00:13:34]` para discutir com vocês o seguinte.
+- `[00:13:37]` É.
+- `[00:13:39]` Quando a gente fala de, tanto de
+- `[00:13:41]` extração de informação, né, ou
+- `[00:13:43]` recuperação de informação,
+- `[00:13:45]` quanto de processamento de linguagem
+- `[00:13:47]` natural,
+- `[00:13:49]` é, a gente tá pensando em aplicações, o
+- `[00:13:52]` que que a gente quer fazer com aquilo,
+- `[00:13:54]` né, quais são os
+- `[00:13:55]` potenciais
+- `[00:13:57]` respostas que a gente vai ter
+- `[00:13:59]` e, é, que, é, recursos a máquina
+- `[00:14:03]` precisaria
+- `[00:14:05]` para
+- `[00:14:06]` atender essas, essas, é, requisições.
+- `[00:14:10]` Então, a gente tem que ver esse problema
+- `[00:14:11]` de várias dimensões. O primeiro, como eu
+- `[00:14:14]` falei para vocês,
+- `[00:14:15]` é, o
+- `[00:14:17]` Ah, tá congelado aqui.
+- `[00:14:19]` É, o
+- `[00:14:20]` estruturado versus não estruturado,
+- `[00:14:25]` É, e, e isso vai ser uma coisa
+- `[00:14:27]` importante, principalmente no começo do
+- `[00:14:29]` curso, a gente
+- `[00:14:31]` quando a gente falar de recuperação de
+- `[00:14:33]` informação, a gente vai ter que tratar
+- `[00:14:34]` muito isso, que é,
+- `[00:14:36]` é, o que que é um dado não estruturado,
+- `[00:14:42]` é, é um tipo de dado que não tem uma,
+- `[00:14:45]` uma estrutura semântica
+- `[00:14:48]` claramente, é, declarada. Esse overt é
+- `[00:14:51]` como se fosse explícita, declarada, né,
+- `[00:14:54]` você declara estrutura. Ela não tá
+- `[00:14:57]` apresentada ou posta de forma
+- `[00:15:00]` explícita, certo?
+- `[00:15:02]` Então, isso é o que a gente chamaria de,
+- `[00:15:05]` não estruturado. Isso tá no Manning. E
+- `[00:15:07]` aí, eu acho que vale a pena até vocês
+- `[00:15:09]` lerem esse capítulo. No Manning, ele faz
+- `[00:15:10]` toda uma discussão para dizer o
+- `[00:15:11]` seguinte,
+- `[00:15:13]` o que que seria canonicamente alguma
+- `[00:15:15]` coisa que a gente chama estruturada?
+- `[00:15:17]` Uma tabela é uma coisa bastante
+- `[00:15:20]` Se vocês lembram do gráfico que a gente
+- `[00:15:22]` fez aqui, ó, as tabelas estão lá na
+- `[00:15:24]` ponta ali da, né?
+- `[00:15:26]` Elas são a coisa mais
+- `[00:15:28]` que a gente
+- `[00:15:29]` que se concorda que é praticamente a
+- `[00:15:31]` coisa mais estruturada. Tem gente, o
+- `[00:15:33]` próprio Celso tem um que bota mais lista
+- `[00:15:35]` lá na ponta, mas
+- `[00:15:37]` tabela
+- `[00:15:38]` é uma coisa altamente estruturada,
+- `[00:15:42]` É, mas aí
+- `[00:15:44]` o que que significa isso? Significa que
+- `[00:15:46]` uma tabela, quando você pega uma tabela
+- `[00:15:49]` você tem explicitamente, declaradamente
+- `[00:15:53]` uma estrutura de como você vai
+- `[00:15:55]` interpretar
+- `[00:15:56]` aquilo que tá posto ali,
+- `[00:15:58]` certo? Então, ah, essa coluna quer dizer
+- `[00:16:00]` isso, essa coluna quer dizer aquilo, a
+- `[00:16:02]` relação é muito, é, é, é bem rigorosa
+- `[00:16:06]` e aí a máquina tem uma facilidade enorme
+- `[00:16:09]` de processar esses dados
+- `[00:16:10]` e não é à toa que até hoje a forma mais
+- `[00:16:14]` é, popular de representação de dados são
+- `[00:16:17]` tabelas.
+- `[00:16:20]` mas o próprio Manning, ele chama atenção
+- `[00:16:23]` do seguinte:
+- `[00:16:25]` É, ele fala e eu gosto disso no livro
+- `[00:16:27]` dele, ele fala assim, olha, na verdade,
+- `[00:16:29]` na verdade
+- `[00:16:30]` a gente usa a palavra não estruturado
+- `[00:16:33]` mas não existe nada
+- `[00:16:35]` realmente não estruturado, porque pra
+- `[00:16:38]` gente falar não estruturado é quase como
+- `[00:16:40]` se fosse aleatório, não dá pra falar,
+- `[00:16:44]` Todo o texto que a gente escreve tem
+- `[00:16:46]` alguma estrutura, tá?
+- `[00:16:49]` Inclusive, ele fala, por exemplo, ah
+- `[00:16:52]` uma das coisas que a gente vai
+- `[00:16:56]` discutir nessa disciplina e vai
+- `[00:16:58]` trabalhar nessa disciplina é o que a
+- `[00:16:59]` gente chama de
+- `[00:17:01]` estrutura latente. Então, a gente vai
+- `[00:17:04]` aprender o que que é a palavra latente,
+- `[00:17:07]` Uma estrutura linguística latente é uma
+- `[00:17:09]` estrutura que você vai descobrir, você
+- `[00:17:12]` vai extrair
+- `[00:17:14]` a partir do texto.
+- `[00:17:16]` Então, existe uma se, a gente chama de
+- `[00:17:17]` semântica latente,
+- `[00:17:19]` tá? Ela chama latente porque ela não tá
+- `[00:17:21]` ali declaradamente, mas você consegue
+- `[00:17:25]` inferir aquela semântica.
+- `[00:17:27]` Então o que o Manning fala é: não existe
+- `[00:17:29]` de fato uma coisa que não esteja
+- `[00:17:32]` Coisa
+- `[00:17:33]` Por exemplo, às vezes o texto tem
+- `[00:17:34]` capítulos, tem seções, então existe
+- `[00:17:36]` alguma estrutura.
+- `[00:17:37]` Mas a gente costuma,
+- `[00:17:40]` de uma forma mais, né, corriqueira, no
+- `[00:17:43]` dia a dia, entre a gente,
+- `[00:17:45]` dizer assim: olha,
+- `[00:17:48]` essa
+- `[00:17:50]` o, o, o espectro de um lado,
+- `[00:17:53]` né, que é lado dos textos,
+- `[00:17:55]` a gente costuma chamar não estruturado,
+- `[00:17:59]` O outro lado do espectro, que é
+- `[00:18:02]` o, as tabelas, a gente costuma chamar de
+- `[00:18:04]` estruturado,
+- `[00:18:06]` e tem a galera do meio do caminho,
+- `[00:18:09]` Que também vai ser importante pra gente,
+- `[00:18:11]` e eu vou explicar por quê.
+- `[00:18:13]` Que é essa galera do meio, que são os
+- `[00:18:15]` grafos, as árvores, que a gente costuma
+- `[00:18:18]` chamar de semi estruturado, tá?
+- `[00:18:21]` Porque esses caras, e eu vou mostrar por
+- `[00:18:23]` quê, eles não tão nem
+- `[00:18:25]` tão estruturados quanto as tabelas, mas
+- `[00:18:27]` também não tão tão
+- `[00:18:30]` é, desestruturados como os textos. Ou
+- `[00:18:33]` não, não é desestruturado, é não
+- `[00:18:38]` Então, resumindo,
+- `[00:18:40]` é, o estruturado tem um formato
+- `[00:18:43]` restrito,
+- `[00:18:45]` é, cada registro segue o mesmo formato,
+- `[00:18:47]` então é, é uma forma, aqui eu tô vendo
+- `[00:18:49]` várias perspectivas, aqui já é um autor,
+- `[00:18:51]` é o Masri, já é um autor de banco de
+- `[00:18:53]` dados,
+- `[00:18:54]` né? Então pra ele estruturado é um, todo
+- `[00:18:56]` registro tem o mesmo formato.
+- `[00:18:59]` o semi estruturado, que ele chama aqui,
+- `[00:19:03]` por que que ele não é tanto quanto o
+- `[00:19:05]` estruturado? Porque, por exemplo, se
+- `[00:19:07]` você pegar árvores ou grafos,
+- `[00:19:12]` tem padrões de estrutura, mas não é tão
+- `[00:19:14]` fechadinho que nem é um é uma tabela, tá
+- `[00:19:21]` pra gente tudo isso aí, então,
+- `[00:19:23]` é, bom, aqui são exemplos, né?
+- `[00:19:28]` É, aí tem a história dos modelos, por
+- `[00:19:30]` que que o modelo é importante? Isso aqui
+- `[00:19:32]` é uma aula quase de banco de dados, eu
+- `[00:19:34]` não vou entrar em muitos detalhes, mas
+- `[00:19:35]` em banco de dados a gente fala que tem
+- `[00:19:37]` existe o modelo lógico.
+- `[00:19:39]` Se você sabe
+- `[00:19:41]` a priori sobre a estrutura,
+- `[00:19:44]` você consegue fazer algoritmos
+- `[00:19:46]` pra tratar os dados dentro daquela
+- `[00:19:49]` estrutura, então é mais fácil você fazer
+- `[00:19:51]` o processamento,
+- `[00:19:55]` Bom, esse aqui eu já mostrei que é o que
+- `[00:19:57]` que é uma
+- `[00:19:59]` uma extração de um information
+- `[00:20:00]` retrieval, então, o information
+- `[00:20:02]` retrieval, ele lida principalmente com
+- `[00:20:05]` dados não estruturados. E é por isso que
+- `[00:20:08]` isso vai ser
+- `[00:20:10]` é, a raiz do nosso trabalho, porque o
+- `[00:20:12]` NLP também lida com dados dessa
+- `[00:20:15]` natureza, que são os textos livres,
+- `[00:20:17]` que não tem uma estrutura declarada ali
+- `[00:20:20]` pra você saber, por exemplo, a gente
+- `[00:20:22]` tava falando dos textos médicos, não é?
+- `[00:20:25]` Por que é um texto médico daquele jeito
+- `[00:20:27]` que vocês receberam não é estruturado?
+- `[00:20:29]` Porque não tá escrito ali,
+- `[00:20:31]` ah, isso aqui é um sintoma, não é?
+- `[00:20:34]` Você vai ler o texto e você pela
+- `[00:20:36]` semântica vai inferir, ah, isso é um
+- `[00:20:38]` sintoma, tá?
+- `[00:20:40]` Então, vai fazer parte da disciplina,
+- `[00:20:45]` ah, tem um
+- `[00:20:47]` quando a gente fala de não estruturado,
+- `[00:20:50]` a gente tem um problema adicional.
+- `[00:20:52]` E esse problema é difícil de tratar. E a
+- `[00:20:55]` gente vai entender como eles o pessoal
+- `[00:20:57]` tratou esse problema
+- `[00:20:59]` um pouco na história, por que que
+- `[00:21:01]` processamento de linguagem natural
+- `[00:21:03]` demorou tanto tempo
+- `[00:21:06]` pra ser resolvido, tá? E no final a
+- `[00:21:09]` gente precisou de
+- `[00:21:10]` eh, redes neurais para resolver, não é?
+- `[00:21:14]` E a gente vai entender o problema, por
+- `[00:21:16]` que que ele é complicado. Porque no
+- `[00:21:17]` passado, o pessoal tentava fazer, ah,
+- `[00:21:20]` extrair a gramática, analisar as regras.
+- `[00:21:23]` Então, os primeiros
+- `[00:21:25]` os primeiros sistemas que tentavam
+- `[00:21:27]` interpretar a linguagem natural e fazer
+- `[00:21:29]` tradução, quem usou Google Translate pré
+- `[00:21:33]` LLM
+- `[00:21:34]` era ruinzinho, né? Era bem fraquinho. O
+- `[00:21:36]` que que ele tentava fazer? Ele tentava
+- `[00:21:38]` pegar a estrutura sintática,
+- `[00:21:40]` entender a estrutura sintática, né? E
+- `[00:21:44]` fazer a tradução baseado nessa
+- `[00:21:46]` interpretação que ele fazia. Mas por
+- `[00:21:48]` mais avançados que as pesquisas fossem,
+- `[00:21:51]` os resultados eram pífios.
+- `[00:21:55]` Eh, aqui existe um artigo muito
+- `[00:21:57]` interessante, tá nas referências, tá?
+- `[00:22:00]` "Want to Play Chess or Just Chat?" E que
+- `[00:22:02]` ele compara
+- `[00:22:04]` porque
+- `[00:22:05]` um dos
+- `[00:22:06]` problemas muito interessantes que
+- `[00:22:09]` aconteceram
+- `[00:22:11]` lá atrás foi quando
+- `[00:22:13]` um sistema da IBM chamado Watson,
+- `[00:22:17]` não é?
+- `[00:22:18]` Não, era o Deep Blue.
+- `[00:22:21]` Ele conseguiu
+- `[00:22:23]` vencer
+- `[00:22:24]` o Kasparov, que era o o campeão mundial
+- `[00:22:27]` de xadrez, num jogo de xadrez, né?
+- `[00:22:29]` Naquela época, certo?
+- `[00:22:32]` E para todo mundo aquilo ali era uma
+- `[00:22:33]` coisa fantástica, nossa, conseguiu
+- `[00:22:36]` xadrez. E aí tem um artigo publi, eh,
+- `[00:22:39]` comparando a complexidade
+- `[00:22:41]` das tarefas. Aí você fala assim, olha,
+- `[00:22:44]` um jogo de xadrez é difícil uma máquina
+- `[00:22:47]` aprender e se tornar um mestre em jogo
+- `[00:22:49]` de xadrez? É difícil.
+- `[00:22:51]` Mas você tem
+- `[00:22:54]` eh, um espaço
+- `[00:22:57]` finito,
+- `[00:23:00]` então você consegue definir
+- `[00:23:02]` matematicamente
+- `[00:23:04]` eh, valores de jogadas, de posição, você
+- `[00:23:08]` tem um número limitado de movimentos e
+- `[00:23:11]` estados,
+- `[00:23:12]` certo? Então, por exemplo, eu posso
+- `[00:23:14]` chegar e dizer assim, olha, uma torre,
+- `[00:23:17]` ela só vai conseguir estar em certas
+- `[00:23:19]` casas do tabuleiro, né? Porque tem uma
+- `[00:23:22]` limitação ali.
+- `[00:23:26]` o
+- `[00:23:27]` o os símbolos são completamente baseados
+- `[00:23:31]` nas regras matemáticas do jogo. Você
+- `[00:23:33]` consegue estabelecer essas regras
+- `[00:23:34]` matematicamente.
+- `[00:23:37]` Então é por isso que uma máquina
+- `[00:23:40]` aprendeu a jogar xadrez antes de
+- `[00:23:42]` aprender
+- `[00:23:43]` a trabalhar com linguagem natural. Por
+- `[00:23:44]` quê? Linguagem natural,
+- `[00:23:48]` se você pegar a palavra sozinha,
+- `[00:23:52]` ela não tem significado solta,
+- `[00:23:56]` como uma palavra não tem significado? A
+- `[00:23:58]` gente já
+- `[00:23:59]` vocês vão entender depois, a gente vai
+- `[00:24:01]` fazer todo o estudo só sobre semântica
+- `[00:24:04]` e eu vou mostrar para vocês que
+- `[00:24:05]` semântica é contexto.
+- `[00:24:07]` E é fantástico,
+- `[00:24:09]` e isso revolucionou a nossa forma de
+- `[00:24:11]` entender semântica,
+- `[00:24:13]` como as máquinas conseguem aprender
+- `[00:24:15]` semântica só olhando onde as palavras
+- `[00:24:18]` são colocadas nos textos.
+- `[00:24:20]` Porque se você pegar um modelo de
+- `[00:24:21]` linguagem mais moderno, o que que ele
+- `[00:24:22]` faz? Ele pega um trilhão de textos,
+- `[00:24:26]` E ele vai passando,
+- `[00:24:28]` tá? Que é o que a gente chama de
+- `[00:24:30]` aprendizagem auto supervisionada. Você
+- `[00:24:33]` não precisa dizer, olha, isso aqui é um,
+- `[00:24:36]` é um peixe, ah, isso aqui é um animal.
+- `[00:24:38]` Você não precisa dizer. Ele entende o
+- `[00:24:40]` que é peixe baseado só no contexto de
+- `[00:24:43]` trilhões de textos, só. Então a
+- `[00:24:45]` semântica, na verdade,
+- `[00:24:48]` aí você aprende isso, ela não está na
+- `[00:24:50]` palavra.
+- `[00:24:51]` Porque a palavra sozinha, se você pegar
+- `[00:24:53]` uma palavra, se eu mostrar para você a A
+- `[00:24:55]` peixe em chinês, você vai olhar no
+- `[00:24:58]` para você não quer dizer nada, né?
+- `[00:25:00]` Então a palavra sozinha não quer dizer
+- `[00:25:01]` nada. Agora,
+- `[00:25:03]` é, você A palavra ela faz sentido se
+- `[00:25:07]` você ancorar ela na cognição humana,
+- `[00:25:13]` E essas palavras,
+- `[00:25:16]` elas
+- `[00:25:17]` podem se combinar e se articular num
+- `[00:25:20]` universo praticamente infinito.
+- `[00:25:23]` Não tem E isso é o que ferrou com todas
+- `[00:25:27]` as tentativas de trabalhar com regras.
+- `[00:25:30]` Não tem um número limitado de
+- `[00:25:32]` possibilidades ali que eu vou trabalhar
+- `[00:25:34]` e que eu vou fechar um universo. A forma
+- `[00:25:36]` como as pessoas falam é um universo
+- `[00:25:38]` quase infinito,
+- `[00:25:42]` Então,
+- `[00:25:43]` a gente só conseguiu, de fato, fazer as
+- `[00:25:47]` máquinas trabalharem com textos humanos
+- `[00:25:50]` quando, é,
+- `[00:25:52]` as máquinas começaram a aprender a
+- `[00:25:55]` partir de textos escritos, tá? E a gente
+- `[00:25:58]` vai mostrar para vocês que
+- `[00:26:00]` não são A máquina não usa regras para
+- `[00:26:03]` isso. A máquina vai aprender um modelo
+- `[00:26:06]` estatístico. Então tudo vai se reduzir à
+- `[00:26:08]` estatística, tá? Que é provavelmente
+- `[00:26:10]` como o nosso cérebro também aprende, tá?
+- `[00:26:13]` Que Uma das coisas que a gente
+- `[00:26:16]` sempre se questionou na linguística e
+- `[00:26:18]` tem vários trabalhos que questionam isso
+- `[00:26:20]` na linguística,
+- `[00:26:21]` como é que um ser humano aprende a
+- `[00:26:23]` linguagem, né?
+- `[00:26:25]` Por quê? Porque
+- `[00:26:26]` quem acompanha a aprendizagem da
+- `[00:26:28]` linguagem do ser humano vê que a criança
+- `[00:26:31]` ela não aprende a falar porque alguém
+- `[00:26:33]` chega para ela e ensina as regras da
+- `[00:26:35]` gramática.
+- `[00:26:37]` As A criança aprende a falar porque ela
+- `[00:26:38]` vai vendo, vai falar as pessoas falando,
+- `[00:26:41]` as pessoas falando. É uma rede neural,
+- `[00:26:44]` E essa rede neural chega uma hora que
+- `[00:26:45]` ela entende como é que você combina as
+- `[00:26:48]` coisas e Hum, ela fo- ela formula
+- `[00:26:52]` mentalmente
+- `[00:26:53]` o que a gente pode chamar de um modelo
+- `[00:26:55]` de linguagem, porque ela vai aprendendo
+- `[00:26:57]` a lidar com aquilo ali, usando o modelo
+- `[00:26:59]` estatístico que vai ser feito no cérebro
+- `[00:27:01]` dela, e ela aprende a falar. Gramática a
+- `[00:27:03]` gente só vai aprender muito depois no
+- `[00:27:04]` colégio
+- `[00:27:06]` e vai odiar gramática, não é?
+- `[00:27:08]` E, e muitas vezes vai conseguir saber
+- `[00:27:11]` falar bem sem saber nenhuma regra de
+- `[00:27:13]` gramática, certo?
+- `[00:27:15]` Por quê? Porque se você pegar os grandes
+- `[00:27:17]` autores de gramática, isso é bem
+- `[00:27:19]` interessante do português, por exemplo,
+- `[00:27:21]` certo? Tem uma gramática muito
+- `[00:27:23]` interessante que eu tenho que ele começa
+- `[00:27:24]` o livro falando:
+- `[00:27:26]` "Uma gramática é uma hipótese
+- `[00:27:29]` sobre o uso da linguagem". Ou seja, o
+- `[00:27:32]` que que o autor fala? Hum, não veio a
+- `[00:27:35]` gramática primeiro e a língua depois.
+- `[00:27:37]` Ninguém fez a gramática do português
+- `[00:27:39]` para depois surgir a língua, não.
+- `[00:27:41]` Existia a linguagem portu, língua
+- `[00:27:43]` portuguesa e depois alguém construiu uma
+- `[00:27:46]` gramática para explicar a língua,
+- `[00:27:50]` Então, é, isso é uma coisa muito
+- `[00:27:52]` interessante, tá?
+- `[00:27:55]` Bom, aí agora
+- `[00:27:58]` eu quero mostrar para vocês
+- `[00:28:01]` uma coisa interessante. Eu queria ter
+- `[00:28:02]` feito um slide mais bonito,
+- `[00:28:05]` eu fiz o aplicativo, mas não deu tempo
+- `[00:28:06]` de fazer o slide. Mas a gente vai ver
+- `[00:28:10]` pelo aplicativo,
+- `[00:28:13]` Quando eu fui perguntei para vocês sobre
+- `[00:28:14]` estrutura, tá?
+- `[00:28:17]` Então, uma das coisas, eu vou mostrar
+- `[00:28:18]` para vocês uma aplicação
+- `[00:28:22]` deve estar lá no final.
+- `[00:28:26]` Não, não é isso que eu quero.
+- `[00:28:28]` Quero isso aqui.
+- `[00:28:41]` Então, eu desenvolvi
+- `[00:28:45]` um programa.
+- `[00:28:58]` Depois eu vou, eh, tem um repositório
+- `[00:29:01]` que eu vou mostrar para vocês
+- `[00:29:03]` que eu vou mostrar onde vocês vão
+- `[00:29:05]` conseguir acesso a tudo isso aqui, tá?
+- `[00:29:07]` Tudo isso aqui vai ser, é, público.
+- `[00:29:10]` Então, esse programa ele faz o quê?
+- `[00:29:13]` Eu peguei esses textos, tá? Na verdade
+- `[00:29:15]` eu não peguei os 90.000 porque senão
+- `[00:29:17]` minha máquina ia
+- `[00:29:18]` pifar,
+- `[00:29:20]` Mas eu pretendo fazer com os 90.000. Eu
+- `[00:29:23]` fiz com 50 textos só para usar nessa
+- `[00:29:26]` aula aqui,
+- `[00:29:28]` Mas o que que eu fiz aqui?
+- `[00:29:30]` Que é uma coisa que se faz muito de
+- `[00:29:33]` forma moderna, tá certo?
+- `[00:29:36]` Eu criei,
+- `[00:29:38]` eh, eu representei
+- `[00:29:41]` esses textos que vocês viram
+- `[00:29:44]` num grafo de conhecimento, tá? Então eu
+- `[00:29:47]` dei uma estrutura para ele. Então deixa
+- `[00:29:48]` eu mostrar a estrutura que eu dei para
+- `[00:29:50]` ele.
+- `[00:29:51]` Eu tenho que achar agora o ID dele.
+- `[00:29:54]` O ID dele,
+- `[00:29:55]` espera aí que eu anotei em algum lugar.
+- `[00:30:00]` Vê se vocês acham. Eu acho que tem o ID
+- `[00:30:02]` dele no texto.
+- `[00:30:04]` Deixa eu ver.
+- `[00:30:06]` Ah.
+- `[00:30:09]` Não, não é aqui que eu tenho, é aqui
+- `[00:30:10]` mesmo.
+- `[00:30:12]` Deixa eu ver se eu acho o ID dele.
+- `[00:30:20]` Eu não coloquei aqui o ID dele, né?
+- `[00:30:23]` Ah, meu Deus.
+- `[00:30:25]` Eu tinha
+- `[00:30:26]` Ah!
+- `[00:30:31]` Tá na referência? Tem a referência aí?
+- `[00:30:34]` É um PMC aí. Vê, vê aí. Tem?
+- `[00:30:42]` É 68?
+- `[00:30:52]` Ai, caramba.
+- `[00:30:54]` Que eu fiz aqui?
+- `[00:30:55]` Ó.
+- `[00:30:59]` 68.
+- `[00:31:02]` 68 19, né?
+- `[00:31:04]` Pô, que doido, cara. Eu peguei ele meio
+- `[00:31:08]` aleatoriamente no meio da multidão.
+- `[00:31:12]` E agora eu tô vendo que
+- `[00:31:16]` ainda não.
+- `[00:31:17]` Esse software foi feito muito no toque
+- `[00:31:19]` de caixa.
+- `[00:31:21]` Eu ainda não fiz todas as
+- `[00:31:22]` funcionalidades dele.
+- `[00:31:24]` Filtrar é uma das que eu não fiz. Vocês
+- `[00:31:26]` perceberam já, né?
+- `[00:31:30]` Eu não sei nem se eu consigo fazer drag.
+- `[00:31:32]` Que ah, consigo.
+- `[00:31:34]` Pera aí.
+- `[00:31:37]` Bom, se eu demorar muito de achar, eu
+- `[00:31:39]` vou pegar um aleatório para mostrar para
+- `[00:31:41]` vocês.
+- `[00:31:43]` Oi?
+- `[00:31:47]` Ponto o quê?
+- `[00:31:52]` Vamos lá. PME PMC.
+- `[00:32:03]` Eu acho que ele não tá pegando no no
+- `[00:32:05]` gráfico. Eu tinha que clicar aqui
+- `[00:32:08]` e dar o
+- `[00:32:09]` Não.
+- `[00:32:14]` Não pegou.
+- `[00:32:17]` Tudo bem. Eu achei que ia ser fácil eu
+- `[00:32:18]` achar aqui depois, mas pelo jeito
+- `[00:32:20]` que eu desinstalei mais ou menos no
+- `[00:32:22]` meio. É que foi tudo corrido.
+- `[00:32:25]` É. Puts. Parece que é o número mais
+- `[00:32:28]` difícil de todos até.
+- `[00:32:30]` 68 não tá aparecendo em lugar nenhum
+- `[00:32:32]` aqui.
+- `[00:32:35]` Deixa eu ver nas minhas referências se é
+- `[00:32:37]` ele mesmo.
+- `[00:32:39]` Porque tem o artigo dele que tá nessa
+- `[00:32:41]` referência aí que eu peguei.
+- `[00:32:44]` Cadê ele?
+- `[00:32:46]` Então não é esse.
+- `[00:32:49]` É, vai ser difícil de eu achar ele agora
+- `[00:32:52]` aqui. É, ó, vocês estão vendo o tanto de
+- `[00:32:54]` abas que eu abro aqui, né?
+- `[00:32:56]` Ó, uma pancada de abas. Aqui, ó, TNF,
+- `[00:32:58]` esse cara aqui, ó.
+- `[00:33:02]` é o PMC, ah, não, é 644.
+- `[00:33:07]` É 644, porque o 68 que tem aí eu não sei
+- `[00:33:09]` o que que é, mas é 644 ou tá errado aí.
+- `[00:33:13]` É 644, então deixa eu ver.
+- `[00:33:16]` A 644.
+- `[00:33:19]` Aqui, achei.
+- `[00:33:21]` Pronto.
+- `[00:33:23]` Então, o que que vocês estão vendo aqui?
+- `[00:33:28]` e a gente vai chegar nesse ponto aí
+- `[00:33:31]` também, né?
+- `[00:33:33]` E esse ponto a gente deve chegar uma
+- `[00:33:35]` parte dele no primeira, no primeiro
+- `[00:33:37]` terço do curso
+- `[00:33:39]` e depois a gente deve aprimorar ele nos
+- `[00:33:41]` outros dois terços do curso. Isso aqui é
+- `[00:33:43]` um grafo de conhecimento.
+- `[00:33:45]` E o que que esse grafo de conhecimento
+- `[00:33:46]` tá fazendo?
+- `[00:33:47]` É, cada nó desse aqui,
+- `[00:33:51]` Fever, por exemplo, ou, ah, urinary
+- `[00:33:55]` tract, ele vai representar um conceito,
+- `[00:33:59]` E aí eu vou mostrar para vocês que
+- `[00:34:01]` existe um negócio chamado semântica
+- `[00:34:02]` explícita, ontologia, que é uma forma de
+- `[00:34:05]` a gente
+- `[00:34:06]` é, explicitamente representar um
+- `[00:34:08]` conhecimento.
+- `[00:34:10]` Então eu posso pegar todos esses casos
+- `[00:34:13]` e representar
+- `[00:34:15]` usando grafos. Nesse caso aqui,
+- `[00:34:19]` eu tenho 50 casos representados em
+- `[00:34:22]` grafos, tá vendo?
+- `[00:34:24]` E o que que esses grafos eles permitem
+- `[00:34:27]` que eu faça?
+- `[00:34:29]` Eles permitem que eu faça várias das
+- `[00:34:30]` coisas que vocês falaram aqui,
+- `[00:34:33]` Desde estatística até,
+- `[00:34:37]` treinar sistemas que vão,
+- `[00:34:41]` digamos assim, dar suporte a
+- `[00:34:42]` diagnóstico, eu consigo
+- `[00:34:45]` agrupar doenças semelhantes. Vocês estão
+- `[00:34:47]` vendo que
+- `[00:34:48]` uma das coisas que eu faço aqui, e a
+- `[00:34:50]` gente vai aprender no curso, é que
+- `[00:34:53]` eu preciso unificar a mesma coisa. Por
+- `[00:34:56]` exemplo, todo mundo que falar de febre
+- `[00:34:59]` vai ter que apontar para o mesmo nó,
+- `[00:35:00]` febre,
+- `[00:35:02]` E eu faço essa resolução de problemas
+- `[00:35:04]` usando o que a gente chama de ontologia,
+- `[00:35:07]` tá? Então, é, é, isso é o que a gente
+- `[00:35:09]` chama de grafo de conhecimento. Quem tá
+- `[00:35:12]` up-to-date
+- `[00:35:13]` com o que tá acontecendo
+- `[00:35:15]` nos modelos de linguagem, tá vendo que o
+- `[00:35:17]` grafo de conhecimento é uma das coisas
+- `[00:35:19]` que tem sido mais usadas para RAG ou
+- `[00:35:21]` para outras operações, tá?
+- `[00:35:23]` Então, por que que eu quis mostrar esse
+- `[00:35:25]` exemplo aqui?
+- `[00:35:28]` Justamente para mostrar para vocês
+- `[00:35:31]` o que que é essa escalada
+- `[00:35:34]` para a, para alguma coisa estruturada,
+- `[00:35:37]` não é? Então, no fundo, o que a gente tá
+- `[00:35:39]` querendo fazer no primeiro estágio é que
+- `[00:35:41]` a gente quer extrair informação e
+- `[00:35:43]` estruturar essa informação de alguma
+- `[00:35:45]` maneira,
+- `[00:35:47]` Beleza.
+- `[00:35:49]` Deixa eu avançar aqui. Tô, aqui eu só tô
+- `[00:35:50]` dando uma visão geral, tá? Vocês ainda
+- `[00:35:52]` não vão ter que aprender, aí é o grafo,
+- `[00:35:53]` e a, era para ficar uma figura melhor,
+- `[00:35:55]` mas
+- `[00:35:56]` então, uma das coisas que a gente vai
+- `[00:35:58]` subir é essa, é uma pirâmide,
+- `[00:36:01]` onde a gente vai dizer assim, bom, a
+- `[00:36:02]` gente vai começar com palavras,
+- `[00:36:05]` morfologia,
+- `[00:36:06]` e essa parte de palavras e morfologia,
+- `[00:36:09]` a gente vai ver que
+- `[00:36:12]` é, simplesmente segmentar
+- `[00:36:15]` o texto com palavras simples
+- `[00:36:18]` não vai funcionar muito bem. A gente vai
+- `[00:36:20]` fazer o que a gente chama de
+- `[00:36:20]` tokenização, que depois a gente vai
+- `[00:36:22]` entender melhor o que que é.
+- `[00:36:24]` E a tokenização,
+- `[00:36:27]` ela vai precisar
+- `[00:36:28]` a morfologia da palavra. Por exemplo,
+- `[00:36:32]` tem uma palavra que pré-cancellation.
+- `[00:36:34]` &gt;&gt; [risadas]
+- `[00:36:35]` &gt;&gt; Certo?
+- `[00:36:37]` é, apesar de ser só uma palavra,
+- `[00:36:40]` tá? Quando a gente vai para o lado da
+- `[00:36:44]` a gente tem três partes aí, o prefixo
+- `[00:36:46]` pré, o cancela e o o chão, não é?
+- `[00:36:50]` E algumas vezes, e aí a gente tem um
+- `[00:36:52]` debate de quando é vantagem, quando não
+- `[00:36:54]` é vantagem,
+- `[00:36:55]` tá? A gente pode querer tratar só com a
+- `[00:36:57]` raiz das palavras, certo?
+- `[00:36:59]` E tudo isso vai influenciar o que a
+- `[00:37:02]` gente vai chamar do primeira etapa de
+- `[00:37:04]` todo tipo de processo, seja de extração
+- `[00:37:06]` de informação,
+- `[00:37:07]` como de de
+- `[00:37:09]` natural language processing, que é a
+- `[00:37:12]` tokenização. Como é que a gente constrói
+- `[00:37:14]` os tokens e entrega para o modelo.
+- `[00:37:17]` Então, qualquer um que vai usar qualquer
+- `[00:37:18]` modelo
+- `[00:37:20]` moderno,
+- `[00:37:22]` tem que entender que a primeira coisa
+- `[00:37:23]` que ele tem que saber qual, quer dizer,
+- `[00:37:25]` pode ser que ele não saiba, porque hoje
+- `[00:37:26]` em dia
+- `[00:37:27]` existe o a forma de você usar
+- `[00:37:30]` modelos de linguagem, é,
+- `[00:37:33]` empacotado quase. Você não sabe nada,
+- `[00:37:35]` você manda lá o
+- `[00:37:37]` o hugging face
+- `[00:37:38]` criar o negócio e funciona.
+- `[00:37:41]` Mas se você quiser entender, você vai
+- `[00:37:43]` saber que o primeiro passo do pipeline é
+- `[00:37:46]` o tokenizador. E você vai ter que
+- `[00:37:47]` entender como é que ele funciona, tá?
+- `[00:37:50]` E aí a gente vai falar um pouquinho
+- `[00:37:51]` sobre, por exemplo, embedding, que é uma
+- `[00:37:54]` coisa importante, porque embedding
+- `[00:37:57]` vai influenciar, não é, o que você está
+- `[00:37:59]` desenvolvendo.
+- `[00:38:01]` Bom, depois tem os outros níveis que
+- `[00:38:04]` vai mudar de autor para autor, vai mudar
+- `[00:38:06]` de foco para foco, não é?
+- `[00:38:09]` Por exemplo, existe a parte sintaxe de
+- `[00:38:12]` sintaxe, que a gente chama,
+- `[00:38:14]` que é,
+- `[00:38:15]` é, como as coisas se estruturam, não é?
+- `[00:38:18]` E o papel de de cada palavra ou de cada
+- `[00:38:21]` estrutura, não é, naquela frase, o que
+- `[00:38:24]` que é o sujeito, predicado, então toda
+- `[00:38:26]` essa estrutura da frase.
+- `[00:38:28]` Depois existe o que a gente chama de
+- `[00:38:29]` semântica. A parte de semântica,
+- `[00:38:33]` e aí tem uma coisa interessante, ela
+- `[00:38:35]` pode ser explícita,
+- `[00:38:37]` então quando eu mostrei para vocês
+- `[00:38:38]` aquele grafo, eu tava falando de
+- `[00:38:40]` semântica explícita, né, eu consigo
+- `[00:38:42]` representar explicitamente,
+- `[00:38:44]` só que por incrível que pareça, a
+- `[00:38:46]` semântica explícita
+- `[00:38:48]` é, ela é,
+- `[00:38:50]` ela vai, é difícil você
+- `[00:38:53]` expressar tudo que você quer com
+- `[00:38:55]` semântica explícita, porque ela é muito
+- `[00:38:56]` formal.
+- `[00:38:57]` E full semântica é aquilo que você
+- `[00:38:59]` atinge quando você consegue
+- `[00:39:02]` pegar a semântica inteira do texto, tá?
+- `[00:39:06]` É, isso que eu acabei de falar aqui, vai
+- `[00:39:10]` é, se refletir em pipelines e a gente
+- `[00:39:13]` vai durante o curso seguir esse
+- `[00:39:15]` pipeline, a gente vai aprender cada
+- `[00:39:17]` etapa, como é que eu tokenizo,
+- `[00:39:20]` né, qual a melhor forma,
+- `[00:39:22]` que que estratégias eu vou usar, o que é
+- `[00:39:23]` um token, como é que, aí a gente vai
+- `[00:39:25]` falar, vai falar um pouco sobre
+- `[00:39:27]` embeddings nesse momento também, o que
+- `[00:39:28]` que é um embedding estático, dinâmico,
+- `[00:39:31]` dentro do contexto, a gente vai aprender
+- `[00:39:32]` todas essas coisas, tá?
+- `[00:39:35]` A parte de semântica é uma parte
+- `[00:39:37]` interessante, né?
+- `[00:39:39]` E a gente vai entender
+- `[00:39:42]` que tudo o que a gente vai estudar aqui
+- `[00:39:43]` na, na
+- `[00:39:45]` disciplina,
+- `[00:39:47]` é uma questão, é, histórica de que, e é
+- `[00:39:51]` uma coisa que a gente tem aprendido
+- `[00:39:52]` muito, é que a semântica depende do
+- `[00:39:54]` contexto.
+- `[00:39:55]` Então por exemplo, é, essa é uma das,
+- `[00:39:58]` é, é uma das exemplos que eu mostro
+- `[00:40:00]` quando eu falo de modelo de linguagem,
+- `[00:40:03]` Você vê ali, ó,
+- `[00:40:05]` é, a cela de Santa Teresa D'Ávila no
+- `[00:40:07]` Convento de São José.
+- `[00:40:09]` Então ali tem uma palavra cela,
+- `[00:40:12]` É, is the process by which the cell uses
+- `[00:40:15]` the plasma membrane to engulf
+- `[00:40:18]` a large particle. Nos dois casos
+- `[00:40:21]` eu tô usando a mesmíssima palavra,
+- `[00:40:23]` célula.
+- `[00:40:24]` O significado é o mesmo?
+- `[00:40:27]` Não. Como é que vocês sabem que o
+- `[00:40:29]` significado não é o mesmo?
+- `[00:40:31]` Olhando o que tem em torno.
+- `[00:40:33]` E o que tem em torno a gente vai chamar
+- `[00:40:35]` aqui de contexto.
+- `[00:40:36]` Existe toda uma história
+- `[00:40:39]` que faz com que os modelos de linguagem
+- `[00:40:42]` aprendam a atribuir semântica
+- `[00:40:45]` às palavras baseado no contexto, no
+- `[00:40:48]` entorno.
+- `[00:40:49]` E isso foi progredindo historicamente,
+- `[00:40:51]` como as pessoas foram fazendo isso e a
+- `[00:40:53]` gente vai aprender.
+- `[00:40:54]` A gente vai ver duas faces da
+- `[00:40:56]` representação, né? Essa da direita, que
+- `[00:40:59]` é o que a gente chama de grafo de
+- `[00:41:00]` conhecimento, a gente não vai ver tanto.
+- `[00:41:02]` É semântica formal. A gente deve ter uma
+- `[00:41:04]` aula ou duas ali só para vocês
+- `[00:41:06]` entenderem o que que ela é.
+- `[00:41:08]` E eventualmente a gente vai puxar ela
+- `[00:41:10]` quando a gente for fazer aplicações,
+- `[00:41:13]` como se der tempo a gente vai ver rag
+- `[00:41:16]` E aí a gente vai precisar
+- `[00:41:18]` de coisas como esse da direita. O nosso
+- `[00:41:22]` o que a gente vai dar maior foco
+- `[00:41:25]` é o que a gente chama de semântica
+- `[00:41:26]` vetorial.
+- `[00:41:27]` A gente vai ter que aprender como é que
+- `[00:41:28]` ela funciona.
+- `[00:41:30]` E todos os os famosos são os famosos
+- `[00:41:33]` embeddings, né? O da direita é o que a
+- `[00:41:35]` gente chama de knowledge graph. Vocês já
+- `[00:41:37]` devem ter ouvido falar bastante sobre
+- `[00:41:39]` embeddings, eu espero,
+- `[00:41:43]` E aí tem uma coisa que a gente vai
+- `[00:41:45]` praticar aqui e principalmente no
+- `[00:41:46]` primeiro terço do curso a gente vai
+- `[00:41:48]` praticar bastante
+- `[00:41:50]` e é para isso que os grafos vão ajudar a
+- `[00:41:52]` gente
+- `[00:41:53]` que é o seguinte.
+- `[00:41:55]` Uma das questões centrais
+- `[00:41:57]` dos modelos de linguagem hoje em dia, é
+- `[00:41:59]` o que tá se discutindo muito, é que eles
+- `[00:42:02]` são caixa preta, né? Então
+- `[00:42:04]` é os os modelos evoluíram de um jeito
+- `[00:42:07]` que você chega lá para um chat GPT ou um
+- `[00:42:09]` cloud ou um Gemini, você escreve uma
+- `[00:42:12]` pergunta e ele te responde, mas você não
+- `[00:42:14]` sabe
+- `[00:42:15]` que elementos ele usou para chegar
+- `[00:42:17]` naquilo, não é?
+- `[00:42:19]` Como a gente não vai aprender a ser
+- `[00:42:20]` simplesmente usuário,
+- `[00:42:22]` não é, de modelo de linguagem, a gente
+- `[00:42:24]` vai aprender como ele funciona,
+- `[00:42:26]` e além disso, como esse conhecimento de
+- `[00:42:29]` como ele funciona
+- `[00:42:30]` pode ser explorado para potencializar o
+- `[00:42:32]` desenvolvimento de aplicações.
+- `[00:42:34]` Aí é por isso que a gente vai ver o
+- `[00:42:35]` seguinte, tem uma palestra muito
+- `[00:42:37]` interessante
+- `[00:42:39]` que fala sobre Newton. Então, ele diz
+- `[00:42:40]` que Newton era uma rede neural,
+- `[00:42:43]` não é? E é legal.
+- `[00:42:44]` E Newton,
+- `[00:42:45]` uma rede neural, Newton entendeu como
+- `[00:42:47]` funcionava as leis da gravitação,
+- `[00:42:51]` Só que para o para a gente poder usar as
+- `[00:42:54]` leis da gravitação de Newton,
+- `[00:42:56]` o que a gente fez foi que a gente
+- `[00:42:58]` transformou essa rede neural,
+- `[00:43:01]` e ele transformou essa rede neural em um
+- `[00:43:02]` modelo matemático, não é? E a gente pode
+- `[00:43:05]` usar hoje até para projetar foguete,
+- `[00:43:10]` É, então, aqui eu vou pular um pouco,
+- `[00:43:13]` eu falo um pouco de modelos,
+- `[00:43:15]` mas uma das coisas,
+- `[00:43:17]` e isso a gente vai discutir um pouco
+- `[00:43:19]` aqui,
+- `[00:43:20]` é que a gente vai entender como é que
+- `[00:43:22]` funciona o modelo de linguagem, como é
+- `[00:43:24]` que ele opera, mas vai entender a
+- `[00:43:25]` importância de ter um modelo
+- `[00:43:29]` para a gente fazer esse trânsito entre a
+- `[00:43:31]` gente e o modelo.
+- `[00:43:33]` Por exemplo, quando eu peguei o texto
+- `[00:43:35]` médico
+- `[00:43:36]` e usei o modelo para construir um grafo
+- `[00:43:40]` daquele texto médico, que que eu tô
+- `[00:43:42]` fazendo? Eu tô proporcionando essa
+- `[00:43:44]` comunicação. Então, esse ser humano aqui
+- `[00:43:47]` vai poder ver o grafo e vai poder ver se
+- `[00:43:49]` aquele grafo
+- `[00:43:51]` é, faz sentido.
+- `[00:43:53]` Além disso, eu consigo criar mecanismo
+- `[00:43:56]` de processamento
+- `[00:43:58]` sobre aquele grafo que não é que é
+- `[00:44:01]` o código mesmo,
+- `[00:44:03]` não é? Porque ele tá mais estruturado.
+- `[00:44:05]` Então, toda essa esse trânsito da
+- `[00:44:08]` comunicação entre máquinas e seres
+- `[00:44:10]` humanos
+- `[00:44:11]` vai ser importante nessa parte, tá?
+- `[00:44:15]` Eu vou pular essa parte, isso aqui é
+- `[00:44:16]` semântica explícita, eu vou deixar isso
+- `[00:44:18]` para quando eu falar
+- `[00:44:20]` sobre, é, o assunto, ontologia,
+- `[00:44:24]` formal knowledge, tudo isso, tá? Que
+- `[00:44:26]` seria representação formal quando você
+- `[00:44:28]` extrai informação.
+- `[00:44:30]` A gente vai aprender, então, primeira
+- `[00:44:31]` parte do curso é o que a gente chama de
+- `[00:44:33]` extração de informação.
+- `[00:44:35]` A segunda parte do curso é que a gente
+- `[00:44:37]` vai aprender as bases
+- `[00:44:40]` estatísticas
+- `[00:44:42]` dos modelos de linguagem, tá?
+- `[00:44:44]` Então, a gente vai aprender que o modelo
+- `[00:44:46]` de linguagem ele é baseado na
+- `[00:44:47]` probabilidade,
+- `[00:44:49]` tá certo?
+- `[00:44:51]` De a próxima palavra acontecer dado um
+- `[00:44:54]` contexto,
+- `[00:44:55]` né? E aí contexto, no começo a gente
+- `[00:44:58]` podia falar as anteriores, se for
+- `[00:45:00]` generativo vão ser as anteriores, mas
+- `[00:45:03]` pode ser que seja o que vem antes, o que
+- `[00:45:04]` vem depois também.
+- `[00:45:06]` Mas a gente vai ver que dado um conjunto
+- `[00:45:09]` de palavras, qual é a probabilidade
+- `[00:45:10]` dessa palavra acontecer? E aí a gente
+- `[00:45:12]` vai ver que no final tudo isso que a
+- `[00:45:14]` gente tá falando de semântica, não sei o
+- `[00:45:15]` quê, não sei o quê, não sei o quê, vai
+- `[00:45:17]` virar estatística,
+- `[00:45:18]` tá? É claro que essa estatística
+- `[00:45:21]` a gente vai falar da
+- `[00:45:23]` da hipótese distributiva e o que é um
+- `[00:45:26]` modelo distributivo, que na história
+- `[00:45:29]` foi o que revolucionou e deu base para
+- `[00:45:32]` os LLMs,
+- `[00:45:35]` É claro que essa parte estatística a
+- `[00:45:37]` gente vai, eu vou tratar com moderação,
+- `[00:45:39]` tá? A gente vai ter, e mais, eu vou
+- `[00:45:41]` explicar um pouco essa parte,
+- `[00:45:43]` a gente vai fazer código para entender
+- `[00:45:45]` como é que ela funciona, mas eu não vou
+- `[00:45:47]` entrar muito a fundo porque não dá
+- `[00:45:48]` tempo, tá?
+- `[00:45:50]` Porque ela é, realmente, vai dar um, um
+- `[00:45:53]` parafuso na cabeça de vocês, mas ela é
+- `[00:45:55]` linda, porque você começa a entender do
+- `[00:45:57]` ponto de vista da estatística como a
+- `[00:45:59]` linguagem funciona,
+- `[00:46:03]` e aí é, essa parte estatística toda a
+- `[00:46:06]` gente vai aprender estatisticamente,
+- `[00:46:08]` matematicamente, o que é um embedding,
+- `[00:46:11]` como o embedding é construído, como o
+- `[00:46:12]` modelo matemático do embedding é feito,
+- `[00:46:14]` como é que você vai usar embedding
+- `[00:46:17]` para definir distância entre conceitos.
+- `[00:46:21]` E como é que isso afeta
+- `[00:46:23]` o modelo de linguagem,
+- `[00:46:25]` como os embeddings são aprendidos a
+- `[00:46:27]` partir de
+- `[00:46:29]` trilhões de textos, tá?
+- `[00:46:32]` Na verdade, vocês vão encontrar algumas
+- `[00:46:34]` aulas minhas dessas na internet, mas
+- `[00:46:36]` elas são bem superficiais,
+- `[00:46:38]` porque não era para uma disciplina de
+- `[00:46:39]` NLP, tá?
+- `[00:46:41]` Então eu falo meio por alto só para o
+- `[00:46:43]` cara ter uma ideia do que que é.
+- `[00:46:44]` Em NLP a gente vai aprender
+- `[00:46:47]` a fazer isso para valer no algoritmo,
+- `[00:46:52]` e aí
+- `[00:46:54]` essa é toda a parte estatística mesmo da
+- `[00:46:56]` coisa. Depois, e na terceira parte do
+- `[00:46:59]` curso,
+- `[00:47:00]` a gente vai falar da arquitetura
+- `[00:47:01]` Transformer. A gente vai entrar em em
+- `[00:47:03]` deep learning,
+- `[00:47:05]` é claro, eu não vou dar um curso
+- `[00:47:06]` completo de deep learning, eu vou
+- `[00:47:07]` mostrar só o essencial para a gente
+- `[00:47:09]` entender o que que a gente precisa
+- `[00:47:10]` fazer.
+- `[00:47:12]` Eu vou falar rapidamente sobre a
+- `[00:47:14]` história de como se tentou usar deep
+- `[00:47:16]` learning
+- `[00:47:17]` para entender modelos de linguagem, para
+- `[00:47:19]` poder entender o que as pessoas falam.
+- `[00:47:21]` Então tem toda uma história que primeiro
+- `[00:47:23]` os caras usavam os modelos que iam
+- `[00:47:25]` olhando o que tinha antes,
+- `[00:47:28]` E e para tentar entender o que vinha
+- `[00:47:30]` depois. E aí esses modelos foram
+- `[00:47:33]` mudando até que surgiu uma arquitetura
+- `[00:47:34]` chamada Transformers, tá?
+- `[00:47:37]` E essa arquitetura Transformer, ela
+- `[00:47:40]` revolucionou
+- `[00:47:42]` é, toda essa parte e a gente vai
+- `[00:47:45]` aprender ela, vai entender como ela
+- `[00:47:46]` funciona, vai entender como é que a
+- `[00:47:48]` gente tem as matrizes lá internas
+- `[00:47:51]` que calculam
+- `[00:47:52]` é, o que a gente chama de atenção. Então
+- `[00:47:55]` existe uma uma teoria que é sobre
+- `[00:47:58]` o que é uma atenção, mecanismo de
+- `[00:48:00]` atenção. Então, como é que alguém
+- `[00:48:02]` escreveu
+- `[00:48:04]` um artigo que é o mais revolucionário de
+- `[00:48:06]` todos nessa área, que se chama
+- `[00:48:08]` "Attention is all you need".
+- `[00:48:10]` Esse artigo,
+- `[00:48:12]` ele mudou completamente a forma como os
+- `[00:48:14]` modelos de linguagem eram feitos, ele
+- `[00:48:15]` criou a explosão,
+- `[00:48:17]` tá? Eu, esse é o artigo que eu vou
+- `[00:48:19]` sugerir que vocês leiam,
+- `[00:48:21]` tá? E aí, vocês vão entender, mas o que
+- `[00:48:22]` que é atenção?
+- `[00:48:24]` Então, o cara criou essa ideia de que,
+- `[00:48:27]` na hora que você interpreta uma palavra,
+- `[00:48:29]` você tá prestando atenção em outras ali.
+- `[00:48:32]` E a atenção, ela vai variando de acordo
+- `[00:48:34]` com a palavra que você tá.
+- `[00:48:40]` Não, não, esse aqui é o Jay Alammar,
+- `[00:48:44]` mas depois eu posso botar, ele se chama
+- `[00:48:46]` "Attention is all you need", é tudo que
+- `[00:48:49]` você precisa.
+- `[00:48:52]` É, aí, depois eu vou falar sobre modelos
+- `[00:48:54]` encoder, modelos decoder, o que que é a
+- `[00:48:57]` diferença, o que que é o modelo
+- `[00:48:58]` generativo, como é que funciona, por
+- `[00:49:01]` exemplo, por que, por que que o ChatGPT
+- `[00:49:04]` é um modelo generativo, qual é a base
+- `[00:49:06]` disso.
+- `[00:49:07]` Por que que o BERT é um modelo, é, é, é
+- `[00:49:09]` um encoder,
+- `[00:49:11]` né? E como é que esse negócio funciona?
+- `[00:49:13]` Então, a gente vai ver do ponto de
+- `[00:49:15]` vista,
+- `[00:49:16]` é, conceitual, do ponto de vista de deep
+- `[00:49:19]` learning,
+- `[00:49:20]` como é que o treco consegue responder
+- `[00:49:22]` uma coisa que vocês, você fala, porque
+- `[00:49:24]` até porque o GPT
+- `[00:49:25]` Ah, mas o ChatGPT é ultra complexo. Não,
+- `[00:49:28]` tudo bem, mas o, o modelo GPT, ele veio
+- `[00:49:31]` evoluindo. Tem o GPT-1, tem o GPT-2, que
+- `[00:49:34]` eram menores,
+- `[00:49:35]` que faziam menos coisa, mas que
+- `[00:49:37]` funcionavam sobre os mesmos princípios e
+- `[00:49:40]` que dá para entender
+- `[00:49:41]` como é que o cara chegou naquilo que ele
+- `[00:49:43]` faz hoje.
+- `[00:49:46]` E aí que se criou toda uma árvore, a
+- `[00:49:48]` gente vai discutir, discutir um pouco
+- `[00:49:49]` isso, aplicações possíveis. A gente não
+- `[00:49:52]` vai conseguir entrar muito em detalhe
+- `[00:49:54]` das aplicações, porque a nosso foco é
+- `[00:49:56]` muito mais entender como é que funciona
+- `[00:49:58]` a LP do que ficar fazendo aplicação. Mas
+- `[00:50:00]` depois tem vídeos meus na internet, se
+- `[00:50:01]` alguém quiser aprender e tal e tal e
+- `[00:50:03]` tal.
+- `[00:50:04]` Bom, isso aqui é são outros detalhes que
+- `[00:50:05]` eu
+- `[00:50:07]` que eh bom, a gente vai aprender sobre
+- `[00:50:10]` algumas coisas sobre grafos, mas enfim,
+- `[00:50:12]` esse é uma visão geral
+- `[00:50:15]` que que a gente vai ver aqui na
+- `[00:50:18]` Qual qual é o o trânsito? Eu gostaria
+- `[00:50:21]` que no final
+- `[00:50:23]` cada um de vocês entendesse de ponta a
+- `[00:50:26]` ponta
+- `[00:50:27]` como é que um modelo desses funciona,
+- `[00:50:29]` seja um encoder, seja um decoder,
+- `[00:50:32]` saber pegar esse modelo e conectar com
+- `[00:50:34]` outras coisas, por exemplo, ah, eu vou
+- `[00:50:36]` fazer análise de sentimento,
+- `[00:50:39]` tá? Eu vou plugar um modelo desse
+- `[00:50:42]` com um classificador para fazer análise
+- `[00:50:44]` de sentimento, mas como é que funciona
+- `[00:50:45]` isso? Ah, não, na saída sai um
+- `[00:50:47]` embedding, um embedding eu vou colocar
+- `[00:50:50]` no modelo de classificação e a modelo de
+- `[00:50:52]` classificação
+- `[00:50:53]` você tem vão vão conseguir capazes de
+- `[00:50:55]` entender o como é que funciona, o que
+- `[00:50:56]` que é o embedding que sai do modelo, o
+- `[00:50:58]` que que esse embedding representa, como
+- `[00:51:00]` é que eu boto no sistema de
+- `[00:51:01]` classificação e como é que eu faço
+- `[00:51:02]` análise de sentimento. Ou como é que eu
+- `[00:51:04]` faço reconhecimento de entidade,
+- `[00:51:07]` sumarização. Então tudo isso tem uma
+- `[00:51:09]` base por trás disso que na hora que
+- `[00:51:11]` vocês começarem a entender o modelo,
+- `[00:51:13]` vocês vão conseguir entender como é que
+- `[00:51:14]` funciona essas coisas, beleza? Esse é o
+- `[00:51:17]` propósito final da disciplina.
+- `[00:51:21]` Bom, vocês devem ter visto, eu publiquei
+- `[00:51:23]` na página a mesma estrutura
+- `[00:51:27]` que tem eh no plano, né, tá?
+- `[00:51:31]` Então se vocês entrarem na minha página
+- `[00:51:35]` não sei se alguém deve ter visto no meu
+- `[00:51:36]` e-mail,
+- `[00:51:37]` mas aqui em teaching já tem eh
+- `[00:51:39]` processamento de línguas naturais, que é
+- `[00:51:41]` o nome original,
+- `[00:51:42]` e aqui tem toda a estrutura do que vocês
+- `[00:51:44]` vão ver, tá vendo? Todos os tópicos
+- `[00:51:47]` estão aqui.
+- `[00:51:49]` E aqui tem a forma de avaliação.
+- `[00:51:51]` Como vocês serão avaliados?
+- `[00:51:54]` A gente vai fazer um projeto
+- `[00:51:57]` ao longo do Bom,
+- `[00:51:59]` tem Na verdade, eu isso tá publicado no
+- `[00:52:01]` PDD, que eu acho que já tá público, mas
+- `[00:52:03]` 90% da nota é o projeto e 10% a
+- `[00:52:06]` participação em sala.
+- `[00:52:08]` São atividades que eu passo em sala, não
+- `[00:52:10]` é?
+- `[00:52:11]` Que vocês vão fazendo.
+- `[00:52:14]` não sei quem já tá acostumado na minha
+- `[00:52:15]` disciplina. Basicamente, as atividades
+- `[00:52:17]` em sala eu não saio corrigindo para ver
+- `[00:52:19]` se o cara fez meio certo ou mais certo.
+- `[00:52:20]` É se ele entregou ou se ele não
+- `[00:52:22]` entregou. Tá certo?
+- `[00:52:25]` E o projeto, ele vai ser feito em três
+- `[00:52:27]` etapas. É o Vai ser o mesmo projeto, mas
+- `[00:52:29]` vão ser três entregas. A primeira
+- `[00:52:30]` entrega vai ser ligada a a a recuperação
+- `[00:52:33]` de informação.
+- `[00:52:35]` A segunda entrega vai ser mais ligada a
+- `[00:52:37]` essa parte de conhecimento estatístico
+- `[00:52:40]` modelo de linguagem e a terceira entrega
+- `[00:52:42]` vai ser usando LLM. Então, a gente vai
+- `[00:52:43]` progredindo no mesmo trabalho.
+- `[00:52:45]` Ele vai ser feito em equipes. Eu ainda
+- `[00:52:48]` quero ver quantas pessoas a gente vai
+- `[00:52:50]` ter na sala para definir quantas equipes
+- `[00:52:52]` e o tamanho das equipes. Tá certo?
+- `[00:52:55]` E eh vocês fazem apresentações,
+- `[00:52:59]` Então, pelo menos três apresentações vão
+- `[00:53:01]` ser feitas, que são dessas três etapas
+- `[00:53:03]` do projeto.
+- `[00:53:05]` Tá certo? As notas são dadas em equipe,
+- `[00:53:07]` mas também individuais. Na apresentação,
+- `[00:53:10]` eu meio que avalio, não é, a
+- `[00:53:11]` participação de todo mundo, tarará,
+- `[00:53:13]` tarará. E é isso, não vai ter prova. Vai
+- `[00:53:15]` ser tudo baseado nessas nesses projetos,
+- `[00:53:20]` E o importante na disciplina, gente, é
+- `[00:53:22]` vocês se dedicarem. É vocês estarem
+- `[00:53:24]` dispostos a participar, estarem
+- `[00:53:25]` dispostos a se empenhar. É isso. Tem
+- `[00:53:27]` nada de outro mundo aqui, tá? E se o
+- `[00:53:30]` cara não viu machine learning, também
+- `[00:53:31]` não vai ser problema. Eu não posso botar
+- `[00:53:33]` como pré-requisito, que nem é
+- `[00:53:34]` pré-requisito da disciplina. Então, eu
+- `[00:53:36]` vou ter que fazer uma espécie de
+- `[00:53:38]` condensado mínimo de deep learning aqui
+- `[00:53:40]` precisam saber para poder trabalhar com
+- `[00:53:42]` modelos de linguagem.
+- `[00:53:45]` Tudo bem?
+- `[00:53:46]` Perguntas?
+- `[00:53:49]` Nenhuma pergunta?
+- `[00:53:51]` Oi.
+- `[00:53:52]` &gt;&gt; É,
+- `[00:53:52]` vai ter chamada oral?
+- `[00:53:55]` &gt;&gt; Lista. Eu faço, eu faço lista de
+- `[00:53:57]` presença, tá certo? Por que? Por que que
+- `[00:53:59]` eu faço? Existe uma questão importante
+- `[00:54:01]` aí, né? Deixa eu parar a gravação,
+- `[00:54:03]` porque agora é mais para
+- `[00:54:05]` perguntas gerais,

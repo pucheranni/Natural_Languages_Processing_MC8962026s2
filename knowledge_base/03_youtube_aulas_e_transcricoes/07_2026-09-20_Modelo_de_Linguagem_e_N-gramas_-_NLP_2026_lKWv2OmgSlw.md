@@ -1,0 +1,2233 @@
+# Modelo de Linguagem e N-gramas - NLP 2026
+
+- **YouTube URL:** https://www.youtube.com/watch?v=lKWv2OmgSlw
+- **Video ID:** `lKWv2OmgSlw`
+- **Data de Publicação:** `2026-09-20`
+- **Comando para baixar vídeo/áudio/legenda local via `yt-dlp`:**
+  ```powershell
+  yt-dlp --write-auto-sub --sub-lang pt,en --convert-subs srt -o "C:/Users/gusta/Desktop/Instituto de Computação/MC896 - NLP/knowledge_base/03_youtube_aulas_e_transcricoes/%(title)s.%(ext)s" https://www.youtube.com/watch?v=lKWv2OmgSlw
+  ```
+
+---
+
+## Descrição Oficial e Links dos Slides/Notebooks
+
+```text
+Neste vídeo, apresento os fundamentos dos modelos de linguagem em Processamento de Linguagem Natural (PLN), explorando a transição de abordagens baseadas em gramáticas formais para os modelos probabilísticos de N-gramas e a introdução aos grandes modelos de linguagem (LLMs).
+
+Inicialmente, ilustramos os conceitos de linguagem e gramática formal por meio de um cenário sintético didático (o organismo fictício Zombienella importunus e sua linguagem de mensagens químicas para busca de alimento e rejeição de veneno). A partir desse modelo, demonstramos derivações gramaticais no ambiente Vyaakaran e discutimos as limitações de abordagens puramente determinísticas baseadas em regras rígidas para tratar a linguagem natural.
+
+Em seguida, introduzimos os conceitos essenciais de probabilidade conjunta e probabilidade condicional, exemplificados por meio de um problema de escavação paleontológica (ex.: a probabilidade de encontrar um T. rex dado que um Triceratops já foi encontrado na mesma escavação). A aula aprofunda a definição formal de modelo de linguagem, cuja tarefa central é prever a próxima palavra ou atribuir uma distribuição de probabilidade a uma sequência completa de texto (ex.: prever a palavra seguinte em &quot;The water of Walden Pond is...&quot;).
+
+Mostramos como a tarefa de predição de palavras se aplica tanto a tarefas tradicionais de PLN (ex.: correção gramatical e reconhecimento de fala) quanto à geração de texto autorregressiva nos LLMs modernos. A partir daí, exploramos o cálculo da probabilidade de uma sentença por meio da Regra da Cadeia da probabilidade e introduzimos a Hipótese de Markov para simplificar o problema, dando origem aos modelos de N-gramas (unigramas, bigramas e trigramas).
+
+Comparamos amostras de textos gerados com modelos treinados na obra de Shakespeare, demonstrando como o aumento do contexto melhora a fluidez do texto. Analisamos também as limitações dos N-gramas (ex.: incapacidade de lidar com dependências de longa distância e escassez de dados) e justificamos sua importância didática como o &quot;modelo de laboratório&quot; do PLN para introduzir conceitos cruciais como perplexidade, amostragem, conjuntos de treino/teste e suavização.
+
+Por fim, discutimos a estimação de probabilidades de N-gramas pela Estimativa de Máxima Verossimilhança (MLE) com exemplos do Berkeley Restaurant Project, a representação em escala logarítmica para evitar subfluxo numérico (underflow), os tipos de conhecimento capturados pelos modelos (gramatical, de mundo e semântica distribucional) e os repositórios/ferramentas para N-gramas em grande escala, tais como:
+
+* Corpus of Contemporary American English - COCA (Davies, 2020)
+* Google Web 5-grams (Franz e Brants, 2006)
+* Infini-gram / ∞-grams (Liu et al., 2024)
+* Ferramentas de modelagem de linguagem (KenLM e SRILM)
+
+Referências citadas na apresentação:
+
+* Jurafsky, D. e Martin, J. H. (2025). Speech and Language Processing: An Introduction to Natural Language Processing, Computational Linguistics, and Speech Recognition with Language Models (3rd ed.). https://web.stanford.edu/~jurafsky/slp3/
+* Davies, M. (2020). Corpus of Contemporary American English (COCA).
+* Franz, A. e Brants, T. (2006). All Our N-gram are Belong to You. Google AI Blog.
+* Liu et al. (2024). Infini-gram: Scaling Unbounded N-gram Language Models to Trillions of Tokens.
+
+Este vídeo é a gravação de uma aula ministrada no curso de Processamento de Linguagens Naturais no Instituto de Computação da UNICAMP.
+
+Veja mais detalhes sobre a disciplina em: https://www.ic.unicamp.br/~santanche/teaching/nlp/2026-2/
+```
+
+---
+
+## Transcrição Completa da Aula (2185 segmentos)
+
+- `[00:00:00]` a gente tá cada vez se aproximando mais
+- `[00:00:03]` do conceito
+- `[00:00:06]` moderno
+- `[00:00:08]` de processamento de linguagem natural.
+- `[00:00:11]` Então, hoje a gente vai fazer vai falar
+- `[00:00:15]` sobre modelo de linguagem, tá? Então,
+- `[00:00:19]` quando vocês falam de large language
+- `[00:00:23]` model, LLM, vocês estão falando de um
+- `[00:00:25]` modelo de linguagem.
+- `[00:00:28]` E hoje
+- `[00:00:32]` a gente vai começar a
+- `[00:00:35]` vai começar ou vai continuar a entender
+- `[00:00:37]` melhor o que que acontece nesses modelos
+- `[00:00:40]` modernos, tá? Então aqui estão os
+- `[00:00:43]` agradecimentos.
+- `[00:00:46]` Então, hoje a gente vai terminar a aula
+- `[00:00:48]` com construindo, se der tempo, se vocês
+- `[00:00:51]` colaborarem e participarem, o Zomb GPT,
+- `[00:00:56]` tá certo?
+- `[00:00:59]` Eh, na verdade a empresa devia chamar
+- `[00:01:02]` Zombie AI. Eu botei Open Zombie, mas é a
+- `[00:01:04]` Zombie, é o Zombie AI, certo? Tem a
+- `[00:01:08]` empresa
+- `[00:01:10]` que vai fazer o zombie DPT.
+- `[00:01:15]` aqui na sala. Então, a gente vai
+- `[00:01:16]` terminar a aula
+- `[00:01:19]` com o Zomb GPT funcionando, certo?
+- `[00:01:22]` Então, de uma certa maneira, usando
+- `[00:01:25]` técnicas que a gente vai chamar de
+- `[00:01:27]` clássicas, a gente vai conseguir
+- `[00:01:31]` ver como é que
+- `[00:01:35]` não a gente, na verdade, a gente vai
+- `[00:01:36]` arranhar a superfície ainda, mas a gente
+- `[00:01:39]` vai conseguir fechar um circuito de
+- `[00:01:42]` mostrar como é que esses modelos
+- `[00:01:45]` modernos funcionam,
+- `[00:01:47]` tá? Então vai ter até uma interfacezinha
+- `[00:01:51]` pra gente fazer o zombie GPT aqui,
+- `[00:01:53]` certo?
+- `[00:01:55]` Legal.
+- `[00:01:57]` Então, ah, eu vou começar eh perguntando
+- `[00:02:00]` para vocês
+- `[00:02:02]` o que é uma linguagem. Quem é que pode
+- `[00:02:05]` me dizer o que é uma linguagem?
+- `[00:02:11]` [roncando]
+- `[00:02:17]` É um conjunto de códigos utilizado por
+- `[00:02:20]` quem?
+- `[00:02:22]` Por um grupo de pessoas.
+- `[00:02:25]` Hã,
+- `[00:02:27]` para se comunicar.
+- `[00:02:28]` Legal, tá indo bem. Códigos
+- `[00:02:32]` por um grupo de pessoas para se
+- `[00:02:34]` comunicar.
+- `[00:02:35]` Alguém tem alguma
+- `[00:02:39]` Será que a gente conseguiria ampliar
+- `[00:02:40]` mais esse conceito?
+- `[00:02:53]` Não, só para comunicar.
+- `[00:02:56]` Para que que servia mais a linguagem?
+- `[00:02:59]` Hã, para registro. Boa. Registro.
+- `[00:03:04]` Que mais?
+- `[00:03:08]` >> Tem padrões e regras. Sim. Boa. Uma
+- `[00:03:10]` linguagem tem padrões e regras, certo?
+- `[00:03:14]` Que mais? Tô tô porque se a gente tá
+- `[00:03:18]` falando de processamento de linguagem,
+- `[00:03:21]` essa é a primeira pergunta, não é? O que
+- `[00:03:23]` que é uma linguagem? Tá certo?
+- `[00:03:27]` Que mais?
+- `[00:03:32]` Serve só para pessoas? Vou desafiar
+- `[00:03:34]` vocês. Só para pessoas.
+- `[00:03:38]` Será que a gente consegue imaginar uma
+- `[00:03:39]` linguagem
+- `[00:03:41]` que não é usada por pessoas?
+- `[00:03:47]` >> Mas aí linguagem corporal é das pessoas,
+- `[00:03:49]` né? Você tá falando ah, animais. É, os
+- `[00:03:52]` animais t linguagens, não tem uma
+- `[00:03:55]` linguagem. Tem uma certa linguagem, né?
+- `[00:03:57]` Você pode dizer que tem uma linguagem?
+- `[00:03:59]` Acho que sim, né? [risadas]
+- `[00:04:04]` Que mais?
+- `[00:04:07]` A gente consegue expandir mais,
+- `[00:04:13]` mas tem vários tipos de cantos,
+- `[00:04:17]` >> vários tipos de cantos, né? Tem ali um
+- `[00:04:19]` código, mas vocês ainda não viram o
+- `[00:04:22]` cenário todo. E eu tô expandindo o
+- `[00:04:24]` cenário de vocês. Por quê? Porque o que
+- `[00:04:27]` a gente vai aprender na aula de hoje
+- `[00:04:30]` é eh vai mostrar para vocês que quando a
+- `[00:04:34]` gente aprende a trabalhar com
+- `[00:04:35]` processamento de linguagem natural, a
+- `[00:04:37]` gente tá lidando com um universo muito
+- `[00:04:38]` maior do que a gente imagina, tá? Então
+- `[00:04:42]` eu vou dar um exemplo de linguagem que
+- `[00:04:44]` ninguém puxou aqui,
+- `[00:04:48]` tá? E eu vou falar de outros tipos de
+- `[00:04:49]` linguagem. Por exemplo,
+- `[00:04:53]` será que eu posso dizer que o DNA é uma
+- `[00:04:55]` linguagem?
+- `[00:04:59]` Aí, se a gente pegar a a os papéis que a
+- `[00:05:02]` linguagem cumpre, né, nas nossos seres
+- `[00:05:04]` humanos, registro, comunicação,
+- `[00:05:08]` o DNA, de uma certa maneira, sob um
+- `[00:05:11]` ponto de vista, ele tá fazendo essas
+- `[00:05:13]` essas eh eh essas tarefas, não é? Então,
+- `[00:05:18]` eu posso dizer que o DNA é uma linguagem
+- `[00:05:21]` e ela segue certas regras, não é?
+- `[00:05:26]` E eu tô colocando o DNA aqui. Por quê?
+- `[00:05:29]` Porque se você pegar esse projeto
+- `[00:05:31]` carbon, né, que foi desenvolvido pelo
+- `[00:05:34]` Huging Face Bio, lá, ele usou modelos de
+- `[00:05:39]` linguagem aqui neurais, né, modelos de
+- `[00:05:42]` linguagem modernos
+- `[00:05:44]` para trabalhar com cadeias de carbono ou
+- `[00:05:47]` com DNA, por exemplo, sequências, né? E
+- `[00:05:52]` o que que ele consegue fazer com isso?
+- `[00:05:54]` Se você entrar aqui na página dele, você
+- `[00:05:57]` vai ver que ele consegue fazer um monte
+- `[00:06:01]` de coisa, tá?
+- `[00:06:03]` Eh, entre outras coisas, ele poderia,
+- `[00:06:05]` por exemplo,
+- `[00:06:08]` eh, predizer
+- `[00:06:11]` eh uma sequência que ah seria possível
+- `[00:06:15]` ou que faz sentido baseado em tudo
+- `[00:06:17]` aquilo que ele já conheceu.
+- `[00:06:22]` esse tipo de de tarefa de de fazer uma
+- `[00:06:24]` predição baseada naquilo tudo que ele já
+- `[00:06:26]` conheceu tá sendo cada vez mais
+- `[00:06:28]` recorrente em machine learning, por
+- `[00:06:30]` exemplo, para predizer formato de
+- `[00:06:31]` molécula e outras coisas, tá certo? Não
+- `[00:06:34]` é o caso desse aqui. Ele não tá vendo,
+- `[00:06:36]` ele não tá predizendo formato de
+- `[00:06:38]` molécula, mas ele tá predizendo
+- `[00:06:40]` sequências. E aí tem uma série, se vocês
+- `[00:06:43]` entrarem aqui no lab deles, vocês vão
+- `[00:06:46]` ver uma série de coisas interessantes.
+- `[00:06:47]` Claro que eh eh talvez vocês não
+- `[00:06:50]` entendam tanto de de DNA,
+- `[00:06:54]` mas eh eh eles, por exemplo, usaram
+- `[00:06:58]` e a gente vai lá na frente entender como
+- `[00:07:01]` é que eles fizeram isso, né?
+- `[00:07:03]` Eles usaram esses modelos
+- `[00:07:07]` para classificar,
+- `[00:07:11]` né, DNAs conhecidos de de seres, né, no
+- `[00:07:16]` espaço. Mesmo que a gente falou na aula
+- `[00:07:18]` passada de colocar no espaço, eles estão
+- `[00:07:21]` colocando os DNAs no espaço. Então, eu
+- `[00:07:24]` tô querendo abrir o horizonte de vocês
+- `[00:07:26]` porque a aula de hoje ela vai começar
+- `[00:07:30]` com esse horizonte mais amplo. E por que
+- `[00:07:32]` que a gente vai começar com horizonte
+- `[00:07:34]` mais amplo?
+- `[00:07:36]` Porque a linguagem humana ela é muito
+- `[00:07:38]` complexa e eu preciso que vocês comecem
+- `[00:07:41]` a entender o beabá do modelo de
+- `[00:07:45]` linguagem com um cenário mais simples,
+- `[00:07:49]` tá? Então eu criei um cenário
+- `[00:07:52]` artificial.
+- `[00:07:54]` Esse cenário, né? Eu não sei quem é que
+- `[00:07:57]` fica criando essas coisas de zumbi, né?
+- `[00:08:00]` Quem é que fica criando essas coisas de
+- `[00:08:01]` zumbi? zumbi, dinossauro, não tem nada
+- `[00:08:04]` sério nessa sala, né? Eh, então eu tô
+- `[00:08:08]` querendo trabalhar com um cenário mais
+- `[00:08:10]` restrito, mais simplificado. Por quê?
+- `[00:08:14]` Porque se você conseguir entender nesse
+- `[00:08:17]` cenário super restrito, super
+- `[00:08:18]` simplificado, depois vocês vão ver que a
+- `[00:08:21]` gente vai expandir
+- `[00:08:24]` para o cenário da linguagem humana. Na
+- `[00:08:26]` verdade, o que eu vou mostrar para vocês
+- `[00:08:27]` hoje é que teoricamente, se a nossa
+- `[00:08:30]` linguagem fosse extremamente simples,
+- `[00:08:32]` fosse muito simples, eu não precisaria
+- `[00:08:35]` nem ter uma rede neural
+- `[00:08:37]` para ent para poder tratar o modelo de
+- `[00:08:41]` linguagem humano.
+- `[00:08:43]` É o que a gente vai fazer aqui. Na
+- `[00:08:45]` verdade, eu vou fazer mais ou menos,
+- `[00:08:47]` claro, de uma forma extremamente
+- `[00:08:50]` simplificada, o que um GPT faz,
+- `[00:08:54]` só que com universo muito restrito.
+- `[00:08:57]` Então, eu vou pegar um universo bem
+- `[00:08:58]` restrito e vou trabalhar nele, tá?
+- `[00:09:02]` Então, eh, eu preciso que vocês prestem
+- `[00:09:06]` bastante atenção nesse universo
+- `[00:09:07]` restrito, porque a gente vai fazer
+- `[00:09:09]` algumas tarefas nele e porque todo
+- `[00:09:12]` modelo que eu vou construir aqui depende
+- `[00:09:14]` de vocês entenderem esse universo
+- `[00:09:16]` restrito, tá? Então, vocês vão ter que
+- `[00:09:19]` ir acompanhando comigo esse universo
+- `[00:09:21]` restrito, certo? Vocês receberam uma
+- `[00:09:24]` folha aí que tem uma cópia do que a
+- `[00:09:26]` gente vai ver aqui na na sala.
+- `[00:09:29]` Então, o nosso problema é o seguinte.
+- `[00:09:32]` Eh, os nossos zumbis, eles começaram a
+- `[00:09:35]` ser acometidos de uma doença. Depois o
+- `[00:09:40]` laboratório descobriu que é esse
+- `[00:09:43]` zumbinela importunos, tá certo? É um
+- `[00:09:46]` tipo de organismo que se acopla
+- `[00:09:50]` na veia de um zumbi, certo?
+- `[00:09:54]` E que dado,
+- `[00:09:57]` essa aqui é a veia do zumbi, tá? Ela é
+- `[00:09:59]` cinza, ela não é vermelha como as veias
+- `[00:10:03]` humanas. Eu acho que vocês sabiam dessas
+- `[00:10:04]` coisas, não preciso entrar no detalhe,
+- `[00:10:05]` né? Então, tá ali passando na veia do
+- `[00:10:08]` zumbi algumas partículas, algumas são de
+- `[00:10:11]` alimento, só que zumbis são bichos
+- `[00:10:14]` estranhos, então eles têm umas
+- `[00:10:16]` partículas que são venenosas, tá?
+- `[00:10:20]` E o zumbinela, ele precisa
+- `[00:10:24]` eh
+- `[00:10:25]` saber diferenciar isso, porque ele vai
+- `[00:10:27]` consumir as partículas de alimento,
+- `[00:10:30]` essas eh dessa cor são de alimento, e
+- `[00:10:33]` ela e ele vai rejeitar as partículas que
+- `[00:10:36]` são de veneno.
+- `[00:10:38]` Eh, então essa é a aveia, essa
+- `[00:10:41]` partícula, nesse formato é uma partícula
+- `[00:10:44]` tóxica.
+- `[00:10:45]` Essa é uma partícula de alimento e essa
+- `[00:10:48]` aqui é a azumbinela
+- `[00:10:51]` acoplada numa veia. Então ele é uma
+- `[00:10:53]` espécie de parasita
+- `[00:10:55]` que fica acoplado na veia do zumbi. Tá
+- `[00:11:00]` muito bem. Então aqui é uma visão
+- `[00:11:01]` ampliada do zumbi nela, tá? Como é que
+- `[00:11:06]` ele funciona? é esse organismo aqui.
+- `[00:11:09]` E esse organismo,
+- `[00:11:11]` eh, ele tem partes nele. Então, esse
+- `[00:11:14]` aqui é um sensor de partícula. Esse
+- `[00:11:16]` sensor, quando a partícula passa pela
+- `[00:11:19]` veia, ele percebe, passou uma partícula,
+- `[00:11:22]` só que ele não sabe se é uma partícula
+- `[00:11:24]` de alimento ou uma partícula de veneno,
+- `[00:11:27]` porque como a partícula passa muito
+- `[00:11:29]` rápido, ele não tem condições de testar
+- `[00:11:32]` que partícula é aquela. Ela só sabe que
+- `[00:11:33]` passou uma partícula ali,
+- `[00:11:36]` tá?
+- `[00:11:38]` Ele tem a esse vaculo que é o que vai
+- `[00:11:42]` pegar a partícula e vai consumir ela ou
+- `[00:11:45]` se alimentar dela, tá?
+- `[00:11:48]` Ele tem essas entradas onde a ideia é
+- `[00:11:51]` que a partícula passe por essas entradas
+- `[00:11:54]` para serem consumidas, tá? E na hora que
+- `[00:11:58]` ela passa nessa entrada, as paredes
+- `[00:12:01]` dessas
+- `[00:12:02]` partes que estão na entrada, elas são
+- `[00:12:05]` sensíveis e elas vão saber detectar se
+- `[00:12:07]` aquilo é veneno ou se aquilo ali é
+- `[00:12:11]` comida. Ele vai saber detectar antes de
+- `[00:12:14]` ser englobado pelo vcouro.
+- `[00:12:17]` Tudo bem? E o resto são as paredes da
+- `[00:12:20]` zombinela, tá?
+- `[00:12:22]` Bacana. Então essa essa zombinela, ela
+- `[00:12:26]` tem uma linguagem química de
+- `[00:12:29]` comunicação. Aqui a gente vai começar a
+- `[00:12:31]` construir uma linguagem, ou seja, ela
+- `[00:12:36]` transmite
+- `[00:12:38]` certas mensagens,
+- `[00:12:40]` não é, internamente à transmissão de
+- `[00:12:43]` certas mensagens,
+- `[00:12:46]` eh, para que o resto do organismo saiba
+- `[00:12:48]` o que tá acontecendo. Essas mensagens
+- `[00:12:51]` elas são feitas por componentes
+- `[00:12:54]` químicos. Cada mensagem é um componente,
+- `[00:12:56]` só que eu vou usar uma letrinha para
+- `[00:12:58]` simplificar essa comunicação. Então,
+- `[00:13:00]` toda vez que houver uma mensagem, eu uso
+- `[00:13:03]` uma letra para dizer: "Olha, aconteceu
+- `[00:13:05]` tal coisa, certo?" Por exemplo,
+- `[00:13:09]` quando o sensor detecta uma partícula,
+- `[00:13:12]` ele gera uma mensagem química que eu vou
+- `[00:13:14]` usar a letra S para representar essa
+- `[00:13:17]` mensagem química. Tudo bem?
+- `[00:13:21]` Quando o sensor, a a parede sensorial
+- `[00:13:26]` que eu mostrei aqui detecta que aquilo é
+- `[00:13:28]` alimento, eu vou usar uma mensagem para
+- `[00:13:31]` dizer isso. A mesma coisa quando é
+- `[00:13:33]` veneno, tá certo? Então, note que a
+- `[00:13:37]` detecção do alimento e do veneno é feita
+- `[00:13:40]` só quando a partícula tá aqui nessa
+- `[00:13:42]` posição, tá certo? Já a sensorial é na
+- `[00:13:47]` hora que passa no sensor, tá? Aquilo ali
+- `[00:13:51]` é uma mensagem emitida pelo organismo
+- `[00:13:54]` para dizer pro vculo ande pra direita
+- `[00:13:57]` ou para dizer pro baculo ande pra
+- `[00:13:59]` esquerda. Então o vulo ele se move
+- `[00:14:01]` dentro da zombinela. Tudo bem?
+- `[00:14:05]` Depois eu tenho um váculo vazio, que
+- `[00:14:09]` essa mensagem vocês vão ver na sequência
+- `[00:14:11]` que eu vou fazer, ela sempre é emitida.
+- `[00:14:15]` Ou se ele tentou englobar uma partícula
+- `[00:14:18]` e não conseguiu, aí ele diz: "Olha, não
+- `[00:14:19]` consegui, tô vazio". Ou se ele eh
+- `[00:14:24]` conseguiu eh ele consumiu e terminou de
+- `[00:14:27]` digerir a partícula. Tudo bem? Tá legal?
+- `[00:14:33]` Tá todo mundo com os papéis aí? Todo
+- `[00:14:36]` mundo não. Ó, eu acho que deixaram num
+- `[00:14:40]` Onde é que vocês deixaram o que tá
+- `[00:14:41]` sobrando, ó? Vai passando aí para quem
+- `[00:14:42]` não tem o a tarefa do zumbi.
+- `[00:14:47]` Vai passando. Tudo bem? Todo mundo
+- `[00:14:49]` acompanhou?
+- `[00:14:51]` Então agora prestem atenção porque a
+- `[00:14:53]` gente vai fazer uma animação
+- `[00:14:57]` passo a passo da zombinela funcionando.
+- `[00:15:01]` Parece uma brincadeira, mas isso vai ser
+- `[00:15:03]` bem importante, tá gente? Olha só,
+- `[00:15:06]` sequência um, a gente vai ver a
+- `[00:15:08]` zombinela encontrando e comendo comida,
+- `[00:15:11]` certo? Consumindo o alimento. Vamos lá.
+- `[00:15:14]` Presta atenção. A zumbinela, ela
+- `[00:15:17]` funciona de uma forma muito precisa. E
+- `[00:15:20]` sempre assim, é claro que vocês estão
+- `[00:15:22]` vendo que é um cenário fictício e o que
+- `[00:15:24]` eu simplifiquei bastante paraa nossa
+- `[00:15:26]` linguagem ficar bem simples. Então o que
+- `[00:15:28]` que ela faz? Primeiro
+- `[00:15:31]` passou uma partícula pelo nosso sensor,
+- `[00:15:34]` tá? Passou uma partícula, tá?
+- `[00:15:39]` Aí o sensor começa a história dizendo:
+- `[00:15:42]` "Olha, passou uma partícula aqui. Então
+- `[00:15:45]` é assim que começou uma sequência. Eles
+- `[00:15:47]` ó, começou, passou uma partícula aqui.
+- `[00:15:49]` Beleza? Se o sensor, e note que é uma
+- `[00:15:52]` coisa importante, é que o sensor ele
+- `[00:15:55]` vira, na hora que ele viu a partícula,
+- `[00:15:57]` ele vira no sentido que ele para de
+- `[00:16:00]` detectar até terminar o ciclo. Então ele
+- `[00:16:02]` não fica o tempo todo, né, senão isso
+- `[00:16:05]` bagunça o nosso sistema. Então ele ele
+- `[00:16:08]` vira para dizer assim: "Olha, agora eu
+- `[00:16:09]` tô travado, eu vou esperar terminar o
+- `[00:16:11]` ciclo para detectar a próxima". Porque é
+- `[00:16:13]` como se ele começasse um ciclo para
+- `[00:16:16]` comer essa partícula aí, só que ele
+- `[00:16:18]` ainda não sabe se é alimento ou se é
+- `[00:16:20]` veneno.
+- `[00:16:22]` Legal.
+- `[00:16:24]` A próximo caractere é right. Ele tá
+- `[00:16:26]` dizendo pro vaculo, vá pra direita
+- `[00:16:28]` porque você tá numa posição ruim, não é?
+- `[00:16:31]` Você tem que chegar lá para consumir o
+- `[00:16:33]` alimento.
+- `[00:16:35]` Mais uma mensagem. O vaculo foi pra
+- `[00:16:37]` direita, tá? E nesses casos, às vezes o
+- `[00:16:42]` vaculo consegue, às vezes a partícula é
+- `[00:16:45]` capturada, às vezes não. É uma questão
+- `[00:16:48]` meio que de chance, de probabilidade.
+- `[00:16:50]` Então, vamos dizer que a partícula foi
+- `[00:16:54]` capturada. Na hora que a a a é como se
+- `[00:16:57]` ela caísse num buraco, né? Quando ela é
+- `[00:16:59]` capturada,
+- `[00:17:01]` essa parede diz assim: "Olha, isso aqui
+- `[00:17:03]` é comida. Esse F tá dizendo que é
+- `[00:17:06]` comida". Todo mundo entendeu até aí? A
+- `[00:17:09]` gente vai construindo na sequência,
+- `[00:17:11]` certo? Legal.
+- `[00:17:13]` Tudo bem.
+- `[00:17:15]` Daí o vaculo engloba essa comida, tá?
+- `[00:17:20]` Ótimo.
+- `[00:17:22]` Beleza.
+- `[00:17:24]` Ele come quando ele termina
+- `[00:17:28]` de
+- `[00:17:30]` consumir ou de digerir, ele avisa que
+- `[00:17:33]` ele tá vazio. Então dá um empt e o
+- `[00:17:37]` sensor volta ao estado ativo.
+- `[00:17:41]` Na verdade, ele tinha que ter virado.
+- `[00:17:42]` Ele tá na posição contrária. Ele tinha
+- `[00:17:43]` que estar virado para cá. Acho que ele
+- `[00:17:45]` tinha que est virado para cá. Deixa eu
+- `[00:17:46]` ver.
+- `[00:17:49]` Ah, não, isso aqui é. Tá certo. Então, o
+- `[00:17:52]` sensor tá na posição ativa. Tá bom.
+- `[00:17:56]` Essa é uma sequência completa. Todo
+- `[00:17:58]` mundo entendeu a sequência completa?
+- `[00:18:00]` Legal.
+- `[00:18:03]` Bom,
+- `[00:18:05]` vamos fazer uma sequência agora do
+- `[00:18:08]` seguinte.
+- `[00:18:10]` Eh,
+- `[00:18:11]` eu queria antes, é, é que tem umas
+- `[00:18:14]` atividades que eu vou bolar agora. Eu
+- `[00:18:17]` tinha que ter feito, não deu tempo.
+- `[00:18:18]` Vocês vão fazer no versus dessa folha.
+- `[00:18:21]` Então vocês vão fazer uma tarefa agora
+- `[00:18:22]` que é o seguinte. Antes de eu mostrar
+- `[00:18:24]` para vocês,
+- `[00:18:27]` eu queria que vocês
+- `[00:18:30]` escrevessem
+- `[00:18:32]` a seguinte sequência.
+- `[00:18:35]` Imaginem comigo
+- `[00:18:38]` que a partícula não caiu aqui. Ela não
+- `[00:18:43]` caiu, tá certo? e que esse vaculo vai
+- `[00:18:47]` ter que se deslocar para essa posição
+- `[00:18:50]` para consumir a partícula.
+- `[00:18:52]` Tudo bem? Então, ela não caiu, tá? Eu
+- `[00:18:56]` quero que vocês escrevam qual seria a
+- `[00:18:58]` sequência ali em cima de mensagens
+- `[00:19:02]` para ele consumir a partícula
+- `[00:19:08]` nessa posição aqui. Tudo bem? Todo mundo
+- `[00:19:12]` entendeu? Escreve, escreve tarefa A,
+- `[00:19:15]` porque essa não vai ser a um. Hã,
+- `[00:19:19]` >> não é, tem que você tem que continuar.
+- `[00:19:21]` Agora você tem que lembrar o seguinte, o
+- `[00:19:23]` que tá ali, tem coisa que não aconteceu,
+- `[00:19:25]` porque se a partícula não caiu, concorda
+- `[00:19:27]` comigo? Você parte daquilo ali, só que
+- `[00:19:30]` você tem que imaginar como seria se ele
+- `[00:19:32]` fosse consumir na próxima posição. Tudo
+- `[00:19:34]` bem? Escreve tarefa Aí atrás,
+- `[00:19:39]` tá?
+- `[00:19:42]` Ó, como tem uma segunda como chegou,
+- `[00:19:44]` gente, depois eu vou passar a lista de
+- `[00:19:46]` novo,
+- `[00:19:47]` tá? Você já assinou, né? passar de novo,
+- `[00:19:50]` porque eu acho que tem gente que não se,
+- `[00:20:09]` vamos fazer esse aí.
+- `[00:20:11]` Eu vou voltar pro passo quatro. Por que
+- `[00:20:14]` eu vou voltar pro passo 4?
+- `[00:20:17]` Porque
+- `[00:20:19]` a partícula não caiu. Se a partícula não
+- `[00:20:22]` caiu, não houve a mensagem food, que a
+- `[00:20:26]` mensagem food, ela é emitida por aquelas
+- `[00:20:29]` paredes sensoriais, então não teve essa
+- `[00:20:31]` mensagem, certo?
+- `[00:20:33]` Se não aconteceu essa mensagem,
+- `[00:20:37]` ele continua right, certo? Então, houve
+- `[00:20:40]` uma falha em capturar, ele vai continuar
+- `[00:20:43]` right. Tudo bem?
+- `[00:20:46]` E continua right, certo? E
+- `[00:20:51]` a cai food detected
+- `[00:20:55]` e empty. Tudo bem? Essa é a sequência.
+- `[00:21:01]` Se ele não capturasse na primeira, mas
+- `[00:21:03]` capturasse na segunda. Tá todo mundo
+- `[00:21:07]` entendeu?
+- `[00:21:08]` Tá legal. Agora vamos imaginar que tenha
+- `[00:21:13]` veneno,
+- `[00:21:15]` certo?
+- `[00:21:16]` Rejecting poison. Como é que funciona?
+- `[00:21:21]` É muito parecido, na verdade, porque não
+- `[00:21:24]` tem mensagens específicas dizendo: "Eu
+- `[00:21:26]` comi ou não comi". Não tem. Então, a
+- `[00:21:29]` sequência vai ficar muito parecida,
+- `[00:21:30]` porque ele vai começar dizendo assim:
+- `[00:21:32]` "Olha, eh, encontrei uma partícula,
+- `[00:21:36]` só que agora eu quero mostrar para vocês
+- `[00:21:37]` o seguinte. O vaculo ele pode estar num
+- `[00:21:40]` outro lugar naquela hora.
+- `[00:21:42]` Ele, por exemplo, aqui, eu deixei ele na
+- `[00:21:45]` última posição em que ele estava
+- `[00:21:47]` quando terminou o próximo. Eu quero que
+- `[00:21:50]` vocês se lembrem só uma coisa muito
+- `[00:21:52]` importante.
+- `[00:21:54]` Ah, ele pode, a pergunta minha é o
+- `[00:21:56]` seguinte, ele pode estar em qualquer
+- `[00:21:58]` lugar, por exemplo, ele poderia estar
+- `[00:21:59]` aqui nessa posição.
+- `[00:22:09]` Porque você tá fazendo um right para
+- `[00:22:11]` cada quadrado.
+- `[00:22:12]` >> Uhum.
+- `[00:22:12]` >> Pela legenda que tem aqui, pelo que
+- `[00:22:14]` entendi o move dois. Então não poderia
+- `[00:22:17]` >> não. Ele move um.
+- `[00:22:20]` >> Ele fala que moveis. Aí
+- `[00:22:21]` >> não fala, mas é o desenho dá entender.
+- `[00:22:24]` >> Ah não, não é o desenho. Tá dizendo que
+- `[00:22:26]` se ele tiver aqui ele move para cá. Se
+- `[00:22:27]` ele tiver aqui, ele move para cá. Ah,
+- `[00:22:29]` não. Ele move dois. É.
+- `[00:22:30]` >> Essa legenda tá ruim. Mas ele move um.
+- `[00:22:32]` Ele move. Ele pode estar no meio.
+- `[00:22:35]` >> Ele pode estar no meio.
+- `[00:22:39]` >> Não, não nessa nessa célula. Por que
+- `[00:22:42]` não? Porque olha só o que que acontece.
+- `[00:22:45]` Ele só se move se houver uma se houver
+- `[00:22:47]` uma um sinal de partícula, certo? Ele só
+- `[00:22:51]` se move nesse caso. Se ele só se move
+- `[00:22:54]` sinal de partícula e na hora que tem
+- `[00:22:55]` sinal de partícula, o sensor trava, tá
+- `[00:22:57]` certo? O sensor só vai destravar quando
+- `[00:23:00]` ele dert, certo? E ele só dá na posição
+- `[00:23:03]` onde ele recebeu uma partícula,
+- `[00:23:07]` tá? Então, oi.
+- `[00:23:13]` >> Ele dá,
+- `[00:23:15]` >> ele dá se ele não capturar a partícula,
+- `[00:23:17]` ele dá para dizer assim: "Olha, não, não
+- `[00:23:19]` capturei,
+- `[00:23:20]` tá? Daqui a pouco a gente vai ver todas
+- `[00:23:21]` as sequências". Mas sim, ele tem que
+- `[00:23:23]` dart para poder destravar o sensor,
+- `[00:23:27]` tá?
+- `[00:23:28]` caso se ele fizer pergunta
+- `[00:23:31]` essa exposição e tem que a partícula
+- `[00:23:34]` passou
+- `[00:23:36]` não, ele só vai saber que a partícula
+- `[00:23:37]` passou debaixo de uma da debaixo de um
+- `[00:23:40]` dos da das passagens. Ele não tem como
+- `[00:23:42]` saber que a partícula passou estando em
+- `[00:23:45]` um outro lugar, tá? Beleza? Essas
+- `[00:23:50]` simplificações eu tô criando aqui pra
+- `[00:23:52]` gente poder criar nossa linguagem. Todo
+- `[00:23:54]` mundo entendeu? Legal.
+- `[00:23:57]` Então aqui, olha só, eu quero mostrar
+- `[00:23:59]` para vocês o seguinte. Nesse caso,
+- `[00:24:04]` pera aí, deixa eu voltar. Nesse caso,
+- `[00:24:06]` ele tava naquela posição, então ele teve
+- `[00:24:08]` que andar left, ele teve que chegou o
+- `[00:24:11]` poison, né? Ó, pera aí, eu tô voltando
+- `[00:24:13]` aqui. Pera aí. Chegou o poison, que que
+- `[00:24:15]` ele teve que fazer? Left, certo?
+- `[00:24:19]` Left, tá?
+- `[00:24:22]` Aí a partícula desce. Aí ele falou: "Op,
+- `[00:24:24]` isso aí é veneno". Então ele rejeita a
+- `[00:24:27]` partícula, mas ele avisa que tá emptisar
+- `[00:24:31]` que tá para o o detector voltar o estado
+- `[00:24:34]` de detectar. Certo? Tudo bem? Fala.
+- `[00:24:38]` >> Pode esperar.
+- `[00:24:40]` >> Esperar o quê?
+- `[00:24:45]` >> Ah, eles É porque assim, essa é uma boa
+- `[00:24:47]` pergunta. É porque essas duas casinhas
+- `[00:24:50]` elas funcionam como probabilidade. Então
+- `[00:24:52]` ele primeiro tem que ver se não vai cair
+- `[00:24:54]` aqui, né? Você entendeu? Ele tem que
+- `[00:24:57]` ver, você não se é como se dizer assim,
+- `[00:24:58]` ele tem que tá embaixo na hora para
+- `[00:25:00]` puxar. Fala,
+- `[00:25:05]` >> pode cair na outra. Boa. E é isso que eu
+- `[00:25:07]` quero agora. Eu quero que vocês ajustem
+- `[00:25:09]` essa sequência para E se não cair nessa,
+- `[00:25:12]` tá certo?
+- `[00:25:18]` >> Não caí. Caí não. Ah, porque você tá
+- `[00:25:20]` falando que eu joguei o veneno de volta.
+- `[00:25:22]` Ah, não estraga a brincadeira, né? Vamos
+- `[00:25:24]` considerar que não. Você tem razão, mas
+- `[00:25:26]` vamos considerar que não, tá? Essa é uma
+- `[00:25:29]` boa. Eu sabia que vocês iam achar falhas
+- `[00:25:31]` no meu modelo.
+- `[00:25:33]` A gente a gente vai considerar que se eu
+- `[00:25:35]` devolvo,
+- `[00:25:36]` ele não pode cair de novo, tá certo?
+- `[00:25:39]` Fala.
+- `[00:25:45]` >> Hã?
+- `[00:25:49]` >> Hã.
+- `[00:25:56]` Ah, não tem porque ele se mexer.
+- `[00:26:03]` >> É, não, mas o que ele tá, o que ele tá
+- `[00:26:04]` falando é o seguinte, é que
+- `[00:26:07]` potencialmente essa partícula continua
+- `[00:26:10]` andando aqui, ele pode cair aqui e não
+- `[00:26:12]` vai estar preparado para receber.
+- `[00:26:15]` Você entendeu? Poderia teoricamente cair
+- `[00:26:18]` ali e ele não tá preparado para receber.
+- `[00:26:20]` Na verdade, a sequência que eu vou
+- `[00:26:21]` mostrar para vocês agora não, não
+- `[00:26:24]` funciona para esse caso, não. Não
+- `[00:26:25]` funciona. Vamos desconsar ele, senão a
+- `[00:26:27]` linguagem vai ficar muito complicada.
+- `[00:26:33]` >> Não, não. Eu tô considerando que se eu
+- `[00:26:35]` espeli a partícula, se eu joguei a
+- `[00:26:38]` partícula fora, ela não vai cair na
+- `[00:26:40]` próxima posição. No futuro, depois dessa
+- `[00:26:43]` aula, eu vou eu vou colocar uma versão
+- `[00:26:45]` de destruir a partícula, qualquer coisa
+- `[00:26:47]` assim, para simplificar o problema. Mas
+- `[00:26:49]` como eu não fiz isso, considera que você
+- `[00:26:51]` destruiu a partícula, tá certo? Ele não
+- `[00:26:53]` vai cair na próxima posição, tá bom? É
+- `[00:26:55]` uma simplificação necessária, senão a
+- `[00:26:57]` linguagem fica muito complexa. Tudo bem?
+- `[00:27:00]` Tá. Eu quero agora saber o seguinte. Se
+- `[00:27:02]` a partícula não caiu nessa posição, tá?
+- `[00:27:04]` É esse a próxima. Bota aí, tarefa B. A
+- `[00:27:07]` partícula não caiu nessa posição. Não
+- `[00:27:09]` caiu. Então você não sabe se é veneno,
+- `[00:27:11]` você não sabe se é comida, ela não caiu.
+- `[00:27:13]` Tudo bem? Como é que eu faço agora a
+- `[00:27:15]` sequência para ele pegar na tentar pegar
+- `[00:27:17]` na próxima?
+- `[00:27:31]` do é,
+- `[00:27:33]` >> vamos lá. Como é que ficou? Eu só tive a
+- `[00:27:34]` ideia desse exercício agora, mas como é
+- `[00:27:36]` que fica
+- `[00:27:39]` esse aí? Como é que fica?
+- `[00:27:44]` Seria esse aqui, ó.
+- `[00:27:48]` Concorda comigo? Esse é é a penúltima
+- `[00:27:52]` linha aqui, tá certo? Essa linha aqui,
+- `[00:27:55]` ó.
+- `[00:27:57]` Essa linha aqui, ó. Tá vendo? S L R R R
+- `[00:28:01]` R RR P ER. Tudo bem?
+- `[00:28:05]` Bom, aqui estão potencialmente
+- `[00:28:10]` todas as combinações possíveis, tá? Pelo
+- `[00:28:15]` menos eu e o chatpt chegamos a um
+- `[00:28:17]` consenso de que são todas as possíveis,
+- `[00:28:20]` mas vocês podem descobrir alguma que eu
+- `[00:28:22]` deixei passar. Isso também é legal. Tudo
+- `[00:28:26]` bem?
+- `[00:28:28]` Vocês querem conferir
+- `[00:28:30]` se são todas as possíveis? Aqui, por
+- `[00:28:33]` exemplo, e aqui foi na segunda
+- `[00:28:35]` tentativa. Então, como é que funciona
+- `[00:28:37]` essa matriz? tá aqui nessa matriz é se
+- `[00:28:41]` ele estiver nessa posição inicial aqui,
+- `[00:28:43]` então na primeira linha, se ele estiver
+- `[00:28:45]` ou lá no cantinho ou no meio, tá certo?
+- `[00:28:54]` Tá, mas aí ele não vai ter uma dessas
+- `[00:28:55]` sequências,
+- `[00:28:57]` ou seja, essas três sequências de cima
+- `[00:29:00]` só são possíveis se ele tiver ou
+- `[00:29:02]` totalmente na esquerda ou na direita,
+- `[00:29:03]` porque senão não tem como ele fazer RR,
+- `[00:29:06]` você entendeu? Ele faria left.
+- `[00:29:09]` Então, por exemplo, você pode começar
+- `[00:29:11]` totalmente na direita, tá? E tem um
+- `[00:29:14]` left,
+- `[00:29:16]` tá? Então, na verdade aqui é eu comecei
+- `[00:29:19]` numa posição X desse movimento aqui eu
+- `[00:29:22]` encontrei alimento porque tinha alimento
+- `[00:29:24]` e e emptia aliment aqui eu encontrei
+- `[00:29:28]` veneno e aqui eu não encontrei. Eu
+- `[00:29:31]` perdi, na verdade. Tá,
+- `[00:29:35]` eu falei.
+- `[00:29:38]` Oi.
+- `[00:29:39]` >> Posso andando pra esquerda e pra direita
+- `[00:29:42]` >> infinitamente. Como assim?
+- `[00:29:44]` Vai, se você quiser fazer S L R L
+- `[00:29:50]` R
+- `[00:29:52]` >> para mim é não,
+- `[00:29:53]` >> não, porque na verdade a sequência da
+- `[00:29:56]` célula funci da da do zombinela funciona
+- `[00:29:59]` assim, ele só começa a sequência quando
+- `[00:30:02]` o sensor ativa dizendo que ele
+- `[00:30:03]` conseguiu, tá certo? Tá? E aí depois das
+- `[00:30:07]` tentativas para aquela partícula,
+- `[00:30:10]` ele avisa o o negócio para para
+- `[00:30:14]` destravar. Então ele dá um empt, ele
+- `[00:30:16]` para e dá um empt e avisa para
+- `[00:30:17]` destravar. Você entendeu? E aí terminou
+- `[00:30:20]` a sequência. E por que é isso? Porque
+- `[00:30:23]` senão você imagina que o sensor poderia
+- `[00:30:25]` estar infinitamente mandando sinal,
+- `[00:30:27]` passou não sei o quê, passou e aí no
+- `[00:30:28]` meio do processo ele ia ter que fazer
+- `[00:30:30]` outro processo.
+- `[00:30:32]` Então ele tem ele tem uma sequência que
+- `[00:30:34]` é que tem começo e fim. Começa no S e
+- `[00:30:36]` termina no E.
+- `[00:30:39]` Mas eu tô começando no S e terminando no
+- `[00:30:41]` E.
+- `[00:30:41]` >> Só que eu tô colocando de R e F no meio.
+- `[00:30:45]` Tipo, ainda vai tá certo, né? Porque
+- `[00:30:47]` supondo que a comida caiu no primeiro
+- `[00:30:48]` quadrado.
+- `[00:30:49]` >> Aham.
+- `[00:30:49]` >> Você tá andando pra esquerda e pra
+- `[00:30:50]` direita. Se terminar no primeiro
+- `[00:30:52]` quadrado, der um e fe no final, vai tá
+- `[00:30:55]` certo, né? É válido
+- `[00:30:58]` >> na na nessa sequência aqui não. Por que
+- `[00:31:00]` não vai tá certo? Porque a a célula ela
+- `[00:31:04]` ou ela perdeu a o o a partícula e aí ela
+- `[00:31:08]` para, ou ela consumiu a partícula e aí
+- `[00:31:11]` ela para, ou ela diz que aquilo é um
+- `[00:31:14]` veneno e ela para e ela só tem dois duas
+- `[00:31:17]` dois lugares para olhar. Fala
+- `[00:31:19]` >> porque a partícula
+- `[00:31:24]` >> é então exato. Sim. E eu tô, eu
+- `[00:31:27]` simplifiquei o problema para dizer o
+- `[00:31:28]` seguinte: o váculo anda junto com a
+- `[00:31:31]` partícula ou volta junto com a
+- `[00:31:33]` partícula, certo?
+- `[00:31:36]` Porque olha só,
+- `[00:31:40]` eu testei RR,
+- `[00:31:43]` certo? Eu só fui pro próximo RR porque
+- `[00:31:46]` eu não tive não caiu a partícula. Tudo
+- `[00:31:49]` bem? Ela não caiu. Aí eu dei mais um RR,
+- `[00:31:53]` certo?
+- `[00:31:54]` Aí ou não caiu ou é veneno. Vamos dizer
+- `[00:31:57]` que não caiu. Tudo bem? Por que que eu
+- `[00:31:59]` não vou pra esquerda, tá? Eu não vou pra
+- `[00:32:02]` esquerda porque como o sensor não tá
+- `[00:32:06]` detectando mais nada, tá certo? É como
+- `[00:32:09]` se eu não tivesse chance de pegar a
+- `[00:32:12]` partícula ali. Então eu não vou mais pra
+- `[00:32:13]` esquerda, porque eu só vou pra esquerda
+- `[00:32:15]` quando o sensor me avisa, ó, passou uma
+- `[00:32:16]` partícula aqui. Certo? Você entendeu?
+- `[00:32:20]` Tem uma falha nessa lógica que é a
+- `[00:32:22]` partícula poderia cair mesmo sem ser
+- `[00:32:24]` detectada. Tem que melhorar isso. Vou
+- `[00:32:26]` anotar. Fala.
+- `[00:32:38]` >> Ah,
+- `[00:32:40]` >> ele foi esperando ali. Não foi. R aí.
+- `[00:32:50]` É, você tem razão, você tem razão. Esse
+- `[00:32:53]` não, esse se não poderia acontecer, né?
+- `[00:32:56]` Porque se eu falhei num buraco,
+- `[00:33:01]` eu teria que ir para outro. É, eu teria
+- `[00:33:03]` que ir para outro. Você tem razão.
+- `[00:33:05]` Então, aquela sequência ali não existe.
+- `[00:33:07]` O se não existe, realmente, tá? Hã,
+- `[00:33:12]` não, porque o eh a o princípio é o
+- `[00:33:14]` seguinte, o que o start diz que tem uma
+- `[00:33:16]` partícula. Tá certo? E aí tem três
+- `[00:33:19]` opções. Ou ou ela falhou de entrar no
+- `[00:33:21]` buraco. Ah, não, mas
+- `[00:33:24]` não é porque assim, tem razão, é porque
+- `[00:33:26]` tem uma uma um problema semântico aí,
+- `[00:33:28]` né? Eh, o que ele tá falando é o
+- `[00:33:30]` seguinte, teoricamente, teoricamente
+- `[00:33:33]` para fazer sentido, se eu tivesse aqui,
+- `[00:33:36]` tá certo? E ele detectou a partícula, eu
+- `[00:33:38]` teria que andar pra esquerda. Eu não
+- `[00:33:40]` posso ficar parado aqui esperando
+- `[00:33:42]` teoricamente, se eu sigo sempre o mesmo
+- `[00:33:44]` protocolo.
+- `[00:33:51]` >> É, tá dando, tudo bem, mas a gente tem
+- `[00:33:54]` que considerar um universo de coisas que
+- `[00:33:56]` fazem sentido também, porque aí se não,
+- `[00:33:58]` o que ele falou também, você entendeu?
+- `[00:34:00]` Eu tenho que considerar um universo de
+- `[00:34:02]` coisas que fazem sentido.
+- `[00:34:07]` É, faz sentido.
+- `[00:34:09]` >> Mas para o que a gente vai fazer agora,
+- `[00:34:11]` a gente vai ter que considerar isso,
+- `[00:34:13]` porque a gramática que eu considerei
+- `[00:34:14]` considerar era isso. Então, a gente vai
+- `[00:34:15]` ter que considerar, tudo bem? Então,
+- `[00:34:18]` nós, mas todo mundo entendeu como esses
+- `[00:34:20]` movimentos acontecem, tá? O que a gente
+- `[00:34:24]` vai fazer agora é um modelo clássico
+- `[00:34:27]` baseado em linguagens formais. E daqui a
+- `[00:34:31]` pouco vocês vão entender porque eu vou
+- `[00:34:32]` entrar nele. Eu falei lá atrás que no
+- `[00:34:35]` começo, no começo se tentava modelar a
+- `[00:34:37]` linguagem usando técnicas como regras,
+- `[00:34:41]` gramáticas, etc.
+- `[00:34:43]` Tá certo?
+- `[00:34:46]` E tem esses vídeos para quem quiser
+- `[00:34:48]` aprofundar e tal, mas isso aqui é é um
+- `[00:34:50]` tema paralelo. Só que agora a gente vai
+- `[00:34:53]` usar um sistema de gramáticas,
+- `[00:34:57]` tá? Vocês lembram que eu falei de
+- `[00:34:59]` gramática numa das aulas? Lembram? Todo
+- `[00:35:01]` mundo lembra? E para representar todas
+- `[00:35:07]` as possíveis variações dessa nossa
+- `[00:35:09]` linguagem. Tudo bem? Então, vamos lá.
+- `[00:35:13]` Essa é a gramática. Vamos interpretar a
+- `[00:35:14]` gramática da seguinte maneira.
+- `[00:35:17]` Quando eu uso uma letra minúscula na
+- `[00:35:19]` gramática, a gente diz que é um símbolo
+- `[00:35:21]` terminal, certo? Quer dizer que é um
+- `[00:35:24]` símbolo final, que vai paraa saída
+- `[00:35:26]` final. Tudo bem?
+- `[00:35:28]` Quando eu uso uma letra maiúscula, a
+- `[00:35:30]` gente diz que é um não terminal,
+- `[00:35:32]` significa que ele vai ter que ser
+- `[00:35:34]` substituído
+- `[00:35:35]` por alguma variável. Toda toda maiúscula
+- `[00:35:38]` tem um equivalente na esquerda lá para
+- `[00:35:41]` você fazer o continuar o processo de
+- `[00:35:43]` substituição.
+- `[00:35:44]` Você só termina a construção quando
+- `[00:35:47]` todos os símbolos são terminais,
+- `[00:35:50]` tá? Então vou mostrar o que a gente
+- `[00:35:52]` chama de uma derivação, tá? O que que é
+- `[00:35:56]` uma derivação?
+- `[00:35:57]` Derivação funciona assim, ó. Eu sempre
+- `[00:36:01]` começo pelo S. Toda gramática sempre só
+- `[00:36:04]` começa por um ponto. Isso é uma regra da
+- `[00:36:06]` gramática. Você não pode começar por
+- `[00:36:08]` mais de um lugar. Muitas gramáticas usam
+- `[00:36:11]` a letra S para indicar onde você começa.
+- `[00:36:14]` Um S de start aí, tá certo? Legal.
+- `[00:36:17]` Então, imagine o seguinte, eu posso
+- `[00:36:20]` pegar aquela primeira sequência ali, que
+- `[00:36:23]` é S emisão. S é um símbolo
+- `[00:36:28]` terminal que representa aquele S da
+- `[00:36:30]` nossa linguagem, que é o sensor recebeu
+- `[00:36:32]` um stat. Tudo bem?
+- `[00:36:36]` Tá? Aí agora
+- `[00:36:40]` eu
+- `[00:36:42]` pego a próxima regra e digo assim: "Tá
+- `[00:36:45]` bom, eu vou pegar o M, que era esse cara
+- `[00:36:47]` aqui. E agora, como ele é não terminal,
+- `[00:36:50]` eu vou aplicar uma regra. Vocês estão
+- `[00:36:54]` vendo que quando, tanto no S quanto no
+- `[00:36:56]` M, eu tenho opções de caminho, tá? Por
+- `[00:36:59]` que eu tenho opções de caminho? Porque
+- `[00:37:00]` na verdade na minha linguagem eu posso
+- `[00:37:02]` construir sentenças diferentes. Tudo
+- `[00:37:04]` bem? Tá todo mundo acompanhando?
+- `[00:37:08]` Tá. Então legal. Aí eu sigo
+- `[00:37:12]` aí agora o f eu substitu,
+- `[00:37:15]` tá? Todos são terminais. Eu terminei de
+- `[00:37:19]` construir uma sentença. Certo? O que que
+- `[00:37:22]` essa gramática me diz? Ela me diz como
+- `[00:37:25]` construir sentenças válidas na minha
+- `[00:37:28]` linguagem. Vocês concordam que essa é
+- `[00:37:30]` uma sentença válida?
+- `[00:37:32]` É uma sentença válida, não é? Legal.
+- `[00:37:36]` Agora eu quero que vocês façam aí mais
+- `[00:37:39]` uma tarefa. Tarefa C. Atrás ainda. Eu
+- `[00:37:43]` quero que vocês construam
+- `[00:37:46]` a derivação,
+- `[00:37:49]` tá?
+- `[00:37:50]` Dessa regra aqui, ó, que vocês acabaram
+- `[00:37:52]` de fazer, ó.
+- `[00:37:56]` Vocês [roncando]
+- `[00:38:07]` vão construir a assim, ó, do jeito que
+- `[00:38:09]` eu fiz aqui, tá vendo? Você dá primeiro
+- `[00:38:12]` passo, implica, segundo passo implica,
+- `[00:38:14]` terceiro passo implica e assim vai, tá?
+- `[00:38:17]` Deriva nesse caso, todo mundo entendeu o
+- `[00:38:20]` que é para fazer?
+- `[00:38:27]` Legal. Então, vocês descobriram mega bug
+- `[00:38:30]` na minha gramática
+- `[00:38:33]` e eu já vi que o chatt não é bom em
+- `[00:38:35]` gramática porque eu escrevia, não fui eu
+- `[00:38:36]` que escrevi a gramática, só que eu falei
+- `[00:38:38]` para ele: "Tá tudo aí?" Falou: "Tá, pode
+- `[00:38:41]` confiar". E não tava, não tava. Tá
+- `[00:38:44]` vendo? Então eu estou falando mal
+- `[00:38:48]` dos modelos que eu mesmo vou ensinar
+- `[00:38:50]` vocês a fazerem. Tudo bem?
+- `[00:38:53]` Sucesso. Aí agora conseguiram derivar.
+- `[00:38:56]` Então tava faltando essa última regra
+- `[00:38:57]` aqui, né? Ll rr fzão para poder derivar
+- `[00:39:02]` para o que eu pedi. Tudo bem? Legal.
+- `[00:39:06]` Eh, se vocês forem rodar nesse via, se
+- `[00:39:09]` alguém se interessar por gramática e
+- `[00:39:11]` quiser, tem duas duas coisas
+- `[00:39:13]` importantes. Primeiro que os tokens, a
+- `[00:39:15]` gente tá considerando cada letrinha
+- `[00:39:16]` dessa um token, tem que ser separ os não
+- `[00:39:18]` terminais, né? Tem que ser separado por
+- `[00:39:20]` um espaço no viachan. E depois tem um
+- `[00:39:23]` console lá embaixo que vocês t que fazer
+- `[00:39:24]` um teste e colocar assim: "Ah, aqui
+- `[00:39:27]` embaixo também tem que ser separado por
+- `[00:39:28]` espaço." Eu não coloquei, mas tem que
+- `[00:39:30]` ser separado por espaço. Aqui eu tô
+- `[00:39:33]` botando para mim mesmo também lembrar
+- `[00:39:35]` disso, porque toda vez que eu vou usar
+- `[00:39:37]` essa ferramenta, eu esqueço de alguns
+- `[00:39:39]` detalhes, como esse negócio do espaço e
+- `[00:39:41]` acabo gastando um tempão para lembrar
+- `[00:39:43]` como é que era. Ô, droga. Pronto. Legal.
+- `[00:39:50]` Vamos adiante.
+- `[00:39:52]` Eu quero que vocês me digam agora.
+- `[00:39:56]` Eu consegui fazer um modelo de
+- `[00:39:59]` linguagem? Vocês acham? Eu a aula é
+- `[00:40:03]` sobre modelo de linguagem. Eu fiz o
+- `[00:40:04]` modelo de linguagem.
+- `[00:40:14]` Sim ou não?
+- `[00:40:16]` Agora a gente vai resolver. Isso aqui é
+- `[00:40:18]` um modelo de linguagem ou não é um
+- `[00:40:19]` modelo de linguagem?
+- `[00:40:22]` >> É,
+- `[00:40:28]` >> toda comunicação é uma linguagem é uma
+- `[00:40:30]` pergunta boa. Que que você acha?
+- `[00:40:34]` Não, mas você tem algum exemplo de
+- `[00:40:36]` comunicação que não tem uma linguagem?
+- `[00:40:42]` >> Aham.
+- `[00:40:47]` Tá, não é recíproco.
+- `[00:40:50]` É, mas teoricamente o vaculo também
+- `[00:40:52]` quando anda ele vai dar um que tá
+- `[00:40:55]` respondendo, né? Mas mesmo que não fosse
+- `[00:40:59]` recíproco, será que precisava ser
+- `[00:41:00]` recíproco?
+- `[00:41:09]` Essa é uma questão interessante, eu
+- `[00:41:11]` teria que pensar mais, mas na minha
+- `[00:41:13]` cabeça eu não sei se precisa ser
+- `[00:41:14]` recíproco, entendeu? Eu não sei, tá?
+- `[00:41:19]` Mas a questão agora é isso. Se a gente
+- `[00:41:23]` considerar que isso é uma linguagem, eu
+- `[00:41:25]` tô assumindo que isso é uma linguagem,
+- `[00:41:27]` isso que a gente acabou de fazer com a
+- `[00:41:28]` gramática é um modelo de linguagem?
+- `[00:41:32]` Se não é, tem alguma coisa faltando, o
+- `[00:41:34]` que que estaria faltando?
+- `[00:41:38]` O que que estaria faltando para o uso
+- `[00:41:41]` apropriado dessa linguagem?
+- `[00:41:45]` Hã, por que probabilidade?
+- `[00:41:48]` É a resposta certa, mas por que
+- `[00:41:50]` probabilidade?
+- `[00:41:52]` Coisas que não podem, que podem pode
+- `[00:41:55]` mais que as outras. Qualquer tem mais
+- `[00:41:57]` chance de acontecer. Exatamente isso.
+- `[00:41:59]` Então, notem, o que a gente fez com a
+- `[00:42:01]` gramática é a mesma coisa que a gente
+- `[00:42:04]` faria com a gramática do português. A
+- `[00:42:06]` gente diz o que que a gente pode
+- `[00:42:08]` escrever, o que que a gente não pode
+- `[00:42:10]` escrever, mas na hora de escrever
+- `[00:42:13]` entra uma outra questão que é: "Mas pera
+- `[00:42:16]` aí, o que que eu vou escrever?" Certo?
+- `[00:42:21]` E isso é o problema do modelo de
+- `[00:42:24]` linguagem,
+- `[00:42:25]` tá certo? Então agora vocês têm uma
+- `[00:42:28]` tarefa aí no papel que é dadas essas
+- `[00:42:31]` sequências, então tem três sequências,
+- `[00:42:34]` eu quero saber qual é a probabilidade
+- `[00:42:38]` da próximo token acontecer, tá certo?
+- `[00:42:41]` Deixa eu abrir aqui a tarefa
+- `[00:42:44]` para só para todo mundo ficar na mesma
+- `[00:42:47]` página, tá? Que é essa aqui, ó.
+- `[00:42:54]` Então aqui eu tenho as sequências. Então
+- `[00:42:59]` hã, papel tá em algum lugar aí na sala.
+- `[00:43:02]` Eu não sei aonde, mas em algum lugar.
+- `[00:43:04]` Então, por exemplo, eu comecei com Sr.
+- `[00:43:07]` Se eu comecei com SR, qual é a chance de
+- `[00:43:10]` acontecer um outro R? Certo? Não olhem a
+- `[00:43:13]` tarefa dois. Não olhem. Você não viu a
+- `[00:43:15]` tarefa dois. Tem que responder só um. Se
+- `[00:43:18]` eu achei um S, qual é a chance de
+- `[00:43:21]` acontecer um L? Se eu encontrei um S RR,
+- `[00:43:26]` qual é a chance de acontecer um F?
+- `[00:43:29]` Certo,
+- `[00:43:40]` >> vocês estão considerando a a ideia é que
+- `[00:43:43]` a gramática reflete como organelas
+- `[00:43:45]` funcionam. As duas coisas estão ligadas.
+- `[00:43:48]` A proposta da organela é refletida na
+- `[00:43:50]` gramática. Só tinha uma regra que tava
+- `[00:43:52]` meio errada ali que a gente eu vou ter
+- `[00:43:53]` que aprovar, mas considera que ela é
+- `[00:43:55]` válida.
+- `[00:43:59]` Hã,
+- `[00:44:04]` note que agora a gente não tá falando de
+- `[00:44:06]` ser válida ou não ser válida. Na
+- `[00:44:08]` verdade, você pegar as três linhas daí
+- `[00:44:09]` são válidas, tá certo? A questão é qual
+- `[00:44:12]` a probabilidade?
+- `[00:44:18]` Ah, pode pode usar o quadradinho da
+- `[00:44:20]` direita, de cima da direita.
+- `[00:44:24]` Eu podia botar uma inválida aí, né? Eu
+- `[00:44:26]` não pensei nisso. Pensar pro futuro.
+- `[00:44:29]` Nota para o futuro. Nota para mim mesmo
+- `[00:44:31]` no futuro. Colocar uma regra inválida.
+- `[00:44:41]` Conseguiram?
+- `[00:44:44]` Vamos lá.
+- `[00:44:46]` Se eu tenho SR, qual é a probabilidade
+- `[00:44:48]` de acontecer R?
+- `[00:44:50]` Hã, 100%.
+- `[00:44:53]` Certo? 100%. Tudo bem?
+- `[00:44:57]` Se eu tenho S, qual é a probabilidade de
+- `[00:44:59]` acontecer L?
+- `[00:45:04]` Hã,
+- `[00:45:06]` 46%.
+- `[00:45:08]` >> 60 Não, se o cara fez isso, ele deve ter
+- `[00:45:10]` feito alguma conta. Essa conta é baseada
+- `[00:45:12]` em quê? Por que 66%?
+- `[00:45:16]` Hã,
+- `[00:45:20]` 40%. Quem mais? Quem dá mais?
+- `[00:45:25]` Hã, 40%.
+- `[00:45:29]` E SS sr qual é a chance de CF?
+- `[00:45:35]` 17.
+- `[00:45:45]` >> E aí, 17? Alguém discorda do 17?
+- `[00:45:50]` A minha resposta vai decepcionar todos
+- `[00:45:52]` vocês.
+- `[00:45:55]` >> Fala. Eu acho que perguntou aquilo, eu
+- `[00:45:59]` pensei nisso. Cada uma dessas situações,
+- `[00:46:03]` ela é provável. Ah, essa é a questão.
+- `[00:46:08]` Você chegou no a você estragou minha
+- `[00:46:09]` surpresa. Essa é a questão. Todas as
+- `[00:46:12]` condições são equipáveis?
+- `[00:46:16]` >> Ah, esse é um problema, né? Então vamos
+- `[00:46:19]` perguntar isso porque é isso que é isso
+- `[00:46:21]` que o modelo de linguagem responde. É
+- `[00:46:23]` isso. É exatamente isso. Vamos lá.
+- `[00:46:26]` A grande verdade é que não e que na
+- `[00:46:30]` verdade eu só consigo saber a chance
+- `[00:46:35]` olhando o mundo,
+- `[00:46:39]` não é? Concorda? Porque olha só, se eu
+- `[00:46:41]` tô perguntando qual é a chance de ser
+- `[00:46:44]` comida,
+- `[00:46:46]` depende, né? Qual é a proporção de
+- `[00:46:48]` comida para veneno? Depende. Não tem a
+- `[00:46:50]` ver com a gramática. Tem a ver com a
+- `[00:46:51]` gramática, não tem a ver com o mundo
+- `[00:46:54]` real, tá certo? Quantas, qual é a
+- `[00:46:57]` proporção de veneno e de
+- `[00:47:01]` e de comida? Concordam comigo? Isso vai
+- `[00:47:04]` definir a probabilidade. Então, a
+- `[00:47:06]` resposta para essa questão é que vocês
+- `[00:47:08]` não precisam mexer na resposta de vocês,
+- `[00:47:09]` tá? Porque aqui é só se vocês fizeram,
+- `[00:47:11]` não fizeram. A primeira é 100%, OK? A
+- `[00:47:15]` segunda e a terceira você não tem dados
+- `[00:47:18]` suficientes para responder.
+- `[00:47:23]` Essa é a resposta, certo?
+- `[00:47:27]` Por que você não tem dados suficientes?
+- `[00:47:29]` Ah, eu esqueci de falar da inatividade.
+- `[00:47:31]` Desculpa, eu não falei da inatividade.
+- `[00:47:33]` Tem um tem uma É porque vocês vocês
+- `[00:47:36]` sempre acham, não, do S ele vai sempre
+- `[00:47:38]` pro L. Ah, tem um depois eu falo na
+- `[00:47:41]` atividade é eu criei um negócio para ele
+- `[00:47:43]` voltar pra base, mas eu não vou agora
+- `[00:47:45]` não vai ajudar em nada, mas tudo bem. O
+- `[00:47:47]` fato é que para eu saber se eu só tenho
+- `[00:47:50]` S, para eu saber se vem um L, eu preciso
+- `[00:47:53]` saber dos dados do mundo real. Todo
+- `[00:47:57]` mundo entendeu o que eu tô falando? Bom,
+- `[00:47:59]` então vamos pr pra tarefa dois. A tarefa
+- `[00:48:02]` dois, eu tô dando para vocês um conjunto
+- `[00:48:05]` de observações.
+- `[00:48:07]` Então, foram feitas essas observações.
+- `[00:48:11]` Eu estou interessado especificamente em
+- `[00:48:14]` coisas que começaram com srr. Então, eu
+- `[00:48:17]` vi essas observações. Esqueçam todas as
+- `[00:48:19]` combinações possíveis. Esqueçam isso.
+- `[00:48:22]` Imaginem que este é o nosso universo de
+- `[00:48:26]` observações. Imaginem isso, tá certo?
+- `[00:48:28]` Vocês vão fazer a conta nesse agora.
+- `[00:48:30]` Você tem um universo de observações.
+- `[00:48:32]` Tudo bem?
+- `[00:48:33]` A minha pergunta é: se você viu uma
+- `[00:48:36]` sequência sr, qual é a chance de ser P?
+- `[00:48:41]` A probabilidade?
+- `[00:48:51]` Olhem aí.
+- `[00:48:54]` E agora
+- `[00:48:56]` a gente pode fazer uma conta de padaria
+- `[00:48:58]` aqui, né? Porque a gente tá, qual é a
+- `[00:49:01]` conta de padaria?
+- `[00:49:03]` Eu quero saber só quem vem depois do SR,
+- `[00:49:06]` tá certo? E nessa nossa observação, que
+- `[00:49:09]` é o nosso universo, eu tenho três
+- `[00:49:11]` chances, não é isso? Pode ser o F, pode
+- `[00:49:14]` ser o P e pode ser o E. Quer dizer, eu
+- `[00:49:19]` achei comida, eu não eu achei veneno, eu
+- `[00:49:22]` não achei nada. Tudo bem?
+- `[00:49:26]` Eh, e aí se eu for por essa conta, eh,
+- `[00:49:31]` são 10, certinho. Eu dei 10 paraa conta
+- `[00:49:33]` ficar fácil, né? Sen não ia dar umas
+- `[00:49:35]` días negócios, né? Então, dessas 10,
+- `[00:49:38]` quantas deram F?
+- `[00:49:43]` Seis, né? Foram seis.
+- `[00:49:47]` [limpando a garganta]
+- `[00:49:48]` Seis. Cadê? Seis deram F. Quantas deram
+- `[00:49:52]` P?
+- `[00:49:53]` três e uma deu nada, não é isso? Então,
+- `[00:49:58]` a partir destas observações, apenas,
+- `[00:50:00]` qual é a chance de CP?
+- `[00:50:04]` >> Hã, 30%.
+- `[00:50:07]` O que que esse exercício está mostrando
+- `[00:50:09]` pra gente? É que a gente aprende a
+- `[00:50:13]` chance
+- `[00:50:16]` do mundo real. E a gente vai fazer a
+- `[00:50:18]` mesma coisa com a linguagem. Então, note
+- `[00:50:21]` que que eu tô construindo com vocês
+- `[00:50:23]` gradativamente nessa aula. A gente
+- `[00:50:25]` começou com a gramática dizendo: "Temos
+- `[00:50:27]` regras, mas as regras elas não são
+- `[00:50:29]` suficientes. Eu preciso saber como a
+- `[00:50:33]` linguagem é usada, tá?
+- `[00:50:37]` OK. Agora vamos adiante,
+- `[00:50:40]` ó. Se alguém não entender, vai falando
+- `[00:50:42]` aí, tá? porque o negócio vai ficando
+- `[00:50:44]` mais
+- `[00:50:46]` puxado.
+- `[00:50:50]` O que eu vou fazer agora
+- `[00:50:52]` é fazer uma repassada
+- `[00:50:56]` em um embasamento teórico que todo mundo
+- `[00:51:00]` precisa para entender o que eu vou falar
+- `[00:51:01]` daqui paraa frente, tá? Todo mundo
+- `[00:51:04]` lembra de probabilidade condicional?
+- `[00:51:07]` Quem é que me diz o que que é uma
+- `[00:51:10]` probabilidade condicional?
+- `[00:51:17]` É, é a probabilidade de acontecer um
+- `[00:51:18]` evento, dado que aconteceu um outro. É
+- `[00:51:22]` isso. Isso para todo mundo é tranquilo?
+- `[00:51:25]` Eu vou dar uma repassada muito rápida
+- `[00:51:27]` aqui, tá? E eu vou trazer os,
+- `[00:51:31]` obviamente, os dinossauros, né? Eu não
+- `[00:51:34]` sei quem é que fica, né? Mas os
+- `[00:51:36]` dinossauros eles têm uma coisa
+- `[00:51:38]` interessante relacionada à probabilidade
+- `[00:51:41]` que é tem várias coisas. Uma das
+- `[00:51:43]` perguntas que faz com dinossauros é se
+- `[00:51:45]` eu encontrei dois dinossauros juntos,
+- `[00:51:48]` tá? Será que no mundo real, no na
+- `[00:51:51]` pré-história, eles interagiram? E isso é
+- `[00:51:54]` uma questão de probabilidade, tá? Porque
+- `[00:51:57]` existe a probabilidade de eu achar um
+- `[00:51:58]` dinossauro, existe a probabilidade de eu
+- `[00:52:01]` achar dois dinossauros no mesmo lugar. E
+- `[00:52:05]` isso é uma das questões que vai me fazer
+- `[00:52:07]` responder essa pergunta. Mas aqui
+- `[00:52:10]` inclusive é um um caso famoso que eles
+- `[00:52:12]` encontraram
+- `[00:52:13]` no mesmo site um triceratops e um T-Rex.
+- `[00:52:18]` Vocês já viram vários desenhos, vários
+- `[00:52:20]` filmes mostrando os dois brigando, né? E
+- `[00:52:24]` a nossa exercício de probabilidade
+- `[00:52:25]` condicional aqui é o seguinte e ele vai
+- `[00:52:27]` ser usado depois pro nosso modelo de
+- `[00:52:29]` linguagem. Por isso que eu tô repassando
+- `[00:52:31]` ele rapidinho aqui.
+- `[00:52:33]` A ideia é, imagine que eu tenho
+- `[00:52:36]` escavações em que eu encontrei o T-Rex,
+- `[00:52:39]` escavações en que eu encontrei o
+- `[00:52:41]` triceratops,
+- `[00:52:42]` escavações em que eu encontrei os dois e
+- `[00:52:45]` escavações em que eu não encontrei
+- `[00:52:46]` nenhum. Tá tudo bem?
+- `[00:52:51]` Então,
+- `[00:52:52]` ao todo eu tenho 20 sites, tá?
+- `[00:52:56]` [roncando] Tá. Me digam aí o seguinte,
+- `[00:52:59]` como é que eu calculo a probabilidade
+- `[00:53:02]` de encontrar um tricerátops baseado
+- `[00:53:06]` nesses dados? Só nesses dados? Então eu
+- `[00:53:09]` quero pegar esses dados e quero usar
+- `[00:53:10]` para projetar o futuro. Qual é a chance?
+- `[00:53:12]` Qual a probabilidade de eu escavar um
+- `[00:53:14]` buraco e achar um tricerátops?
+- `[00:53:26]` Um tricerato sozinho. Eu não tô dando os
+- `[00:53:28]` números não. Vocês não tem os números
+- `[00:53:30]` para me dizer. Eu quero saber assim como
+- `[00:53:32]` eu calcularia isso?
+- `[00:53:38]` >> Eu tenho 20 starts.
+- `[00:53:44]` >> Hã, mas aí como é que eu faço a conta?
+- `[00:53:50]` É o número de sites aqui. Eu tô achando,
+- `[00:53:52]` eu tô falando triceratops sozinho, tá? É
+- `[00:53:54]` o número de sites que eu encontrei o
+- `[00:53:56]` triceratops sobre o número total de
+- `[00:53:59]` sites, não é isso? Tá legal?
+- `[00:54:04]` Então é assim que eu calculo. Então se
+- `[00:54:07]` eu achei triceratops em oito sites e
+- `[00:54:10]` eram 20, 40% dos sites tinham a
+- `[00:54:13]` probabilidade é 0.4.
+- `[00:54:16]` Se eu encontrei no o T-Rex em sete, a
+- `[00:54:19]` probabilidade
+- `[00:54:21]` é essa daí, 035. Tudo bem?
+- `[00:54:26]` Eu não sei o que eu apertei aqui.
+- `[00:54:28]` Eh, e como é que eu calculo a
+- `[00:54:30]` probabilidade
+- `[00:54:32]` eh de encontrar os dois juntos? Isso não
+- `[00:54:36]` é uma probabilidade condicional ainda,
+- `[00:54:37]` tá? Isso aí é a probabilidade joint
+- `[00:54:39]` probability. Qual é a Como é que é a
+- `[00:54:42]` probabilidade de encontrar os dois
+- `[00:54:43]` juntos?
+- `[00:54:50]` site
+- `[00:55:02]` basicamente que não dá para ter dois
+- `[00:55:03]` animais no mesmo lugar. Ah,
+- `[00:55:05]` >> então se já tem
+- `[00:55:08]` sobra menos espaço.
+- `[00:55:11]` >> Certo. A gente não vai considerar esse
+- `[00:55:13]` cenário que é mais complicado.
+- `[00:55:18]` É só multiplicar as duas probabilidades.
+- `[00:55:22]` É, mas a gente vai chegar no multiplicar
+- `[00:55:23]` as probabilidades. Por enquanto, o que a
+- `[00:55:26]` gente vai fazer aqui é o seguinte, ah,
+- `[00:55:27]` primeiro, deixa eu só avisar, eh, essa
+- `[00:55:30]` anotação é usada. Essa anotação é usada.
+- `[00:55:33]` Eu tô usando a da esquerda, apesar de eu
+- `[00:55:34]` gostar mais da direita, porque o
+- `[00:55:36]` Jurassic que eu vou puxar aqui, ele usa
+- `[00:55:39]` mais a da esquerda, tá? Então, uma das
+- `[00:55:42]` formas de calcular, tá certo? É,
+- `[00:55:48]` eu vou pegar
+- `[00:55:50]` a contagem em que eu encontrei os dois
+- `[00:55:53]` em conjunto, tá certo?
+- `[00:55:56]` Dividir por n e essa vai ser a
+- `[00:55:58]` probabilidade dos dois em conjunto, tá
+- `[00:56:00]` certo? Tudo bem?
+- `[00:56:04]` Ou seja, eu vou fazer a mesma coisa. O
+- `[00:56:06]` número de vezes que eu encontrei os dois
+- `[00:56:08]` em conjuntos dividido por n, tá?
+- `[00:56:12]` Tudo certo?
+- `[00:56:15]` Oi.
+- `[00:56:20]` Agora eu quero chegar na probabilidade
+- `[00:56:21]` condicional.
+- `[00:56:23]` Qual a probabilidade de encontrar
+- `[00:56:29]` a dado que eu encontrei? Não. Qual é a
+- `[00:56:32]` probabilidade de eu encontrar B, dado
+- `[00:56:35]` que eu encontrei A?
+- `[00:56:39]` Não, dá é a probabilidade de encontrar
+- `[00:56:41]` A.
+- `[00:56:42]` Não, pera aí.
+- `[00:56:46]` É A dado B. É a probilidade de encontrar
+- `[00:56:48]` A dado que eu encontrei B.
+- `[00:56:52]` Então a frase tá ao contrário, né? Find
+- `[00:56:55]` a trex.
+- `[00:56:56]` É, a frase tá ao contrário que eu tava
+- `[00:56:58]` considerando triceratops A.
+- `[00:57:08]` um número de lugares que tem os dois.
+- `[00:57:15]` >> Então vamos lá.
+- `[00:57:17]` É a probabilidade
+- `[00:57:19]` de eu encontrar os dois juntos
+- `[00:57:23]` sobre a probabilidade de eu ter
+- `[00:57:25]` encontrado o A. Por quê? Porque é
+- `[00:57:27]` condicional, né?
+- `[00:57:32]` A CB.
+- `[00:57:35]` >> Agora eu inverti. Agora tá certo. Agora
+- `[00:57:38]` tá c é que na verdade a a agora tá
+- `[00:57:40]` certo. É o o de lá era o contrário, era
+- `[00:57:42]` ba, porque na verdade eu queria
+- `[00:57:44]` encontrar tx uma vez que eu encontrei
+- `[00:57:46]` triceratops. Tá certo? Tá tudo bem. A
+- `[00:57:50]` probabilidade de encontrar B, dado que
+- `[00:57:51]` eu encontrei A, é a probabilidade dos
+- `[00:57:54]` dois juntos sobre a probabilidade de A.
+- `[00:58:03]` Todo mundo acompanhou aí, tá? Olha só,
+- `[00:58:06]` essa revisão vai ser necessária porque a
+- `[00:58:08]` gente vai usar isso. Agora, deixa eu
+- `[00:58:10]` mostrar uma coisa para vocês.
+- `[00:58:13]` Eh, eu falei aqui que a probabilidade de
+- `[00:58:17]` encontrar A e B juntos eram a contagem
+- `[00:58:21]` de AB sobre N.
+- `[00:58:23]` Não foi isso que a gente falou?
+- `[00:58:26]` E eu falei que a probabilidade de
+- `[00:58:27]` encontrar A era contagem de A sobre N,
+- `[00:58:30]` tá? Então a gente vai fazer a seguinte
+- `[00:58:33]` simplificação aqui, ó. Note que isso é
+- `[00:58:37]` uma probabilidade baseada em contagem de
+- `[00:58:40]` coisas, tá certo? Não é isso, não é não
+- `[00:58:43]` vai valer para todos os cenários. Eu tô
+- `[00:58:45]` eu tô conseguindo contar as coisas e eu
+- `[00:58:47]` vou usar isso porque a gente vai usar
+- `[00:58:49]` isso para palavras, tá?
+- `[00:58:52]` Isso vai ser esse cara de cima vai virar
+- `[00:58:56]` isso sobre n, esse cara de baixo vai
+- `[00:58:58]` virar isso sobre n. Então, se eu
+- `[00:59:00]` simplesmente para calcular essa
+- `[00:59:01]` probabilidade condicional, basta eu
+- `[00:59:03]` colocar a contagem de A junto com B
+- `[00:59:06]` sobre a contagem de A.
+- `[00:59:13]` Certo?
+- `[00:59:15]` Bom, agora que a gente deu essa
+- `[00:59:17]` repassada em probabilidade,
+- `[00:59:22]` a gente vai começar a fazer o nosso Zumb
+- `[00:59:26]` GPT,
+- `[00:59:28]` certo? Olha só o que a gente vai fazer.
+- `[00:59:32]` Presta atenção. Então agora vocês têm
+- `[00:59:34]` que prestar atenção porque a gente vai
+- `[00:59:36]` começar a entender realmente como toda
+- `[00:59:39]` essa teoria
+- `[00:59:41]` dos modelos de linguagem se baseia na
+- `[00:59:44]` probabilidade, tá? Eu espero que o cara
+- `[00:59:48]` que usa modelos de linguagem para se
+- `[00:59:50]` consultar como psicólogo não assista
+- `[00:59:52]` essa aula que ele vai ficar muito
+- `[00:59:54]` decepcionado.
+- `[00:59:56]` Mas vamos lá.
+- `[00:59:58]` Eh, eu criei um notebook aqui, tá? Que
+- `[01:00:03]` depois vocês podem acessar, tá público
+- `[01:00:04]` aqui no site.
+- `[01:00:07]` E esse notebook eu fiz o seguinte, eu na
+- `[01:00:11]` verdade não, né? Aí eu tenho que dizer
+- `[01:00:13]` que foi o o chat EPT, mas fui eu que
+- `[01:00:15]` disse para ele o que que eu queria.
+- `[01:00:18]` Ele só fez a conta. Ah, aqui não aparece
+- `[01:00:20]` a aqui ele não tá renderizando as formas
+- `[01:00:23]` do
+- `[01:00:25]` Tudo bem, não tem problema. Mas o que eu
+- `[01:00:28]` quero mostrar para vocês é o seguinte.
+- `[01:00:29]` Olha só.
+- `[01:00:31]` Eu criei um arquivo
+- `[01:00:36]` que tem
+- `[01:00:39]` eh CSVs,
+- `[01:00:41]` tá? É esse probabilities prefix aqui.
+- `[01:00:45]` Olha só como é que é esse arquivo que eu
+- `[01:00:46]` criei, tá certo? E agora a gente vai
+- `[01:00:49]` começar a se acostumar um pouco com a
+- `[01:00:50]` forma como a gente faz isso em
+- `[01:00:52]` processamento de linguagem natural. Eu
+- `[01:00:54]` preciso, toda vez que eu faço as
+- `[01:00:56]` sentenças, ter um símbolo para indicar o
+- `[01:00:59]` start.
+- `[01:01:01]` Não é o Ah, mas eu preciso dizer assim,
+- `[01:01:03]` não tinha nada antes, eu comecei a minha
+- `[01:01:05]` sentença. Eu preciso desse símbolo.
+- `[01:01:07]` Daqui a pouco vocês vão entender porquê.
+- `[01:01:09]` Eh, o mais comum é a gente usar esse
+- `[01:01:12]` símbolo de S entre maior e menor. Aí, tá
+- `[01:01:15]` vendo?
+- `[01:01:18]` Tá?
+- `[01:01:20]` Então, o que que eu registrei aqui? Tá.
+- `[01:01:24]` Ah, não. Pera aí. Antes desse, esse aí
+- `[01:01:26]` eu tô mostrando já. Eu tenho que mostrar
+- `[01:01:27]` um outro antes. Eu tenho que mostrar um
+- `[01:01:28]` outro antes. Eu tenho que mostrar esse
+- `[01:01:31]` aqui, ó.
+- `[01:01:33]` É claro que cadê ele?
+- `[01:01:37]` Não, não é esse.
+- `[01:01:40]` É observation CSV.
+- `[01:01:42]` Tá? Então, o que que tem no Observation
+- `[01:01:44]` CSV? Eu criei 850
+- `[01:01:51]` observações de sequências
+- `[01:01:54]` da Zombinela. Tudo bem?
+- `[01:01:58]` Então, é como se eu fosse um cara que
+- `[01:02:00]` ficasse lá no laboratório testando,
+- `[01:02:02]` testando, testando, testando. Vocês
+- `[01:02:05]` estão vendo que eu tive um trabalho
+- `[01:02:06]` danado para digitar 850
+- `[01:02:10]` eh sequências. Vocês estão rindo por
+- `[01:02:12]` quê? [risadas]
+- `[01:02:15]` É claro que eu fiz um programa em
+- `[01:02:17]` Python. Eu não, né? O GPT fez um
+- `[01:02:20]` programa em Python que gerou baseado no
+- `[01:02:22]` modelo de probabilidade. Mas tudo bem.
+- `[01:02:24]` Mas eu quero que vocês imaginem comigo
+- `[01:02:26]` que isso é o mundo real. É como se
+- `[01:02:28]` alguém fosse lá e ficasse medindo: "Ah,
+- `[01:02:31]` eu vi essa sequência aí registrou. Eu vi
+- `[01:02:33]` essa sequência agora registrou. E aí eu
+- `[01:02:35]` tenho 850 sequências. Tudo bem? O que eu
+- `[01:02:38]` quero agora é ensinar o meu sistema
+- `[01:02:41]` baseado nas observações.
+- `[01:02:44]` Só nas observações e mais nada. Não tem
+- `[01:02:46]` mais gramática. Eu vou jogar mais uma
+- `[01:02:48]` gramática fora. Eu quero ensinar o meu
+- `[01:02:50]` sistema só baseado nas observações, a
+- `[01:02:53]` como construir sentenças válidas, certo?
+- `[01:02:57]` Então o que ele vai fazer é que ele vai
+- `[01:02:59]` tentar saber,
+- `[01:03:01]` dado uma sequência, qual é a
+- `[01:03:03]` probabilidade de acontecer o próximo
+- `[01:03:06]` token. Token aqui pra gente vai ser uma
+- `[01:03:09]` letra nesse nosso exemplo. Tudo bem?
+- `[01:03:11]` Então eu tenho uma sequência, eu quero
+- `[01:03:12]` saber a probabilidade de acontecer ao
+- `[01:03:13]` próximo token. Então o que que eu fiz?
+- `[01:03:16]` Bom, aqui eu tenho as sequências, tá
+- `[01:03:17]` vendo?
+- `[01:03:20]` Tá certo? Bom, o que que eu fiz, gente?
+- `[01:03:26]` Eu,
+- `[01:03:28]` na verdade, eu já adiantei o que que eu
+- `[01:03:30]` fiz. Eu devia perguntar para vocês o que
+- `[01:03:31]` que eu podia fazer, né? Mas tá bom. Que
+- `[01:03:34]` que eu fiz? Eu fui olhando o seguinte,
+- `[01:03:36]` olha,
+- `[01:03:39]` start e apareceu um S. Tudo bem?
+- `[01:03:44]` Isso eu vi a
+- `[01:03:48]` do start sozinho, que é o history que eu
+- `[01:03:51]` tinha antes. O start sozinho apareceu
+- `[01:03:55]` 850 vezes. Por que são 850 sentenças?
+- `[01:03:58]` Então ele apareceu sozinho 850 vezes.
+- `[01:04:00]` Tudo bem?
+- `[01:04:02]` A, na verdade essas duas colunas podiam
+- `[01:04:04]` estar ao contrário, mas tudo bem.
+- `[01:04:06]` Quantas vezes eu encontrei o start
+- `[01:04:10]` seguido do S, que é o próximo token?
+- `[01:04:13]` 763
+- `[01:04:15]` vezes.
+- `[01:04:18]` Tudo bem?
+- `[01:04:21]` Vamos ver se vocês entenderam.
+- `[01:04:24]` Dado que eu tenho um start, qual é a
+- `[01:04:28]` probabilidade de acontecer um S?
+- `[01:04:34]` Ah, [risadas]
+- `[01:04:36]` eu não quero saber o resultado. Eu quero
+- `[01:04:37]` saber como eu fiz a conta.
+- `[01:04:42]` Exatamente. O número de vezes que os
+- `[01:04:45]` dois apareceram em conjunto
+- `[01:04:48]` dividido pelo número de vezes que o stat
+- `[01:04:51]` apareceu.
+- `[01:04:53]` Acompanharam?
+- `[01:04:55]` E aí eu fui fazendo, gente, olha só, eu
+- `[01:04:58]` fui aumentando minha sequência aqui, ó.
+- `[01:05:00]` Eu fui vendo todas as possibilidades.
+- `[01:05:02]` Por exemplo, start
+- `[01:05:05]` e SF.
+- `[01:05:08]` Qual é a probabilidade de acontecer um
+- `[01:05:10]` final, de terminar aqui, tá? Isso aqui é
+- `[01:05:14]` terminar a sequência, tá certo?
+- `[01:05:17]` Eu eu observei que eh em s 107 eh 107
+- `[01:05:26]` ocorrências dessa sequência e na 107 ele
+- `[01:05:30]` terminou. Então é 100% de chance de
+- `[01:05:33]` terminar.
+- `[01:05:35]` Você entenderam?
+- `[01:05:37]` Tá? Legal. Então, o que que a gente tá
+- `[01:05:39]` fazendo aqui?
+- `[01:05:42]` A gente construiu
+- `[01:05:44]` o seguinte. Agora deixa eu mostrar o
+- `[01:05:46]` notebook aqui para vocês,
+- `[01:05:49]` porque a gente não, não é aqui, não é
+- `[01:05:50]` aqui. Deixa, deixa eu ver, descobrir
+- `[01:05:52]` onde é que eu Ah, deixa eu ir por aqui
+- `[01:05:54]` mesmo.
+- `[01:05:56]` Então, esse prefix probabilities aqui é
+- `[01:06:00]` o notebook que fez isso, tá? Que que ele
+- `[01:06:03]` fez? Ele leu o arquivo Panda. Mas depois
+- `[01:06:05]` se alguém quiser estudar aqui, tá? Então
+- `[01:06:08]` ele leu o meu arquivo de observações,
+- `[01:06:11]` certo? E ele construiu
+- `[01:06:15]` todas as possíveis, ele teve que fazer
+- `[01:06:19]` todas as possíveis,
+- `[01:06:21]` todos os possíveis prefixos
+- `[01:06:24]` e o token que tem que ser previsto,
+- `[01:06:28]` todos as possibilidades, certo?
+- `[01:06:33]` E daí
+- `[01:06:36]` ele fez o seguinte aqui, ó.
+- `[01:06:39]` Ele calculou, ele criou esse arquivo
+- `[01:06:41]` aqui, ele computou esse arquivo aqui.
+- `[01:06:42]` Todo mundo entendeu como ele computou
+- `[01:06:43]` esse arquivo? Alguém ficou na dúvida?
+- `[01:06:46]` Não.
+- `[01:06:49]` Tá.
+- `[01:06:51]` Então, que que eu vou fazer com esse
+- `[01:06:53]` arquivo? Vai nascer agora o Zombie GPT.
+- `[01:06:58]` Como é que eu faço um Zombie GPT? Vamos
+- `[01:07:00]` lá agora. Eu
+- `[01:07:05]` quero fazer um zoom GPT. Como é que eu
+- `[01:07:07]` faço?
+- `[01:07:12]` >> Se você fosse falar o chat GPT, que que
+- `[01:07:14]` tem que acontecer primeiro no chat GPT?
+- `[01:07:20]` >> Você tem que escrever alguma coisa
+- `[01:07:21]` primeiro. Tudo bem? Nessa nossa
+- `[01:07:23]` linguagem, a gente não tá escrevendo
+- `[01:07:25]` português, a gente tá escrevendo
+- `[01:07:27]` letrinhas, não é isso? Eu tô, então eu
+- `[01:07:30]` vou fornecer letrinhas. E o que que vai
+- `[01:07:32]` ser a resposta dele? Que é exatamente o
+- `[01:07:34]` que o chatpt faz. Tem gente que não vai
+- `[01:07:36]` dormir hoje à noite, mas é isso que ele
+- `[01:07:38]` faz. Ele vai fazer o quê?
+- `[01:07:41]` Ele vai calculando a probabilidade
+- `[01:07:44]` do quê? Da próxima coisa.
+- `[01:07:50]` Com esse arquivo eu consigo fazer isso?
+- `[01:07:54]` Sim, né? Vamos ver. Oi.
+- `[01:08:00]` Do quê?
+- `[01:08:03]` Você já tá chegando lá na frente.
+- `[01:08:05]` Atention mecanismo que você tá falando.
+- `[01:08:07]` Calma, devagar aí. Calma. A gente a
+- `[01:08:09]` gente vai chegar hoje. Eu vou mostrar
+- `[01:08:10]` porque que isso não dá para usar.
+- `[01:08:14]` Não dá para usar isso não. Não numa
+- `[01:08:16]` linguagem real. Não dá. Mas eu ainda vou
+- `[01:08:18]` chegar lá. Você tá indo rápido demais. A
+- `[01:08:20]` tension você já tá lá na frente.
+- `[01:08:22]` Certo?
+- `[01:08:24]` Então vamos ao Zombie
+- `[01:08:28]` GPT, ele está disponível aqui. Tem o
+- `[01:08:31]` link aí para vocês se vocês quiserem.
+- `[01:08:35]` Não é
+- `[01:08:38]` NLP to learn zombie. Não é zombie não. O
+- `[01:08:43]` que que é? Ah, language model. Zombie.
+- `[01:08:47]` Não, não é zombie ainda. Aqui agora esse
+- `[01:08:49]` é o zombie GPT.
+- `[01:08:51]` Aí eu vou escolher para ele carregar
+- `[01:08:54]` esse arquivo que eu estou chamando de
+- `[01:08:55]` full prefix, certo? Todo mundo tá
+- `[01:08:58]` acompanhando aí? O que que eu vou fazer
+- `[01:09:00]` nesse F prefix?
+- `[01:09:02]` Por exemplo, eu posso chegar para ele e
+- `[01:09:05]` falar assim:
+- `[01:09:08]` "Start
+- `[01:09:10]` send."
+- `[01:09:11]` Uau, [grito]
+- `[01:09:12]` ele está conversando comigo. É um zombie
+- `[01:09:15]` GPT. Que que ele fez aqui?
+- `[01:09:19]` Ele pegou o S. Ele pegou o S e disse: "O
+- `[01:09:23]` quê? Qual a probabilidade de acontecer a
+- `[01:09:26]` próxima letra?" Só que aqui, aqui vocês
+- `[01:09:28]` tm que tomar, aí vocês vão começar a
+- `[01:09:30]` entender porque que modelo generativo
+- `[01:09:34]` pira na batatinha às vezes, tá certo?
+- `[01:09:37]` Alucina. Por quê? Porque o que acontece
+- `[01:09:39]` é o seguinte. Se eu estou no S, concorda
+- `[01:09:43]` que eu posso ir pro L ou eu posso ir pro
+- `[01:09:46]` R?
+- `[01:09:48]` Certo?
+- `[01:09:51]` E tem probabilidades. Ele vai sempre na
+- `[01:09:53]` maior probabilidade. Se ele falasse, se
+- `[01:09:54]` ele fosse sempre na maior probabilidade,
+- `[01:09:56]` ele ficava repetindo sempre a mesma
+- `[01:09:58]` coisa, tá certo? Não, ele não vai sempre
+- `[01:10:00]` na maior. Às vezes ele tem que ir na
+- `[01:10:02]` menor, ele tem que distribuir essas
+- `[01:10:05]` probabilidades,
+- `[01:10:07]` certo?
+- `[01:10:08]` Então, se eu escrevesse de novo, ai,
+- `[01:10:14]` se eu escrevesse de novo,
+- `[01:10:17]` ah, ele falou um negócio diferente,
+- `[01:10:19]` porque ele tem que distribuir as
+- `[01:10:21]` probabilidades, gente. Certo? Ele tem
+- `[01:10:24]` que distribuir as probabilidades. E aí,
+- `[01:10:26]` o que que ele faz? Ele pega o S, ele vai
+- `[01:10:29]` no meu arquivo e diz assim: "Qual é a
+- `[01:10:32]` probabilidade de acontecer? Quais são as
+- `[01:10:34]` próximas letras que podem acontecer? Os
+- `[01:10:37]` próximos tokens, esse, esse e esse. Aí
+- `[01:10:40]` ele vai fazer um sorteio coerente com a
+- `[01:10:44]` distribuição de probabilidade. Ou seja,
+- `[01:10:45]` aquela que tem mais probabilidade vai
+- `[01:10:47]` ter mais chance no meu sorteio de
+- `[01:10:48]` acontecer e aquela que tem menos, menos
+- `[01:10:50]` chance de acontecer. E aí ele pega a
+- `[01:10:52]` próxima. Aí depois ele agora eu tenho
+- `[01:10:54]` esse prefixo. Você lembra que eu tenho
+- `[01:10:55]` prefixo? Agora eu vou calcular a
+- `[01:10:57]` terceira e a quarta. E até que chega no
+- `[01:11:01]` fim e terminou. Vocês entenderam o
+- `[01:11:03]` Zombie GPT?
+- `[01:11:06]` Tem alguma dúvida? Vocês tem que
+- `[01:11:08]` entender o Zumb GPT que ele vai
+- `[01:11:09]` complicar ainda ele, tá? Isso é muito
+- `[01:11:13]` lindo,
+- `[01:11:15]` mas
+- `[01:11:17]` não resolve o nosso problema. Sinto
+- `[01:11:19]` muito.
+- `[01:11:21]` Alguém pode me dizer por que isso não
+- `[01:11:23]` resolve o nosso problema? Agora, se eu
+- `[01:11:26]` for pra linguagem natural, agora eu vou
+- `[01:11:28]` transportar tudo isso pra linguagem
+- `[01:11:30]` natural. Por que que isso não resolve o
+- `[01:11:32]` nosso problema?
+- `[01:11:38]` Mas eu não podia usar esse mecanismo.
+- `[01:11:39]` Funcionaria.
+- `[01:11:44]` >> Não dá para fazer todas as Não dá, né?
+- `[01:11:47]` Como é que eu vou fazer isso em
+- `[01:11:47]` linguagem natural? Pelo amor de Deus.
+- `[01:11:50]` Pensa em todas as possíveis. Pega uma
+- `[01:11:52]` palavra X, caranguejo. Quais são todos
+- `[01:11:55]` os prefixos que existem de carangue?
+- `[01:11:57]` Você você entendeu? Não dá, não dá para
+- `[01:12:00]` fazer isso, cara. Ah, eu tava tão feliz
+- `[01:12:03]` com meus nomes GPT, mas não dá. Então
+- `[01:12:07]` agora a gente começa a entrar no que a
+- `[01:12:10]` gente chama de language model. Vocês
+- `[01:12:12]` começaram a entender o language model.
+- `[01:12:13]` Vamos lá.
+- `[01:12:16]` Eh, o que que o Luage model faz?
+- `[01:12:19]` Um language model é um modelo
+- `[01:12:22]` estatístico
+- `[01:12:24]` que dado uma sequência ele tenta
+- `[01:12:26]` predizer a próxima palavra. É só isso. É
+- `[01:12:30]` só isso. Aquele negócio que você tá
+- `[01:12:32]` usando como psicólogo para te dar
+- `[01:12:34]` conselho quando você não tá legal, ele
+- `[01:12:36]` só tá fazendo isso. Ele está vendo a
+- `[01:12:38]` probabilidade da próxima palavra.
+- `[01:12:41]` Por exemplo, será the water pond of wen
+- `[01:12:45]` p the water of the wen pond is
+- `[01:12:48]` beautifully blue. Green é válido.
+- `[01:12:52]` Concorda?
+- `[01:12:54]` Clear é válido.
+- `[01:12:56]` Refrigerator
+- `[01:12:58]` não, né?
+- `[01:13:00]` That não. Então o modelo de linguagem
+- `[01:13:03]` ele vai me falar o que que o que que eu
+- `[01:13:05]` espero ali. E essa é a raiz de tudo que
+- `[01:13:08]` a gente faz até hoje, tá? Então,
+- `[01:13:12]` então o que que é um modelo de
+- `[01:13:13]` linguagem? É um modelo de aprendizagem
+- `[01:13:16]` de máquina que prediz a próxima palavra.
+- `[01:13:19]` É isso que é um modelo de linguagem. E
+- `[01:13:21]` tudo que a gente vai fazer daqui até o
+- `[01:13:23]` final do curso é isso. Só acabou, vocês
+- `[01:13:26]` já viram tudo. Não tem mais graça o
+- `[01:13:28]` curso agora, certo? A gente vai predizer
+- `[01:13:31]` o próximo, tá certo? Então, o que que o
+- `[01:13:34]` o que que o modelo de linguagem tem que
+- `[01:13:35]` fazer? ele tem que eh atribuir uma
+- `[01:13:39]` probabilidade à próxima palavra, certo?
+- `[01:13:43]` Eh, e ele também consegue, se eu quiser,
+- `[01:13:46]` atribuir a probabilidade de uma sentença
+- `[01:13:49]` inteira acontecer, tá certo?
+- `[01:13:53]` Aí tem dois paradigmas para isso. Existe
+- `[01:13:56]` um paradigma chamado que a gente vai
+- `[01:13:59]` olhar agora. E existe um paradigma que é
+- `[01:14:02]` os LLMs, os miseráveis que consomem a
+- `[01:14:06]` energia e estão acabando com as iguanas
+- `[01:14:08]` do planeta, certo?
+- `[01:14:11]` Bom, então o que que significa aprender
+- `[01:14:14]` uma distribuição?
+- `[01:14:16]` Eh, vocês têm uma sequência de palavras,
+- `[01:14:20]` tá certo?
+- `[01:14:21]` E você tem que descobrir a probabilidade
+- `[01:14:24]` de acontecer a próxima. Então, por
+- `[01:14:26]` exemplo,
+- `[01:14:28]` se eu tenho só pen, a probabilidade da
+- `[01:14:31]` próxima e vocês viram isso lá no meu
+- `[01:14:33]` modelo, pode ser um monte de coisa. Pen
+- `[01:14:36]` pode ser vindo de um monte de coisa.
+- `[01:14:39]` Porém, se eu tiver pen radiating,
+- `[01:14:44]` a probabilidade de acontecer to é muito
+- `[01:14:48]` mais restrita, porque você tá falando a
+- `[01:14:51]` dor irradiando, é muito provável que
+- `[01:14:54]` você diga para onde ela está irradiando.
+- `[01:14:57]` Então o to é muito provável,
+- `[01:15:00]` tá? poderia ser o from, mas é um
+- `[01:15:04]` universo menor. Depois a probabilidade
+- `[01:15:06]` de acontecer the é muito grande, tá?
+- `[01:15:10]` Porque a é o, né? e
+- `[01:15:14]` uma parte do corpo humano. Tudo bem, tem
+- `[01:15:17]` várias, mas eh eh fala
+- `[01:15:23]` no caso
+- `[01:15:28]` e tipo a chance de você tem que o dano
+- `[01:15:32]` acho que é a mesma que se ti, mas quase
+- `[01:15:35]` certeza que vai ser dano, sei lá, só uma
+- `[01:15:37]` posição. você tá olhando, eu vou falar
+- `[01:15:39]` de um negócio agora que na verdade é o
+- `[01:15:41]` que você tá pensando, só que é o
+- `[01:15:42]` contrário. Ao invés de você olhar para
+- `[01:15:44]` depois, você tá olhando para antes, tá?
+- `[01:15:48]` Então é o que a gente chama de grrams
+- `[01:15:49]` que a gente vai fazer agora, tá certo?
+- `[01:15:52]` Então olha só, para que que serve
+- `[01:15:54]` modelos de linguagem? Isso eu não
+- `[01:15:55]` preciso nem falar aqui para vocês, tá
+- `[01:15:56]` certo? Mas, por exemplo, quando não
+- `[01:15:59]` existiam os LLMs, né, a gente conseguia
+- `[01:16:03]` fazer coisas do tipo, eh, fazer correção
+- `[01:16:07]` gramatical, porque a gente sabe que a
+- `[01:16:09]` probabilidade daquela palavra acontecer
+- `[01:16:10]` ali não é grande. a gente podia fazer
+- `[01:16:15]` reconhecimento de fala, porque eh na
+- `[01:16:18]` hora que você tenta pegar o som e
+- `[01:16:21]` transformar na palavra, às vezes é
+- `[01:16:23]` ambíguo e aí a o modelo de linguagem te
+- `[01:16:26]` ajuda a decidir qual é a linguagem, tá
+- `[01:16:28]` certo? Aliás, ontem eu fiz uma
+- `[01:16:30]` transcrição de de uma coisa que eu
+- `[01:16:33]` falei, cara, eu fiquei impressionado. Já
+- `[01:16:36]` tinha um tempo que eu não fazia uma
+- `[01:16:37]` transcrição. Até na hora que eu falei de
+- `[01:16:39]` um diálogo, ele botou travessão. Eu
+- `[01:16:41]` falei: "Nossa, esse negócio tá muito
+- `[01:16:43]` bom, né?" Então, tudo bem.
+- `[01:16:47]` Eh, tá.
+- `[01:16:51]` Então,
+- `[01:16:53]` por que a gente quer fazer predição de
+- `[01:16:55]` palavras? É como os LLMs funcionam, é a
+- `[01:16:57]` base de tudo, tá? Então os LLMs são
+- `[01:17:00]` treinados para predizer palavras, tá? E
+- `[01:17:04]` eles trabalham no modelo que é o que a
+- `[01:17:06]` gente acabou de fazer com o Zombie GPT.
+- `[01:17:09]` É um modelo que a gente chama autoreivo
+- `[01:17:13]` da esquerda pra direita. Aí eu não vou
+- `[01:17:15]` entrar nesse detalhe agora porque senão
+- `[01:17:17]` a gente vai entrar num outro assunto que
+- `[01:17:18]` vai desviar um pouco do que a gente tá
+- `[01:17:20]` fazendo. Mas a ideia é essa, é aquela
+- `[01:17:22]` história de que ele prediz a próxima
+- `[01:17:23]` dessa daí. Ele tem uma sequência, vai
+- `[01:17:25]` predizer a outra. Aí tem uma sequência
+- `[01:17:27]` maior, vai predizer a outra. Tá bom?
+- `[01:17:32]` Então ele vai gerar um texto inteiro
+- `[01:17:34]` predizendo palavra por palavra. É assim
+- `[01:17:36]` que funciona, tá?
+- `[01:17:39]` Ele vai ficar de novo e de novo. Ah, mas
+- `[01:17:42]` André, ele escreve aquele negócio, ainda
+- `[01:17:43]` bota em ainda faz não sei o
+- `[01:17:45]` quê, predizendo a própria própria a
+- `[01:17:48]` próxima palavra.
+- `[01:17:50]` É, é isso aí. Ele vai só predendo a
+- `[01:17:53]` próxima palavra. Pô, mas eu achei que
+- `[01:17:55]` ele era meu amigo.
+- `[01:17:57]` Então, vamos lá.
+- `[01:18:00]` Então, olha só o nosso problema. Qual é
+- `[01:18:03]` o problema de um modelo de linguagem?
+- `[01:18:04]` Qual é o que que a gente tá tentando
+- `[01:18:06]` fazer? a gente tá tentando eh, bom,
+- `[01:18:10]` imagina o seguinte,
+- `[01:18:12]` existe o que eu tô chamando de TPWzão,
+- `[01:18:15]` que é a probabilidade de todas essas
+- `[01:18:17]` palavras aqui, para simplificar, a gente
+- `[01:18:20]` tá considerando token
+- `[01:18:23]` sinônimo de palavra, tá? Mas vocês já
+- `[01:18:25]` são bem escolados em token. E mais para
+- `[01:18:28]` frente a gente vai usar token token com
+- `[01:18:31]` tudo aquilo que vocês aprenderam sobre
+- `[01:18:33]` token. Mas por enquanto a gente vai usar
+- `[01:18:34]` a palavra para vocês, para facilitar. Tá
+- `[01:18:36]` certo? Então, a o PWzão é a
+- `[01:18:40]` probabilidade dessa frase acontecer ou
+- `[01:18:42]` dessa sequência de palavras acontecer.
+- `[01:18:44]` Tudo bem?
+- `[01:18:46]` Então, eu poderia, olha só, e agora a
+- `[01:18:50]` gente vai entrar naquela história da
+- `[01:18:51]` probabilidade condicional, eu poderia
+- `[01:18:53]` dizer que eh essa essa
+- `[01:18:59]` atividade pode ser quebrada, certo?
+- `[01:19:02]` dizendo assim: "Olha, se eu tenho,
+- `[01:19:05]` por exemplo, digamos que eu tivesse
+- `[01:19:07]` cinco palavras, a probabilidade da
+- `[01:19:09]` quinta palavra
+- `[01:19:11]` é uma probabilidade da quinta, tendo
+- `[01:19:13]` acontecido as anteriores." Então, o que
+- `[01:19:15]` eu vou mostrar para vocês é o que eu
+- `[01:19:17]` consigo quebrar isso numa cadeia de
+- `[01:19:22]` probabilidades condicionais, certo? Bom,
+- `[01:19:28]` então se eu fosse generalizar, eu
+- `[01:19:31]` poderia dizer que a probabilidade de uma
+- `[01:19:35]` próxima palavra vai ser definida por uma
+- `[01:19:39]` probabilidade condicional
+- `[01:19:41]` eh dessa palavra tendo ocorrido essa
+- `[01:19:43]` cadeia. Foi o que a gente fez até agora,
+- `[01:19:46]` certo?
+- `[01:19:47]` Legal.
+- `[01:19:50]` Então, um modelo de linguagem tem que
+- `[01:19:52]` ser capaz de computar qualquer um desses
+- `[01:19:54]` dois caras aí.
+- `[01:19:56]` Qual é o problema
+- `[01:19:59]` de a gente fazer isso aqui, que foi o
+- `[01:20:03]` que a gente fez com o Zombie GPT? Qual é
+- `[01:20:06]` o problema?
+- `[01:20:08]` Problema é o seguinte, gente, se a gente
+- `[01:20:11]` calculou assim, lembra? Então, seria
+- `[01:20:13]` como se eu dissesse o seguinte: a
+- `[01:20:16]` probabilidade de blue tendo esse
+- `[01:20:18]` prefixo, que é o que eu quero fazer, é o
+- `[01:20:22]` número de vezes que essa frase aconteceu
+- `[01:20:25]` com as duas partes juntas
+- `[01:20:29]` sobre a probabilidade de acontecer este
+- `[01:20:31]` prefixo. Concordam comigo? Por tudo que
+- `[01:20:34]` a gente viu até agora lá no zumbi, vocês
+- `[01:20:36]` concordam que é a mesma coisa? A gente
+- `[01:20:37]` tá fazendo a mesma coisa. O problema é
+- `[01:20:41]` que não dá. fazer isso, isso é
+- `[01:20:44]` impossível, tá certo? Porque o número de
+- `[01:20:47]` possíveis não dá para fazer o que eu fiz
+- `[01:20:49]` no zumbi. Então agora vocês estão
+- `[01:20:50]` entendendo por que eu criei aquela
+- `[01:20:52]` linguagem ultra simplória. Eu criei
+- `[01:20:54]` aquilo para quê? Para poder computar
+- `[01:20:56]` todas as combinações para fazer a conta
+- `[01:20:59]` para vocês entenderem. Mas numa
+- `[01:21:01]` linguagem natural não dá, não dá para
+- `[01:21:03]` fazer isso. Tudo bem?
+- `[01:21:05]` E aí,
+- `[01:21:08]` alguém consegue?
+- `[01:21:11]` Eh, bom, então
+- `[01:21:15]` a gente pode começar fazendo o seguinte,
+- `[01:21:17]` vamos tentar resolver esse problema. E o
+- `[01:21:19]` problema é o seguinte, a gente tem essa
+- `[01:21:21]` frase, certo? Tudo bem? Legal.
+- `[01:21:28]` Eu posso usar
+- `[01:21:30]` eh uma cadeia de regras de probabilidade
+- `[01:21:33]` da seguinte maneira. Olha só,
+- `[01:21:37]` eu posso dizer que
+- `[01:21:40]` a probabilidade de B dado que eu tenho A
+- `[01:21:44]` é a probabilidade de A e B sobre a
+- `[01:21:46]` probabilidade de A. Isso a gente já viu,
+- `[01:21:49]` certo? Só que eu posso reescrever isso
+- `[01:21:52]` como a probabilidade de A e B é a
+- `[01:21:56]` probabilidade de A multiplicado pela
+- `[01:21:59]` probabilidade B tendo A.
+- `[01:22:02]` Basicamente eu só peguei a divisão, o o
+- `[01:22:06]` A dividindo aqui e joguei multiplicando
+- `[01:22:08]` para lá. Tudo bem?
+- `[01:22:10]` Tá legal? Para que que eu fiz isso? Eu
+- `[01:22:14]` fiz isso porque
+- `[01:22:17]` eh eu posso fazer essa cadeia aqui, ó. A
+- `[01:22:21]` probabilidade de eu encontrar essa
+- `[01:22:22]` sequência A, B, CD é a probabilidade A,
+- `[01:22:27]` mas a vezes a probabilidade B tendo
+- `[01:22:29]` visto A, vezes a probabilidade C tendo
+- `[01:22:32]` visto A e B, vezes a probabilidade D
+- `[01:22:34]` tendo visto ABC, certo?
+- `[01:22:38]` Tão acompanhando?
+- `[01:22:42]` Então, a regra da cadeia geral é essa
+- `[01:22:46]` aqui. Se vocês entenderam, eu tô só
+- `[01:22:48]` generalizando o que eu mostrei em cima.
+- `[01:22:50]` Tá beleza?
+- `[01:22:54]` Tão assustados?
+- `[01:22:56]` Problema é, vocês estão vendo que eu tô
+- `[01:22:59]` voltando pro mesmo problema do começo,
+- `[01:23:01]` porque eu tô voltando pro problema da
+- `[01:23:04]` probabilidade de um cara tendo visto
+- `[01:23:06]` todos os anteriores, né? Mas se eu fiz
+- `[01:23:09]` isso é porque eu tenho alguma má
+- `[01:23:11]` intenção nesse processo aí, certo?
+- `[01:23:14]` Alguém sugere como eu poderia resolver
+- `[01:23:17]` esse problema? Eu
+- `[01:23:21]` posso supor que tudo é independente,
+- `[01:23:24]` ou seja,
+- `[01:23:32]` eu poderia fazer o quê?
+- `[01:23:36]` Só multiplicar as probabilidades.
+- `[01:23:43]` >> É, aí eu peço, eu perco toda a chance de
+- `[01:23:45]` acontecer em conjunto, né?
+- `[01:23:49]` Alguma ideia melhor?
+- `[01:23:52]` Alguém lembra de Markov?
+- `[01:23:55]` Marcov falou alguma coisa sobre isso?
+- `[01:24:03]` >> Não.
+- `[01:24:05]` >> Oi.
+- `[01:24:12]` >> Ah, boa, boa, boa. Marcov.
+- `[01:24:17]` Ele propôs o seguinte, eu posso fazer
+- `[01:24:22]` uma Ah, então antes de chegar nisso, se
+- `[01:24:25]` a gente tivesse pegando aquela sentença
+- `[01:24:27]` de order ofer pond, seria a
+- `[01:24:30]` probabilidade de D, a probabilidade de
+- `[01:24:33]` water tendo visto D e assim por diante,
+- `[01:24:35]` tá certo? Bom, mas Markov
+- `[01:24:40]` propôs uma
+- `[01:24:42]` simplificação. Eu tô assumindo uma
+- `[01:24:45]` simplificação. É muito importante vocês
+- `[01:24:47]` entenderem que essa simplificação que o
+- `[01:24:49]` Marcos tá propondo tem perdas, certo?
+- `[01:24:52]` Tem perdas, mas pode ser que as perdas
+- `[01:24:57]` viabilizem o que eu quero fazer, certo?
+- `[01:25:01]` Então, qual foi a simplificação que
+- `[01:25:03]` Markov fez? Ele disse assim: "Cara,
+- `[01:25:08]` será que eh eu olhar paraa probabilidade
+- `[01:25:12]` de um cara vendo todos os anteriores,
+- `[01:25:17]` eu posso aproximar
+- `[01:25:19]` a probabilidade de um cara apenas vendo
+- `[01:25:22]` o cara que vem antes de mim?
+- `[01:25:35]` Tudo bem?
+- `[01:25:37]` Hã, você perde, você perde.
+- `[01:25:40]` Mas começou a ficar viável, concorda?
+- `[01:25:43]` Começou a ficar viável. Então vamos
+- `[01:25:45]` entender o que que o Markov tá dizendo.
+- `[01:25:49]` O Markov tá dizendo o seguinte: em vez
+- `[01:25:51]` de
+- `[01:25:53]` eu pegar
+- `[01:25:56]` e fazer o produto para cada componente,
+- `[01:26:01]` porque vocês lembram que isso é um
+- `[01:26:03]` produtório, vamos dizer assim, né?
+- `[01:26:04]` Porque eu vou pegando um, multiplicando
+- `[01:26:06]` pelo outro, multiplicando pelo outro,
+- `[01:26:07]` multiplicando pelo outro, tá certo? E
+- `[01:26:09]` cada componente olhava todos os
+- `[01:26:12]` anteriores,
+- `[01:26:14]` certo?
+- `[01:26:15]` O que o Markov tá dizendo é que você vai
+- `[01:26:17]` manter o mesmo produtório aqui, só que
+- `[01:26:20]` você só vai olhar o cara que veio antes
+- `[01:26:24]` de você. Essa é uma aproximação.
+- `[01:26:28]` É uma boa aproximação,
+- `[01:26:31]` depende, tá certo?
+- `[01:26:35]` Eh, então
+- `[01:26:37]` agora esse modelo é chamado de bigrama.
+- `[01:26:43]` O que quer dizer um bigrama? Olha só, o
+- `[01:26:45]` bigrama significa que eu olho sempre
+- `[01:26:48]` dois a dois, o próximo token e o que vem
+- `[01:26:53]` antes de mim
+- `[01:26:55]` são dois, certo? Você chama bigrama, tá
+- `[01:26:59]` certo? Mas
+- `[01:27:02]` ah, mas o bigrama tem uma perda. Tem tem
+- `[01:27:05]` uma perda. Então tem gente que faz o
+- `[01:27:08]` quê? Aumenta,
+- `[01:27:11]` tá? aumenta. Então diz assim, tá bom?
+- `[01:27:15]` Você não, você quer fazer três a três
+- `[01:27:17]` também dá,
+- `[01:27:18]` tá certo? Que que seria 3 a tr? Seria,
+- `[01:27:23]` e aí é um trigrama. Aí seria olhar qual
+- `[01:27:26]` é a probabilidade de acontecer o próximo
+- `[01:27:29]` olhando os a combinação dos dois
+- `[01:27:33]` anteriores. Dos dois anteriores. Então
+- `[01:27:36]` eu vou ver eu sabendo os dois. Aí eu
+- `[01:27:37]` acho que entra naquilo que você falou.
+- `[01:27:39]` Não sei se era isso. Eu vou olhar dois
+- `[01:27:41]` caras e aí eu vou testar a probabilidade
+- `[01:27:42]` do próximo. Dois caras do próximo. Tá
+- `[01:27:45]` certo?
+- `[01:27:48]` Considerar ti Dan termo só. Não
+- `[01:27:51]` considerar ele primeiro. Consid depois.
+- `[01:27:54]` >> Ah, entendi. Entendi. É, isso já é uma
+- `[01:27:57]` outra abstração aí, tá?
+- `[01:28:02]` Ah, mas dá para fazer com quatro? Dá
+- `[01:28:05]` também. Se eu fizer com quatro, eu vou
+- `[01:28:07]` olhar a probabilidade do próximo olhando
+- `[01:28:10]` os três anteriores. E isso é um
+- `[01:28:11]` trigrama, ô,
+- `[01:28:14]` um for, um for grrama, né? Um
+- `[01:28:17]` quadrigrama, acho. Lembro que são
+- `[01:28:19]` quatro, né? Porque são os três
+- `[01:28:21]` anteriores e mais o que eu tô olhando.
+- `[01:28:22]` Tudo bem?
+- `[01:28:24]` Então, eh, isso é a proposta, certo?
+- `[01:28:30]` Eh, então a ideia é, e isso funciona até
+- `[01:28:35]` bastante bem, sabia? Antes de surgirem
+- `[01:28:38]` os LLMs, o pessoal tava bem feliz com as
+- `[01:28:41]` coisas que eles estavam construindo. Por
+- `[01:28:43]` exemplo,
+- `[01:28:45]` isso aqui é um modelo de bigrama que foi
+- `[01:28:48]` treinado com todas as os textos de
+- `[01:28:53]` Shakespeare, todas as novelas de
+- `[01:28:55]` Shakespeare. Então, note que lembram que
+- `[01:28:56]` eu preciso treinar ele, eu preciso pegar
+- `[01:28:58]` um conjunto de palavras, eu preciso
+- `[01:29:01]` olhar olhar todas as combinações. Então
+- `[01:29:03]` vamos ver agora, antes de continuar
+- `[01:29:05]` aqui, como seria um bigrama ou um
+- `[01:29:09]` trigrama
+- `[01:29:11]` naquele nosso exemplo, naquele mesmo
+- `[01:29:13]` exemplo do eh
+- `[01:29:17]` do zumbi zumbi GPT com bigrama
+- `[01:29:22]` Bigram Zombie GP.
+- `[01:29:26]` Vamos lá, então. Como é que seria?
+- `[01:29:29]` Olha só, lá tem o algoritmo. Depois se
+- `[01:29:31]` vocês quiserem vocês olham. Mas eu vou
+- `[01:29:33]` mostrar só o resultado final.
+- `[01:29:37]` O que que o modelo fez? Vamos lá. O
+- `[01:29:40]` modelo fez o seguinte. Olha só. Você
+- `[01:29:42]` lembra que ele guardava todo o prefixo e
+- `[01:29:45]` a probabilidade do próximo, né? Se ele é
+- `[01:29:47]` bigrama, ele não vai fazer isso. Ele só
+- `[01:29:51]` vai pegar o anterior e calcular a
+- `[01:29:54]` probabilidade do próximo,
+- `[01:29:57]` certo?
+- `[01:29:59]` o anterior e calcular a probabilidade do
+- `[01:30:00]` próximo. Então, por exemplo,
+- `[01:30:05]` o S que é para começar apareceu 850
+- `[01:30:08]` vezes, tá certo? O szinho apareceu
+- `[01:30:12]` depois do S 763 vezes. Então ele só vai
+- `[01:30:16]` dividir 773
+- `[01:30:18]` por 850. Esse deu o mesmo valor porque é
+- `[01:30:21]` o começo, né? Mas agora que é uma coisa
+- `[01:30:24]` diferente é que, por exemplo, eu tô
+- `[01:30:27]` olhando a probabilidade do e só baseado
+- `[01:30:29]` no f porque é um bigrama. Eu só tô
+- `[01:30:31]` olhando o cara que vem antes. Eu não tô
+- `[01:30:33]` olhando a sequência inteira, eu só tô
+- `[01:30:35]` olhando o cidadão que vem antes, tá
+- `[01:30:37]` vendo? Então o meu arquivo agora ele vai
+- `[01:30:40]` ficar assim, ó. Quem era o anterior?
+- `[01:30:42]` Qual é o próximo? Isso aqui é um bigrama
+- `[01:30:44]` do nosso modelo.
+- `[01:30:46]` Vai funcionar tão bem quanto o outro.
+- `[01:30:49]` Vamos colocá-lo à prova.
+- `[01:30:52]` Zombie GPT com bigrama. A prova.
+- `[01:30:58]` Se eu escrever um S. Tum.
+- `[01:31:05]` Ó, funcionou. Funcionou. De novo, de
+- `[01:31:09]` novo, de novo.
+- `[01:31:19]` Por que que não funcionou?
+- `[01:31:29]` Mas o que que eu precisava? Porque qual
+- `[01:31:31]` foi o problema que deu aqui nesse caso
+- `[01:31:32]` específico?
+- `[01:31:37]` >> É que o L só tá olhando o cara que veio
+- `[01:31:40]` antes. Certo?
+- `[01:31:43]` Tudo bem?
+- `[01:31:47]` Não, eh, ele quer saber, não, ele quer
+- `[01:31:49]` saber se ele pode terminar, que é o
+- `[01:31:52]` final, tendo um L antes, não é isso? Ele
+- `[01:31:56]` quer saber se ele pode terminar tendo L
+- `[01:31:57]` antes. Ele só tá olhando o L, ele não tá
+- `[01:32:00]` olhando o que veio antes do L. E aí tem
+- `[01:32:02]` essa chance. E aí no sorteio caiu essa
+- `[01:32:05]` chance, então ele terminou, mas ele não
+- `[01:32:07]` poderia. Vocês acham que melhoraria com
+- `[01:32:10]` o trigrama?
+- `[01:32:12]` Vamos lá. O que que é um trigrama? Vamos
+- `[01:32:14]` ver o que que é um trigrama.
+- `[01:32:17]` O trigrama é assim, ó.
+- `[01:32:25]` Esse é um trigrama. Eu agora, ao invés
+- `[01:32:27]` de olhar um anterior, eu sempre olho
+- `[01:32:30]` dois anteriores. Eu olho dois anteriores
+- `[01:32:33]` para gerar o próximo. Dois anteriores
+- `[01:32:35]` para gerar o próximo sempre. Tá certo?
+- `[01:32:39]` Vamos ver se o nosso Zoom GPT,
+- `[01:32:45]` se eu botar um S aqui, o que que ele
+- `[01:32:47]` gera?
+- `[01:32:50]` Ah, não, não mudei. Pera aí que eu não
+- `[01:32:51]` mudei. Deixa eu mudar para trigrama.
+- `[01:32:56]` Se eu botar um S aqui, o que que ele
+- `[01:32:57]` gera? Vamos ver.
+- `[01:33:03]` Agora é mais difícil ele gerar errado. É
+- `[01:33:05]` mais difícil, certo?
+- `[01:33:08]` Essa é válida. É, tá errado.
+- `[01:33:11]` >> Tá errado.
+- `[01:33:14]` Ué, tem um R a menos, né? É verdade. Tem
+- `[01:33:16]` um R a menos. Ah, é verdade, porque ele
+- `[01:33:19]` tá olhando os dois anteriores, mas aqui
+- `[01:33:21]` tem dois, né? É, ele, se ele só olha os
+- `[01:33:24]` dois anteriores, eh, eu posso ter uma
+- `[01:33:27]` sequ é, eu posso ter uma sequência que
+- `[01:33:30]` tenha dois RS e um F, né? Se ele olha só
+- `[01:33:34]` os dois anteriores. Agora vamos ver. For
+- `[01:33:37]` grama. For grama.
+- `[01:33:48]` Ah, ele não consegue porque ele precisa
+- `[01:33:50]` de quatro agora.
+- `[01:33:53]` S
+- `[01:33:54]` R.
+- `[01:33:58]` Olha
+- `[01:34:02]` só, agora tá mais bonitinho.
+- `[01:34:06]` S L
+- `[01:34:09]` R S L L L R
+- `[01:34:13]` Ah, vai. É divertido. Ah, é, é
+- `[01:34:15]` divertido.
+- `[01:34:17]` Certo. Ele vai melhorando. Quanto mais
+- `[01:34:20]` que fala
+- `[01:34:32]` >> é mais ou menos. Sim. Mas assim, a regra
+- `[01:34:35]` geral é que quanto mais grams você tem,
+- `[01:34:38]` melhor você fica, tá certo? Por exemplo,
+- `[01:34:41]` se você pegar o,
+- `[01:34:46]` se você pegar o Shakespeare, isso aqui é
+- `[01:34:48]` um com bigrama, tá certo? Aí ele mostrou
+- `[01:34:53]` a mesma coisa com unigrama. O que que é
+- `[01:34:56]` unigrama? É um negócio que a gente não
+- `[01:34:57]` usa, mas existe. O que que é unigrama?
+- `[01:35:01]` Eu só uso a probabilidade da palavra. Eu
+- `[01:35:03]` nunca olho quem veio antes. Eu vou
+- `[01:35:04]` usando a probabilidade da palavra e vou
+- `[01:35:05]` cuspindo. Mas até o unigrama não é tão
+- `[01:35:09]` ruim, não. Sai algumas coisas mais ou
+- `[01:35:11]` menos ali, tá certo? Mas notem o que o
+- `[01:35:14]` que eu quero que vocês percebam é o
+- `[01:35:15]` seguinte, dava para fazer muita coisa
+- `[01:35:17]` interessante com enigrama, mas nada
+- `[01:35:20]` perto do que a gente faz com os modelos
+- `[01:35:22]` de linguagem moderna. Nada perto.
+- `[01:35:24]` Ninguém ia conseguir fazer um chat E GPT
+- `[01:35:25]` com isso, tá? Só um Zombs GPT, certo?
+- `[01:35:31]` Então, eh eh
+- `[01:35:35]` aqui é o trigrama, ó.
+- `[01:35:40]` Vocês estão vendo isso aqui? É, é
+- `[01:35:42]` gerando sentenças do Shakespeare com
+- `[01:35:44]` trigramas. Já começa a ficar um negócio
+- `[01:35:45]` legal. A galera tava animada com esse
+- `[01:35:47]` negócio aí, tá? Vocês estão vendo, ó? O
+- `[01:35:49]` texto não é tão ruim. Therefore,
+- `[01:35:52]` thecance of parking, as they say. Isso
+- `[01:35:54]` [risadas] foi gerado com trigrama,
+- `[01:35:57]` galera. Foi gerado com trigrama, tá?
+- `[01:36:00]` Tudo bem?
+- `[01:36:06]` Então aqui ele ele tem um exemplo,
+- `[01:36:08]` depois vocês podem olhar, de gerar
+- `[01:36:10]` sequências com 1 g, 2 g, 3 g, 4 g,
+- `[01:36:15]` certo?
+- `[01:36:19]` Então que que esses esses modelos têm é
+- `[01:36:23]` que eles não conseguem pegar
+- `[01:36:25]` dependências de longa distância, eles
+- `[01:36:27]` não conseguem, tá certo? Esse é um
+- `[01:36:30]` problema. Esse é um problema, inclusive,
+- `[01:36:32]` que a gente vai enfrentar quando a gente
+- `[01:36:33]` chegar nas redes neurais também, que a
+- `[01:36:36]` gente só vai resolver quando a gente
+- `[01:36:37]` chegar nos famosos mecanismos de atenção
+- `[01:36:39]` que alguém já pulou pros mecanismos de
+- `[01:36:41]` atenção, certo? Mas eh
+- `[01:36:46]` é um problema.
+- `[01:36:50]` Eh, ele não é bom para você modelar
+- `[01:36:53]` coisas que ele nunca viu, tá certo? que
+- `[01:36:56]` na língua, né, na nossa língua natural,
+- `[01:37:00]` isso é muito provável, né? Então, a
+- `[01:37:03]` solução são os large language models que
+- `[01:37:06]` podem ter contextos maiores e que vão
+- `[01:37:09]` usar em bedings e assim por diante, mas
+- `[01:37:11]` isso vai ficar para mais frente. Por que
+- `[01:37:14]` estudar enigramas, tá certo?
+- `[01:37:18]` Eh, tem várias razões para você usar
+- `[01:37:22]` enigramas.
+- `[01:37:24]` Eh, você ter sets de treinamento e
+- `[01:37:28]` teste. Na próxima aula eu vou falar
+- `[01:37:30]` sobre perplexidade, que é uma forma de
+- `[01:37:32]` avaliar isso, tá certo? Você fazer um
+- `[01:37:36]` sampling para gerar sentenças.
+- `[01:37:39]` Ou seja, eu vou mostrar para vocês que
+- `[01:37:42]` mesmo chegando nos modelos de linguagem
+- `[01:37:44]` modernos, os modelos antigos eles vão
+- `[01:37:48]` servir para uma série de tarefas, tá
+- `[01:37:50]` certo?
+- `[01:37:52]` Aqui tá aquilo que eu já mostrei para
+- `[01:37:53]` vocês, fazendo comigrama,
+- `[01:37:56]` tá? E aqui tem um passo a passo que ele
+- `[01:37:59]` mostra exatamente o que eu já mostrei,
+- `[01:38:02]` que é como é que você computa
+- `[01:38:06]` eh a probabilidade usando bigramas,
+- `[01:38:10]` trigramas, etc. E ele usa isso com
+- `[01:38:13]` aquela ideia da contagem que eu mostrei
+- `[01:38:15]` para vocês, né? Eu aquela simplificação
+- `[01:38:17]` de você fazer a contagem, né? que é
+- `[01:38:21]` sempre a contagem,
+- `[01:38:23]` né, de eh uma uma palavra, né, da
+- `[01:38:29]` anterior acontecer com a palavra, certo?
+- `[01:38:33]` Sobre eh a contagem
+- `[01:38:38]` eh hum
+- `[01:38:41]` é sobre a contagem de todas as
+- `[01:38:43]` anteriores. É isso. Deixa eu ver.
+- `[01:38:47]` W
+- `[01:38:53]` de ver essa fórmula,
+- `[01:38:57]` tá? Mas enfim, essa de baixo é a é a
+- `[01:39:00]` fórmula final, que é o que a gente usa,
+- `[01:39:01]` né? Que é a contagem das duas juntas
+- `[01:39:04]` sobre a contagem da anterior, tá?
+- `[01:39:09]` Eh,
+- `[01:39:11]` então aqui ele vai mostrar exatamente
+- `[01:39:13]` aquilo que a gente já fez, tá certo?
+- `[01:39:16]` que é a gente vai calculando a
+- `[01:39:18]` probabilidade de uma letra dada
+- `[01:39:22]` a letra anterior e isso vai dar uma
+- `[01:39:24]` probabilidade, tá certo? E ele vai
+- `[01:39:27]` fazendo isso para todo mundo, tá?
+- `[01:39:31]` Então, na verdade, no final,
+- `[01:39:34]` eh, aqui tem uma uns projetos que tem
+- `[01:39:38]` várias sentenças que você pode usar o
+- `[01:39:41]` nigrama para trabalhar e ele faz uma
+- `[01:39:44]` coisa que seria essa matriz, que é o que
+- `[01:39:46]` a gente fez lá, que é todas as palavras
+- `[01:39:49]` versus todas as palavras e qual a
+- `[01:39:53]` contagem de uma palavra acontecer
+- `[01:39:56]` eh depois da outra, tá certo?
+- `[01:40:00]` Então, nesse caso, eh, qual é a
+- `[01:40:02]` probabilidade do I acontecer depois do
+- `[01:40:05]` I, do want acontecer depois do I e assim
+- `[01:40:09]` por diante, tá?
+- `[01:40:13]` Daí ele faz aquilo que a gente já fez
+- `[01:40:15]` também. a gente vai, o que ele tá
+- `[01:40:17]` chamando de probabilidades aqui é que
+- `[01:40:20]` ele vai pegar o número de vezes que a
+- `[01:40:22]` palavra aconteceu
+- `[01:40:24]` depois da outra dividido pelo número
+- `[01:40:26]` total de vezes que a palavra sozinha
+- `[01:40:28]` aconteceu. Isso vai virar
+- `[01:40:30]` probabilidades, tá certo? E aí a
+- `[01:40:33]` probabilidade da sentença, ela vai virar
+- `[01:40:36]` uma multiplicação de probabilidades,
+- `[01:40:38]` como a gente já viu, tá?
+- `[01:40:41]` Enfim, eu tô só repassando coisas que a
+- `[01:40:44]` gente já viu, tá?
+- `[01:40:48]` Aqui tem uma coisa que é muito legal e
+- `[01:40:50]` que eu gostaria que vocês guardassem,
+- `[01:40:52]` porque a gente vai usar isso na próxima
+- `[01:40:54]` etapa do trabalho.
+- `[01:40:56]` Esse tipo de conhecimento, ele traz
+- `[01:40:59]` conhecimento sobre a linguagem. Então,
+- `[01:41:02]` por exemplo,
+- `[01:41:04]` eh, saber que eh a palavra to acontece
+- `[01:41:10]` depois de want
+- `[01:41:12]` em 66% dos casos ou a probabilidade de
+- `[01:41:16]` 0,66,
+- `[01:41:18]` tá? É, me diz que o want é bastante, né?
+- `[01:41:23]` É muito comum o to acompanhar o want, tá
+- `[01:41:26]` certo?
+- `[01:41:28]` Eh,
+- `[01:41:31]` a probabilidade eh
+- `[01:41:35]` do
+- `[01:41:37]` want
+- `[01:41:38]` aparecer depois do spend, spend want é
+- `[01:41:41]` zero. Não faz sentido falar spend e
+- `[01:41:44]` want. A probabilidade do off depois do
+- `[01:41:48]` su to off também é zero. Então ele me
+- `[01:41:52]` mostra sobre eh o que que sobre
+- `[01:41:56]` conhecimento, né? Por exemplo, of verbo.
+- `[01:41:59]` Você não pode botar to of, ele não é um
+- `[01:42:01]` verbo.
+- `[01:42:03]` Eu também consigo aprender o seguinte,
+- `[01:42:05]` eh,
+- `[01:42:07]` que as palavras lunch or dinner, elas
+- `[01:42:12]` são semanticamente relacionadas, porque
+- `[01:42:15]` existe uma probabilidade muito grande
+- `[01:42:18]` depois de lunch or
+- `[01:42:20]` 083 aparecer dinner. Então, eu consigo
+- `[01:42:24]` saber que elas são muito relacionadas,
+- `[01:42:26]` tá certo?
+- `[01:42:27]` Eh, e uma outra forma de eu saber isso é
+- `[01:42:31]` que a probabilidade de for dinner é
+- `[01:42:33]` muito próxima a probabilidade de forch.
+- `[01:42:35]` Então, vocês estão vendo que eu vou
+- `[01:42:36]` entendendo, eu vou aprendendo
+- `[01:42:39]` sobre a estrutura da linguagem usando
+- `[01:42:42]` essa técnica, tá certo? Eu consigo até
+- `[01:42:45]` saber coisas do tipo, coisas sobre o
+- `[01:42:48]` mundo, né? Por exemplo, eh, want Chinese
+- `[01:42:54]` tem maior probabilidade do que Want
+- `[01:42:56]` English, o que significa que comida
+- `[01:42:58]` chinesa faz mais sucesso do que comida
+- `[01:43:01]` inglesa, tá certo? Vocês entenderam
+- `[01:43:04]` isso?
+- `[01:43:07]` Tá aqui é só alguns alguns comentários
+- `[01:43:09]` de de LLMs.
+- `[01:43:12]` Eh, nos LLMs é muito comum quando você
+- `[01:43:16]` usa eh não é nem LLMs, é quando você tem
+- `[01:43:19]` grandes escalas. É muito comum usar o
+- `[01:43:22]` log porque as probabilidades, se o seu
+- `[01:43:25]` dataset for muito grande, as
+- `[01:43:27]` probabilidades vão ficar minúsculas e aí
+- `[01:43:30]` as contas vão ficar ruins. Então é muito
+- `[01:43:32]` comum você fazer tudo no log. Se você
+- `[01:43:34]` quiser o resultado em probabilidade, é
+- `[01:43:36]` só você calcular o expoente aí de volta,
+- `[01:43:39]` você calcular a volta que ele calcula do
+- `[01:43:42]` resultado, tá certo?
+- `[01:43:46]` E
+- `[01:43:48]` existem trabalhos, eu não vou entrar em
+- `[01:43:50]` detalhes, de se usar até recentes, de se
+- `[01:43:54]` usar nigramas
+- `[01:43:56]` maiores, tá? grandes nigramas, fazer
+- `[01:43:59]` corpos com probabilidades de 4, 4 g, 5 g
+- `[01:44:04]` e assim por diante, tá? E existe esse
+- `[01:44:06]` cara aqui que eu não tive tempo de ler,
+- `[01:44:08]` que é esse infinite grams, que seriam
+- `[01:44:12]` gramas de de tamanhos infinitos, que eu
+- `[01:44:15]` não não sei como é que funciona a sua
+- `[01:44:17]` via. E aqui alguns tokits.
+- `[01:44:20]` Então, gente, por hoje é isso, tá? Ah,
+- `[01:44:25]` deixa eu só passar aqui os E
+- `[01:44:28]` eu quero que vocês fiquem ligados porque
+- `[01:44:31]` eu vou colocar na

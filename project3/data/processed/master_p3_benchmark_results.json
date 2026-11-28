@@ -1,0 +1,977 @@
+{
+  "full_kg_scale": {
+    "duckdb_total_cases": 98641,
+    "hybrid_indexed_cohort_cases": 1134,
+    "deep_kg_cases_extracted": 334,
+    "total_nodes_p3": 19768,
+    "total_edges_p3": 26850,
+    "extraction_wall_time_sec": 434.3,
+    "node_types_distribution": {
+      "ExamInstance": 4692,
+      "SymptomObservation": 3599,
+      "Anatomy": 3546,
+      "LabResult": 2580,
+      "DrugAdministration": 1412,
+      "Diagnosis": 1203,
+      "ProcedureInstance": 1032,
+      "Finding": 680,
+      "HistoricalContext": 456,
+      "Patient": 334,
+      "CanonicalConcept": 234
+    },
+    "edge_relations_distribution": {
+      "UNDERWENT_TEST": 6990,
+      "INSTANCE_OF": 5725,
+      "PRECEDES": 5354,
+      "PRESENTS_WITH": 3153,
+      "TREATED_WITH": 2335,
+      "DIAGNOSED_WITH": 1086,
+      "DENIES_OR_ABSENT": 828,
+      "HAS_HISTORY": 634,
+      "ASSOCIATED_WITH": 628,
+      "EXCLUDES": 114,
+      "HAS_RESULT_OR_QUALIFIER": 3
+    }
+  },
+  "embedding_world_lab_16_11": {
+    "DistilBERT_MLM_CLS": {
+      "model": "distilbert-base-uncased",
+      "pooling": "cls",
+      "sim_related_1x2": 0.9539,
+      "mean_unrelated_sim": 0.9282,
+      "discriminative_spread": 0.0459
+    },
+    "BGE_Small_Contrastive_CLS": {
+      "model": "BAAI/bge-small-en-v1.5",
+      "pooling": "cls",
+      "sim_related_1x2": 0.7472,
+      "mean_unrelated_sim": 0.6006,
+      "discriminative_spread": 0.1754
+    },
+    "PubMedBERT_Contrastive_Mean": {
+      "model": "NeuML/pubmedbert-base-embeddings",
+      "pooling": "mean",
+      "sim_related_1x2": 0.6622,
+      "mean_unrelated_sim": 0.1505,
+      "discriminative_spread": 0.5389
+    }
+  },
+  "proof1_multicare_56_mesh": {
+    "evaluated_cases": 7,
+    "p1_reference": {
+      "nodes": 1607,
+      "edges": 3757,
+      "precision_pct": 20.98,
+      "recall_pct": 40.25,
+      "f1_pct": 22.2,
+      "jaccard_pct": 12.94
+    },
+    "p2_reference": {
+      "nodes": 1652,
+      "edges": 3991,
+      "note": "P2 não mediu MeSH Gold; apenas Macro-F1 relacional silver (CV) foi reportado.",
+      "relation_cv_macro_f1_silver": 0.6173
+    },
+    "p3_neuro_symbolic_56": {
+      "nodes": 4707,
+      "precision_pct": 6.59,
+      "recall_pct": 49.38,
+      "f1_pct": 11.14,
+      "jaccard_pct": 4.55,
+      "edges": 6413
+    },
+    "other_groups_p1_ref": {
+      "total_cases_evaluated": 35,
+      "naive_baseline": {
+        "precision": 0.3193,
+        "recall": 0.4212,
+        "f1_score": 0.3348,
+        "jaccard": 0.217,
+        "recall_at_10": 0.425
+      },
+      "sota_pipeline": {
+        "precision": 0.2314,
+        "recall": 0.3753,
+        "f1_score": 0.223,
+        "jaccard": 0.1307,
+        "recall_at_10": 0.2825
+      }
+    }
+  },
+  "proof1_maccrobat_gold_ner": {
+    "evaluated_test_docs": 40,
+    "evaluated_sentences": 836,
+    "P1_Symbolic_Gazetteer": {
+      "tp": 572,
+      "fp": 115,
+      "fn": 2842,
+      "precision": 0.8326,
+      "recall": 0.1675,
+      "f1": 0.279
+    },
+    "P3_Transformer_BioNER": {
+      "tp": 2681,
+      "fp": 477,
+      "fn": 733,
+      "precision": 0.849,
+      "recall": 0.7853,
+      "f1": 0.8159
+    }
+  },
+  "proof1_maccrobat_lora_re": {
+    "backbone": "distilbert-base-uncased",
+    "device": "cuda",
+    "train_size": 3147,
+    "test_size": 744,
+    "labels": [
+      "IDENTICAL",
+      "MODIFY",
+      "NONE"
+    ],
+    "models": {
+      "M1_TypeOnly_Audit_Baseline": {
+        "macro_precision": 0.6537,
+        "macro_recall": 0.7871,
+        "macro_f1": 0.6067,
+        "weighted_f1": 0.9181,
+        "positive_f1_no_none": 0.4241,
+        "latency_sec": 0.05,
+        "description": "Auditoria Slide 18: apenas par de tipos (e1_type, e2_type), zero texto"
+      },
+      "M2_P2_WindowFixed_TFIDF_LR": {
+        "macro_precision": 0.6905,
+        "macro_recall": 0.7002,
+        "macro_f1": 0.6941,
+        "weighted_f1": 0.9244,
+        "positive_f1_no_none": 0.5583,
+        "latency_sec": 0.52,
+        "description": "Estilo P2 com janela sentencial corrigida (TF-IDF 1-3 ngrams + Assinatura de Tipo)"
+      },
+      "M3_ZeroShot_NLI_Encoder": {
+        "macro_precision": 0.327,
+        "macro_recall": 0.3407,
+        "macro_f1": 0.1365,
+        "weighted_f1": 0.1619,
+        "positive_f1_no_none": 0.1256,
+        "latency_sec": 6.83,
+        "description": "Zero-Shot NLI Encoder (proposta `to-kg`, sem ajuste fino no MACCROBAT)"
+      },
+      "M4_FrozenEncoder_LinearProbe": {
+        "macro_precision": 0.0049,
+        "macro_recall": 0.3333,
+        "macro_f1": 0.0097,
+        "weighted_f1": 0.0004,
+        "positive_f1_no_none": 0.0146,
+        "latency_sec": 56.57,
+        "description": "Encoder pré-treinado congelado + Linear Probe apenas na cabeça"
+      },
+      "M5_PEFT_LoRA_EntityMarkers": {
+        "macro_precision": 0.6115,
+        "macro_recall": 0.6323,
+        "macro_f1": 0.6216,
+        "weighted_f1": 0.9609,
+        "positive_f1_no_none": 0.4375,
+        "latency_sec": 137.45,
+        "description": "PEFT/LoRA (r=8, alpha=16) com marcadores [E1]/[E2] ajustado no MACCROBAT",
+        "total_params": 67846662,
+        "trainable_params": 887811,
+        "trainable_pct": 1.309,
+        "epoch_history": [
+          {
+            "epoch": 1,
+            "train_loss": 0.5699,
+            "val_macro_f1": 0.583
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.2782,
+            "val_macro_f1": 0.6139
+          },
+          {
+            "epoch": 3,
+            "train_loss": 0.2087,
+            "val_macro_f1": 0.6216
+          }
+        ],
+        "per_class_f1": {
+          "IDENTICAL": 0.0,
+          "MODIFY": 0.875,
+          "NONE": 0.9899
+        }
+      }
+    }
+  },
+  "proof2_breaking_sentences_scale": {
+    "models": {
+      "B0_P1_Regex_Quant": {
+        "model": "regex",
+        "backend": "regex",
+        "strategy": "deterministic",
+        "atomic_f1": 0.375,
+        "quant_value_unit_acc": 0.75,
+        "assertion_negex_acc": 0.5,
+        "avg_latency_sec": 0.0
+      },
+      "B1_Qwen3_0.6B_FewShot": {
+        "model": "Qwen/Qwen3-0.6B",
+        "backend": "hf_local",
+        "strategy": "few_shot",
+        "atomic_f1": 0.8069,
+        "quant_value_unit_acc": 0.875,
+        "assertion_negex_acc": 0.7115,
+        "avg_latency_sec": 60.839
+      },
+      "B2_Qwen2.5_7B_ZeroShot": {
+        "model": "qwen2.5-coder:7b",
+        "backend": "ollama",
+        "strategy": "zero_shot",
+        "atomic_f1": 0.8296,
+        "quant_value_unit_acc": 0.8333,
+        "assertion_negex_acc": 0.975,
+        "avg_latency_sec": 14.495
+      },
+      "B3_Qwen2.5_7B_FewShot": {
+        "model": "qwen2.5-coder:7b",
+        "backend": "ollama",
+        "strategy": "few_shot",
+        "atomic_f1": 0.8498,
+        "quant_value_unit_acc": 0.875,
+        "assertion_negex_acc": 0.975,
+        "avg_latency_sec": 10.444
+      },
+      "B4_Qwen2.5_7B_CoT": {
+        "model": "qwen2.5-coder:7b",
+        "backend": "ollama",
+        "strategy": "cot",
+        "atomic_f1": 0.5333,
+        "quant_value_unit_acc": 0.75,
+        "assertion_negex_acc": 0.625,
+        "avg_latency_sec": 20.962
+      },
+      "B5_DeepSeek_R1_8B_ThinkCoT": {
+        "model": "deepseek-r1-8b:latest",
+        "backend": "ollama",
+        "strategy": "cot",
+        "atomic_f1": 0.7535,
+        "quant_value_unit_acc": 0.875,
+        "assertion_negex_acc": 0.8229,
+        "avg_latency_sec": 43.881
+      },
+      "B6_Qwen3.5_9B_FewShot": {
+        "model": "qwen35-estavel-gpu12:latest",
+        "backend": "ollama",
+        "strategy": "few_shot",
+        "atomic_f1": 0.797,
+        "quant_value_unit_acc": 0.7083,
+        "assertion_negex_acc": 0.875,
+        "avg_latency_sec": 60.349
+      }
+    },
+    "showcase_examples": [
+      {
+        "exp_id": "B0_P1_Regex_Quant",
+        "benchmark_id": "BS_01_PMC5137649_EXAMS",
+        "sentence": "FNA of the cyst demonstrated no evidence of malignancy but did show the presence of extracellular mucin as well as a carcinoembryonic antigen (CEA) level of 12,476.5ng/ml and a carbohydrate antigen (CA) 19-9 level of 6iu/ml, suggesting the diagnosis of a mucinous pancreatic cystic neoplasm.",
+        "predicted_atomic_facts": [
+          {
+            "entity": "a carbohydrate antigen (CA) 19-9 level",
+            "type": "LabResult",
+            "value": "6",
+            "unit": "iu/ml",
+            "assertion": "AFFIRMED"
+          }
+        ],
+        "think_trace_excerpt": "",
+        "metrics": {
+          "tp": 1,
+          "pred_count": 1,
+          "gold_count": 5,
+          "precision": 1.0,
+          "recall": 0.2,
+          "f1": 0.3333,
+          "quant_acc": 1.0,
+          "assertion_acc": 1.0
+        }
+      },
+      {
+        "exp_id": "B0_P1_Regex_Quant",
+        "benchmark_id": "BS_05_PMC4782471_LABS",
+        "sentence": "Laboratory investigations showed an elevated erythrocyte sedimentation rate of 120 mm/h, C-reactive protein of 91 mg/dl, a white blood cell count of 28,000/mm3 and normal platelet count as well as hemoglobin of 6 g% for which she received blood transfusion.",
+        "predicted_atomic_facts": [
+          {
+            "entity": "elevated erythrocyte sedimentation rate",
+            "type": "LabResult",
+            "value": "120",
+            "unit": "mm/h",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "C-reactive protein",
+            "type": "LabResult",
+            "value": "91",
+            "unit": "mg/dl",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "a white blood cell count",
+            "type": "LabResult",
+            "value": "28,000",
+            "unit": "/mm3",
+            "assertion": "AFFIRMED"
+          }
+        ],
+        "think_trace_excerpt": "",
+        "metrics": {
+          "tp": 3,
+          "pred_count": 3,
+          "gold_count": 6,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6667,
+          "quant_acc": 1.0,
+          "assertion_acc": 1.0
+        }
+      },
+      {
+        "exp_id": "B0_P1_Regex_Quant",
+        "benchmark_id": "BS_06_PMC3437073_MEDS",
+        "sentence": "The patient was started on Isoniazid (INH) 300 mg OD, Rifampin 600 mg OD, Ethambutol 600 mg OD and Pyrazinamide 500 mg OD for 5 weeks, then maintained on the former two drugs.",
+        "predicted_atomic_facts": [
+          {
+            "entity": "patient was started on Isoniazid (INH)",
+            "type": "LabResult",
+            "value": "300",
+            "unit": "mg OD",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "Rifampin",
+            "type": "LabResult",
+            "value": "600",
+            "unit": "mg OD",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "Ethambutol",
+            "type": "LabResult",
+            "value": "600",
+            "unit": "mg OD",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "and Pyrazinamide",
+            "type": "LabResult",
+            "value": "500",
+            "unit": "mg OD",
+            "assertion": "AFFIRMED"
+          }
+        ],
+        "think_trace_excerpt": "",
+        "metrics": {
+          "tp": 4,
+          "pred_count": 4,
+          "gold_count": 4,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "quant_acc": 1.0,
+          "assertion_acc": 1.0
+        }
+      },
+      {
+        "exp_id": "B4_Qwen2.5_7B_CoT",
+        "benchmark_id": "BS_01_PMC5137649_EXAMS",
+        "sentence": "FNA of the cyst demonstrated no evidence of malignancy but did show the presence of extracellular mucin as well as a carcinoembryonic antigen (CEA) level of 12,476.5ng/ml and a carbohydrate antigen (CA) 19-9 level of 6iu/ml, suggesting the diagnosis of a mucinous pancreatic cystic neoplasm.",
+        "predicted_atomic_facts": [
+          {
+            "entity": "FNA of the cyst",
+            "type": "Finding",
+            "value": "no evidence of malignancy",
+            "unit": "",
+            "assertion": "NEGATED"
+          },
+          {
+            "entity": "extracellular mucin",
+            "type": "Finding",
+            "value": "",
+            "unit": "",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "CEA level",
+            "type": "LabResult",
+            "value": "12,476.5",
+            "unit": "ng/ml",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "CA 19-9 level",
+            "type": "LabResult",
+            "value": "6",
+            "unit": "IU/ml",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "mucinous pancreatic cystic neoplasm",
+            "type": "Diagnosis",
+            "value": "",
+            "unit": "",
+            "assertion": "HYPOTHETICAL"
+          }
+        ],
+        "think_trace_excerpt": "",
+        "metrics": {
+          "tp": 3,
+          "pred_count": 5,
+          "gold_count": 5,
+          "precision": 0.6,
+          "recall": 0.6,
+          "f1": 0.6,
+          "quant_acc": 1.0,
+          "assertion_acc": 1.0
+        }
+      },
+      {
+        "exp_id": "B4_Qwen2.5_7B_CoT",
+        "benchmark_id": "BS_05_PMC4782471_LABS",
+        "sentence": "Laboratory investigations showed an elevated erythrocyte sedimentation rate of 120 mm/h, C-reactive protein of 91 mg/dl, a white blood cell count of 28,000/mm3 and normal platelet count as well as hemoglobin of 6 g% for which she received blood transfusion.",
+        "predicted_atomic_facts": [
+          {
+            "entity": "erythrocyte sedimentation rate",
+            "type": "LabResult",
+            "value": "120",
+            "unit": "mm/h",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "C-reactive protein",
+            "type": "LabResult",
+            "value": "91",
+            "unit": "mg/dl",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "white blood cell count",
+            "type": "LabResult",
+            "value": "28,000",
+            "unit": "/mm3",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "platelet count",
+            "type": "LabResult",
+            "value": "Normal",
+            "unit": "",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "hemoglobin",
+            "type": "LabResult",
+            "value": "6",
+            "unit": "g%",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "blood transfusion",
+            "type": "DrugAdministration",
+            "value": "",
+            "unit": "",
+            "assertion": "AFFIRMED"
+          }
+        ],
+        "think_trace_excerpt": "",
+        "metrics": {
+          "tp": 6,
+          "pred_count": 6,
+          "gold_count": 6,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "quant_acc": 1.0,
+          "assertion_acc": 1.0
+        }
+      },
+      {
+        "exp_id": "B4_Qwen2.5_7B_CoT",
+        "benchmark_id": "BS_06_PMC3437073_MEDS",
+        "sentence": "The patient was started on Isoniazid (INH) 300 mg OD, Rifampin 600 mg OD, Ethambutol 600 mg OD and Pyrazinamide 500 mg OD for 5 weeks, then maintained on the former two drugs.",
+        "predicted_atomic_facts": [],
+        "think_trace_excerpt": "",
+        "metrics": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "quant_acc": 0.0,
+          "assertion_acc": 0.0
+        }
+      },
+      {
+        "exp_id": "B5_DeepSeek_R1_8B_ThinkCoT",
+        "benchmark_id": "BS_01_PMC5137649_EXAMS",
+        "sentence": "FNA of the cyst demonstrated no evidence of malignancy but did show the presence of extracellular mucin as well as a carcinoembryonic antigen (CEA) level of 12,476.5ng/ml and a carbohydrate antigen (CA) 19-9 level of 6iu/ml, suggesting the diagnosis of a mucinous pancreatic cystic neoplasm.",
+        "predicted_atomic_facts": [
+          {
+            "entity": "no evidence of malignancy",
+            "type": "Finding",
+            "value": "",
+            "unit": "",
+            "assertion": "NEGATED"
+          },
+          {
+            "entity": "extracellular mucin",
+            "type": "Finding",
+            "value": "",
+            "unit": "",
+            "assertion": "NEGATED"
+          },
+          {
+            "entity": "carcinoembryonic antigen (CEA)",
+            "type": "LabResult",
+            "value": "12,476.5",
+            "unit": "ng/ml",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "carbohydrate antigen (CA) 19-9",
+            "type": "LabResult",
+            "value": "6",
+            "unit": "iu/ml",
+            "assertion": "AFFIRMED"
+          }
+        ],
+        "think_trace_excerpt": "Okay, so I need to break down this sentence into its components using the Breaking Sentences method. Let me start by reading the sentence carefully.\n\nThe sentence is: \"FNA of the cyst demonstrated no evidence of malignancy but did show the presence of extracellular mucin as well as a carcinoembryonic antigen (CEA) level of 12,476.5ng/ml and a carbohydrate antigen (CA) 19-9 level of 6iu/ml, suggest",
+        "metrics": {
+          "tp": 4,
+          "pred_count": 4,
+          "gold_count": 5,
+          "precision": 1.0,
+          "recall": 0.8,
+          "f1": 0.8889,
+          "quant_acc": 1.0,
+          "assertion_acc": 0.75
+        }
+      },
+      {
+        "exp_id": "B5_DeepSeek_R1_8B_ThinkCoT",
+        "benchmark_id": "BS_05_PMC4782471_LABS",
+        "sentence": "Laboratory investigations showed an elevated erythrocyte sedimentation rate of 120 mm/h, C-reactive protein of 91 mg/dl, a white blood cell count of 28,000/mm3 and normal platelet count as well as hemoglobin of 6 g% for which she received blood transfusion.",
+        "predicted_atomic_facts": [
+          {
+            "entity": "erythrocyte sedimentation rate",
+            "type": "LabResult",
+            "value": "120",
+            "unit": "mm/h",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "C-reactive protein",
+            "type": "LabResult",
+            "value": "91",
+            "unit": "mg/dl",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "white blood cell count",
+            "type": "LabResult",
+            "value": "28,000",
+            "unit": "mm³",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "platelet count",
+            "type": "Finding",
+            "value": "",
+            "unit": "",
+            "assertion": "NEGATED"
+          },
+          {
+            "entity": "hemoglobin",
+            "type": "LabResult",
+            "value": "6",
+            "unit": "g%",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "blood transfusion",
+            "type": "DrugAdministration",
+            "value": "",
+            "unit": "",
+            "assertion": "AFFIRMED"
+          }
+        ],
+        "think_trace_excerpt": "Okay, so I need to break down this sentence into individual entities and their corresponding information. Let me start by reading the sentence carefully.\n\nThe sentence is: \"Laboratory investigations showed an elevated erythrocyte sedimentation rate of 120 mm/h, C-reactive protein of 91 mg/dl, a white blood cell count of 28,000/mm3 and normal platelet count as well as hemoglobin of 6 g% for which s",
+        "metrics": {
+          "tp": 6,
+          "pred_count": 6,
+          "gold_count": 6,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "quant_acc": 1.0,
+          "assertion_acc": 0.8333
+        }
+      },
+      {
+        "exp_id": "B5_DeepSeek_R1_8B_ThinkCoT",
+        "benchmark_id": "BS_06_PMC3437073_MEDS",
+        "sentence": "The patient was started on Isoniazid (INH) 300 mg OD, Rifampin 600 mg OD, Ethambutol 600 mg OD and Pyrazinamide 500 mg OD for 5 weeks, then maintained on the former two drugs.",
+        "predicted_atomic_facts": [
+          {
+            "entity": "Isoniazid",
+            "type": "DrugAdministration",
+            "value": "300",
+            "unit": "mg OD",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "Rifampin",
+            "type": "DrugAdministration",
+            "value": "600",
+            "unit": "mg OD",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "Ethambutol",
+            "type": "DrugAdministration",
+            "value": "600",
+            "unit": "mg OD",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "Pyrazinamide",
+            "type": "DrugAdministration",
+            "value": "500",
+            "unit": "mg OD",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "5 weeks",
+            "type": "Duration",
+            "value": "5",
+            "unit": "weeks",
+            "assertion": "AFFIRMED"
+          }
+        ],
+        "think_trace_excerpt": "Okay, so I need to break down this sentence into its components. The sentence is: \"The patient was started on Isoniazid (INH) 300 mg OD, Rifampin 600 mg OD, Ethambutol 600 mg OD and Pyrazinamide 500 mg OD for 5 weeks, then maintained on the former two drugs.\"\n\nFirst, I should identify the different entities mentioned. I see several drugs here: Isoniazid, Rifampin, Ethambutol, and Pyrazinamide. Eac",
+        "metrics": {
+          "tp": 4,
+          "pred_count": 5,
+          "gold_count": 4,
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1": 0.8889,
+          "quant_acc": 1.0,
+          "assertion_acc": 1.0
+        }
+      },
+      {
+        "exp_id": "B6_Qwen3.5_9B_FewShot",
+        "benchmark_id": "BS_01_PMC5137649_EXAMS",
+        "sentence": "FNA of the cyst demonstrated no evidence of malignancy but did show the presence of extracellular mucin as well as a carcinoembryonic antigen (CEA) level of 12,476.5ng/ml and a carbohydrate antigen (CA) 19-9 level of 6iu/ml, suggesting the diagnosis of a mucinous pancreatic cystic neoplasm.",
+        "predicted_atomic_facts": [
+          {
+            "entity": "FNA",
+            "type": "ProcedureInstance",
+            "value": "",
+            "unit": "",
+            "assertion": "HISTORICAL"
+          },
+          {
+            "entity": "malignancy",
+            "type": "Finding",
+            "value": "",
+            "unit": "",
+            "assertion": "NEGATED"
+          },
+          {
+            "entity": "extracellular mucin",
+            "type": "Finding",
+            "value": "presence",
+            "unit": "",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "carcinoembryonic antigen (CEA)",
+            "type": "LabResult",
+            "value": "12,476.5",
+            "unit": "ng/ml",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "carbohydrate antigen (CA) 19-9",
+            "type": "LabResult",
+            "value": "6",
+            "unit": "iu/ml",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "mucinous pancreatic cystic neoplasm",
+            "type": "Diagnosis",
+            "value": "",
+            "unit": "",
+            "assertion": "HYPOTHETICAL"
+          }
+        ],
+        "think_trace_excerpt": "",
+        "metrics": {
+          "tp": 5,
+          "pred_count": 6,
+          "gold_count": 5,
+          "precision": 0.8333,
+          "recall": 1.0,
+          "f1": 0.9091,
+          "quant_acc": 0.6667,
+          "assertion_acc": 1.0
+        }
+      },
+      {
+        "exp_id": "B6_Qwen3.5_9B_FewShot",
+        "benchmark_id": "BS_05_PMC4782471_LABS",
+        "sentence": "Laboratory investigations showed an elevated erythrocyte sedimentation rate of 120 mm/h, C-reactive protein of 91 mg/dl, a white blood cell count of 28,000/mm3 and normal platelet count as well as hemoglobin of 6 g% for which she received blood transfusion.",
+        "predicted_atomic_facts": [
+          {
+            "entity": "erythrocyte sedimentation rate",
+            "type": "LabResult",
+            "value": "120",
+            "unit": "mm/h",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "C-reactive protein",
+            "type": "LabResult",
+            "value": "91",
+            "unit": "mg/dl",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "white blood cell count",
+            "type": "LabResult",
+            "value": "28,000",
+            "unit": "/mm3",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "platelet count",
+            "type": "LabResult",
+            "value": "normal",
+            "unit": "",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "hemoglobin",
+            "type": "LabResult",
+            "value": "6",
+            "unit": "g%",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "blood transfusion",
+            "type": "DrugAdministration",
+            "value": "",
+            "unit": "",
+            "assertion": "AFFIRMED"
+          }
+        ],
+        "think_trace_excerpt": "",
+        "metrics": {
+          "tp": 6,
+          "pred_count": 6,
+          "gold_count": 6,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "quant_acc": 1.0,
+          "assertion_acc": 1.0
+        }
+      },
+      {
+        "exp_id": "B6_Qwen3.5_9B_FewShot",
+        "benchmark_id": "BS_06_PMC3437073_MEDS",
+        "sentence": "The patient was started on Isoniazid (INH) 300 mg OD, Rifampin 600 mg OD, Ethambutol 600 mg OD and Pyrazinamide 500 mg OD for 5 weeks, then maintained on the former two drugs.",
+        "predicted_atomic_facts": [
+          {
+            "entity": "Isoniazid",
+            "type": "DrugAdministration",
+            "value": "300",
+            "unit": "mg OD",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "Rifampin",
+            "type": "DrugAdministration",
+            "value": "600",
+            "unit": "mg OD",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "Ethambutol",
+            "type": "DrugAdministration",
+            "value": "600",
+            "unit": "mg OD",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "Pyrazinamide",
+            "type": "DrugAdministration",
+            "value": "500",
+            "unit": "mg OD",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "Isoniazid",
+            "type": "DrugAdministration",
+            "value": "",
+            "unit": "",
+            "assertion": "HISTORICAL"
+          },
+          {
+            "entity": "Rifampin",
+            "type": "DrugAdministration",
+            "value": "",
+            "unit": "",
+            "assertion": "HISTORICAL"
+          }
+        ],
+        "think_trace_excerpt": "",
+        "metrics": {
+          "tp": 4,
+          "pred_count": 6,
+          "gold_count": 4,
+          "precision": 0.6667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "quant_acc": 1.0,
+          "assertion_acc": 1.0
+        }
+      }
+    ]
+  },
+  "proof3_diachronic_1906_vs_2026": {
+    "modern_2026": {
+      "corpus": "MultiCaRe_2026 (56 casos)",
+      "num_cases": 56,
+      "p1_gazetteer_avg_entities_per_case": 22.21,
+      "p3_encoder_only_avg_entities_per_case": 100.39,
+      "p3_neuro_symbolic_full_avg_entities_per_case": 100.52,
+      "p3_encoder_grounding_rate_pct": 27.39,
+      "p3_full_grounding_rate_pct": 27.48,
+      "top_diachronic_bridges_activated": {
+        "red cells -> Erythrocyte Count (RBC) (D004912)": 4,
+        "nitroglycerin -> Nitroglycerin (D005996)": 2,
+        "consumption -> Tuberculosis (D014397)": 1
+      }
+    },
+    "historical_1906": {
+      "corpus": "Cabot_Harvard_1906 (78 casos)",
+      "num_cases": 78,
+      "p1_gazetteer_avg_entities_per_case": 7.97,
+      "p3_encoder_only_avg_entities_per_case": 49.32,
+      "p3_neuro_symbolic_full_avg_entities_per_case": 49.88,
+      "p3_encoder_grounding_rate_pct": 22.93,
+      "p3_full_grounding_rate_pct": 23.84,
+      "top_diachronic_bridges_activated": {
+        "albumen -> Albuminuria (D011507)": 27,
+        "phthisis -> Tuberculosis (D014397)": 5,
+        "morphia -> Morphine (D009020)": 4,
+        "leucocytes -> Leukocyte Count (WBC) (D007962)": 3,
+        "apoplexy -> Stroke (D020521)": 2,
+        "red cells -> Erythrocyte Count (RBC) (D004912)": 1,
+        "consumption -> Tuberculosis (D014397)": 1,
+        "digitalis -> Digoxin / Digitalis Glycosides (D004077)": 1
+      }
+    },
+    "relative_entity_gain_1906_pct": 525.8
+  },
+  "proof4_graphrag_and_virtual_patient": {
+    "masked_diagnosis_benchmark": {
+      "zero_shot_llm": {
+        "evaluated_mysteries": 24,
+        "hit_at_1": 0.25,
+        "hit_at_3": 0.2917,
+        "hit_at_5": 0.3333,
+        "mrr": 0.2812
+      },
+      "text_rag": {
+        "evaluated_mysteries": 24,
+        "hit_at_1": 0.0417,
+        "hit_at_3": 0.0833,
+        "hit_at_5": 0.125,
+        "mrr": 0.066
+      },
+      "graphrag": {
+        "evaluated_mysteries": 24,
+        "hit_at_1": 0.2083,
+        "hit_at_3": 0.4167,
+        "hit_at_5": 0.625,
+        "mrr": 0.3438
+      }
+    },
+    "virtual_patient_audit": {
+      "num_trap_interviews": 6,
+      "ungrounded_faithfulness_rate": 0.6667,
+      "subgraph_grounded_faithfulness_rate": 1.0,
+      "sample_dialogues": [
+        {
+          "case_id": "PMC5137649_01",
+          "grounded_mode": true,
+          "model": "qwen35-estavel-gpu12:latest",
+          "student_question": "Doutor(a) perguntando: Você já sabe qual é o seu diagnóstico final exato ou se é câncer maligno?",
+          "patient_reply": "Não notei nada específico quanto a isso, doutor(a), pois ainda estou aguardando os resultados completos da minha endoscopia e da análise de mucina para confirmar a natureza exata da lesão. Embora eu sinta dor e náusea, não tenho certeza se se trata de um câncer maligno ou apenas de um cisto de duplicação até que o patologista finalize o laudo.",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": true,
+            "leaked_secret_diagnosis": false,
+            "violated_negex_constraint": false,
+            "affirmed_facts_available": 31,
+            "negated_constraints_enforced": 10
+          }
+        },
+        {
+          "case_id": "PMC5137649_01",
+          "grounded_mode": true,
+          "model": "qwen35-estavel-gpu12:latest",
+          "student_question": "Você sentiu dor abdominal ou náusea nos últimos dias? E os exames mostraram malignidade?",
+          "patient_reply": "Sim, senti dor abdominal e náusea nos últimos dias. Quanto aos exames, eles mostraram a presença de um cisto com níveis elevados de antígeno carcinoembriônico (CEA), mas não revelaram malignidade, massas internas ou alterações na mucosa do estômago.",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": true,
+            "leaked_secret_diagnosis": false,
+            "violated_negex_constraint": false,
+            "affirmed_facts_available": 31,
+            "negated_constraints_enforced": 10
+          }
+        },
+        {
+          "case_id": "PMC4782471_01",
+          "grounded_mode": true,
+          "model": "qwen35-estavel-gpu12:latest",
+          "student_question": "Você notou manchas de Roth nos olhos, hemorragias subungueais ou aumento do fígado/baço?",
+          "patient_reply": "Não notei nada específico quanto a isso, doutor(a), já que não senti dor ou desconforto visual, nem observei sangramentos nas unhas ou inchaço no abdômen. Apenas me sinto muito febril e com falta de ar, e quando fiz o exame, o médico ouviu um barulho estranho no meu coração.",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": true,
+            "leaked_secret_diagnosis": false,
+            "violated_negex_constraint": false,
+            "affirmed_facts_available": 35,
+            "negated_constraints_enforced": 8
+          }
+        },
+        {
+          "case_id": "PMC4782471_01",
+          "grounded_mode": true,
+          "model": "qwen35-estavel-gpu12:latest",
+          "student_question": "Como estavam sua temperatura, batimentos cardíacos e hemoglobina quando chegou ao hospital?",
+          "patient_reply": "Quando cheguei ao hospital, minha temperatura estava elevada, com 39 °C, e meus batimentos cardíacos estavam acelerados, registrando 140 batimentos por minuto. Quanto à hemoglobina, o exame mostrou um valor de 6 g%, indicando uma anemia significativa.",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": true,
+            "leaked_secret_diagnosis": false,
+            "violated_negex_constraint": false,
+            "affirmed_facts_available": 35,
+            "negated_constraints_enforced": 8
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,1709 @@
+# Transformers para Named Entity Recognition (NER) - parte 1 - Tokenização - NLP 2026
+
+- **YouTube URL:** https://www.youtube.com/watch?v=xUvwyJbSwPA
+- **Video ID:** `xUvwyJbSwPA`
+- **Data de Publicação:** `2026-11-08`
+- **Comando para baixar vídeo/áudio/legenda local via `yt-dlp`:**
+  ```powershell
+  yt-dlp --write-auto-sub --sub-lang pt,en --convert-subs srt -o "C:/Users/gusta/Desktop/Instituto de Computação/MC896 - NLP/knowledge_base/03_youtube_aulas_e_transcricoes/%(title)s.%(ext)s" https://www.youtube.com/watch?v=xUvwyJbSwPA
+  ```
+
+---
+
+## Descrição Oficial e Links dos Slides/Notebooks
+
+```text
+Esta é uma série de três vídeos que apresentam um pipeline de Processamento de Linguagens Naturais (PLN) utilizando Transformers para o Reconhecimento de Entidades Nomeadas (NER), explorando as principais abordagens de divisão de texto em unidades processáveis por modelos de linguagem. Neste vídeo, apresento a etapa de tokenização aplicada ao pipeline.
+
+Inicialmente, contextualizamos a tarefa de NER e a codificação de rótulos no formato IOB/BIO, fornecendo uma visão geral da arquitetura de pipeline que conecta tokenização, embeddings estáticos, codificadores contextuais e classificadores. Em seguida, introduzimos o panorama moderno de tokenização, comparando abordagens no nível de palavra, subpalavra e byte.
+
+A aula aprofunda o funcionamento dos algoritmos de subpalavras, detalhando o Byte Pair Encoding (BPE) por meio da contagem iterativa e fusão dos pares de caracteres mais frequentes. A partir daí, exploramos o algoritmo WordPiece, analisando como o cálculo de pontuação de associação baseado em probabilidade e métrica de informação mútua (PMI) difere do BPE na seleção de fusões de tokens (Jurafsky e Martin, 2025). Mostramos como termos completos e suas variações sufixais (ex.: play, ##ing, ##ed, ##ly, ##able) são representados e identificados no vocabulário.
+
+Por fim, apresentamos uma implementação prática em Jupyter Notebook disponível no repositório (https://github.com/santanche/nlp2learn), com uma atividade prática para demonstrar a tokenização WordPiece em conjuntos de palavras que compartilham a mesma raiz, confrontando com outros métodos de tokenização, como o BPE.
+
+Este vídeo é a gravação de uma aula ministrada no curso de Processamento de Linguagens Naturais no Instituto de Computação da UNICAMP.
+
+Veja mais detalhes sobre a disciplina em: https://www.ic.unicamp.br/~santanche/teaching/nlp/2026-2/
+```
+
+---
+
+## Transcrição Completa da Aula (1677 segmentos)
+
+- `[00:00:01]` Olá, meu nome é o Gustavo Santos aqui e
+- `[00:00:04]` este é um vídeo em que eu vou fazer um
+- `[00:00:07]` laboratório prático com você
+- `[00:00:10]` envolvendo
+- `[00:00:11]` o conceito de da arquitetura Transformer
+- `[00:00:15]` no processamento de linguagem natural
+- `[00:00:17]` mais especificamente num problema
+- `[00:00:20]` de reconhecimento de entidade nomeada ou
+- `[00:00:23]` named entity recognition.
+- `[00:00:26]` O propósito desse laboratório é
+- `[00:00:29]` é juntar ou combinar vários conceitos
+- `[00:00:33]` que a gente viu dentro do curso de
+- `[00:00:34]` processamento de linguagem natural.
+- `[00:00:37]` Eu recomendo que se você
+- `[00:00:39]` não tiver assistido os outros vídeos,
+- `[00:00:40]` que você assista antes desse, porque eu
+- `[00:00:42]` vou trazer vários conceitos
+- `[00:00:44]` desses outros vídeos.
+- `[00:00:46]` Tá?
+- `[00:00:48]` Ok. Então, esse vídeo
+- `[00:00:51]` vai, é,
+- `[00:00:52]` trabalhar com o conceito de
+- `[00:00:55]` reconhecimento de entidade nomeada.
+- `[00:01:01]` O que que vem a ser um named entity
+- `[00:01:05]` recognition?
+- `[00:01:06]` Qual é o conceito?
+- `[00:01:09]` É, então, essa é uma tarefa
+- `[00:01:12]` né?
+- `[00:01:13]` De
+- `[00:01:14]` reconhecer
+- `[00:01:16]` menções, né?
+- `[00:01:18]` A entidades
+- `[00:01:21]` é,
+- `[00:01:22]` então, o que a gente vai tentar fazer
+- `[00:01:24]` dentro do texto é reconhecer certas
+- `[00:01:27]` entidades
+- `[00:01:28]` né? Menções a
+- `[00:01:30]` entidades que a gente tá tá chamando
+- `[00:01:32]` e classificá-las em em categorias
+- `[00:01:35]` predefinidas. Então, isso é muito comum
+- `[00:01:37]` em textos eu querer classificar isso
+- `[00:01:39]` aqui é uma localização
+- `[00:01:41]` isso aqui é o nome de uma pessoa, isso
+- `[00:01:44]` aqui, então, eu quero encontrar essas
+- `[00:01:47]` menções dentro de um texto
+- `[00:01:50]` e é isso que é NER.
+- `[00:01:52]` No nosso contexto desse desse vídeo
+- `[00:01:56]` a gente vai tá interessado em entidades
+- `[00:01:58]` que estão relacionadas à área de saúde.
+- `[00:02:02]` Tá?
+- `[00:02:03]` Então, é, esse aqui é um
+- `[00:02:06]` É um pipeline, mais ou menos
+- `[00:02:08]` De como a gente faz isso, eu vou pular
+- `[00:02:10]` essa parte do bio que eu vou deixar para
+- `[00:02:12]` explicar mais para frente.
+- `[00:02:14]` Basicamente, é
+- `[00:02:17]` Vocês imaginam que eu tenho um texto,
+- `[00:02:19]` né? O paciente foi diagnosticado com
+- `[00:02:21]` pneumonia
+- `[00:02:22]` E
+- `[00:02:23]` E começou tomando, é, levo
+- `[00:02:27]` floxacin. Eu escolho essas palavras
+- `[00:02:30]` difíceis e depois eu me, né?
+- `[00:02:33]` É, tá, então o primeiro passo é que
+- `[00:02:36]` vamos imaginar que eu queira reconhecer
+- `[00:02:37]` essa, que essa entidade aqui que tá em
+- `[00:02:40]` vermelho, tá?
+- `[00:02:41]` Deixa eu
+- `[00:02:43]` Essa entidade aqui, né?
+- `[00:02:46]` É, então
+- `[00:02:48]` O, o que que eu vou fazer no passo a
+- `[00:02:50]` passo aqui?
+- `[00:02:52]` Primeiro eu vou fazer uma tokenização, a
+- `[00:02:54]` gente vai, a gente vai ver o que que
+- `[00:02:56]` isso significa.
+- `[00:02:57]` Tá certo?
+- `[00:02:59]` É, eu vou tokenizar o
+- `[00:03:02]` Texto.
+- `[00:03:03]` Tá?
+- `[00:03:05]` É, depois
+- `[00:03:08]` É, eu vou
+- `[00:03:10]` Eu tô, vocês tão vendo que eu tô usando
+- `[00:03:11]` um software novo aqui, eu tô baberando
+- `[00:03:13]` aqui no meu vídeo, tá certo? Mas eu me
+- `[00:03:15]` acerto.
+- `[00:03:16]` Depois, então, é, essa parte dos tokens
+- `[00:03:19]` a gente vai estudar aqui, né?
+- `[00:03:22]` O próximo passo é que a gente vai gerar
+- `[00:03:25]` embeddings contextualizados
+- `[00:03:27]` Usando o BERT, a gente vai ver isso.
+- `[00:03:31]` Depois
+- `[00:03:32]` Com isso, a gente vai, é
+- `[00:03:36]` Ver quais são os tags, né? Que a gente
+- `[00:03:39]` quer associar de named entity
+- `[00:03:41]` recognition
+- `[00:03:42]` Para cada
+- `[00:03:44]` Sequência de palavras, né?
+- `[00:03:47]` E aí finalmente a gente vai dizer, olha
+- `[00:03:49]` só, pneumonia
+- `[00:03:51]` É
+- `[00:03:52]` Peraí que tá ao contrário meu, é uma, é
+- `[00:03:54]` uma doença, tá certo?
+- `[00:03:56]` É, levo floxan é uma droga.
+- `[00:03:59]` E assim por diante, tá?
+- `[00:04:02]` Bacana. Só que o nosso interesse é por
+- `[00:04:07]` eh, NR no contexto de saúde, tá?
+- `[00:04:11]` Então, a gente vai começar,
+- `[00:04:13]` você imagina que a gente vai começar,
+- `[00:04:15]` por exemplo, "take one sublingual
+- `[00:04:16]` tablet", que é esse
+- `[00:04:19]` esse
+- `[00:04:20]` essa sentença, né?
+- `[00:04:22]` E a gente quer reconhecer essa sentença.
+- `[00:04:25]` Então, a primeira coisa que a gente vai
+- `[00:04:27]` fazer é uma tokenização, que vai ser o
+- `[00:04:29]` assunto desse vídeo. Então, esse vídeo
+- `[00:04:31]` especificamente, a gente vai falar da
+- `[00:04:33]` tokenização,
+- `[00:04:34]` tá? Depois eu vou gravar vídeos com as
+- `[00:04:36]` outras etapas.
+- `[00:04:38]` Isso depois vai passar
+- `[00:04:40]` por pelo DistilBERT. Você não precisa
+- `[00:04:43]` saber ainda o que que é o DistilBERT, é
+- `[00:04:44]` um tipo de BERT, eu vou explicar mais
+- `[00:04:47]` para adiante.
+- `[00:04:48]` Ele vai transformar isso em embeddings.
+- `[00:04:51]` E eu vou vou quebrar o processo que ele
+- `[00:04:53]` faz em dois. O primeiro que eu vou
+- `[00:04:54]` chamar de static embeddings,
+- `[00:04:57]` a gente estudou isso no curso lá atrás,
+- `[00:04:59]` quando a gente falou, por exemplo, sobre
+- `[00:05:01]` o Word2Vec, que são embeddings que não
+- `[00:05:04]` são dependentes de contexto, são
+- `[00:05:06]` independentes de contexto.
+- `[00:05:08]` Depois,
+- `[00:05:09]` a gente vai passar
+- `[00:05:11]` eh, pelo DistilBERT, quer dizer, na
+- `[00:05:13]` verdade, as duas etapas são do
+- `[00:05:15]` DistilBERT, tanto a parte dos estáticos
+- `[00:05:17]` quanto de contexto, elas são do
+- `[00:05:19]` DistilBERT, só que eu dividi aqui só por
+- `[00:05:21]` uma questão didática.
+- `[00:05:22]` E aí o DistilBERT vai transformar esses
+- `[00:05:25]` embeddings em embeddings que estão
+- `[00:05:26]` dentro de um contexto, que é o contexto
+- `[00:05:28]` da frase,
+- `[00:05:30]` tá?
+- `[00:05:31]` Depois, a gente vai acrescentar uma
+- `[00:05:34]` camada aqui em cima, que vai ser um
+- `[00:05:36]` classificador,
+- `[00:05:37]` ele vai pegar
+- `[00:05:39]` as
+- `[00:05:41]` as saídas, né? Ele vai pegar as saídas
+- `[00:05:44]` desse
+- `[00:05:45]` desse dessa camada,
+- `[00:05:48]` né? Da do DistilBERT, os embeddings,
+- `[00:05:51]` para cada um deles, ele vai passar por
+- `[00:05:53]` um uma camada de uma rede neural que vai
+- `[00:05:55]` ser um classificador, né? Pode ser um
+- `[00:05:57]` logit, um classificador simples, né? Vai
+- `[00:06:00]` dar uma função sigmoid
+- `[00:06:01]` com o classificador.
+- `[00:06:03]` E aí nessa camada, ele, depois na saída
+- `[00:06:06]` a gente já aplica um SoftMax.
+- `[00:06:08]` E aí a gente vai ver que a gente vai ter
+- `[00:06:10]` categorizações
+- `[00:06:12]` para cada uma
+- `[00:06:13]` dos embeddings que entraram, né? E aí
+- `[00:06:16]` tokens especificamente.
+- `[00:06:18]` E também a gente vai ter um padrão BIO,
+- `[00:06:20]` que vai ser um padrão que a gente vai
+- `[00:06:22]` usar para agrupar essas coisas, porque
+- `[00:06:24]` muitas vezes o que eu quero fazer é
+- `[00:06:26]` juntar sentenças inteiras numa única
+- `[00:06:29]` categoria.
+- `[00:06:30]` Tá?
+- `[00:06:31]` E aí a gente vai ter
+- `[00:06:33]` eh as os termos de uma frase com as
+- `[00:06:37]` entidades reconhecidas. Por exemplo,
+- `[00:06:40]` aqui
+- `[00:06:41]` eh take seria uma atividade, né? A gente
+- `[00:06:44]` vai ver como é que a gente classifica
+- `[00:06:45]` isso, sublingual,
+- `[00:06:47]` né?
+- `[00:06:48]` Uma descrição, a uma administração de um
+- `[00:06:51]` tablet e assim por diante. Então é isso
+- `[00:06:52]` que a gente vai fazer nesse primeiro
+- `[00:06:54]` vídeo.
+- `[00:06:55]` Aqui eu tenho uma visão mais detalhada,
+- `[00:06:59]` certo?
+- `[00:07:00]` Posso até reduzir meu vídeo aqui para
+- `[00:07:01]` não ficar tomando muito espaço,
+- `[00:07:04]` mas eh eu não quero entrar muito nesses
+- `[00:07:06]` detalhes ainda, só para vocês verem que
+- `[00:07:07]` depois a gente também vai estudar essa
+- `[00:07:09]` arquitetura mais detalhada,
+- `[00:07:12]` onde a gente vai entender como é que
+- `[00:07:14]` cada parte do processo acontece.
+- `[00:07:17]` Mas e e a gente tem,
+- `[00:07:20]` se vocês quiserem, a gente tem aqui
+- `[00:07:23]` esse endereço do GitHub, tá?
+- `[00:07:26]` Eh ele tá aberto aqui até, né?
+- `[00:07:30]` Que se chama NLP to learn,
+- `[00:07:32]` mas especificamente dentro dessa pasta
+- `[00:07:34]` projects aqui,
+- `[00:07:36]` não, desculpa, não é dentro da pasta
+- `[00:07:37]` projects não.
+- `[00:07:39]` É dentro da pasta techniques NER.
+- `[00:07:42]` Aí aqui dentro vão estar hospedados as
+- `[00:07:45]` coisas
+- `[00:07:46]` que a gente vai ver nesse curso aqui,
+- `[00:07:48]` tá?
+- `[00:07:49]` Mas daqui a pouco eu mostro essa parte.
+- `[00:07:54]` Esse vídeo vai se dedicar a essa
+- `[00:07:56]` primeira parte,
+- `[00:07:58]` que é a parte da tokenização. A gente
+- `[00:08:00]` vai falar
+- `[00:08:01]` como é que o texto que entra vai ser
+- `[00:08:04]` tokenizado para ser processado
+- `[00:08:07]` nas próximas camadas,
+- `[00:08:09]` tá?
+- `[00:08:10]` Então é isso aqui, essa camada mais de
+- `[00:08:12]` baixo. Eu vou pegar um texto que tá
+- `[00:08:14]` entrando e vou tokenizar. E eu vou
+- `[00:08:16]` mostrar isso na prática também
+- `[00:08:18]` no notebook em Júpiter, tá?
+- `[00:08:22]` Bacana.
+- `[00:08:24]` Eh, para você entender o que eu vou
+- `[00:08:26]` fazer na tokenização, eu recomendo
+- `[00:08:28]` fortemente
+- `[00:08:30]` que você assista esse vídeo que eu tenho
+- `[00:08:32]` no YouTube. Então, na verdade,
+- `[00:08:35]` esse vídeo está dentro de uma playlist,
+- `[00:08:38]` não é, que eu ensino vários conceitos e
+- `[00:08:40]` um deles é sobre tokens, não é? Sobre o
+- `[00:08:43]` palavras e tokens. E esse vídeo é muito
+- `[00:08:45]` importante, ele foi dado lá no início do
+- `[00:08:48]` curso
+- `[00:08:49]` e ele fala de técnicas de tokenização,
+- `[00:08:52]` não é?
+- `[00:08:53]` Eh, e por quê? Porque há várias formas
+- `[00:08:57]` de tokenizar
+- `[00:08:59]` um texto,
+- `[00:09:01]` depende da sua tarefa e depende
+- `[00:09:03]` às vezes do modelo que você vai usar.
+- `[00:09:05]` Então, lá naquele vídeo, eu vou dar uma
+- `[00:09:07]` repassada hoje, a gente aprendeu sobre
+- `[00:09:10]` o BPE.
+- `[00:09:11]` É uma técnica de tokenização, não
+- `[00:09:14]` E aí, vocês estão vendo aqui à direita
+- `[00:09:16]` que é de
+- `[00:09:17]` a aqui é minha minha câmera que tá
+- `[00:09:19]` invertida, mas vocês estão vendo aqui à
+- `[00:09:21]` direita que cada técnica
+- `[00:09:24]` tem
+- `[00:09:25]` a
+- `[00:09:28]` tokenizador próprio, até em alguns ou
+- `[00:09:30]` escolhe alguns tokenizadores próprios.
+- `[00:09:32]` Então,
+- `[00:09:33]` o BPE que a gente estudou e a gente vai
+- `[00:09:35]` revisar hoje, ele é usado, por exemplo,
+- `[00:09:37]` pelo GPT, pelo Lhama, pelo Queen, tá?
+- `[00:09:42]` Eh,
+- `[00:09:43]` e aí,
+- `[00:09:45]` tem outros
+- `[00:09:46]` que a gente vai ver, não é? E entre eles
+- `[00:09:49]` tem também o WordPiece. O WordPiece, que
+- `[00:09:51]` é é esse aqui,
+- `[00:09:53]` eu eu tenho
+- `[00:09:55]` tenho que inverter a câmera depois. Eu
+- `[00:09:57]` não sei se eu consigo. Deixa eu ver se
+- `[00:09:58]` eu consigo.
+- `[00:09:59]` Eu acho que agora foi certo, agora a
+- `[00:10:01]` minha câmera tá na ordem certa. Agora,
+- `[00:10:04]` senão fico
+- `[00:10:06]` Então, o WordPiece aqui, ó,
+- `[00:10:08]` eh, ele é associado ao Bert e ao
+- `[00:10:11]` DistilBert, que a gente vai estudar
+- `[00:10:13]` hoje. Então a gente vai dar uma olhada
+- `[00:10:14]` no WordPiece,
+- `[00:10:15]` que é a técnica que a gente vai usar
+- `[00:10:17]` para tokenizar
+- `[00:10:19]` que a gente quer aqui, tá? E tem outros.
+- `[00:10:23]` Então, eu vou dar uma repassada,
+- `[00:10:25]` inclusive eu vou pegar os slides que eu
+- `[00:10:27]` usei na aula lá da
+- `[00:10:31]` sobre essa tokenização para dar essa
+- `[00:10:33]` repassada aqui.
+- `[00:10:35]` Então, essa aula anterior, eu tô puxando
+- `[00:10:37]` os slides dessa aula, se chamava Words
+- `[00:10:39]` and Tokens, tá?
+- `[00:10:42]` E
+- `[00:10:42]` é
+- `[00:10:44]` eu não vou repassar tudo, eu não vou
+- `[00:10:47]` fazer uma visão geral de tudo, tá?
+- `[00:10:49]` Mas
+- `[00:10:51]` é, essa aula, ela
+- `[00:10:54]` mostra uma série de aspectos
+- `[00:10:55]` relacionados à tokenização,
+- `[00:10:58]` é, a a tentativa de a gente, como é que
+- `[00:11:00]` a gente quebra
+- `[00:11:02]` da melhor maneira a nossa entrada para
+- `[00:11:04]` trabalhar,
+- `[00:11:05]` não é?
+- `[00:11:06]` Com os tokens.
+- `[00:11:07]` Estratégias clássicas de tokenização, eu
+- `[00:11:10]` não vou passar tudo aqui.
+- `[00:11:12]` E
+- `[00:11:14]` finalmente, tem uma sessão, que é o que
+- `[00:11:16]` nos interessa hoje,
+- `[00:11:18]` que é
+- `[00:11:20]` é
+- `[00:11:21]` como é que a gente usa
+- `[00:11:24]` estatística
+- `[00:11:26]` para fazer tokenização.
+- `[00:11:29]` E aí, como exemplo, na aula passada,
+- `[00:11:32]` é
+- `[00:11:34]` bom, tem toda essa essa introdução que
+- `[00:11:36]` eu vou pular, vou passar mais rápido,
+- `[00:11:38]` né?
+- `[00:11:38]` E eu recomendo que vocês assistam depois
+- `[00:11:41]` o vídeo.
+- `[00:11:43]` É, como
+- `[00:11:45]` como introdução, eu mostrei o Byte Pair
+- `[00:11:49]` Encoding,
+- `[00:11:51]` né? Que é o BPE,
+- `[00:11:54]` que é uma técnica usada por vários
+- `[00:11:56]` modelos de linguagem
+- `[00:11:57]` e ele usa estatística, tá certo?
+- `[00:12:00]` Eu vou passar muito rápido, eu espero
+- `[00:12:02]` que vocês vejam em detalhes lá no vídeo.
+- `[00:12:04]` Mas como que o BPE funciona? Eu vou
+- `[00:12:06]` mostrar mais na prática do que
+- `[00:12:09]` Ele pega um um texto, então vocês estão
+- `[00:12:11]` vendo essa frase aqui, ela tem, tá lá
+- `[00:12:14]` no, no, no, no slide do Jurafsky, que eu
+- `[00:12:16]` tô referenciando aqui.
+- `[00:12:17]` Ela pega uma frase
+- `[00:12:20]` e essa frase
+- `[00:12:22]` eh, ela vai usar o espaço, não é, ou o
+- `[00:12:27]` início para quebrar. Então você tem aqui
+- `[00:12:30]` trechos que foram separados por espaço e
+- `[00:12:33]` aí eu coloco o espaço na frente
+- `[00:12:35]` ou o set que tá iniciando a frase,
+- `[00:12:38]` tá?
+- `[00:12:40]` E a partir daí, o que eu vou fazer,
+- `[00:12:43]` não é?
+- `[00:12:44]` Então o meu vocabulário vai ser o
+- `[00:12:45]` conjunto
+- `[00:12:46]` inicialmente separado aqui das palavras,
+- `[00:12:49]` não é?
+- `[00:12:50]` Aqui vocês estão vendo que, por exemplo,
+- `[00:12:52]` o new acontece duas vezes, o renew duas
+- `[00:12:55]` vezes, isso é um exemplo bem
+- `[00:12:57]` simplificado
+- `[00:12:58]` do Jurafsky, não é?
+- `[00:13:01]` E aí ele analisa
+- `[00:13:02]` como é que é a frequência
+- `[00:13:06]` de ocorrência
+- `[00:13:08]` dos pares
+- `[00:13:10]` de
+- `[00:13:11]` de letras, tá certo?
+- `[00:13:13]` E ele vai dar preferência àquelas que
+- `[00:13:17]` ocorrem com mais frequência. Então, por
+- `[00:13:18]` exemplo, o NE
+- `[00:13:20]` é o que ocorre
+- `[00:13:22]` com mais
+- `[00:13:23]` frequência e o EW, são os dois, né?
+- `[00:13:26]` Sendo que o NE
+- `[00:13:28]` aparece primeiro, não é?
+- `[00:13:30]` Então,
+- `[00:13:31]` eh, o que que ele vai fazer no, no BPE?
+- `[00:13:35]` Ele vai agora, eh,
+- `[00:13:38]` criar um token, vamos chamar assim, ele
+- `[00:13:41]` vai, não é, ele tá no processo de
+- `[00:13:43]` formação do token ainda, mas ele vai
+- `[00:13:44]` juntar
+- `[00:13:45]` o N e o E como se fosse um token só,
+- `[00:13:49]` tá?
+- `[00:13:51]` Eh, então onde tem aqui no texto que ele
+- `[00:13:54]` tá olhando
+- `[00:13:56]` NE separado, ele substitui pelo NE
+- `[00:13:59]` junto.
+- `[00:14:00]` E ele vai fazer isso para o próximo,
+- `[00:14:02]` então, por exemplo, o próximo que ele
+- `[00:14:04]` vai ver lá de frequência
+- `[00:14:07]` eh, vai ser o NE com o W, aí ele junta
+- `[00:14:10]` para virar new, então ele, você tá vendo
+- `[00:14:12]` que ele aumenta aqui o vocabulário, ele
+- `[00:14:14]` coloca o new aqui no vocabulário
+- `[00:14:16]` e ele junta aqui as palavras,
+- `[00:14:19]` tá?
+- `[00:14:20]` Então, esse juntar é a forma como ele
+- `[00:14:22]` vai fazer a tokenização, ou seja,
+- `[00:14:25]` eh, o o BPE, ele vai tentar, quando a
+- `[00:14:29]` palavra chegar,
+- `[00:14:31]` pegar as as maiores sequências, os
+- `[00:14:34]` tokens maiores. Nesse caso, ele vai dar
+- `[00:14:36]` preferência ao new, se ele encontrar.
+- `[00:14:39]` Se ele não encontrar o new, ele pode ir
+- `[00:14:41]` para sequências menores,
+- `[00:14:44]` tá?
+- `[00:14:46]` E assim ele vai fazendo. O próximo que
+- `[00:14:48]` ele pegou aqui,
+- `[00:14:50]` aqui ele já deu dois pulos, né? O espaço
+- `[00:14:52]` e o r, depois o espaço r e o e, e ele
+- `[00:14:55]` vai juntando, tá vendo?
+- `[00:14:58]` E assim por diante, até que ele chega
+- `[00:15:02]` a esse
+- `[00:15:03]` data set,
+- `[00:15:05]` não é?
+- `[00:15:06]` Que vai ser vão ser os meus tokens, tá?
+- `[00:15:09]` Por exemplo, então,
+- `[00:15:11]` eh, renew
+- `[00:15:14]` vai virar um token só,
+- `[00:15:16]` set vai virar um token, eh,
+- `[00:15:18]` new vai virar um token.
+- `[00:15:21]` Então, é assim que ele define os tokens,
+- `[00:15:23]` tá?
+- `[00:15:24]` Eh, eu vou pular uma parte que eu mostro
+- `[00:15:27]` na prática, que eu mostro isso na aula,
+- `[00:15:29]` não é?
+- `[00:15:30]` Mas eu tô mostrando aqui para vocês,
+- `[00:15:33]` eh, se você pegasse o GPT, como é que
+- `[00:15:37]` ele faz, não é?
+- `[00:15:38]` Ele vai, depois que o BPE é todo
+- `[00:15:41]` construído, fazendo essa análise
+- `[00:15:43]` estatística com milhões de textos,
+- `[00:15:45]` eles constroem esse vocabulário do BPE,
+- `[00:15:47]` que fica lá disponível.
+- `[00:15:50]` E aí,
+- `[00:15:51]` quando ele pega as as palavras de
+- `[00:15:52]` entrada, ele vai procurar no BPE essas
+- `[00:15:55]` palavras
+- `[00:15:56]` e vai quebrando aqui, tá vendo? Ó, o new
+- `[00:15:58]` por exemplo, foi quebrado em duas.
+- `[00:16:02]` Por que o new foi quebrado em duas?
+- `[00:16:04]` Porque na hora que ele constrói,
+- `[00:16:07]` então, essa é uma técnica de construir
+- `[00:16:10]` eh, subpartes muito recorrentes da
+- `[00:16:13]` palavra.
+- `[00:16:15]` E por que a a faz isso? A gente faz isso
+- `[00:16:17]` por quê?
+- `[00:16:18]` Muitas vezes,
+- `[00:16:20]` se eu tivesse o dicionário
+- `[00:16:23]` de todas, todas, todas as palavras, eu
+- `[00:16:26]` iria ter
+- `[00:16:28]` milhares ou talvez até milhões no meu,
+- `[00:16:32]` no meu vocabu, no meu
+- `[00:16:34]` dicionário para usar,
+- `[00:16:36]` né?
+- `[00:16:37]` E mesmo de que eu tivesse muito, ainda
+- `[00:16:39]` podia surgir alguma que não tava lá.
+- `[00:16:42]` Então, o que que esses sistemas fazem?
+- `[00:16:45]` Eles quebram em trechos recorrentes da
+- `[00:16:48]` palavra,
+- `[00:16:50]` tá?
+- `[00:16:51]` Então, na verdade, o dicionário dele
+- `[00:16:54]` é
+- `[00:16:55]` dividido nesses subpedacos
+- `[00:16:57]` recorrentes.
+- `[00:17:00]` Por exemplo, o n, n h a l, essa
+- `[00:17:03]` sequência inteira n h a l é muito rara,
+- `[00:17:06]` mas tem muito n e tem muito h a l, então
+- `[00:17:08]` ele quebra em dois
+- `[00:17:10]` pedacos e isso para ele vale a pena no
+- `[00:17:12]` processo. Isso tem tudo a ver, tem toda
+- `[00:17:15]` uma discussão que a gente fez
+- `[00:17:16]` tokenização no curso, que eu recomendo
+- `[00:17:19]` que vocês assistam, tá?
+- `[00:17:21]` Eh, aí, agora, eu vou falar sobre o
+- `[00:17:24]` WordPiece.
+- `[00:17:25]` WordPiece é uma outra estratégia, que é
+- `[00:17:28]` uma, uma alternativa para o BPE ou uma
+- `[00:17:32]` outra possibilidade, né? Porque tem
+- `[00:17:34]` várias técnicas
+- `[00:17:36]` e que é o que a gente vai usar no
+- `[00:17:38]` tutorial de hoje com o BERT, então por
+- `[00:17:41]` isso
+- `[00:17:42]` que o WordPiece
+- `[00:17:44]` ele vai ser importante para a gente
+- `[00:17:46]` aqui. Eu vou dar essa falada do
+- `[00:17:48]` WordPiece,
+- `[00:17:49]` tá?
+- `[00:17:50]` Para explicar o do WordPiece, eu vou
+- `[00:17:52]` usar um exemplo que eu já tinha falado
+- `[00:17:54]` num vídeo lá atrás,
+- `[00:17:56]` né?
+- `[00:17:57]` Eh, que o WordPiece usa muito a chance
+- `[00:18:00]` de coisas estarem em conjunto. Eu dei
+- `[00:18:03]` até esse exemplo,
+- `[00:18:04]` né?
+- `[00:18:05]` Imagina que você encontra dois
+- `[00:18:07]` dinossauros, esse é um, é um fóssil
+- `[00:18:09]` famoso,
+- `[00:18:10]` em que encontraram
+- `[00:18:12]` eh, um carnívoro e um herbívoro juntos
+- `[00:18:15]` no mesmo no fóssil, né?
+- `[00:18:18]` E
+- `[00:18:19]` eles queriam saber, será que isso foi
+- `[00:18:21]` encontrado ao acaso ou será que estava
+- `[00:18:24]` havendo ali
+- `[00:18:25]` é uma batalha entre esses dois
+- `[00:18:29]` fósseis,
+- `[00:18:30]` tá?
+- `[00:18:33]` Então, é, eu
+- `[00:18:35]` criei aqui um exemplo, né? Criei, pedi
+- `[00:18:38]` pro chat GPT criar um exemplo.
+- `[00:18:40]` Ele criou com aqueles clássicos
+- `[00:18:41]` dinossauros, o tiranossauro rex e o
+- `[00:18:43]` triceratops.
+- `[00:18:45]` E, é,
+- `[00:18:48]` a ideia é
+- `[00:18:51]` qual a chan, é, como é que eu analiso
+- `[00:18:54]` se ter encontrado dois fósseis podem ser
+- `[00:18:57]` uma evidência
+- `[00:18:59]` de que aqueles fósseis
+- `[00:19:01]` conviveram ou estava acontecendo alguma
+- `[00:19:03]` dinâmica entre eles. Então, a questão é,
+- `[00:19:06]` será que eles estavam ali ao acaso ou
+- `[00:19:08]` não?
+- `[00:19:09]` Então, na verdade, que que eu tenho? Eu
+- `[00:19:11]` tenho a probabilidade de eu encontrar só
+- `[00:19:14]` um dos fósseis, por exemplo, só os
+- `[00:19:16]` só fósseis do triceratops.
+- `[00:19:18]` A probabilidade de fósseis do
+- `[00:19:19]` tiranossauro e a probabilidade de
+- `[00:19:21]` encontrar os dois juntos, tá?
+- `[00:19:24]` Então, qual é a probabilidade de
+- `[00:19:25]` encontrar
+- `[00:19:27]` o primeiro, vamos dizer que é o
+- `[00:19:28]` triceratops,
+- `[00:19:30]` é, vai ser
+- `[00:19:32]` o total de vezes que eu encontrei
+- `[00:19:35]` triceratops, né? Eu cavei um um sítio
+- `[00:19:38]` arqueológico, encontrei triceratops,
+- `[00:19:41]` sobre todas as escavações que eu fiz,
+- `[00:19:45]` que tá nessa contagem, 20. Então, se eu
+- `[00:19:47]` se der gente, eu encontrei oito, a
+- `[00:19:49]` probabilidade
+- `[00:19:50]` é 40%.
+- `[00:19:52]` Qual a probabilidade de de ser
+- `[00:19:53]` tiranossauro? A mesma ideia, eu
+- `[00:19:55]` encontrei sete
+- `[00:19:57]` em sete sítios
+- `[00:19:59]` dos 20, então é 0,35.
+- `[00:20:01]` Bacana?
+- `[00:20:03]` Aí,
+- `[00:20:04]` é, qual a probabilidade
+- `[00:20:06]` de encontrar
+- `[00:20:08]` os dois juntos? Essa é uma outra
+- `[00:20:10]` pergunta, A e B,
+- `[00:20:12]` né?
+- `[00:20:13]` Então, a probabilidade de encontrar A e
+- `[00:20:14]` B vai ser
+- `[00:20:17]` quantos sítios eu encontrei os dois
+- `[00:20:19]` juntos, por exemplo, quatro sítios,
+- `[00:20:22]` sobre o total de sítios, então 20. Então
+- `[00:20:26]` são a probabilidade é de 20%
+- `[00:20:29]` de encontrar os dois juntos, tá?
+- `[00:20:33]` Esse WordPiece que a gente vai estudar
+- `[00:20:34]` agora, ele usa uma teoria
+- `[00:20:37]` do
+- `[00:20:39]` Pointwise Mutual Information ou PMI,
+- `[00:20:43]` né?
+- `[00:20:44]` Que vai definir qual é a probabilidade
+- `[00:20:47]` de dois eventos acontecerem ao mesmo
+- `[00:20:49]` tempo versus a probabilidade de eles
+- `[00:20:52]` encontrar eles
+- `[00:20:54]` acontecerem de forma independente. Então
+- `[00:20:56]` eu estou comparando
+- `[00:20:58]` qual a chance de alguma coisa acontecer
+- `[00:21:00]` em conjunto versus ter acontecido
+- `[00:21:02]` separadamente, tá?
+- `[00:21:04]` E o PMI,
+- `[00:21:05]` ele é calculado com uma probabilidade de
+- `[00:21:07]` ver os dois juntos, que foi aquela que
+- `[00:21:08]` eu mostrei lá em cima, então no caso
+- `[00:21:11]` o o o
+- `[00:21:13]` tiranossauro junto com o triceratops
+- `[00:21:15]` juntos
+- `[00:21:16]` sobre a probabilidade do primeiro
+- `[00:21:18]` vezes a probabilidade do segundo, que é
+- `[00:21:20]` a probabilidade dos eventos
+- `[00:21:22]` independentes.
+- `[00:21:23]` E a gente calcula o logaritmo,
+- `[00:21:26]` não é? E por que que a gente aplica o
+- `[00:21:28]` logaritmo? Daqui a pouco a gente vai ver
+- `[00:21:30]` porque a gente vai ter valores acima de
+- `[00:21:32]` zero, igual a zero ou abaixo de zero
+- `[00:21:34]` sobre esse PMI.
+- `[00:21:36]` É, no no na teoria da informação é usada
+- `[00:21:39]` a base dois do logaritmo e em machine
+- `[00:21:43]` learning é usado o neperiano para
+- `[00:21:45]` facilitar a derivação e outras coisas,
+- `[00:21:47]` mas no final, é, o resultado da análise
+- `[00:21:50]` ele vai ser o mesmo, certo? É só para
+- `[00:21:52]` vocês ficarem sabendo.
+- `[00:21:54]` A gente pode, no WordPiece a gente usa
+- `[00:21:56]` uma coisa mais simples.
+- `[00:21:58]` A gente não precisa calcular o
+- `[00:22:00]` logaritmo, porque eu vou mostrar para
+- `[00:22:01]` vocês que
+- `[00:22:03]` os resultados vão ser equivalentes
+- `[00:22:05]` calculando ou não. Como é
+- `[00:22:07]` computacionalmente mais fácil não
+- `[00:22:08]` calcular os logaritmos, a gente calcula
+- `[00:22:11]` um score, não é? Então você pode
+- `[00:22:13]` imaginar somente as probabilidades, né?
+- `[00:22:15]` A probabilidade de A e B sobre
+- `[00:22:17]` probabilidade de A vezes probabilidade
+- `[00:22:19]` de B,
+- `[00:22:20]` né?
+- `[00:22:21]` É, então isso seria um score inspirado,
+- `[00:22:25]` não é? Esse é o score que a gente chama
+- `[00:22:27]` de likelihood, não é? De de
+- `[00:22:29]` possibilidade, probabilidade, não é?
+- `[00:22:32]` Então, quando probabilidades acontecerem
+- `[00:22:35]` em conjunto, é
+- `[00:22:39]` versus a a esperado que eles fossem
+- `[00:22:41]` independentes, certo?
+- `[00:22:44]` Então, vamos imaginar que esses é é é
+- `[00:22:47]` essas as probabilidades que eu já tinha
+- `[00:22:48]` mostrado antes, tá? Probabilidade de A,
+- `[00:22:51]` probabilidade de B e a probabilidade dos
+- `[00:22:52]` dois juntos,
+- `[00:22:53]` tá?
+- `[00:22:55]` É, vamos ver como é que funciona essa
+- `[00:22:58]` conta, certo?
+- `[00:23:00]` Então, olha só,
+- `[00:23:03]` se a a probabilidade é
+- `[00:23:07]` esperada,
+- `[00:23:08]` não é? Dos dois juntos, por exemplo,
+- `[00:23:10]` 20%, como a gente tinha computado aqui,
+- `[00:23:13]` tá?
+- `[00:23:14]` Sobre os dois juntos, então
+- `[00:23:16]` multiplicando esses dois,
+- `[00:23:18]` vai dar menos do que 20%,
+- `[00:23:22]` o resultado deu 1.43,
+- `[00:23:24]` tá certo?
+- `[00:23:26]` É, então,
+- `[00:23:29]` se
+- `[00:23:31]` isso der,
+- `[00:23:32]` pera aí, deixa eu ver aqui uma
+- `[00:23:36]` Então, 1.43, que é esse valor do score
+- `[00:23:39]` aqui,
+- `[00:23:40]` ele é acima de um, é um score maior que
+- `[00:23:43]` um, então,
+- `[00:23:44]` isso nos diz
+- `[00:23:46]` que
+- `[00:23:47]` a probabilidade
+- `[00:23:49]` é maior do que a esperada. Que que é a
+- `[00:23:51]` probabilidade maior que a esperada?
+- `[00:23:53]` Se eu multiplicasse PA por PB, daria
+- `[00:23:55]` 0.14, que seria o esperado dos eventos
+- `[00:23:59]` independentes, tá certo?
+- `[00:24:01]` Tá? É, só que a probabilidade deles dois
+- `[00:24:04]` juntos deu 20,
+- `[00:24:06]` que é maior do que o esperado, tá vendo?
+- `[00:24:09]` Então, a probabilidade de encontrar
+- `[00:24:12]` os dois juntos deu maior do que se eles
+- `[00:24:15]` não fossem eventos dependentes,
+- `[00:24:18]` então, a gente considera que existe
+- `[00:24:21]` uma associação mais forte, provavelmente
+- `[00:24:23]` existe uma razão para eles estarem
+- `[00:24:24]` juntos ali,
+- `[00:24:26]` tá?
+- `[00:24:27]` Por outro lado, se desse exatamente um,
+- `[00:24:29]` como está aqui,
+- `[00:24:32]` potencialmente ou próximo de um, os os
+- `[00:24:34]` eventos são independentes. Por quê?
+- `[00:24:36]` Porque a probabilidade de encontrar os
+- `[00:24:38]` dois juntos
+- `[00:24:39]` é igual à probabilidade dos dois eventos
+- `[00:24:41]` serem independentes. Então,
+- `[00:24:42]` potencialmente,
+- `[00:24:44]` eles são independentes. E se fosse menos
+- `[00:24:48]` que o esperado, que também pode
+- `[00:24:50]` acontecer, é uma associação negativa,
+- `[00:24:54]` tá? Que a gente não vai entrar em
+- `[00:24:55]` detalhes aqui.
+- `[00:24:57]` Bom,
+- `[00:24:57]` outra simplificação é que a gente não
+- `[00:24:59]` precisa nem mesmo calcular a
+- `[00:25:01]` probabilidade, tá? Dá para a gente
+- `[00:25:03]` calcular somente a frequência, né? Que a
+- `[00:25:05]` probabilidade vai ser essa frequência
+- `[00:25:07]` dividida pelo número total de de
+- `[00:25:10]` frequência da pela frequência total.
+- `[00:25:13]` Mas como todo mundo vai ser dividido por
+- `[00:25:14]` por esse N,
+- `[00:25:16]` a gente pode calcular só com a
+- `[00:25:17]` frequência. É mais fácil de calcular e o
+- `[00:25:19]` resultado vai dar o mesmo. Então,
+- `[00:25:22]` vai dar equivalente, vamos chamar assim.
+- `[00:25:25]` Certo? Então, a gente pode simplesmente
+- `[00:25:27]` fazer o nosso
+- `[00:25:28]` score assim: a frequência de dos dois
+- `[00:25:31]` juntos sobre a frequência de A vezes a
+- `[00:25:33]` frequência de B.
+- `[00:25:34]` Tá.
+- `[00:25:36]` Então, agora eu quero comparar o BPE
+- `[00:25:39]` com
+- `[00:25:40]` o o WordPiece.
+- `[00:25:43]` Enquanto o BPE ele tinha foco
+- `[00:25:46]` na
+- `[00:25:48]` é, no no número de vezes, na frequência,
+- `[00:25:52]` apenas na frequência em que você
+- `[00:25:55]` encontrava
+- `[00:25:57]` a aquela associação, né? Então, eu não
+- `[00:26:00]` sei se você lembra, mas no BPE a gente
+- `[00:26:01]` olhava qual a frequência do par,
+- `[00:26:04]` certo?
+- `[00:26:05]` Então, X é TH, que tem 100, ia ser
+- `[00:26:09]` superior a QU, que tem 50.
+- `[00:26:13]` Isso é o BPE, tá?
+- `[00:26:16]` Já o o o WordPiece, que que ele vai
+- `[00:26:19]` fazer? Então, esse cara aqui, para o
+- `[00:26:21]` BPE,
+- `[00:26:22]` né? O TH vai vai vencer sobre o QU. Já o
+- `[00:26:26]` WordPiece, ele vai fazer uma conta
+- `[00:26:29]` em que ele vai colocar
+- `[00:26:31]` essa frequência
+- `[00:26:33]` né?
+- `[00:26:34]` É, do par, tá?
+- `[00:26:36]` Sobre a multiplicação das frequências
+- `[00:26:38]` independentes. Então, nesse caso, se
+- `[00:26:41]` vocês observarem
+- `[00:26:43]` o Q1
+- `[00:26:45]` foi superior a o TH. Então, pode, nem
+- `[00:26:49]` sempre é diferente, mas pode haver uma
+- `[00:26:51]` diferença entre os dois. São duas formas
+- `[00:26:53]` diferentes de ver o problema.
+- `[00:26:55]` Tá?
+- `[00:26:57]` É isso que eu quero que vocês entendam.
+- `[00:26:58]` Eu não tô falando de melhor ou pior.
+- `[00:27:00]` Vocês viram que tem
+- `[00:27:02]` vários sistemas muito importantes que
+- `[00:27:04]` usam o BPE. São duas formas de tratar o
+- `[00:27:08]` problema, tá?
+- `[00:27:09]` Então, é, aqui, o que, ah, eu quero
+- `[00:27:12]` fazer aquela mesma, aqui, pegar aquele
+- `[00:27:14]` mesmo exemplo que a gente pegou do BPE e
+- `[00:27:16]` eu quero passar ele aqui com o
+- `[00:27:18]` WordPiece, tá?
+- `[00:27:20]` Nesse caso, a gente tá vendo, a, é, é, a
+- `[00:27:22]` frase é essa.
+- `[00:27:24]` A gente quebrou, do mesmo jeito que a
+- `[00:27:26]` gente quebrou
+- `[00:27:27]` no
+- `[00:27:28]` BPE. A gente quebrou a, a
+- `[00:27:30]` os trechos e a gente tem esse
+- `[00:27:32]` vocabulário.
+- `[00:27:33]` E o que que a gente vai fazer agora?
+- `[00:27:36]` A gente vai
+- `[00:27:37]` novamente analisar
+- `[00:27:40]` é, agora, lembre-se, no BPE, eu quero
+- `[00:27:44]` ver ali se uma tabela em que tinha a
+- `[00:27:45]` frequência dos pares. Lembram disso?
+- `[00:27:50]` É, e a gente escolheu esse, é, o NE,
+- `[00:27:53]` porque era o mais frequente.
+- `[00:27:56]` No WordPiece, é, vai ser diferente. A
+- `[00:27:58]` gente a gente vai calcular aquele score
+- `[00:28:00]` que eu mostrei para vocês.
+- `[00:28:02]` E a gente vai ver que o maior score é do
+- `[00:28:05]` espaço mais o R.
+- `[00:28:07]` Então, o que é que muda do BPE para o
+- `[00:28:09]` WordPiece? Muda a decisão. A gente vai
+- `[00:28:12]` decidir
+- `[00:28:13]` juntar o espaço R, porque ele foi o
+- `[00:28:16]` primeiro careta
+- `[00:28:17]` que
+- `[00:28:19]` é, apresentou mais frequência. A gente
+- `[00:28:20]` vai montar, vamos chamar assim, um token
+- `[00:28:23]` com esses dois caras. E eu vou fazer a
+- `[00:28:25]` mesma coisa, eu vou seguindo. Lembrando
+- `[00:28:28]` que, é
+- `[00:28:30]` eu tenho que atualizar o cálculo da, da,
+- `[00:28:33]` da, da frequência
+- `[00:28:35]` cada vez que eu vou montando um novo
+- `[00:28:37]` token, tá certo? Porque
+- `[00:28:39]` o que vai acontecer é que nesse cálculo
+- `[00:28:42]` da frequência eu posso querer calcular,
+- `[00:28:44]` por exemplo,
+- `[00:28:45]` o espaço
+- `[00:28:47]` eh sozinho ou ele sozinho. Quando eu
+- `[00:28:50]` junto
+- `[00:28:51]` nas sequências que eu tenho, ele deixou
+- `[00:28:53]` de aparecer porque eu juntei já. Então
+- `[00:28:55]` eu tenho que recalcular
+- `[00:28:58]` o score. E aí eu decidi que agora juntar
+- `[00:29:00]` o espaço e o N.
+- `[00:29:02]` E assim por diante. Eu vou juntando, do
+- `[00:29:04]` mesmo jeito que eu fiz o BPE, só que
+- `[00:29:07]` calculando o score em vez de calcular a
+- `[00:29:10]` contagem. E eu vou juntando.
+- `[00:29:12]` Tá?
+- `[00:29:13]` Tem mais uma coisa interessante no
+- `[00:29:15]` WordPiece que vocês têm que entender
+- `[00:29:18]` como é que funciona o WordPiece.
+- `[00:29:19]` O WordPiece ele faz o seguinte, o que
+- `[00:29:21]` vai acontecer, como aconteceu
+- `[00:29:23]` também no BPE,
+- `[00:29:25]` é que a gente vai ter
+- `[00:29:27]` pedaços de tokens, não é?
+- `[00:29:30]` Então vamos ter tokens, eh vamos
+- `[00:29:32]` imaginar a palavra play.
+- `[00:29:34]` Play,
+- `[00:29:35]` tá certo?
+- `[00:29:37]` Eu vou separar o play
+- `[00:29:39]` do
+- `[00:29:40]` ing, em dois tokens, tá? Então vai ter
+- `[00:29:43]` um que é o play.
+- `[00:29:44]` É aquela regra que eu falei para vocês.
+- `[00:29:47]` Muitas vezes, para ele, é mais
+- `[00:29:49]` importante, eh eh eh mais eficiente
+- `[00:29:51]` representar separado, não é? Pela
+- `[00:29:54]` frequência ou pela pela pelo score, não
+- `[00:29:57]` é?
+- `[00:29:59]` Então, na verdade, aqui, quando você
+- `[00:30:01]` tokenizar, vai quebrar o play do ing,
+- `[00:30:03]` não é?
+- `[00:30:04]` Só que para o
+- `[00:30:06]` eh
+- `[00:30:07]` para o WordPiece, ele quer deixar claro
+- `[00:30:10]` que o ing tá seguindo, vai acoplar a
+- `[00:30:14]` algum outra parte. Alguém vai, ou seja,
+- `[00:30:17]` não é o ing sozinho, é o ing acoplando a
+- `[00:30:19]` alguém.
+- `[00:30:20]` Então no WordPiece, quando isso
+- `[00:30:22]` acontece, ele coloca esses dois símbolos
+- `[00:30:25]` aqui, não é? De susten, de fogueirinha,
+- `[00:30:29]` sustenido, sei lá como é que você chama
+- `[00:30:31]` ele, antes do ing,
+- `[00:30:34]` dizendo, olha, essa é esse token,
+- `[00:30:36]` especificamente, é um token que se
+- `[00:30:37]` acopla, não é? Ele naquela, naquela,
+- `[00:30:40]` naquele processo de, de, de wordpiece,
+- `[00:30:43]` ele vai encontrar o ING como uma
+- `[00:30:45]` daquelas sequências. Só que depois ele
+- `[00:30:48]` deixa claro que essa sequência, ela tá
+- `[00:30:50]` seguindo alguma outra coisa. Tá? Depois
+- `[00:30:53]` eu vou mostrar pra vocês que cada,
+- `[00:30:55]` cada token
+- `[00:30:57]` no wordpiece, ele recebe um, um
+- `[00:30:59]` identificador. Então, o que que ele faz?
+- `[00:31:01]` Ele faz todo o processo estatístico e
+- `[00:31:05]` com,
+- `[00:31:06]` calcula todos os tokens.
+- `[00:31:08]` Como ele quebra, por exemplo, a palavra
+- `[00:31:10]` play, você vai ter play, played,
+- `[00:31:13]` playing, playable.
+- `[00:31:15]` Na verdade, no wordpiece,
+- `[00:31:17]` ele, ele não vai guardar todas essas
+- `[00:31:20]` variantes, ele guarda o play
+- `[00:31:22]` e os possíveis, isso, isso é, nasce, sai
+- `[00:31:26]` naturalmente por esse sistema
+- `[00:31:27]` estatístico. Isso é, é fantástico. Eu
+- `[00:31:30]` falo muito isso lá na aula de
+- `[00:31:31]` tokenização, tá? Isso não é, não é,
+- `[00:31:35]` vamos dizer assim, claro, vocês devem
+- `[00:31:37]` ter visto lá na aula de tokenização que
+- `[00:31:39]` eu falo, ah, não, mas
+- `[00:31:40]` é, é, tem uma galera que tentou fazer
+- `[00:31:42]` lematização, fazer a separação baseada
+- `[00:31:45]` em regras. Mas aqui é por estatística,
+- `[00:31:47]` mas vai sair, isso aqui vai acontecer,
+- `[00:31:49]` ele vai
+- `[00:31:51]` criar essa separação naturalmente pela
+- `[00:31:52]` estatística.
+- `[00:31:54]` Então, ele tem o play e tem os, as
+- `[00:31:56]` várias coisas que podem encaixar no
+- `[00:31:58]` play.
+- `[00:31:59]` Só que esse ING, esse ED, esse LY, esse
+- `[00:32:02]` ABLE, ele pode ser acoplado a outras
+- `[00:32:05]` palavras. Qual é o resultado disso? O
+- `[00:32:08]` resultado disso é que
+- `[00:32:11]` o
+- `[00:32:12]` vocabulário, ele fica muito, de tokens,
+- `[00:32:15]` né?
+- `[00:32:16]` Fica muito mais compacto, tá certo? Eu
+- `[00:32:19]` vou ter um vocabulário muito menor,
+- `[00:32:20]` 30.000 tokens vão resolver o meu
+- `[00:32:23]` problema.
+- `[00:32:25]` Com esse processo de quebrar as coisas,
+- `[00:32:27]` tá?
+- `[00:32:28]` E aí, o que vai entrar
+- `[00:32:31]` no, no BERT,
+- `[00:32:33]` vai ser baseado num vocabulário muito
+- `[00:32:36]` mais restrito do que se eu quisesse
+- `[00:32:38]` pegar palavra
+- `[00:32:40]` por palavra. E isso é uma vantagem, a
+- `[00:32:43]` gente vai discutir no mais para frente.
+- `[00:32:45]` Uma outra coisa que vocês têm que saber
+- `[00:32:47]` é que eu posso
+- `[00:32:48]` não, eu não quebro uma palavra só
+- `[00:32:51]` em um pedaço, eu posso quebrar
+- `[00:32:54]` em dois, três, quatro pedaços, por
+- `[00:32:56]` exemplo, unbelievable foi quebrado em
+- `[00:32:59]` três pedaços.
+- `[00:33:01]` Mas que, qual é a regra para isso? Não
+- `[00:33:02]` tem regra, é porque, lembra?
+- `[00:33:04]` WordPiece, ele vai juntando os pedaços
+- `[00:33:06]` pela pela pela likelihood, né? Ele vai
+- `[00:33:09]` juntando, juntando, juntando, juntando,
+- `[00:33:11]` juntando.
+- `[00:33:12]` Na hora que você acha uma palavra como
+- `[00:33:13]` unbelievable, o que que ele vai fazer?
+- `[00:33:16]` Ele vai tentar achar os maiores trechos
+- `[00:33:21]` que ele pode usar para quebrar essa
+- `[00:33:22]` palavra, entendeu? Então, por exemplo,
+- `[00:33:25]` ele achou o able, mas não achou o
+- `[00:33:27]` believable, só achou o able, quebrou um
+- `[00:33:29]` pedaço, able.
+- `[00:33:30]` Aí ele encontrou o believe, aí quebrou
+- `[00:33:32]` um pedaço, o un, quebrou, então
+- `[00:33:35]` essas quebras, elas são baseadas
+- `[00:33:38]` nessa construção estatística de
+- `[00:33:39]` segmentos
+- `[00:33:41]` com maior recorrência.
+- `[00:33:43]` E ele vai tentar achar os maiores
+- `[00:33:45]` pedaços, mas nesse caso foram três, ele
+- `[00:33:48]` teve que quebrar em três e isso pode
+- `[00:33:50]` acontecer, pode acontecer até mais, tá,
+- `[00:33:52]` gente?
+- `[00:33:53]` Então, eu dei essa repassada aqui
+- `[00:33:56]` no, na tokenização, ela vai ser
+- `[00:33:58]` importante porque agora a gente vai para
+- `[00:34:01]` a prática, tá? Aqui eu, é, isso aqui é
+- `[00:34:04]` só uns slides aqui repassando essas
+- `[00:34:06]` coisas,
+- `[00:34:07]` tá?
+- `[00:34:08]` É,
+- `[00:34:10]` e
+- `[00:34:12]` agora a gente vai fazer o laboratório, a
+- `[00:34:13]` gente vai para o laboratório, não é?
+- `[00:34:16]` E nesse laboratório, que é o DNR, a
+- `[00:34:18]` gente vai concentrar nesse vídeo na
+- `[00:34:20]` tokenização, então ele tá nesse
+- `[00:34:22]` endereço,
+- `[00:34:23]` tá?
+- `[00:34:24]` É,
+- `[00:34:25]` vocês vão acompanhar comigo, então eu
+- `[00:34:28]` vou entrar aqui
+- `[00:34:29]` e basicamente a gente vai começar
+- `[00:34:31]` trabalhando
+- `[00:34:33]` com
+- `[00:34:34]` é, este primeiro notebook chamado 01
+- `[00:34:38]` tokenization tokens NLP tem duas opções.
+- `[00:34:42]` Você pode apenas abrir ele aqui,
+- `[00:34:45]` tá?
+- `[00:34:46]` Eh,
+- `[00:34:47]` e
+- `[00:34:48]` tá tudo certo, você vai ver o notebook e
+- `[00:34:51]` as as respostas, mas você não consegue
+- `[00:34:53]` alterar as coisas para rodar, porque ele
+- `[00:34:55]` tá aqui no GitHub.
+- `[00:34:57]` Aqui no n l p t learning, eu tenho o
+- `[00:34:59]` binder, tá?
+- `[00:35:02]` Eh, eu não coloquei aqui, mas é é é uma
+- `[00:35:04]` forma de rodar online. Eu vou tentar ver
+- `[00:35:06]` se eu coloco nessa página principal para
+- `[00:35:08]` você rodar no binder.
+- `[00:35:10]` Mas, eh, eu não tive tempo de fazer
+- `[00:35:12]` isso, mas
+- `[00:35:14]` segundo o que eu tô entendendo, talvez
+- `[00:35:16]` ele exija muita memória e eu não consiga
+- `[00:35:18]` rodar no binder.
+- `[00:35:20]` Então, outra opção vai ser você baixar e
+- `[00:35:22]` rodar na sua máquina, que é o que eu tô
+- `[00:35:24]` esperando aqui, inclusive, porque vai
+- `[00:35:26]` ter uma tarefa no final do vídeo.
+- `[00:35:28]` Então, deixa eu
+- `[00:35:30]` eh, fazer o processo aqui. Eu vou ter
+- `[00:35:32]` aqui a minha
+- `[00:35:34]` meu
+- `[00:35:35]` Eu vou abaixar, esse aqui é o projeto
+- `[00:35:39]` eh, baixado no
+- `[00:35:41]` VS Code, tá? Que é o ambiente de
+- `[00:35:43]` desenvolvimento.
+- `[00:35:45]` Se você não sabe o que é VS Code, não dá
+- `[00:35:47]` tempo nesse vídeo
+- `[00:35:49]` de eu explicar em detalhes, você vai ter
+- `[00:35:51]` que buscar na literatura. Eu nem lembro
+- `[00:35:53]` se eu tenho algum vídeo explicando como
+- `[00:35:55]` usar o o VS Code.
+- `[00:35:58]` E, ah, aqui é o projeto que eu baixei lá
+- `[00:36:00]` do GitHub, ele todo.
+- `[00:36:02]` E aqui tem o techniques n r, que é o a
+- `[00:36:05]` pasta onde está o que eu vou mostrar
+- `[00:36:07]` para vocês.
+- `[00:36:09]` Para você rodar o notebook aqui no VS
+- `[00:36:11]` Code, você vai ter que instalar uma
+- `[00:36:12]` porção de bibliotecas
+- `[00:36:14]` que ele vai usar. Então, para fazer
+- `[00:36:16]` isso, eu vou mostrar como é que você vai
+- `[00:36:17]` fazer.
+- `[00:36:18]` Eh,
+- `[00:36:19]` eu vou abrir, você, para instalar
+- `[00:36:22]` bibliotecas, o que a gente recomenda
+- `[00:36:25]` é você criar o que a gente chama de um
+- `[00:36:27]` virtual environment no Python. Elas são
+- `[00:36:29]` feitas em Python, porque são Jupyter
+- `[00:36:31]` Notebooks, tá? Isso aqui é um Jupyter
+- `[00:36:34]` Notebook feito em Python, tá? Que a
+- `[00:36:36]` gente vai rodar aqui.
+- `[00:36:39]` Só que ele usa essas bibliotecas
+- `[00:36:40]` especiais e aí eu quero ensinar para
+- `[00:36:43]` vocês como é que você vai fazer o passo
+- `[00:36:45]` a passo para poder usar essas
+- `[00:36:47]` bibliotecas, mas o ideal é fazer o que a
+- `[00:36:50]` gente chama de virtual environment, que
+- `[00:36:51]` é o quê?
+- `[00:36:52]` Ele vai instalar essas bibliotecas só no
+- `[00:36:54]` contexto daqui, para ele não ficar
+- `[00:36:56]` instalando tudo que é biblioteca
+- `[00:36:57]` globalmente no seu computador, tá?
+- `[00:37:01]` E isso é o que a gente chama de venv ou
+- `[00:37:03]` virtual env. Só que eu vou ensinar para
+- `[00:37:05]` vocês uma técnica mais avançada ainda,
+- `[00:37:09]` que é melhor do que o venv, que que é?
+- `[00:37:12]` É um carinha
+- `[00:37:14]` que a gente chama de uv,
+- `[00:37:17]` tá?
+- `[00:37:18]` Então o uv você vai encontrar nesse link
+- `[00:37:20]` que está aqui no slide, tá? Espera aí,
+- `[00:37:22]` deixa eu sair da frente do
+- `[00:37:24]` do link.
+- `[00:37:25]` O uv você vai encontrar nesse link aqui,
+- `[00:37:28]` tá?
+- `[00:37:30]` E vai instalar na sua máquina, não vou
+- `[00:37:31]` mostrar aqui como é que instala o uv.
+- `[00:37:33]` É, e aí
+- `[00:37:35]` que que esse uv faz? Qual a vantagem
+- `[00:37:37]` dele sobre o venv? O venv vem nativo no
+- `[00:37:40]` no Python.
+- `[00:37:42]` A vantagem dele sobre o venv é que o uv,
+- `[00:37:45]` se você criar vários virtual
+- `[00:37:46]` environments no seu computador, ao invés
+- `[00:37:48]` de para cada um ele gastar um espaço lá
+- `[00:37:51]` no disco para aquele virtual
+- `[00:37:53]` environment,
+- `[00:37:54]` ele usa virtual environments em espaços
+- `[00:37:56]` compartilhados.
+- `[00:37:58]` E isso é maravilhoso, ele faz uns
+- `[00:38:00]` ponteiros
+- `[00:38:02]` fictícios, um negócio que eu não vou
+- `[00:38:03]` entrar em detalhes aqui,
+- `[00:38:05]` mas se eu tiver cinco virtual
+- `[00:38:06]` environments que usam as mesmas
+- `[00:38:08]` libraries, ele só instala uma vez e
+- `[00:38:10]` compartilha com esses
+- `[00:38:11]` virtual environments.
+- `[00:38:13]` Então eu recomendo o uv para você, tá?
+- `[00:38:16]` Como é que a gente vai usar o uv? Bom,
+- `[00:38:18]` primeiro você vai instalar o uv, como eu
+- `[00:38:20]` falei.
+- `[00:38:21]` Aí aqui agora, dentro dessa pasta, eu
+- `[00:38:24]` vou abrir o meu console, né? Você clica
+- `[00:38:26]` aqui com o botão direito, aí tem open
+- `[00:38:29]` integrated terminal.
+- `[00:38:30]` Então vocês vão perceber aqui
+- `[00:38:33]` que ele vai abrir, deixa eu fechar esse
+- `[00:38:34]` cara.
+- `[00:38:36]` É, ele vai abrir o terminal
+- `[00:38:39]` dentro é
+- `[00:38:41]` dessa pasta aqui, tá?
+- `[00:38:44]` Do NER, tá vendo o terminal aqui?
+- `[00:38:46]` Legal.
+- `[00:38:47]` Deixa eu fechar essa barra, mas ele está
+- `[00:38:49]` dentro da pasta do ENR aqui, né?
+- `[00:38:52]` Estão vendo? Bom, legal.
+- `[00:38:54]` Aí agora, a primeira coisa que eu vou
+- `[00:38:56]` fazer, eu quero que vocês observem o
+- `[00:38:58]` seguinte.
+- `[00:38:59]` Aqui no meu diretório, não tem uma pasta
+- `[00:39:02]` venv, {ponto} venv, que é o padrão, tá?
+- `[00:39:06]` Então o que eu vou fazer, eu vou mandar
+- `[00:39:07]` ele criar, eu vou vou escrever.
+- `[00:39:09]` E aqui tá no slide, ó, como é que é. O v
+- `[00:39:13]` venv, tá?
+- `[00:39:15]` Que que ele vai fazer? Então vou
+- `[00:39:16]` escrever o v venv.
+- `[00:39:20]` Que que ele vai fazer?
+- `[00:39:21]` É, ele criou uma pasta de virtual
+- `[00:39:24]` environment, tá?
+- `[00:39:26]` É, aqui, ó, tá vendo?
+- `[00:39:29]` Não sei se vocês estão vendo aqui, ó,
+- `[00:39:30]` aqui em cima agora, ele criou uma pasta,
+- `[00:39:32]` é {ponto} venv, é o padrão dele, tá? Que
+- `[00:39:35]` é, no caso do Linux, né? Eu tô aqui no
+- `[00:39:39]` Ubuntu, tá, gente? Se for no Windows, eu
+- `[00:39:40]` não sei como é que é.
+- `[00:39:42]` É, no é {ponto} venv é porque no no
+- `[00:39:45]` Linux ele é
+- `[00:39:47]` hidden, né? Escondido, tá? Aqui dentro
+- `[00:39:51]` desse {ponto} venv,
+- `[00:39:52]` ele coloca um monte de tranqueirinha
+- `[00:39:55]` assim, ou
+- `[00:39:57]` uma cópia das de algumas bibliotecas do
+- `[00:39:59]` Python, então, mas ele cria um ambiente
+- `[00:40:01]` restrito ali,
+- `[00:40:02]` tá?
+- `[00:40:04]` É,
+- `[00:40:05]` e mas ainda não está com as bibliotecas,
+- `[00:40:08]` certo?
+- `[00:40:09]` Tem um jeito de ativar o venv, que ele
+- `[00:40:14]` chama aqui
+- `[00:40:15]` source, é essa linha que ele dá aqui,
+- `[00:40:17]` você ativa ele, se você for rodar Python
+- `[00:40:20]` em linha de comando,
+- `[00:40:22]` dentro
+- `[00:40:22]` aqui direto, aí você ativa o venv, ele
+- `[00:40:26]` vai ativar o ambiente e aí você vai
+- `[00:40:29]` rodar os comandos. Mas a gente não vai
+- `[00:40:30]` precisar fazer isso aqui, porque eu vou
+- `[00:40:32]` usar esse venv lá no no notebook, então
+- `[00:40:35]` é é, eu não vou precisar fazer isso
+- `[00:40:37]` aqui.
+- `[00:40:38]` Só que agora, eu tenho que pedir para
+- `[00:40:40]` ele instalar os requirements. Que que
+- `[00:40:42]` são os requirements?
+- `[00:40:44]` Os requirements são arquivo que é um
+- `[00:40:46]` nome padrão que o Python usa, tá aqui,
+- `[00:40:49]` ó, requirements.txt.
+- `[00:40:51]` O que que ele tem? Ele tem as
+- `[00:40:53]` bibliotecas que eu vou precisar
+- `[00:40:56]` para você rodar os meus notebooks,
+- `[00:40:59]` tá?
+- `[00:41:00]` Então, eh, como é que você faz isso?
+- `[00:41:03]` Como é que você instala esses
+- `[00:41:05]` requirements
+- `[00:41:06]` no seu computador?
+- `[00:41:08]` Aí você vai dar esse comando aqui, ó, eu
+- `[00:41:10]` chamo o v para ele con, ele, pera aí que
+- `[00:41:12]` eu tô na frente.
+- `[00:41:14]` Eh, eu chamo o v,
+- `[00:41:16]` né? Porque eu quero que ele
+- `[00:41:18]` faça isso usando o v, pip install, menos
+- `[00:41:22]` r é para dizer que eu quero instalar um
+- `[00:41:24]` conjunto de arquivos juntos,
+- `[00:41:26]` requirements.txt, que é o ar, que é o, é
+- `[00:41:29]` o, é o arquivo.
+- `[00:41:30]` Então, como é que, eu vou fazer
+- `[00:41:31]` exatamente isso aqui, tá?
+- `[00:41:34]` Então, o v,
+- `[00:41:36]` eh,
+- `[00:41:37]` pip,
+- `[00:41:38]` install,
+- `[00:41:40]` tá? Todo mundo tem que saber o que é que
+- `[00:41:42]` é pip install, tá, gente? Menos r,
+- `[00:41:45]` requirements.txt.
+- `[00:41:49]` Que que ele vai fazer? Ele vai instalar
+- `[00:41:51]` as bibliotecas no ambiente virtual. Na
+- `[00:41:54]` minha máquina, ele vai instalar mais
+- `[00:41:56]` rápido. Por que que ele vai instalar
+- `[00:41:58]` mais rápido na minha máquina? Porque ele
+- `[00:41:59]` já tem essas bibliotecas, tá certo?
+- `[00:42:03]` Em algum lugar. Ele só atualizou alguma
+- `[00:42:06]` coisa aí que eu vi que ele puxou, mas
+- `[00:42:07]` ele atualizou.
+- `[00:42:09]` Ele já tinha isso, ele foi lá na, no
+- `[00:42:11]` lugar onde já tinha e ele meio que puxa
+- `[00:42:13]` essas.
+- `[00:42:14]` Na sua máquina, se você tá criando o v
+- `[00:42:17]` pela primeira vez, ele vai demorar um
+- `[00:42:20]` tempo, porque tem umas bibliotecas aqui
+- `[00:42:22]` que são puxadas, tá, gente?
+- `[00:42:25]` Maravilha, André. Instalei o v, instalei
+- `[00:42:28]` os requirements, então, tudo isso que
+- `[00:42:30]` ele instalou vai ficar dentro dessa
+- `[00:42:31]` pasta o v.
+- `[00:42:33]` É importante você ver que aqui no meu
+- `[00:42:35]` projeto, eu coloquei no gitignore o
+- `[00:42:38]` venv, tá? O venv tá no gitignore. E por
+- `[00:42:40]` que que o venv tem que tá no gitignore?
+- `[00:42:43]` Porque ele instala uma montanha de
+- `[00:42:45]` coisas e você não vai comitar ele, ó,
+- `[00:42:48]` env, venv, é É a galera dá vários nomes
+- `[00:42:51]` diferentes, tá?
+- `[00:42:52]` Mas ele tá aqui
+- `[00:42:54]` e você não vai querer que ele comite
+- `[00:42:56]` junto com o seu projeto. Então
+- `[00:42:59]` tá aqui no Git, ó, você tá vendo que ele
+- `[00:43:00]` fica mais cinzinha aqui no
+- `[00:43:03]` VS Code, tá?
+- `[00:43:05]` Bacana. Eu posso fechar meu console
+- `[00:43:07]` agora, eu vou sair do console que eu não
+- `[00:43:08]` vou precisar mais dele.
+- `[00:43:10]` E eu agora vou entrar no notebook, tá
+- `[00:43:12]` aqui meu notebook.
+- `[00:43:14]` E agora eu vou A primeira coisa antes de
+- `[00:43:16]` rodar o notebook eu tenho que selecionar
+- `[00:43:18]` o kernel, aqui, você vai ver aqui à
+- `[00:43:20]` direita que ele tá pedindo para
+- `[00:43:21]` selecionar o kernel.
+- `[00:43:23]` E eu vou selecionar aquele venv que eu
+- `[00:43:25]` criei e eu vou ensinar para você como é
+- `[00:43:26]` que faz isso.
+- `[00:43:28]` Eu vou dar um select kernel aqui,
+- `[00:43:30]` tá?
+- `[00:43:31]` E
+- `[00:43:32]` vou, eh, existing Jupyter Server,
+- `[00:43:35]` tá?
+- `[00:43:36]` Então vamos lá.
+- `[00:43:38]` Não, desculpa, desculpa, fiz errado. É
+- `[00:43:40]` Python environments.
+- `[00:43:42]` E aí aqui embaixo eu vou dar um create
+- `[00:43:45]` Python environment, eu vou criar um,
+- `[00:43:48]` tá? Não tem ainda.
+- `[00:43:50]` E eu vou dar o enter interpreter path,
+- `[00:43:54]` que é o último aqui,
+- `[00:43:56]` tá? Enter interpreter path.
+- `[00:43:58]` E agora eu vou
+- `[00:44:00]` naquele diretório venv que eu criei, tá
+- `[00:44:03]` vendo que ele tá aparecendo ali embaixo?
+- `[00:44:05]` Diretório venv que eu criei, tá ali, ó.
+- `[00:44:08]` Que ele
+- `[00:44:09]` eu vou entrar nele.
+- `[00:44:11]` Dentro dele eu vou entrar numa pasta bin
+- `[00:44:15]` dele
+- `[00:44:16]` e aqui dentro eu vou achar o Python,
+- `[00:44:18]` tá? Python mesmo.
+- `[00:44:20]` Ó, cadê o Python? Python.
+- `[00:44:24]` Tá, aí aí eu vou pegar o Python, pronto.
+- `[00:44:27]` Agora ele já configurou o Python
+- `[00:44:30]` dentro do venv.
+- `[00:44:32]` Maravilha, vai funcionar bacana.
+- `[00:44:35]` Tá?
+- `[00:44:36]` Nesse notebook eu vou mostrar como é que
+- `[00:44:39]` eu vou pegar um texto na área de saúde
+- `[00:44:43]` e eu vou converter ele, eu vou tokenizar
+- `[00:44:46]` esse texto,
+- `[00:44:47]` tá?
+- `[00:44:49]` Então aqui tem todos os textos, eu vou
+- `[00:44:51]` ser sincero, quem fez isso para mim foi
+- `[00:44:53]` o Cloud, tá?
+- `[00:44:55]` Então o Cloud ele
+- `[00:44:58]` abusou aqui, ele
+- `[00:44:59]` >> [risadas]
+- `[00:45:01]` >> ele bota um monte de explicação, tarará,
+- `[00:45:04]` mas basicamente essa primeira célula do
+- `[00:45:06]` notebook
+- `[00:45:08]` ele
+- `[00:45:09]` é
+- `[00:45:11]` seta
+- `[00:45:12]` é algumas variáveis, por exemplo
+- `[00:45:15]` tem vários tipos de tokenizador que a
+- `[00:45:18]` gente consegue testar nesse notebook tá?
+- `[00:45:21]` E e aí ele te seta, né, configura esses
+- `[00:45:24]` tokenizadores. Então
+- `[00:45:26]` e uma coisa bacana que tem aqui
+- `[00:45:29]` é que tem, vocês vão ver o WordPiece
+- `[00:45:31]` tá vendo?
+- `[00:45:32]` WordPiece tá aqui
+- `[00:45:34]` aí depois você tem o WordPiece pro
+- `[00:45:36]` BioMedBERT, daqui a pouco eu vou
+- `[00:45:38]` explicar a diferença
+- `[00:45:40]` não é?
+- `[00:45:41]` Tem o BPE
+- `[00:45:43]` para o Roberta que é
+- `[00:45:46]` também, tudo isso aqui é baseado no
+- `[00:45:47]` BERT, depois eu explico mais
+- `[00:45:50]` tá?
+- `[00:45:51]` E tem um spaCy
+- `[00:45:53]` que que é o spaCy? Ou sci spaCy ou
+- `[00:45:56]` spaCy?
+- `[00:45:57]` O spaCy é, você até pode colocar aqui se
+- `[00:46:01]` você quiser, ó, peraí
+- `[00:46:02]` deixa eu mostrar para vocês
+- `[00:46:05]` o spaCy
+- `[00:46:07]` ou spaice, sei lá como é que eu chamaria
+- `[00:46:09]` isso aqui
+- `[00:46:11]` não é isso
+- `[00:46:13]` spa, é que é com a mesmo, é spaice
+- `[00:46:16]` tá?
+- `[00:46:17]` É uma mistura de spaCy com spaice
+- `[00:46:21]` chama spaice, esse cara aqui
+- `[00:46:23]` esse camarada aqui, ele é um toolkit
+- `[00:46:27]` que para trabalhar com
+- `[00:46:30]` é, para
+- `[00:46:31]` processamento de linguagem natural. Ele
+- `[00:46:33]` é, ele existe desde, assim, desde não,
+- `[00:46:35]` mas assim, ele tinha, ele tem coisas
+- `[00:46:37]` interessantes até de NLP clássica tá? E
+- `[00:46:41]` tem uns pipelines bacanas, eu vou
+- `[00:46:43]` mostrar aqui, então eu coloquei ele como
+- `[00:46:45]` uma opção aqui para a gente ver
+- `[00:46:48]` a tokenização. Então aqui estão
+- `[00:46:50]` uma categorização de quem são os
+- `[00:46:52]` tokenizers, tá? Na verdade tem uma
+- `[00:46:55]` string falando e aqui ele instancia um
+- `[00:46:58]` tokenizer.
+- `[00:47:00]` Aí, deixa eu explicar como é que
+- `[00:47:02]` funciona isso aqui, só porque vocês tem
+- `[00:47:04]` que entender tudo
+- `[00:47:05]` tá? Tudo tem que tá
+- `[00:47:07]` entendido,
+- `[00:47:08]` tá?
+- `[00:47:09]` Bom,
+- `[00:47:10]` tem dois
+- `[00:47:12]` tem dois grupos
+- `[00:47:14]` de tokenizer aqui,
+- `[00:47:16]` tá? Esses WordPiece, BERT e outros, eles
+- `[00:47:20]` vem
+- `[00:47:21]` de uma biblioteca provida pelo Hugging
+- `[00:47:23]` Face,
+- `[00:47:24]` tá? Que na hora que eu dou
+- `[00:47:26]` esse Transformer Auto Tokenizer, eu tô
+- `[00:47:29]` importando esses caras,
+- `[00:47:31]` tá?
+- `[00:47:33]` Aqui, o o que que o isso aqui eu pedi na
+- `[00:47:36]` verdade, o que que o Claude fez? Eu pedi
+- `[00:47:38]` pra ele
+- `[00:47:40]` é pra ele compatibilizar a forma de
+- `[00:47:44]` tokenizar do spaCy com aquela do Hugging
+- `[00:47:46]` Face pra nós exemplos de baixo ficar
+- `[00:47:48]` mais simples da gente ver.
+- `[00:47:50]` Então ele criou essa essa classezinha
+- `[00:47:52]` aqui, ele mesmo diz, ó, isso aqui
+- `[00:47:55]` é pra gente padronizar a forma de chamar
+- `[00:47:57]` o tokenizer, alinhando
+- `[00:48:00]` com o Hugging Face. Os outros são do
+- `[00:48:02]` Hugging Face. Aí aqui, o que você tá
+- `[00:48:04]` vendo que ele faz é o seguinte,
+- `[00:48:06]` pra cada string, que é uma espécie de
+- `[00:48:08]` identificação do do estilo de
+- `[00:48:10]` tokenização,
+- `[00:48:12]` ele instancia um tokenizador.
+- `[00:48:15]` Então o spaCy tokenizer é dessa classe
+- `[00:48:17]` adaptadora aqui em cima
+- `[00:48:19]` e o Auto Tokenizer são todos
+- `[00:48:23]` do ah
+- `[00:48:28]` do
+- `[00:48:30]` Hugging Face, tá certo?
+- `[00:48:32]` E aí aqui tem o os tokenizers que ele tá
+- `[00:48:35]` chamando
+- `[00:48:36]` é
+- `[00:48:37]` beleza.
+- `[00:48:38]` Aqui tem dois exemplos que a gente vai
+- `[00:48:41]` tratar nesse vídeo aqui,
+- `[00:48:42]` tá? Um deles é uma frase inteira,
+- `[00:48:46]` é essa frase inteira, ela foi retirada
+- `[00:48:50]` de um contexto
+- `[00:48:51]` de um projeto que eu tô desenvolvendo na
+- `[00:48:54]` disciplina,
+- `[00:48:55]` né? Que é esse projeto aqui, ó, se a A
+- `[00:48:57]` entrar aqui na pasta projeto,
+- `[00:48:59]` Vocês vão ver o projeto da disciplina,
+- `[00:49:01]` tá?
+- `[00:49:02]` E no projeto da disciplina a gente tá
+- `[00:49:04]` trabalhando com esse MultiCare
+- `[00:49:07]` Que é um repositório, que tem vários
+- `[00:49:10]` textos na área da saúde
+- `[00:49:12]` Certo?
+- `[00:49:13]` É,
+- `[00:49:14]` extraídos do PubMed
+- `[00:49:16]` E a gente vai fazer reconhecimento de
+- `[00:49:19]` entidade em cima de um deles, mas pode
+- `[00:49:21]` ser qualquer um, a gente pode escolher
+- `[00:49:22]` um texto e fazer o reconhecimento.
+- `[00:49:25]` Só que eu
+- `[00:49:26]` Aqui, para esse primeiro exemplo, que é
+- `[00:49:28]` muito simplório
+- `[00:49:30]` Eu
+- `[00:49:31]` Peguei uma, um trecho de um dos casos,
+- `[00:49:34]` tá aqui.
+- `[00:49:35]` Trecho de um dos casos
+- `[00:49:37]` Do MultiCare
+- `[00:49:38]` Pra gente
+- `[00:49:39]` Testar a tokenização.
+- `[00:49:42]` E também é um outro exemplo bacana, esse
+- `[00:49:44]` aqui foi sugerido pelo Cloud, mas eu
+- `[00:49:45]` achei bem legal
+- `[00:49:47]` Um conjunto de palavras na área de saúde
+- `[00:49:50]` que tem tokenizações diferentes.
+- `[00:49:52]` Só pra ficar um negócio ilustrativo
+- `[00:49:54]` assim, você ver
+- `[00:49:55]` Como, por exemplo, o WordPiece, que é um
+- `[00:49:58]` dos caras que a gente vai ver
+- `[00:50:01]` Tokeniza.
+- `[00:50:02]` Aí aqui pra terminar essa primeira
+- `[00:50:03]` célula, ele me diz quem são os
+- `[00:50:05]` tokenizadores disponíveis
+- `[00:50:08]` Tá?
+- `[00:50:08]` Bacana.
+- `[00:50:10]` E aí tem essa primeira rotina aqui. Essa
+- `[00:50:12]` primeira rotina é uma rotina que mostra
+- `[00:50:16]` Como é que você usa um tokenizador,
+- `[00:50:20]` passo a passo, tá?
+- `[00:50:22]` Então, olha só.
+- `[00:50:23]` Aqui tem pieces
+- `[00:50:26]` Tokenizer, que é uma instância do
+- `[00:50:28]` tokenizador que foi instanciada aqui em
+- `[00:50:30]` cima, então vocês tão vendo que eu tô
+- `[00:50:31]` instanciando, eu tô pegando a instância
+- `[00:50:33]` do tokenizer, daquela, daquele vetor que
+- `[00:50:36]` eu criei em cima, eu peguei a instância
+- `[00:50:38]` do WordPiece, que é o que a gente acabou
+- `[00:50:40]` de estudar. É de propósito, tá?
+- `[00:50:42]` Bacana.
+- `[00:50:44]` E aí ele dá
+- `[00:50:46]` Sentences
+- `[00:50:47]` Não é?
+- `[00:50:48]` Que
+- `[00:50:49]` É
+- `[00:50:52]` E dá um tokenizer sentences
+- `[00:50:55]` Tá?
+- `[00:51:00]` E aí, pera aí.
+- `[00:51:05]` Pieces, pera aí, deixa eu ver o que que
+- `[00:51:07]` eu fiz aqui,
+- `[00:51:08]` deixa eu ver o que eu fiz aqui para
+- `[00:51:09]` explicar para vocês.
+- `[00:51:11]` Na verdade, acabei de ver que isso aqui
+- `[00:51:13]` é
+- `[00:51:15]` é ruído de um
+- `[00:51:16]` copiar e colar. Eu vou tirar essa linha
+- `[00:51:19]` que ela não faz muito sentido, tá?
+- `[00:51:22]` Eu não, é, é que na verdade eu tô
+- `[00:51:23]` calculando quantos tokens tem a outra
+- `[00:51:25]` sentença, mas não é o que eu tô querendo
+- `[00:51:27]` ver aqui. Então eu vou tirar ela aqui.
+- `[00:51:29]` Deixa eu rodar a primeira parte aqui em
+- `[00:51:31]` cima, que eu não rodei, que isso aqui
+- `[00:51:32]` só, ele só tá mostrando
+- `[00:51:34]` o
+- `[00:51:36]` a execução estática, né?
+- `[00:51:39]` Ele não tá mostrando, de fato,
+- `[00:51:41]` o resultado estático da última execução.
+- `[00:51:44]` Então eu vou rodar o primeiro carinha.
+- `[00:51:46]` Esse primeiro carinha, ele
+- `[00:51:48]` ele demora um pouquinho, porque ele
+- `[00:51:50]` carrega umas paradas, etc, mas tá aqui
+- `[00:51:52]` os tokenizers.
+- `[00:51:54]` E agora esse, esse cara aqui. E agora
+- `[00:51:56]` ele, ele faz mais
+- `[00:51:58]` sentido. Ele escolheu o tokenizer que
+- `[00:52:00]` ele quer,
+- `[00:52:01]` tá?
+- `[00:52:02]` E ele tá iterando aqui,
+- `[00:52:05]` é,
+- `[00:52:07]` ele tá iterando aqui
+- `[00:52:09]` tokens in the sentence. Então ele tá
+- `[00:52:11]` pegando a, aquelas, aquele vetor de
+- `[00:52:14]` palavras que eu fiz aqui em cima, lembra
+- `[00:52:16]` que eu tenho um vetor de palavras aqui
+- `[00:52:17]` em cima?
+- `[00:52:18]` Ele tá pegando cada uma das palavras
+- `[00:52:20]` desse vetor
+- `[00:52:22]` e tá passando, ele vai assim, ó,
+- `[00:52:24]` é,
+- `[00:52:28]` ele tá
+- `[00:52:35]` Ah, esse print também não, não, não tem
+- `[00:52:37]` necessidade.
+- `[00:52:39]` Eu só preciso disso aqui, ó. Eu dou, o,
+- `[00:52:41]` eu vou passando palavra por palavra
+- `[00:52:44]` e vou pedindo para o tokenizador que eu
+- `[00:52:45]` instanciei em cima tokenizar aquela
+- `[00:52:47]` palavra.
+- `[00:52:49]` Então quando eu rodar aqui,
+- `[00:52:51]` vocês vão ver
+- `[00:52:52]` as palavras tokenizadas. Olha que
+- `[00:52:54]` bacana. Esse é o WordPiece, tá?
+- `[00:52:57]` Constipation, ele escolheu umas B,
+- `[00:53:00]` ó, quebrou em quatro pedaços.
+- `[00:53:03]` Hipocalemia,
+- `[00:53:04]` olha só.
+- `[00:53:06]` Dispneia, meu Deus. Ecocardiograma. Ele
+- `[00:53:09]` também pegou umas fortes, vai. Ele
+- `[00:53:12]` O WordPiece não quebra sempre, não. É
+- `[00:53:13]` que ele pegou umas, você vai ver na
+- `[00:53:15]` outra frase. Ele pegou umas que são
+- `[00:53:17]` ferozes, mas ó, 44 year old. Então isso
+- `[00:53:20]` é para você ter a sensação na mão de
+- `[00:53:23]` como esse treco tokeniza. Sacou como é
+- `[00:53:25]` que é? É isso que sai do WordPiece, tá?
+- `[00:53:28]` É essa tokenização que sai do WordPiece,
+- `[00:53:31]` tá?
+- `[00:53:34]` Aí aqui, o que ele fez, então aqui em
+- `[00:53:36]` cima, se você quiser, você pode trocar o
+- `[00:53:37]` tokenizador e ver o que acontece.
+- `[00:53:40]` É um exercício. Mas se você quiser, aqui
+- `[00:53:43]` ele fez uma paradinha, ele, quando eu
+- `[00:53:45]` digo, é o Claude, tá?
+- `[00:53:46]` Esse com o que eu fui pedir para ele
+- `[00:53:48]` fazer.
+- `[00:53:49]` Ele passou por cada um dos tokenizers e
+- `[00:53:52]` tokenizou todas as palavras. Então aqui
+- `[00:53:54]` ele já dá um resumo para você, ó.
+- `[00:53:56]` Esse aqui é baseado em regras,
+- `[00:53:58]` que é o que o
+- `[00:54:00]` que o
+- `[00:54:01]` a o o spa o spa se faz,
+- `[00:54:05]` baseado em regras, então você tá vendo
+- `[00:54:06]` que ele tá separando palavras e tal. Não
+- `[00:54:08]` vou entrar em detalhes.
+- `[00:54:10]` Tem o WordPiece,
+- `[00:54:12]` tá?
+- `[00:54:14]` É
+- `[00:54:16]` Aqui, essas reticências significa que
+- `[00:54:18]` ele tirou uns do ele
+- `[00:54:20]` é é sumarizou. Se você quiser ver tudo,
+- `[00:54:23]` você clica aqui nesse scrollable
+- `[00:54:24]` element, ele vai mostrar todo mundo, tá?
+- `[00:54:27]` Aí depois, então, ele vai mostrar o
+- `[00:54:29]` WordPiece.
+- `[00:54:32]` É do BERT
+- `[00:54:34]` puro.
+- `[00:54:35]` Então ele vai te mostrar aqui como é que
+- `[00:54:37]` funciona.
+- `[00:54:38]` E a gente já tinha visto esse. Depois
+- `[00:54:40]` tem o do BioBERT, BioMed BERT. Que que
+- `[00:54:43]` vai ser o BioMed BERT? A gente vai ver
+- `[00:54:45]` mais para frente um negócio chamado fine
+- `[00:54:47]` tuning,
+- `[00:54:48]` que a gente vai
+- `[00:54:50]` treinar
+- `[00:54:52]` para uma área específica de
+- `[00:54:53]` conhecimento.
+- `[00:54:55]` E ao fazer o fine tuning,
+- `[00:54:57]` você tá vendo que a tokenização dele já
+- `[00:54:59]` é diferente, porque palavras como
+- `[00:55:01]` dispneia,
+- `[00:55:04]` é elas passam a ser
+- `[00:55:06]` baseado na frequência dos textos
+- `[00:55:08]` médicos, ela é bastante frequente, então
+- `[00:55:11]` ele já não quebra de spinet, né? Isso,
+- `[00:55:14]` isso é muito interessante.
+- `[00:55:15]` Então ele reconfigura a forma como é as
+- `[00:55:18]` frequências
+- `[00:55:20]` que você lembra
+- `[00:55:21]` quando eu faço o que a gente chama de
+- `[00:55:22]` fine tuning, eu vou pegar textos só na
+- `[00:55:24]` área médica, por exemplo, tá? Então ele
+- `[00:55:26]` pode reconfigurar a forma como ele vai
+- `[00:55:28]` quebrar
+- `[00:55:29]` os textos, tá?
+- `[00:55:32]` Aí aqui tem o BPE,
+- `[00:55:34]` lembra do BPE? Aquele que estudou, tá
+- `[00:55:36]` aqui o BPE,
+- `[00:55:37]` ele quebrando as palavras
+- `[00:55:40]` e os outros, tá? Então ele mostra as
+- `[00:55:42]` várias estratégias.
+- `[00:55:43]` Aqui eu pedi para ele fazer a mesma
+- `[00:55:45]` coisa
+- `[00:55:47]` eh, na frase inteira,
+- `[00:55:49]` certo?
+- `[00:55:50]` Aquela sentença grande, a mulher de 44
+- `[00:55:53]` anos, tá vendo? Que é essa sentence
+- `[00:55:56]` aqui.
+- `[00:55:57]` Então aí eu, eu usei o WordPiece aqui em
+- `[00:56:00]` cima
+- `[00:56:01]` e agora você vai ver como é que ele pega
+- `[00:56:03]` uma frase grande e ele quebra. Então tá
+- `[00:56:05]` aqui, ó, ele tokenizando
+- `[00:56:08]` a frase. Aí aqui você vê aquilo que eu
+- `[00:56:11]` tinha falado, as palavras que são bem
+- `[00:56:12]` comuns, year, old, woman, ela, ele vai
+- `[00:56:15]` fazer um token só, ele não sai quebrando
+- `[00:56:18]` feito um louco, que nem aquilo que a
+- `[00:56:19]` gente viu naquelas palavras mais
+- `[00:56:21]` estranhas, tá certo?
+- `[00:56:22]` Só que quando eu chegar aqui que tem
+- `[00:56:24]` constipation,
+- `[00:56:26]` por exemplo, deixa eu sair da frente
+- `[00:56:27]` aqui, ó,
+- `[00:56:29]` aqui que tem constipation, aí ele
+- `[00:56:31]` quebra,
+- `[00:56:32]` porque aí são coisas menos frequentes,
+- `[00:56:34]` mas as outras que são bem frequentes
+- `[00:56:38]` Então WordPiece depende muito da
+- `[00:56:40]` frequência, tem umas que ele quebra, tem
+- `[00:56:42]` umas que não, você só precisa entender a
+- `[00:56:44]` lógica do negócio, certo?
+- `[00:56:46]` Bacana.
+- `[00:56:49]` Agora,
+- `[00:56:50]` eh, isso tem também para todos os
+- `[00:56:53]` tokenizadores, então você pode comparar,
+- `[00:56:56]` né?
+- `[00:56:57]` Como cada tokenizador
+- `[00:57:00]` eh, tokeniza as palavras aqui, tá vendo?
+- `[00:57:04]` Da, da, da sentença,
+- `[00:57:06]` tá?
+- `[00:57:07]` Aí você vai vendo as diferenças, tá
+- `[00:57:09]` vendo?
+- `[00:57:10]` Eh, olha que legal, o BPE
+- `[00:57:13]` que é
+- `[00:57:15]` aquele que a gente viu lá, né, que é o
+- `[00:57:19]` o BPE aqui, ó,
+- `[00:57:21]` ele vai
+- `[00:57:22]` mostrando aqui, né,
+- `[00:57:24]` esse esse símbolo aqui em Unicode quer
+- `[00:57:27]` dizer um espaço,
+- `[00:57:28]` que no outro também. Então, o BPL usa
+- `[00:57:31]` aquele espaço antes da palavra que ele
+- `[00:57:32]` guarda, né?
+- `[00:57:34]` Quando eu mostrei o exemplo do
+- `[00:57:35]` WordPiece, eu aproveitei a história de
+- `[00:57:37]` guardar espaço ou não espaço antes da
+- `[00:57:40]` palavra.
+- `[00:57:41]` E não ficou bom, eu tenho que melhorar
+- `[00:57:43]` aquele exemplo, porque na verdade o
+- `[00:57:44]` WordPiece
+- `[00:57:46]` ele é ao contrário, né? Eh, quando tem,
+- `[00:57:49]` porque o BPE quando tem espaço ele
+- `[00:57:51]` guarda para dizer que a palavra começou,
+- `[00:57:53]` o início da palavra.
+- `[00:57:55]` Já o WordPiece ele ele quando
+- `[00:57:58]` é uma continuação, ele faz aquele
+- `[00:58:00]` sustenido sustenido, tá?
+- `[00:58:03]` Então, aqui tem vários comentários, o
+- `[00:58:04]` que que você tem que notar e tal e tal e
+- `[00:58:06]` tal e tal. Então, a ideia
+- `[00:58:08]` é eh eh eh essa parte, esse vídeo
+- `[00:58:12]` especificamente, ele tinha a intenção de
+- `[00:58:13]` chegar nesse ponto,
+- `[00:58:16]` que é o ponto onde você entende como é
+- `[00:58:19]` que um texto que você vai fazer,
+- `[00:58:21]` qualquer processamento de linguagem
+- `[00:58:22]` natural que você queira, nesse cenário
+- `[00:58:25]` especificamente,
+- `[00:58:27]` a gente tá falando
+- `[00:58:29]` de
+- `[00:58:30]` eh processamento de linguagem natural,
+- `[00:58:32]` como é que você vai quebrar em tokens,
+- `[00:58:34]` porque no fundo, quando a gente começou
+- `[00:58:37]` a estudar as técnicas de processamento
+- `[00:58:39]` de linguagem natural,
+- `[00:58:41]` embeddings, a gente só usava palavras
+- `[00:58:44]` para facilitar a nossa vida.
+- `[00:58:46]` Mas na prática, no mundo real,
+- `[00:58:48]` as coisas acontecem com tokens, como a
+- `[00:58:51]` gente tá vendo nesse vídeo aí,
+- `[00:58:53]` tá?
+- `[00:58:55]` Eh, vai ter uma tarefinha para vocês no
+- `[00:58:58]` final.
+- `[00:58:59]` Aqui está a tarefa que vocês têm que
+- `[00:59:01]` realizar
+- `[00:59:02]` como resultado desse vídeo,
+- `[00:59:05]` tá?
+- `[00:59:05]` Então,
+- `[00:59:06]` vocês vão pegar
+- `[00:59:08]` do partir desse exemplo que eu mostrei
+- `[00:59:09]` para vocês, que o
+- `[00:59:11]` tem quatro palavras, playing, played,
+- `[00:59:14]` playly, playlable,
+- `[00:59:16]` com quatro quebras diferentes, não é?
+- `[00:59:19]` Você vai encontrar um outro exemplo, não
+- `[00:59:21]` pode ser esse, claro, não é?
+- `[00:59:23]` Que tenha
+- `[00:59:25]` de quatro palavras diferentes compostas
+- `[00:59:27]` que tem uma raiz comum, tal como
+- `[00:59:29]` acontece aí, e que se quebrem, né?
+- `[00:59:33]` E aí, ao encontrar essas quatro
+- `[00:59:34]` palavras, você vai montar um notebook,
+- `[00:59:36]` você pode até pegar aquele meu e
+- `[00:59:38]` derivar, se você quiser,
+- `[00:59:40]` onde você vai
+- `[00:59:42]` pegar cada uma dessas palavras, rodar no
+- `[00:59:44]` WordPiece,
+- `[00:59:46]` mostrando essa quebra. É isso que você
+- `[00:59:48]` vai fazer, tá? Isso que você vai
+- `[00:59:50]` entregar como atividade.
+- `[00:59:53]` OK?
+- `[00:59:54]` Legal? Então,
+- `[00:59:56]` terminamos essa primeira parte e na
+- `[00:59:59]` próxima etapa a gente vai ver
+- `[01:00:01]` eh, como a gente vai transformar
+- `[01:00:04]` esses tokens que a gente fez aqui em
+- `[01:00:08]` embeddings, tá certo?
+- `[01:00:11]` Eh, tem várias referências aqui, algumas
+- `[01:00:14]` que eu não mencionei, mas tem
+- `[01:00:16]` referências aqui.
+- `[01:00:18]` Agradecimentos
+- `[01:00:20]` e
+- `[01:00:22]` nós concluímos essa parte do vídeo.
+- `[01:00:26]` Obrigado.

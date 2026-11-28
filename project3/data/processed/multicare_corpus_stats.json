@@ -1,0 +1,36 @@
+{
+  "zenodo_version": "3.0.1",
+  "publication_date": "2026-05-27",
+  "total_cases_duckdb": 98641,
+  "total_articles_duckdb": 76137,
+  "valid_enriched_cases": 98488,
+  "paper_reported_cases": 93816,
+  "drift_vs_paper": 4825,
+  "drift_pct": 5.14,
+  "longitudinal_cohort_size": 56,
+  "stratified_deep_cohort_size": 1000,
+  "specialty_distribution_full": {
+    "General_Surgery_Internal": 89519,
+    "Oncology": 3377,
+    "Infectious_Diseases": 1654,
+    "Cardiology": 1000,
+    "Neurology": 684,
+    "Gastroenterology": 610,
+    "Pulmonology": 468,
+    "Nephrology_Urology": 467,
+    "Endocrinology": 390,
+    "Immunology_Rheumatology": 319
+  },
+  "specialty_distribution_1000": {
+    "Cardiology": 100,
+    "Endocrinology": 100,
+    "Gastroenterology": 100,
+    "General_Surgery_Internal": 100,
+    "Immunology_Rheumatology": 100,
+    "Infectious_Diseases": 100,
+    "Nephrology_Urology": 100,
+    "Neurology": 100,
+    "Oncology": 100,
+    "Pulmonology": 100
+  }
+}

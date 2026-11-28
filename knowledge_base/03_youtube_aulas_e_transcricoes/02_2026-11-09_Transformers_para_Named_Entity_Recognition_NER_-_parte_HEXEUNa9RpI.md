@@ -1,0 +1,1327 @@
+# Transformers para Named Entity Recognition (NER) - parte 3 – BERT, BIO e Classificador - NLP 2026
+
+- **YouTube URL:** https://www.youtube.com/watch?v=HEXEUNa9RpI
+- **Video ID:** `HEXEUNa9RpI`
+- **Data de Publicação:** `2026-11-09`
+- **Comando para baixar vídeo/áudio/legenda local via `yt-dlp`:**
+  ```powershell
+  yt-dlp --write-auto-sub --sub-lang pt,en --convert-subs srt -o "C:/Users/gusta/Desktop/Instituto de Computação/MC896 - NLP/knowledge_base/03_youtube_aulas_e_transcricoes/%(title)s.%(ext)s" https://www.youtube.com/watch?v=HEXEUNa9RpI
+  ```
+
+---
+
+## Descrição Oficial e Links dos Slides/Notebooks
+
+```text
+Esta é uma série de três vídeos que apresentam um pipeline de Processamento de Linguagens Naturais (PLN) utilizando Transformers para o Reconhecimento de Entidades Nomeadas (NER), explorando as principais abordagens de divisão de texto em unidades processáveis por modelos de linguagem. Neste vídeo, apresento a etapa final de extração e classificação de entidades no pipeline de Reconhecimento de Entidades Nomeadas (NER), explorando o ajuste fino (fine-tuning) de modelos Transformers para a identificação de conceitos no domínio da saúde.
+
+Inicialmente, revisamos como os blocos do encoder transformam vetores estáticos em representações contextuais dinâmicas, demonstrando a variação semântica de uma mesma palavra conforme o contexto da sentença (ex.: a palavra cold em quadros clínicos versus temperaturas ambientais). Em seguida, introduzimos a estrutura de marcação IOB/BIO para delimitação de fronteiras de entidades.
+
+A aula aprofunda o modelo Bio-Epidemiology-NER (https://huggingface.co/d4data/biomedical-ner-all), uma versão do DistilBERT ajustada sobre o corpus de relatos de casos clínicos MACCROBAT (https://figshare.com/articles/dataset/MACCROBAT2018/9764942) com uma camada linear de classificação para 84 rótulos BIO. A partir daí, exploramos a categorização dessas entidades em grupos funcionais do domínio biomédico:
+
+* Condições clínicas (ex.: doenças, sintomas, eventos clínicos)
+* Farmacologia e terapia (ex.: medicamentos, dosagens, tratamentos)
+* Diagnósticos e exames (ex.: procedimentos diagnósticos, valores laboratoriais)
+* Anatomia e morfologia (ex.: estruturas biológicas, atributos anatômicos)
+* Demografia e histórico (ex.: idade, sexo, antecedentes familiares)
+* Métricas temporais e físicas (ex.: duração, frequência, peso, altura)
+
+Por fim, discutimos um notebook prático para realizar a inferência de NER em sentenças médicas do MultiCare (https://doi.org/10.3390/DATA10080123) não vistas, extraindo e rotulando automaticamente entidades clínicas.
+
+Este vídeo é a gravação de uma aula ministrada no curso de Processamento de Linguagens Naturais no Instituto de Computação da UNICAMP.
+
+Veja mais detalhes sobre a disciplina em: https://www.ic.unicamp.br/~santanche/teaching/nlp/2026-2/
+```
+
+---
+
+## Transcrição Completa da Aula (1288 segmentos)
+
+- `[00:00:01]` Olá, meu nome é André e este é o
+- `[00:00:05]` terceiro vídeo, a terceira parte
+- `[00:00:08]` de um laboratório que a gente está
+- `[00:00:09]` fazendo em torno dos Transformers
+- `[00:00:12]` aplicado ao contexto de Named Entity
+- `[00:00:15]` Recognition.
+- `[00:00:17]` Eh, eu recomendo que vocês assistam as
+- `[00:00:21]` outras duas partes
+- `[00:00:23]` antes de assistir essa,
+- `[00:00:27]` onde eu mostro o primeiro parte. Na
+- `[00:00:29]` verdade, isso é parte de um curso
+- `[00:00:31]` de processamento de linguagem natural
+- `[00:00:33]` que eu estou dando na Unicamp. É
+- `[00:00:34]` interessante, inclusive, que vocês
+- `[00:00:35]` assistam às aulas anteriores que são
+- `[00:00:38]` pré-requisito
+- `[00:00:40]` para essa aula.
+- `[00:00:42]` Então, a gente já tinha visto o que é
+- `[00:00:44]` Named Entity Recognition.
+- `[00:00:47]` Eu expliquei no vídeo anterior. A gente
+- `[00:00:49]` vai trabalhar mais com isso nesse último
+- `[00:00:52]` vídeo, eu não preciso repassar aqui.
+- `[00:00:55]` E eu vou dar uma visão geral nos vídeos
+- `[00:00:57]` anteriores. A gente falou um pouco sobre
+- `[00:00:59]` todo o processo,
+- `[00:01:01]` tá?
+- `[00:01:03]` Eu quero repassar o processo porque
+- `[00:01:07]` isso vai ser importante para o que a
+- `[00:01:09]` gente vai fazer agora, tá?
+- `[00:01:12]` Então o processo começou no primeiro
+- `[00:01:13]` vídeo em que eu peguei as palavras,
+- `[00:01:16]` né?
+- `[00:01:17]` Transformei em tokens. Então o primeiro
+- `[00:01:19]` vídeo se dedicou à tokenização.
+- `[00:01:21]` No segundo vídeo, a gente viu
+- `[00:01:24]` como é que a gente transformou esses
+- `[00:01:26]` tokens nos embeddings estáticos
+- `[00:01:30]` associados a ele.
+- `[00:01:32]` Nesse vídeo, a gente vai trabalhar com
+- `[00:01:34]` as duas últimas camadas de uma vez só.
+- `[00:01:35]` Então a gente vai ver como o DistilBERT
+- `[00:01:39]` vai usar um encoder para produzir tokens
+- `[00:01:43]` eh
+- `[00:01:44]` semânticos, vamos dizer assim, dentro do
+- `[00:01:46]` contexto
+- `[00:01:47]` e como é que a gente vai usar esses
+- `[00:01:49]` tokens para um classificador que vai
+- `[00:01:51]` fazer Named Entity Recognition,
+- `[00:01:55]` tá?
+- `[00:01:56]` Então essa é a arquitetura
+- `[00:01:58]` que a gente vai
+- `[00:01:59]` estudar agora.
+- `[00:02:00]` A gente parou no vídeo passado
+- `[00:02:03]` nesse ponto aqui de baixo, agora a gente
+- `[00:02:05]` vai ver como é que ela vai passar pelo
+- `[00:02:08]` como é que ela vai passar por esse
+- `[00:02:10]` classificador
+- `[00:02:11]` e como é que a gente vai ter na saída
+- `[00:02:13]` isso que a gente chama de
+- `[00:02:15]` que eu vou explicar em mais detalhes,
+- `[00:02:17]` para construir
+- `[00:02:20]` tá?
+- `[00:02:22]` Eh, aí a gente teve um conjunto de aulas
+- `[00:02:26]` em que eu mostrei
+- `[00:02:29]` toda a parte do eu revisei o
+- `[00:02:33]` mostrei a arquitetura do
+- `[00:02:35]` e a arquitetura do
+- `[00:02:37]` falei sobre o
+- `[00:02:40]` expliquei que o
+- `[00:02:43]` é um modelo,
+- `[00:02:44]` né?
+- `[00:02:46]` de
+- `[00:02:47]` né?
+- `[00:02:48]` Com camadas
+- `[00:02:50]` que você entra na base dele, esses
+- `[00:02:54]` estáticos, né? E
+- `[00:02:56]` ele vai passar por essas camadas e no
+- `[00:02:59]` final o que ele gera
+- `[00:03:01]` são esses dentro do contexto que a gente
+- `[00:03:03]` vai usar para alguma coisa.
+- `[00:03:05]` E aí a nossa aplicação aqui vai ser
+- `[00:03:07]` poderia ser qualquer outra coisa, como
+- `[00:03:10]` eu mostrei no segundo vídeo, tá?
+- `[00:03:13]` E
+- `[00:03:15]` tá, então a gente foi vendo isso e a
+- `[00:03:17]` gente terminou
+- `[00:03:19]` o vídeo justamente eh investigando, né?
+- `[00:03:24]` como aqueles tokens se transformam
+- `[00:03:27]` em
+- `[00:03:29]` que vocês devem se lembrar, são uma
+- `[00:03:31]` combinação de três tipos de
+- `[00:03:34]` né? Os de
+- `[00:03:36]` o do token, o
+- `[00:03:38]` do segmento e o
+- `[00:03:40]` isso
+- `[00:03:41]` é somado e é feita uma normalização e
+- `[00:03:43]` vira os
+- `[00:03:44]` Então a gente parou aí, nesse ponto
+- `[00:03:46]` dos
+- `[00:03:48]` tá certo?
+- `[00:03:50]` Agora
+- `[00:03:52]` a gente viu o
+- `[00:03:55]` e
+- `[00:03:56]` agora a gente vai para
+- `[00:04:00]` a ah, eu falei um
+- `[00:04:01]` sobre o bio-epidemiologia NR, que eu vou
+- `[00:04:05]` retomar hoje, tá?
+- `[00:04:07]` Então, o laboratório de hoje
+- `[00:04:11]` vai trabalhar com a terceira etapa,
+- `[00:04:14]` certo? Então, o vídeo de hoje
+- `[00:04:16]` vai finalizar e vai trabalhar com as
+- `[00:04:19]` camadas
+- `[00:04:20]` que estão faltando, tá?
+- `[00:04:23]` E para trabalhar com essas camadas que
+- `[00:04:25]` estão faltando, então, revisando,
+- `[00:04:28]` a gente
+- `[00:04:29]` o próximo passo
+- `[00:04:31]` é que tendo os
+- `[00:04:33]` os embeds estáticos, a gente vai passar
+- `[00:04:36]` no encoder,
+- `[00:04:38]` no DistilBERT, tá?
+- `[00:04:41]` Para fazer isso,
+- `[00:04:43]` eu vou trazer de volta aquele notebook,
+- `[00:04:46]` né? Então, deixa eu
+- `[00:04:49]` fazer aqui o
+- `[00:04:52]` eh eu vou trazer de volta
+- `[00:04:55]` eh vou botar aqui um link de
+- `[00:04:56]` laboratório, eu vou trazer o laboratório
+- `[00:05:00]` que tá lá no
+- `[00:05:02]` lab NLP to learn, tá? Então, a gente vai
+- `[00:05:06]` de novo, né, começar
+- `[00:05:09]` pelo laboratório que tá no NLP to learn.
+- `[00:05:13]` Lembrando
+- `[00:05:14]` que você pode pelo navegador
+- `[00:05:18]` ver
+- `[00:05:19]` ah
+- `[00:05:20]` desculpa, não é aqui. Se você não
+- `[00:05:22]` quiser, digamos assim, executar as
+- `[00:05:24]` coisas, você só quiser ver os
+- `[00:05:26]` resultados,
+- `[00:05:27]` você pode entrar pelo navegador e ver
+- `[00:05:29]` aqui,
+- `[00:05:31]` tá?
+- `[00:05:32]` E a gente vai executar esse agora que se
+- `[00:05:34]` chama NR pipeline, que junta todo o
+- `[00:05:37]` pipeline num negócio só, tá?
+- `[00:05:42]` OK. Eu vou abrir esse mesmo notebook
+- `[00:05:45]` aqui
+- `[00:05:47]` no meu computador, ele tá aqui.
+- `[00:05:50]` Esse notebook, na verdade, é um pouco
+- `[00:05:52]` mais complicado.
+- `[00:05:54]` Eh,
+- `[00:05:55]` como eu já tinha hablado, ele foi feito
+- `[00:05:57]` pelo
+- `[00:05:59]` Claude e tá um pouco mais complexo, eu
+- `[00:06:01]` não tive tempo de simplificar, mas eu
+- `[00:06:03]` vou passar por ele.
+- `[00:06:05]` Ele começa mostrando o pipeline completo
+- `[00:06:07]` agora. Aqui está o pipeline todo que a
+- `[00:06:09]` gente vai estudar, tá?
+- `[00:06:12]` Aqui tem a configuração inicial,
+- `[00:06:14]` certo?
+- `[00:06:15]` Das coisas,
+- `[00:06:17]` várias configurações, aquelas palavras
+- `[00:06:20]` que ele usa para
+- `[00:06:22]` para estudar.
+- `[00:06:24]` E aí o que que ele começa fazendo aqui,
+- `[00:06:26]` tá? Então ele
+- `[00:06:28]` ele começa eh
+- `[00:06:33]` pegando o aqui os textos, esse aqui é um
+- `[00:06:36]` pouco mais genérico, né?
+- `[00:06:38]` Ele começa a pegando os textos lá do
+- `[00:06:43]` eh
+- `[00:06:47]` né?
+- `[00:06:48]` Então esse aqui ele tenta dizer assim,
+- `[00:06:49]` agora em vez de fazer como a gente fez
+- `[00:06:52]` no outro, que a gente só tinha uma
+- `[00:06:53]` sentença,
+- `[00:06:55]` você pode escolher textos do multicar
+- `[00:06:57]` para trabalhar aqui.
+- `[00:06:58]` Então ele ele pega alguns, ele lê o CSV
+- `[00:07:01]` que tem os casos,
+- `[00:07:03]` que aliás está aqui disponível também,
+- `[00:07:05]` ó, aqui. Se você olhar em sample,
+- `[00:07:08]` vocês vão ver que tem aqui os textos
+- `[00:07:10]` disponíveis,
+- `[00:07:12]` o mesmo jeito que vocês fizeram no
+- `[00:07:13]` projeto.
+- `[00:07:15]` E ele traz aqui, se você olhar,
+- `[00:07:18]` os textos do sample, ele lê o CSV e
+- `[00:07:20]` mostra alguns deles, né?
+- `[00:07:23]` Os textos aqui,
+- `[00:07:24]` tá?
+- `[00:07:26]` E aí ele vai buscar o texto que começa
+- `[00:07:29]` com 44 year old woman. Então é aquele
+- `[00:07:32]` mesmo que a gente usou nos dois outros
+- `[00:07:33]` notebooks, só que agora ele puxa de lá
+- `[00:07:36]` do multicar.
+- `[00:07:38]` Mas isso faz com que você possa mudar o
+- `[00:07:40]` texto se você quiser. Aqui em cima tem o
+- `[00:07:42]` prefixo
+- `[00:07:44]` do texto, tá vendo, ó? Ele usou o
+- `[00:07:46]` prefixo para encontrar o texto. Você
+- `[00:07:47]` pode mudar o prefixo e pegar um outro
+- `[00:07:49]` texto,
+- `[00:07:51]` tá?
+- `[00:07:52]` E ele começa fazendo um estudo,
+- `[00:07:55]` ele mostra algumas das sentenças, tá
+- `[00:07:58]` vendo? Aqui é um pouco uma exploração
+- `[00:08:01]` da base mesmo.
+- `[00:08:03]` Na sequência, ele vai mostrar a
+- `[00:08:05]` tokenização feita
+- `[00:08:08]` pelo Space.
+- `[00:08:10]` E essa tokenização usa um
+- `[00:08:12]` uma coisa clássica, se vocês quiserem
+- `[00:08:15]` olhar, que ele vai pegar naquela
+- `[00:08:17]` sentença a uma word uma tarará
+- `[00:08:21]` e ele vai pegar e ele usa técnicas
+- `[00:08:24]` clássicas como a lematização, então tem
+- `[00:08:27]` aqui o lema,
+- `[00:08:28]` tá certo? Post tagging, isso tudo o
+- `[00:08:31]` Space faz, então ele pega o texto,
+- `[00:08:33]` quebra em token, só que o token dele é o
+- `[00:08:36]` são as palavras mesmo,
+- `[00:08:38]` tá?
+- `[00:08:39]` Aí depois ele vai dizer quem é o lema,
+- `[00:08:41]` qual é o post tagging, se é uma stop
+- `[00:08:44]` word,
+- `[00:08:45]` qual é o formato da palavra, tá vendo?
+- `[00:08:47]` 44 year old, ele diz é é são dois
+- `[00:08:50]` dígitos x x x.
+- `[00:08:52]` Então o
+- `[00:08:54]` o Space, e aqui ele mostra isso,
+- `[00:08:57]` é porque esse notebook ele misturou um
+- `[00:08:59]` monte de coisa, eu eu tinha que ter
+- `[00:09:00]` arrumado, mas não tive tempo. Ele mostra
+- `[00:09:02]` em detalhes como é que o
+- `[00:09:04]` Space tokeniza.
+- `[00:09:07]` Essa seção de static word vectors
+- `[00:09:10]` é a parte que eu já mostrei antes de
+- `[00:09:12]` tokenização
+- `[00:09:13]` e
+- `[00:09:14]` eh embeddings usando o o WordPiece
+- `[00:09:19]` e o BERT, tá? Então ele vai pegar aqui
+- `[00:09:23]` eh
+- `[00:09:27]` e vai fazer o seguinte.
+- `[00:09:29]` Ah,
+- `[00:09:30]` não, na verdade eu eu eu peço desculpas.
+- `[00:09:32]` Aqui, na verdade, ele tá usando um um
+- `[00:09:35]` alguns vetores que são do próprio Space
+- `[00:09:38]` e são estáticos também.
+- `[00:09:40]` Então ele tá pegando as palavras e
+- `[00:09:42]` associando a vetores estáticos, que é o
+- `[00:09:44]` que ele tá chamando de
+- `[00:09:45]` tok to vec.
+- `[00:09:48]` Eh,
+- `[00:09:50]` eu confesso que eu não conheço o tok to
+- `[00:09:53]` vec,
+- `[00:09:54]` mas deve ser alguma coisa semelhante ao
+- `[00:09:57]` word to vec. Ele pega
+- `[00:10:00]` cada palavra e associa a um embedding
+- `[00:10:03]` estático,
+- `[00:10:04]` tá?
+- `[00:10:06]` E aí
+- `[00:10:08]` eh você tem aqui palavras, tá vendo?
+- `[00:10:13]` E ele faz uma correlação, ele mostra
+- `[00:10:17]` pelos embeddings dele,
+- `[00:10:19]` né?
+- `[00:10:20]` Claro que na na diagonal dá igual, né?
+- `[00:10:22]` Ele faz uma distância dos cossenos.
+- `[00:10:24]` Então ele tá pegando, por exemplo,
+- `[00:10:27]` ah, qual é a distância
+- `[00:10:29]` que duas eh doenças têm entre si, né?
+- `[00:10:34]` Então, por exemplo, náusea e dispneia
+- `[00:10:38]` tem uma semelhança muito grande, tá
+- `[00:10:39]` vendo?
+- `[00:10:41]` Não é nem doença, seriam dois sintomas,
+- `[00:10:43]` eles são bastante semelhantes na
+- `[00:10:45]` distância. Isso faz sentido, né? O
+- `[00:10:46]` embedding tem uma semelhança.
+- `[00:10:49]` Já se você pegar dispneia e tomografia,
+- `[00:10:52]` a semelhança é pequena.
+- `[00:10:54]` Então o que que ele fez aqui? Ele
+- `[00:10:55]` mostrou
+- `[00:10:57]` ele transformou
+- `[00:10:59]` essas palavras usando o
+- `[00:11:05]` tá?
+- `[00:11:08]` Ah, eu fui ver agora. O
+- `[00:11:10]` ele tem ele é diferente do
+- `[00:11:12]` tá? Ele considera o contexto. Talvez
+- `[00:11:14]` seja parecido com um BERT, alguma coisa
+- `[00:11:16]` assim, mas
+- `[00:11:18]` aqui, como ele só tá entrando uma
+- `[00:11:20]` palavra por vez, o
+- `[00:11:23]` só tá considerando a palavra.
+- `[00:11:25]` Ele tá gerando
+- `[00:11:27]` um embedding para cada palavra e tá
+- `[00:11:29]` gerando a similaridade aqui.
+- `[00:11:32]` Bacana.
+- `[00:11:34]` Desculpa, esse notebook ficou bem grande
+- `[00:11:37]` e e, na verdade, não era minha intenção
+- `[00:11:40]` que ele ficasse assim, mas eu não tive
+- `[00:11:41]` tempo de
+- `[00:11:43]` eh
+- `[00:11:51]` de analisar. Tem umas coisas aqui que eu
+- `[00:11:53]` também não tive tempo ainda de de olhar.
+- `[00:11:56]` Aqui tem uma coisa que é legal, é um é
+- `[00:11:58]` um ó, ele tem
+- `[00:12:01]` um trabalho bacana que ele faz, que eu
+- `[00:12:03]` queria mostrar. Eu tô pulando algumas
+- `[00:12:05]` coisas, tá?
+- `[00:12:06]` Ah, ele ele tá fazendo o
+- `[00:12:12]` Isso aqui, esse
+- `[00:12:16]` Eh, a gente vai ver isso mais para
+- `[00:12:17]` baixo. Eu vou retomar lá embaixo, porque
+- `[00:12:19]` lá embaixo tem uma coisa interessante.
+- `[00:12:21]` Aqui ele tá mostrando agora a
+- `[00:12:22]` tokenização do WordPiece, que a gente já
+- `[00:12:25]` viu, eh não preciso passar de novo, tá?
+- `[00:12:29]` Como o WordPiece faz a tokenização, aí
+- `[00:12:31]` tem aquelas palavras, a gente já viu
+- `[00:12:33]` isso.
+- `[00:12:34]` E aí aqui tem os
+- `[00:12:36]` bed estáticos do BERT que a gente também
+- `[00:12:39]` já viu,
+- `[00:12:40]` tá?
+- `[00:12:42]` Agora a gente tem
+- `[00:12:45]` um
+- `[00:12:46]` um
+- `[00:12:47]` uma coisa a mais. E isso aqui eu quero
+- `[00:12:50]` chamar a atenção de vocês.
+- `[00:12:52]` Bom, agora a gente vai
+- `[00:12:55]` entrar,
+- `[00:12:56]` atravessar
+- `[00:12:58]` as camadas do BERT.
+- `[00:13:01]` Tá certo?
+- `[00:13:02]` Então a gente vai
+- `[00:13:04]` atravessar as camadas do BERT para
+- `[00:13:06]` chegar
+- `[00:13:07]` até o o final.
+- `[00:13:11]` E aqui tem uma
+- `[00:13:14]` esses six Transformers layers, vocês têm
+- `[00:13:16]` que se lembrar que eu tô usando o
+- `[00:13:17]` DistilBERT. O DistilBERT tem menos
+- `[00:13:19]` camadas que o BERT.
+- `[00:13:21]` O BERT tem 12 e o DistilBERT tem seis,
+- `[00:13:23]` então ele tá atravessando as seis
+- `[00:13:25]` camadas.
+- `[00:13:26]` Então vamos voltar aqui para nossa
+- `[00:13:27]` arquitetura.
+- `[00:13:29]` O que eu vou fazer aqui agora
+- `[00:13:33]` Vamos ver aqui.
+- `[00:13:35]` Se a gente voltar para arquitetura, ó.
+- `[00:13:38]` Essa é a arquitetura.
+- `[00:13:40]` Então a gente já passou pelo WordPiece
+- `[00:13:43]` aqui embaixo.
+- `[00:13:44]` Do WordPiece a gente transformou
+- `[00:13:47]` os tokens em códigos. E agora eles vão
+- `[00:13:52]` aqui embaixo eu transformei em códigos,
+- `[00:13:54]` né? E agora eu vou atravessar essas seis
+- `[00:13:56]` camadas do DistilBERT.
+- `[00:13:59]` E eu vou produzir tokens aqui no final,
+- `[00:14:01]` na última camada, que são os tokens que
+- `[00:14:04]` tão dentro de um contexto.
+- `[00:14:06]` Só que aqui tem um estudo
+- `[00:14:07]` interessantíssimo que ele faz
+- `[00:14:10]` e que a gente tem que prestar atenção. O
+- `[00:14:11]` que que ele fez?
+- `[00:14:13]` Você consegue
+- `[00:14:15]` com
+- `[00:14:17]` com o Hugging Face
+- `[00:14:19]` olhar camada a camada.
+- `[00:14:22]` E eu não sei se vocês se lembram, mas
+- `[00:14:25]` eu mostrei lá no começo, deixa eu voltar
+- `[00:14:28]` lá porque vocês têm que entender bem
+- `[00:14:29]` isso, tá?
+- `[00:14:32]` Que a comunicação de uma camada com
+- `[00:14:35]` outra camada, ou seja, cada vez que eu
+- `[00:14:38]` passo por uma camada
+- `[00:14:41]` entram embeddings e saem embeddings.
+- `[00:14:44]` Entram embeddings e saem embeddings. É
+- `[00:14:46]` sempre assim. Então ele entra aqui,
+- `[00:14:49]` sai aqui em cima.
+- `[00:14:50]` Então, na verdade, cada camada
+- `[00:14:54]` produz embeddings
+- `[00:14:56]` com mais uma mais contexto. E o contexto
+- `[00:15:01]` as camadas acabam se especializando em
+- `[00:15:03]` certas tarefas. Algumas pessoas, eu
+- `[00:15:05]` inclusive, faz pesquisas olhando ah a
+- `[00:15:08]` camada mais
+- `[00:15:10]` mais alto nível vai pegando níveis de
+- `[00:15:12]` abstração cada vez mais altos, mas eu
+- `[00:15:14]` não vou entrar em detalhes aqui.
+- `[00:15:16]` O que eu quero que vocês prestem atenção
+- `[00:15:18]` é que
+- `[00:15:19]` a entrada é um embedding e a saída é um
+- `[00:15:21]` embedding.
+- `[00:15:23]` E nessa rotina que ele fez aqui, ó,
+- `[00:15:27]` essa rotina que ele fez aqui,
+- `[00:15:30]` que que ele fez?
+- `[00:15:32]` Olha só, ele
+- `[00:15:34]` pegou as palavras, tá vendo?
+- `[00:15:37]` Pegou as palavras,
+- `[00:15:39]` os tokens, os tokens,
+- `[00:15:41]` tá certo?
+- `[00:15:43]` Eh,
+- `[00:15:44]` e
+- `[00:15:45]` para cada
+- `[00:15:47]` para cada token
+- `[00:15:49]` ele foi mostrando
+- `[00:15:52]` pegou as seis camadas,
+- `[00:15:54]` né?
+- `[00:15:56]` Então,
+- `[00:15:57]` na verdade, aqui eu tenho na horizontal
+- `[00:15:58]` e na vertical
+- `[00:16:00]` os tokens e ele foi mostrando a atenção.
+- `[00:16:03]` Lembra da história da atenção? Quem
+- `[00:16:05]` presta atenção em quem?
+- `[00:16:07]` Né?
+- `[00:16:08]` E eu mostrei isso lá atrás, que é o
+- `[00:16:10]` mecanismo de atenção, né?
+- `[00:16:12]` Então vamos relembrar o que que é o
+- `[00:16:13]` mecanismo de atenção.
+- `[00:16:16]` Então a atenção é aquela coisa que eu
+- `[00:16:18]` estou pegando esse slide da minha outra
+- `[00:16:19]` apresentação, né?
+- `[00:16:21]` Que toda vez que eu tô estudando olhando
+- `[00:16:24]` uma palavra de uma numa camada, eu vou
+- `[00:16:27]` ver quem eu tô prestando atenção
+- `[00:16:30]` na camada anterior, tá certo?
+- `[00:16:33]` Então, eh
+- `[00:16:37]` esse esse mecanismo de atenção, ele é
+- `[00:16:39]` muito importante
+- `[00:16:41]` e eu mostrei inclusive esse diagrama
+- `[00:16:43]` aqui, ó. Pera aí, deixa eu pegar aqui.
+- `[00:16:45]` Tá lá embaixo, mas eu mostrei um
+- `[00:16:47]` diagrama aqui
+- `[00:16:48]` que é de quem tava prestando atenção em
+- `[00:16:51]` quem. Quem assistiu essa aula viu, né?
+- `[00:16:54]` Que eu mostrei aqui quando você tá
+- `[00:16:56]` falando assim
+- `[00:16:58]` eh
+- `[00:16:59]` eu virou ri, é uma tradução, né? Entrar
+- `[00:17:03]` t, então eu tô prestando atenção nesses
+- `[00:17:05]` três caras. Então isso é um mapa de
+- `[00:17:07]` atenção.
+- `[00:17:08]` E o que ele fez aqui também foi um mapa
+- `[00:17:10]` de atenção, tá vendo?
+- `[00:17:12]` Quem tá prestando atenção em quem
+- `[00:17:15]` quando você tá usando aquele termo,
+- `[00:17:17]` certo?
+- `[00:17:19]` E uma coisa importante é que ele, como a
+- `[00:17:21]` atenção é feita por camada,
+- `[00:17:24]` ele construiu a média das seis camadas
+- `[00:17:28]` de atenção. Então na medida que ele vai
+- `[00:17:30]` passando aqueles
+- `[00:17:32]` aqueles embeddings de uma camada para a
+- `[00:17:35]` outra,
+- `[00:17:36]` ele vai eh
+- `[00:17:38]` mexendo nesse mecanismo de atenção.
+- `[00:17:43]` Aqui é que é uma coisa muito legal. Olha
+- `[00:17:46]` só, vamos lá. O que que eu quero mostrar
+- `[00:17:49]` para vocês?
+- `[00:17:51]` Eh
+- `[00:17:54]` aqui eu tenho
+- `[00:17:56]` a palavra cultura.
+- `[00:17:58]` Deixa eu mostrar para vocês.
+- `[00:18:01]` Ele criou um experimento e esse
+- `[00:18:04]` experimento é muito legal.
+- `[00:18:07]` Na verdade tá aqui em cima.
+- `[00:18:09]` Eu não sei por que que ele botou aqui em
+- `[00:18:10]` cima e o negócio tá lá embaixo, ainda
+- `[00:18:12]` tem que arrumar um pouco isso.
+- `[00:18:14]` Mas vocês imaginam aqui, ó.
+- `[00:18:16]` A palavra cultura. A a cultura biliar
+- `[00:18:20]` deu positiva. Então a palavra cultura
+- `[00:18:22]` aqui
+- `[00:18:24]` eh
+- `[00:18:25]` se se remete a
+- `[00:18:29]` eh saúde,
+- `[00:18:31]` né?
+- `[00:18:32]` Eh,
+- `[00:18:37]` na no A2 também, né? Cultura
+- `[00:18:43]` A cultura aqui também remete à saúde.
+- `[00:18:46]` No B
+- `[00:18:48]` eh a palavra cultura eh
+- `[00:18:53]` é a cultura,
+- `[00:18:55]` né? Eh, na na área de artes, né?
+- `[00:19:01]` Então a a cultura aqui é de é um
+- `[00:19:04]` contexto diferente,
+- `[00:19:06]` tá?
+- `[00:19:07]` Eh,
+- `[00:19:09]` então eh
+- `[00:19:14]` Ah, não. Aqui a cultura também é na área
+- `[00:19:15]` de saúde.
+- `[00:19:22]` Aqui
+- `[00:19:23]` no segundo
+- `[00:19:26]` quer dizer febre.
+- `[00:19:28]` Eh,
+- `[00:19:29]` na segunda frase quer dizer frio.
+- `[00:19:33]` E na terceira frase
+- `[00:19:38]` quer dizer
+- `[00:19:40]` eh eh
+- `[00:19:42]` tipo frio e calculista, né? Então o frio
+- `[00:19:44]` aqui nas três frases
+- `[00:19:47]` tem eh
+- `[00:19:49]` sentidos diferentes.
+- `[00:19:52]` No primeiro, cultura, eu não tenho
+- `[00:19:54]` certeza se foi a intenção deles,
+- `[00:19:57]` mas
+- `[00:19:59]` eh
+- `[00:20:05]` e eu acho que a intenção dele era
+- `[00:20:07]` mostrar
+- `[00:20:10]` eh
+- `[00:20:13]` sentidos diferentes,
+- `[00:20:15]` né?
+- `[00:20:20]` É, porque na verdade aqui, olha, ele tá
+- `[00:20:22]` mostrando cultura em três contextos
+- `[00:20:24]` diferentes, só que essa cultura aqui
+- `[00:20:27]` seria a cultura biliar.
+- `[00:20:33]` A segunda também, teoricamente. Eu estou
+- `[00:20:35]` entendendo que são três culturas
+- `[00:20:38]` no mesmo sentido,
+- `[00:20:40]` tá?
+- `[00:20:41]` Não sei se foi essa a intenção dele
+- `[00:20:43]` aqui.
+- `[00:20:46]` OK, retomando aqui. Na verdade, na
+- `[00:20:48]` verdade
+- `[00:20:51]` desculpem
+- `[00:20:52]` o A1 e o A2
+- `[00:20:55]` têm o mesmo sentido. Então cultura no A1
+- `[00:20:58]` e no A2 quer dizer cultura no contexto
+- `[00:21:01]` da saúde, quando você faz uma cultura de
+- `[00:21:03]` microrganismos, etc.
+- `[00:21:05]` E o cultura no B
+- `[00:21:07]` que eu achar cultura de teranos é uma
+- `[00:21:10]` cultura empresarial
+- `[00:21:12]` que é considerada tóxica, etc. Então é
+- `[00:21:15]` cultura num outro sentido. Então B tem
+- `[00:21:17]` um sentido diferente de A1 e A2.
+- `[00:21:20]` É, aqui também, né? O o o o cold no A1 é
+- `[00:21:25]` febre
+- `[00:21:26]` o cold no A2
+- `[00:21:29]` é
+- `[00:21:31]` cold blood, né?
+- `[00:21:32]` Seria sangue frio. E no três seria cold
+- `[00:21:36]` no sentido de
+- `[00:21:38]` é caráter. Então o A1
+- `[00:21:41]` tem diferença do B e o A2, né?
+- `[00:21:45]` O que que ele mostra aqui embaixo? Aqui
+- `[00:21:47]` ele mostra
+- `[00:21:48]` e isso é muito interessante
+- `[00:21:51]` os layers
+- `[00:21:53]` e é isso que vocês têm que prestar
+- `[00:21:54]` atenção. O que que ele mostra aqui?
+- `[00:21:57]` Ele mostra aqui que é
+- `[00:22:01]` se ele comparar
+- `[00:22:03]` né?
+- `[00:22:04]` a distância do A1 para o A2 e a
+- `[00:22:07]` distância do A1 para o B
+- `[00:22:10]` tá?
+- `[00:22:11]` É
+- `[00:22:13]` tá.
+- `[00:22:14]` O que que o que que
+- `[00:22:16]` aumenta, né? Então o A1 para o A2
+- `[00:22:20]` é é o mesmo sentido
+- `[00:22:23]` e o o o B é um sentido diferente
+- `[00:22:27]` e no primeiro é um um
+- `[00:22:30]` um vetor estático.
+- `[00:22:32]` Tá certo?
+- `[00:22:35]` É,
+- `[00:22:36]` desculpe, eu falei distância, mas na
+- `[00:22:38]` verdade é a similaridade, tá? É a
+- `[00:22:41]` similaridade. Então a similaridade do A1
+- `[00:22:43]` com o A2, a similaridade do A1 com o B e
+- `[00:22:45]` o vetor estático, tá? Bom.
+- `[00:22:49]` Então o que vocês podem perceber é que
+- `[00:22:51]` se eu tivesse um vetor estático,
+- `[00:22:54]` né?
+- `[00:22:55]` É, todas as palavras
+- `[00:22:58]` são têm o mesmo sentido,
+- `[00:23:02]` né? É, são iguais porque ele olha só a
+- `[00:23:04]` palavra, né?
+- `[00:23:07]` Então isso é o que eu mostrei no vídeo
+- `[00:23:08]` anterior, ele só pega a palavra sem o
+- `[00:23:10]` contexto, então a palavra
+- `[00:23:13]` vai ter o mesmo
+- `[00:23:16]` é independente do contexto. Então para
+- `[00:23:18]` os três frases, primeiras frases, tem
+- `[00:23:22]` o mesmo
+- `[00:23:24]` tem o mesmo
+- `[00:23:25]` e para as três
+- `[00:23:27]` outras frases
+- `[00:23:30]` tem o mesmo tá?
+- `[00:23:33]` Agora ah na hora que eu passo na rede
+- `[00:23:36]` o que que vai acontecer?
+- `[00:23:38]` Notem que elas começam
+- `[00:23:41]` com a mesmo com o mesmo
+- `[00:23:43]` porque é aquele estático da entrada da
+- `[00:23:45]` rede, lembram?
+- `[00:23:47]` Só que elas na medida que elas vão
+- `[00:23:49]` passando pelas camadas o que que vai
+- `[00:23:51]` acontecendo?
+- `[00:23:53]` É, a similaridade entre o A1 e o A2
+- `[00:23:58]` ela reduz um pouco
+- `[00:24:01]` porque não é exatamente o mesmo tipo de
+- `[00:24:04]` cultura,
+- `[00:24:06]` tá?
+- `[00:24:07]` Uma é uma cultura biliar, a outra é de
+- `[00:24:09]` laboratório, mas ainda são próximas.
+- `[00:24:12]` Então elas têm uma proximidade, tá?
+- `[00:24:16]` Então ela ela vai se diferenciando na
+- `[00:24:18]` medida que vai passando nas camadas até
+- `[00:24:21]` chegar à última que tem o contexto,
+- `[00:24:23]` mas elas não são
+- `[00:24:25]` é tão distantes. Já
+- `[00:24:28]` a cultura, que é aquela cultura
+- `[00:24:30]` empresarial, comparado com a 1, que é
+- `[00:24:33]` uma cultura de laboratório,
+- `[00:24:36]` ele vai se tornando menos similar, menos
+- `[00:24:38]` similar, menos similar, até que ele
+- `[00:24:40]` chega a não ter nenhuma similaridade. A
+- `[00:24:42]` palavra cultura aqui, uma palavra
+- `[00:24:44]` cultura é totalmente diferente da outra.
+- `[00:24:46]` Então esse gráfico mostra a diferença
+- `[00:24:51]` do embedding sem contexto
+- `[00:24:54]` do embedding contextualizado, tá?
+- `[00:24:58]` Aqui a mesma palavra com a mesma coisa
+- `[00:24:59]` com o code, tá? O code aqui começa todo
+- `[00:25:03]` mundo igual, o A1 e o A2
+- `[00:25:07]` são diferentes, mas um é code eh
+- `[00:25:12]` eh febre, gripe, né? E o outro é code
+- `[00:25:16]` sangue frio, mas ainda tem a ver com
+- `[00:25:18]` saúde, apesar de eles serem mais
+- `[00:25:21]` diferentes que no primeiro exemplo,
+- `[00:25:23]` por isso que ele vai descendo, descendo
+- `[00:25:24]` até eles ficam diferentes mesmo assim.
+- `[00:25:27]` Já
+- `[00:25:29]` eh o esse code com o caráter frio não
+- `[00:25:33]` tem nada a ver, então ele vai perder até
+- `[00:25:35]` que no final ele não tem similaridade
+- `[00:25:37]` nenhuma. Então é isso que as camadas
+- `[00:25:40]` vão fazendo. O que você tem que entender
+- `[00:25:43]` é que os embeddings
+- `[00:25:45]` na medida que vão atravessando essas
+- `[00:25:48]` camadas, né?
+- `[00:25:51]` Deixa eu pegar essa figura aqui, ó.
+- `[00:25:53]` Tem as várias camadas, né?
+- `[00:25:56]` Cadê? Tem uma aqui que tem as várias
+- `[00:25:58]` camadas desenhadas, né?
+- `[00:26:02]` Então na medida que ele vai passando
+- `[00:26:04]` pelas camadas,
+- `[00:26:06]` ele aqui, ó, essas camadas do encoder
+- `[00:26:08]` aqui, ó,
+- `[00:26:09]` tá?
+- `[00:26:10]` Na medida que ele vai subindo e passando
+- `[00:26:13]` de uma camada para outra camada, para
+- `[00:26:14]` outra camada, cada camada joga para a
+- `[00:26:16]` camada seguinte os embeds,
+- `[00:26:18]` mas ele vai ganhando mais contexto.
+- `[00:26:20]` Então vocês viram que a mesma palavra e
+- `[00:26:22]` mesma, mas em contextos diferentes, elas
+- `[00:26:24]` vão ficando diferentes,
+- `[00:26:26]` porque o embedding vai dando contexto
+- `[00:26:29]` para a palavra na medida que ela vai
+- `[00:26:30]` subindo o encoder, tá?
+- `[00:26:35]` Eh, bacana. Eh, aí agora
+- `[00:26:38]` ele vem
+- `[00:26:40]` com o que ele chama de classificador.
+- `[00:26:42]` Então tá bom. Então
+- `[00:26:45]` passo número um,
+- `[00:26:47]` a gente passou
+- `[00:26:49]` pela rede,
+- `[00:26:50]` tá?
+- `[00:26:52]` Eh,
+- `[00:26:53]` e
+- `[00:26:54]` a gente gerou os embeddings na saída,
+- `[00:26:58]` tá?
+- `[00:27:00]` E agora
+- `[00:27:02]` eh eu queria mostrar para vocês um
+- `[00:27:04]` projeto paralelo
+- `[00:27:06]` que tá no Hugging Face, não é esse.
+- `[00:27:09]` Vocês podem olhar o fonte dele também,
+- `[00:27:12]` tá?
+- `[00:27:14]` É um projeto paralelo. Eu queria
+- `[00:27:16]` integrar os dois, mas não deu tempo,
+- `[00:27:18]` tá?
+- `[00:27:20]` Aqui tá com o nome antigo, mas eu vou
+- `[00:27:22]` entrar. Se você entrar em
+- `[00:27:23]` huggingface.com santanac, então eu já
+- `[00:27:25]` falei do do Hugging Face
+- `[00:27:28]` e o Hugging Face
+- `[00:27:30]` ele também hospeda projetos. Ele tem
+- `[00:27:32]` tipo um servidor
+- `[00:27:35]` eh que nem um GitHub, ele tem um
+- `[00:27:37]` servidor de Git.
+- `[00:27:38]` Você pode subir projeto e rodar nele,
+- `[00:27:40]` tá?
+- `[00:27:42]` E tem um projeto especificamente
+- `[00:27:46]` que eu tô rodando aqui,
+- `[00:27:47]` tá?
+- `[00:27:49]` Que é esse clinical embedding, né?
+- `[00:27:52]` Que é esse
+- `[00:27:54]` clinical embedding é aqui embaixo, ó, tá
+- `[00:27:55]` vendo?
+- `[00:27:57]` Tá running.
+- `[00:27:58]` Ele muda de posição a depender de quando
+- `[00:28:00]` eu executo, quando eu executo. Se você
+- `[00:28:02]` clicar ele,
+- `[00:28:03]` ele vai abrir esse clinical embedding
+- `[00:28:06]` aqui, tá?
+- `[00:28:07]` O legal aqui no Hugging Face, se você
+- `[00:28:09]` quiser,
+- `[00:28:10]` é que você pode olhar Espera aí que eu
+- `[00:28:13]` cliquei no cara errado.
+- `[00:28:15]` Deixa eu voltar a tela para onde ela
+- `[00:28:16]` tava.
+- `[00:28:18]` Você pode olhar aqui em cima que tem a
+- `[00:28:19]` aplicação rodando, mas você pode olhar
+- `[00:28:22]` os files aqui.
+- `[00:28:24]` Então se você quiser,
+- `[00:28:26]` tem os meus arquivos que geraram essa
+- `[00:28:28]` aplicação para você estudar dentro dessa
+- `[00:28:31]` pasta. Esse aqui é um Git, você pode
+- `[00:28:33]` inclusive, né? Você pode trazer para sua
+- `[00:28:36]` máquina,
+- `[00:28:37]` tá?
+- `[00:28:38]` Eh, aqui você vai ver o a
+- `[00:28:41]` o que que gera
+- `[00:28:43]` esse
+- `[00:28:45]` esses
+- `[00:28:46]` e tal, tá certo?
+- `[00:28:51]` Então, tem esse
+- `[00:28:53]` aqui
+- `[00:28:54]` que tem a rotina
+- `[00:28:55]` que gera os
+- `[00:28:57]` tá certo?
+- `[00:28:59]` E aí, eh o que que Então, essa é a aba
+- `[00:29:03]` onde você vê os arquivos, tá? E você
+- `[00:29:06]` pode inclusive clonar para você, mudar
+- `[00:29:08]` esse aplicativo, você pode fazer o que
+- `[00:29:10]` você quiser aqui no
+- `[00:29:13]` Tá. Aí, que que vai acontecer?
+- `[00:29:16]` Nesse aplicativo, eu posso
+- `[00:29:19]` eh
+- `[00:29:20]` escrever uma sentença, por exemplo, eu
+- `[00:29:23]` vou copiar a sentença que já tá aqui, ó,
+- `[00:29:25]` tá vevendo?
+- `[00:29:30]` Então, eu vou escrever aqui
+- `[00:29:47]` Tá?
+- `[00:29:48]` Aqui, eh ele vai ele quer saber do que
+- `[00:29:51]` que você quer ver. Olha só que legal
+- `[00:29:53]` isso aqui.
+- `[00:29:54]` Você quer ver o de quê?
+- `[00:29:56]` Tá? Isso aqui é uma frase inteira, né?
+- `[00:29:59]` Eh,
+- `[00:30:01]` então,
+- `[00:30:02]` eh você pode pedir para ver o
+- `[00:30:07]` lembra que é aquele especial que
+- `[00:30:09]` sumariza a a
+- `[00:30:11]` Você pode pedir para ver a média dos
+- `[00:30:12]` tokens ou o máximo, se você quiser.
+- `[00:30:15]` Aqui embaixo, você pode dizer o que que
+- `[00:30:17]` você quer que veja.
+- `[00:30:22]` Os outros dois são ligados à genômica,
+- `[00:30:24]` eu não vou mostrar aqui.
+- `[00:30:26]` Quando você dá o
+- `[00:30:28]` ele vai passar pelo
+- `[00:30:32]` e vai mostrar os
+- `[00:30:35]` da última camada,
+- `[00:30:37]` tá?
+- `[00:30:38]` Da última camada. Então,
+- `[00:30:39]` ele tá mostrando aqui, eh, os embeddings
+- `[00:30:42]` da última camada,
+- `[00:30:45]` eh, no Clinical BERT, no Standard BERT
+- `[00:30:50]` e no Word2Vec. Tá vendo?
+- `[00:30:53]` Que são os embeddings contextualizados,
+- `[00:30:57]` tá?
+- `[00:31:08]` Eu fiz um exercício aqui
+- `[00:31:11]` em que eu peguei aquelas frases em que
+- `[00:31:14]` tem a palavra culture
+- `[00:31:16]` em diferentes sentidos
+- `[00:31:18]` e coloquei aqui.
+- `[00:31:20]` E nesse aplicativo, eu espero que esteja
+- `[00:31:22]` funcionando direito, mas
+- `[00:31:25]` eu coloco as frases, vocês estão vendo?
+- `[00:31:27]` E coloco entre colchetes aqui no que eu
+- `[00:31:30]` estou querendo, tá?
+- `[00:31:33]` Eh,
+- `[00:31:34]` aqui o pooling eu eu não não não sei se
+- `[00:31:38]` é só se eu não destacar entre colchetes
+- `[00:31:40]` o que eu quero. Aí ele vai pegar a média
+- `[00:31:43]` ou o CLS, enfim.
+- `[00:31:46]` E aí eu mandei gerar os embeddings e aí
+- `[00:31:48]` você vai ver que o culture
+- `[00:31:51]` em diferentes contextos
+- `[00:31:53]` vão dar embeddings
+- `[00:31:55]` diferentes.
+- `[00:31:57]` Tá vendo?
+- `[00:31:58]` Inclusive, se você pegar o Clinical BERT
+- `[00:32:01]` eh e tentar visualmente olhar, né, você
+- `[00:32:04]` vai ver que o embedding desse primeiro e
+- `[00:32:06]` desse segundo, visualmente, eles se
+- `[00:32:08]` parecem um pouco mais próximos,
+- `[00:32:11]` apesar de ter um pouco de diferença. E o
+- `[00:32:13]` embedding do terceiro tá bem diferentão,
+- `[00:32:16]` né?
+- `[00:32:17]` É um pouco isso que é a mensagem aqui
+- `[00:32:20]` eh desse embedding
+- `[00:32:22]` no último nível, tá?
+- `[00:32:25]` Bom, bacana.
+- `[00:32:27]` Eh, vamos adiante,
+- `[00:32:29]` tá?
+- `[00:32:31]` Eh,
+- `[00:32:32]` eu não vou entrar em detalhes em
+- `[00:32:33]` fine-tuning, mas eu tinha falado para
+- `[00:32:35]` vocês que eu ia usar um
+- `[00:32:38]` modelo de de Steel BERT
+- `[00:32:40]` que passou por
+- `[00:32:42]` né?
+- `[00:32:43]` A ideia do
+- `[00:32:44]` é que você primeiro tem um modelo que é
+- `[00:32:47]` treinado massivamente como um BERT ou um
+- `[00:32:50]` Steel BERT com
+- `[00:32:51]` bilhões
+- `[00:32:54]` tá?
+- `[00:32:55]` E depois para não ter que treinar um
+- `[00:32:58]` modelo do zero, você ah eu quero fazer
+- `[00:33:00]` um modelo na área de saúde,
+- `[00:33:02]` mas eu não vou treinar do zero.
+- `[00:33:04]` Eu vou pegar esse esse modelo
+- `[00:33:07]` e vou passar agora, vou fazer um segundo
+- `[00:33:10]` estágio de treinamento chamado
+- `[00:33:13]` em que eu vou pegar um conjunto
+- `[00:33:15]` especializado de textos
+- `[00:33:17]` e vou
+- `[00:33:18]` eh treinar esse modelo usando esse
+- `[00:33:21]` conjunto especializado de texto.
+- `[00:33:24]` Qual a vantagem de fazer o
+- `[00:33:26]` Primeiro que o segundo a segunda fase do
+- `[00:33:28]` treinamento
+- `[00:33:29]` ela vai usar muito menos material do que
+- `[00:33:31]` a primeira, então é menos custoso.
+- `[00:33:34]` A segunda diferença é que tem as
+- `[00:33:36]` características gerais
+- `[00:33:38]` da da interpretação de textos que eu
+- `[00:33:40]` queria preservar.
+- `[00:33:42]` Então
+- `[00:33:43]` aquele primeiro treinamento vai
+- `[00:33:45]` preservar essa concepção geral e eu só
+- `[00:33:48]` vou especializar
+- `[00:33:50]` nesse
+- `[00:33:52]` tá?
+- `[00:33:54]` Então é mais ou menos assim, ó. Você tem
+- `[00:33:57]` o modelo que não foi treinado, aí eu
+- `[00:33:59]` passo
+- `[00:34:00]` pelo treinamento, por exemplo o BERT,
+- `[00:34:03]` aí eu gero um BERT, um um um
+- `[00:34:06]` aí eu passo pelo
+- `[00:34:08]` aí eu gero esse segundo modelo
+- `[00:34:11]` que foi
+- `[00:34:13]` E aí vocês vão encontrar
+- `[00:34:15]` em várias áreas, tá? Na área clínica, na
+- `[00:34:18]` área legal, na área social, financeira,
+- `[00:34:22]` de ciências, enfim.
+- `[00:34:24]` Você pode ter por exemplo
+- `[00:34:26]` se tiver falando só de BERT, tem BERT
+- `[00:34:28]` especializado em um monte de área,
+- `[00:34:30]` tá?
+- `[00:34:31]` E
+- `[00:34:32]` ah você consegue ver
+- `[00:34:34]` também, é uma coisa que eu não explorei
+- `[00:34:36]` tanto, mas que os
+- `[00:34:38]` eles mudam,
+- `[00:34:40]` né?
+- `[00:34:41]` eh de acordo
+- `[00:34:44]` com o fine tuning. Então, ó,
+- `[00:34:48]` aqui, tá vendo, ó?
+- `[00:34:55]` É indiferente porque os os embeddings
+- `[00:34:57]` são estáticos, tá?
+- `[00:34:59]` No eh
+- `[00:35:02]` no
+- `[00:35:03]` eh
+- `[00:35:07]` né? O primeiro eu não sei se é
+- `[00:35:09]` ou
+- `[00:35:11]` mas
+- `[00:35:12]` no
+- `[00:35:14]` eles têm certas diferenças, mas no
+- `[00:35:18]` que é especializado
+- `[00:35:20]` na área de saúde,
+- `[00:35:22]` ele consegue diferenciar melhor esses
+- `[00:35:25]` dois caras, tá?
+- `[00:35:27]` Então você tem o
+- `[00:35:29]` o
+- `[00:35:31]` e o
+- `[00:35:32]` tá?
+- `[00:35:34]` E assim por diante.
+- `[00:35:35]` Bom, então
+- `[00:35:37]` eh agora indo para uma outra etapa.
+- `[00:35:39]` Então eu quero que vocês se lembrem
+- `[00:35:42]` que a nossa rede
+- `[00:35:44]` ela eh
+- `[00:35:47]` no final das contas
+- `[00:35:49]` ela agora, depois de passar pelo
+- `[00:35:52]` ele vai gerar esses embeddings
+- `[00:35:54]` contextualizados
+- `[00:35:56]` que são essa camada que você tá vendo
+- `[00:35:58]` aqui
+- `[00:35:59]` que são os embeddings que entraram
+- `[00:36:01]` embaixo, passaram pelas seis camadas e
+- `[00:36:03]` saíram embeddings de contexto. E eles
+- `[00:36:06]` vão alimentar uma rede neural,
+- `[00:36:09]` tá?
+- `[00:36:10]` E essa rede neural, ela foi treinada
+- `[00:36:13]` para quê?
+- `[00:36:15]` Ela foi treinada para ser um
+- `[00:36:16]` classificador. Ela classifica.
+- `[00:36:20]` Como é que funciona esse classificador?
+- `[00:36:21]` E agora a gente vai entender melhor
+- `[00:36:23]` isso, tá?
+- `[00:36:24]` Esse classificador, deixa eu descer lá,
+- `[00:36:29]` ele vai ser um classificador, primeiro,
+- `[00:36:31]` que ele vai usar um um recurso chamado
+- `[00:36:34]` bio. Por que que o bio existe?
+- `[00:36:37]` O bio existe, e eu vou mostrar para
+- `[00:36:39]` vocês, porque ele é uma forma de treinar
+- `[00:36:41]` classificadores
+- `[00:36:43]` para
+- `[00:36:44]` eh nos indicar na classificação deles,
+- `[00:36:48]` blocos de
+- `[00:36:50]` ou o de
+- `[00:36:52]` saída,
+- `[00:36:53]` que vão fazer parte da mesma sentença,
+- `[00:36:56]` da da mesma sentença, no mesmo bloco de
+- `[00:36:57]` classificação.
+- `[00:36:59]` Então você imagina que muitas vezes,
+- `[00:37:00]` quando eu quero construir uma
+- `[00:37:01]` classificação, eu não quero só um
+- `[00:37:04]` de saída, eu quero dizer esses quatro
+- `[00:37:07]` são relativos a tal coisa, tá? Então eu
+- `[00:37:11]` preciso do BIO.
+- `[00:37:13]` O que que o BIO faz?
+- `[00:37:14]` O BIO tem o B
+- `[00:37:17]` que,
+- `[00:37:18]` por exemplo, se eu tiver um conjunto de
+- `[00:37:20]` palavras, como vamos supor aqui, olha,
+- `[00:37:24]` Pierre
+- `[00:37:25]` Vincken,
+- `[00:37:26]` né?
+- `[00:37:27]` São duas palavras que representam nome
+- `[00:37:30]` próprio,
+- `[00:37:31]` né?
+- `[00:37:32]` Tudo bem.
+- `[00:37:33]` Então na primeira eu coloco
+- `[00:37:35]` então aqui vocês estão vendo que a minha
+- `[00:37:37]` saída esperada é Pierre Vincken é nome
+- `[00:37:39]` próprio, eu quero dar essa
+- `[00:37:41]` classificação.
+- `[00:37:42]` Então o que que eu faço? Eu coloco
+- `[00:37:44]` B. B quer dizer
+- `[00:37:46]` Então eu estou
+- `[00:37:48]` começando, né? Esse primeiro
+- `[00:37:51]` essa primeira saída corresponde
+- `[00:37:55]` a o início de um nome próprio.
+- `[00:37:58]` E aí o próximo tem o I.
+- `[00:38:01]` Esse I, I nome próprio, quer dizer que
+- `[00:38:03]` essa palavra tá continuando,
+- `[00:38:06]` né?
+- `[00:38:07]` Tá continuando a classificação de nome
+- `[00:38:09]` próprio da anterior,
+- `[00:38:11]` tá?
+- `[00:38:12]` Ah, e se eu tiver três? Aí eu vou ter B,
+- `[00:38:14]` I, I. Eu vou ter tantos I quanto forem a
+- `[00:38:17]` palavra.
+- `[00:38:18]` Então isso permite que eu construa uma
+- `[00:38:20]` classificação que vai concatenando
+- `[00:38:22]` pedaços para dizer esse bloco inteiro é
+- `[00:38:25]` de uma classe X.
+- `[00:38:27]` Depois tem o O. Que que é o O? O O é o
+- `[00:38:30]` cara que não é classificação nenhuma, tá
+- `[00:38:33]` fora da minha classificação.
+- `[00:38:35]` Tá. Então com esse sistema de B, I, O,
+- `[00:38:38]` eu vou conseguindo
+- `[00:38:39]` fazer classificação de trechos ou de
+- `[00:38:42]` blocos, tá vendo?
+- `[00:38:45]` Eh, por exemplo, eh,
+- `[00:38:48]` aqui, olha.
+- `[00:38:50]` Eh, tem essa frase.
+- `[00:38:55]` Eu quero que esse bloco inteiro
+- `[00:38:57]` seja uma classificação só.
+- `[00:38:59]` Então note que o Bio fez o seguinte,
+- `[00:39:01]` botou O para essa galera toda.
+- `[00:39:04]` E aqui ele botou B
+- `[00:39:07]` então ele tá dizendo que essa esse token
+- `[00:39:10]` é uma doença, eu tô classificando como
+- `[00:39:11]` doença,
+- `[00:39:12]` mas é o começo. Aí depois I I
+- `[00:39:16]` I. Essas outras três fazem parte do
+- `[00:39:19]` que é o bloco que eu tô classificando,
+- `[00:39:21]` tá?
+- `[00:39:22]` A mesma coisa aqui, olha. Eu Ah, mas eu
+- `[00:39:25]` tenho só uma palavra, então ela só vai
+- `[00:39:27]` ter um B.
+- `[00:39:28]` E aí é uma palavra só, tá?
+- `[00:39:31]` Esse Bio é uma forma internacional
+- `[00:39:35]` de eh fazer o negócio. Eu vou entender
+- `[00:39:37]` Vocês vão entender depois por que que
+- `[00:39:39]` ela é importante,
+- `[00:39:42]` tá?
+- `[00:39:43]` Então eu quero retomar um negócio que eu
+- `[00:39:44]` já tinha falado antes, a gente tá usando
+- `[00:39:47]` esse modelo
+- `[00:39:49]` que é baseado no
+- `[00:39:51]` Foi fez o
+- `[00:39:52]` com esse
+- `[00:39:54]` que é um corpus
+- `[00:39:55]` de casos médicos e ele tem uma uma
+- `[00:39:59]` camada final de classificação. Agora eu
+- `[00:40:02]` quero que vocês vejam como é que essa
+- `[00:40:03]` classificação funciona.
+- `[00:40:07]` Primeiro,
+- `[00:40:08]` ele treinou essa camada com várias
+- `[00:40:11]` classes, tá? Tem muitas classes aqui,
+- `[00:40:14]` você tá vendo?
+- `[00:40:15]` Por exemplo,
+- `[00:40:16]` eh uma das classes que ele treinou é
+- `[00:40:20]` ou sinal e sintoma, um evento clínico,
+- `[00:40:24]` cada um desses daqui
+- `[00:40:26]` é uma das classes que o modelo foi
+- `[00:40:28]` treinado, tá vendo?
+- `[00:40:30]` Além disso, ele foi treinado
+- `[00:40:33]` combinando e aí que entra o Bio. Presta
+- `[00:40:36]` atenção porque isso é muito legal.
+- `[00:40:38]` Ele foi treinado ele ele gera 84 Só que
+- `[00:40:42]` cada não é o sozinho.
+- `[00:40:44]` O pode ser O. O não tem classificação,
+- `[00:40:47]` que é
+- `[00:40:48]` então não tem classe.
+- `[00:40:50]` Mas por exemplo, ele vai classificar
+- `[00:40:51]` como
+- `[00:40:58]` Então ele foi treinado para classificar
+- `[00:41:00]` na combinação B classe e classe. Ele foi
+- `[00:41:04]` treinado, então ele ele foi treinado
+- `[00:41:05]` para dizer isso é o início
+- `[00:41:08]` de um termo de medicação, isso é o meio
+- `[00:41:11]` de um termo de medicação. Ele foi
+- `[00:41:13]` treinado para fazer isso.
+- `[00:41:15]` Certo? Então quando ele sai o rótulo que
+- `[00:41:18]` sai daquela última camada do
+- `[00:41:20]` classificador
+- `[00:41:22]` é Deixa eu mostrar o meu diagrama para
+- `[00:41:24]` você entender, que o diagrama mostra
+- `[00:41:26]` isso lá em cima,
+- `[00:41:28]` tá?
+- `[00:41:29]` Tem que ficar indo e voltando,
+- `[00:41:31]` mas eu fiz aqui um desenhozinho
+- `[00:41:33]` mostrando. Para cada
+- `[00:41:35]` para cada
+- `[00:41:37]` eh
+- `[00:41:40]` e na verdade esse diagrama não tá nem
+- `[00:41:42]` bem desenhado, porque eu fiz como se
+- `[00:41:44]` fossem
+- `[00:41:45]` dois Softmax separados, tá? Ele não tá
+- `[00:41:48]` bem feito.
+- `[00:41:50]` É um Softmax só,
+- `[00:41:52]` né?
+- `[00:41:53]` em que a classe predominante vai ser
+- `[00:41:58]` vai ser eh eh
+- `[00:42:02]` vai ser e Então,
+- `[00:42:04]` na verdade, deixa eu dar uma pausa e eu
+- `[00:42:06]` vou ajustar essa figura, que ela tá
+- `[00:42:07]` errada. Agora eu corrigi,
+- `[00:42:09]` tá da forma correta.
+- `[00:42:11]` Então se você olhar
+- `[00:42:13]` cada
+- `[00:42:14]` tá?
+- `[00:42:16]` Vai
+- `[00:42:17]` eh passar pelo meu classificador,
+- `[00:42:20]` tá?
+- `[00:42:21]` E vai gerar eh ele tem 84 possíveis
+- `[00:42:25]` classificações,
+- `[00:42:27]` tá?
+- `[00:42:28]` Por que 84? Deixa eu mostrar aqui.
+- `[00:42:31]` Na verdade
+- `[00:42:34]` eu devia ter copiado esses dois caras
+- `[00:42:36]` aqui.
+- `[00:42:38]` Deixa eu copiar esses dois caras de novo
+- `[00:42:39]` lá para o final,
+- `[00:42:41]` senão fico subindo e descendo o tempo
+- `[00:42:42]` todo, tá?
+- `[00:42:45]` Eh
+- `[00:42:47]` mas ele passou por 84 labels, por quê?
+- `[00:42:51]` Porque 84 é o número de combinações, né?
+- `[00:42:54]` De das classes com os Bs e Is mais o O.
+- `[00:42:58]` Isso vai dar 84
+- `[00:43:00]` diferentes.
+- `[00:43:01]` Então o que ele vai fazer é
+- `[00:43:03]` dado um embedding, ele vai ser treinado
+- `[00:43:06]` para dizer esse é um B activity.
+- `[00:43:09]` Esse é um O. Então, na verdade, você vai
+- `[00:43:11]` ter um
+- `[00:43:13]` Imagina que você tem na saída do
+- `[00:43:14]` classificador 84 saídas ou neurônios,
+- `[00:43:17]` vamos chamar assim. Você passa um
+- `[00:43:19]` softmax nos 84, você vai escolher um,
+- `[00:43:22]` tá? E aí aqui no softmax saiu o B
+- `[00:43:26]` activity, aqui o O, aqui o B
+- `[00:43:28]` description, I description, I
+- `[00:43:30]` description, B admin. Então ele vai ele
+- `[00:43:32]` vai fazer isso, tá? Você vai ter a saída
+- `[00:43:36]` do seu classificador dizendo o que que
+- `[00:43:38]` ele é.
+- `[00:43:39]` Ele é um B
+- `[00:43:41]` Q, um I Q.
+- `[00:43:44]` E daí isso você consegue montar, né?
+- `[00:43:47]` Porque você pensa, você tem um B
+- `[00:43:48]` description, né? Você vai pegar esses
+- `[00:43:50]` três que, na verdade, são três partes da
+- `[00:43:52]` palavra sublingual.
+- `[00:43:54]` Você vai juntar eles e vai dizer isso
+- `[00:43:57]` aqui tudo é description, não é?
+- `[00:44:01]` Ah, esse cara aqui é admin, esse E aí
+- `[00:44:03]` vai você vai gerando os tags do texto,
+- `[00:44:08]` tá? Aqui ele mostra tem mais detalhes
+- `[00:44:11]` como é que isso acontece, tá vendo?
+- `[00:44:13]` Eh, aqui você pode ver B I I I,
+- `[00:44:17]` que é o 44 year old. Tudo isso vai gerar
+- `[00:44:19]` uma sentença só,
+- `[00:44:22]` tá?
+- `[00:44:22]` Eh,
+- `[00:44:24]` e
+- `[00:44:25]` aqui, por exemplo, que é age, tá vendo?
+- `[00:44:29]` Ele classificou como age.
+- `[00:44:31]` Woman, ele só botou um B e classificou
+- `[00:44:33]` como sex.
+- `[00:44:35]` Nausea, ele só botou um B e classificou
+- `[00:44:37]` como sintoma.
+- `[00:44:39]` Eh, constipation,
+- `[00:44:42]` tá vendo?
+- `[00:44:44]` Eh, constipation,
+- `[00:44:47]` eu acho que é um token só.
+- `[00:44:50]` Ele classificou como
+- `[00:44:52]` sinal e sintoma, tá vendo?
+- `[00:44:54]` Os outros eu entendi direito o que que
+- `[00:44:56]` ele fez aqui.
+- `[00:44:57]` Mas,
+- `[00:44:58]` então é isso que a gente faz, tá? Eh,
+- `[00:45:01]` deixa eu mostrar isso no notebook.
+- `[00:45:04]` Legal. Vamos descer aqui no notebook e
+- `[00:45:05]` vamos ver como é que isso funciona aqui.
+- `[00:45:10]` Eh,
+- `[00:45:15]` então é aqui, ó.
+- `[00:45:16]` É esse cara aqui.
+- `[00:45:17]` Tá vendo?
+- `[00:45:19]` Ele eh tá mostrando, primeiro, ele
+- `[00:45:22]` mostra aqui, ó,
+- `[00:45:24]` para cada token que ele pegou,
+- `[00:45:27]` tá?
+- `[00:45:28]` E eu não sei se ele É, esse aqui ele tá
+- `[00:45:30]` mostrando
+- `[00:45:32]` para eh eh
+- `[00:45:34]` esse aqui não é o
+- `[00:45:36]` eu acho que esse aqui é o do
+- `[00:45:40]` Não, ele tá mostrando o N. Deixa eu ver
+- `[00:45:42]` aqui.
+- `[00:45:45]` Aqui Aqui ele já tá mostrando a
+- `[00:45:46]` classificação final, né? Ele já agrupou,
+- `[00:45:49]` na verdade.
+- `[00:45:50]` Eu queria ver antes de agrupar se ele
+- `[00:45:53]` tem a rotina mostrando, tá? Eu tinha
+- `[00:45:55]` isso em algum lugar.
+- `[00:45:59]` Aqui, ó. Aqui ele tá mostrando, tá?
+- `[00:46:03]` Por exemplo, eh
+- `[00:46:05]` eu acho que é para o
+- `[00:46:07]` Então ele tá mostrando o
+- `[00:46:09]` tá vendo? Aqui, ó.
+- `[00:46:13]` Aí ele mostra
+- `[00:46:15]` eh A 44
+- `[00:46:17]` Aí 44 ele vai botando aqui, ó. Aqui, ó.
+- `[00:46:21]` Esse ele botou
+- `[00:46:23]` O A ele botou
+- `[00:46:25]` 44
+- `[00:46:27]` ele foi botando
+- `[00:46:30]` Tá vendo? Intermediário
+- `[00:46:33]` Então ele conseguiu entender que toda
+- `[00:46:35]` essa sequência
+- `[00:46:37]` era
+- `[00:46:39]` E você consegue fazer uma rotina fácil,
+- `[00:46:41]` como ele faz embaixo, que você vai pegar
+- `[00:46:43]` o B em todos os intermediários da mesma
+- `[00:46:45]` categoria e vai juntar,
+- `[00:46:47]` tá?
+- `[00:46:48]` Aí depois tem B sex,
+- `[00:46:51]` tá vendo?
+- `[00:46:54]` dizendo que foi um evento clínico. esses
+- `[00:46:56]` dois são out.
+- `[00:46:59]` BI duration. Então você vê que essa
+- `[00:47:01]` técnica aqui permite que você
+- `[00:47:04]` já vá juntando as coisas, tá vendo?
+- `[00:47:07]` Inclusive se a sua palavra quebrar, como
+- `[00:47:12]` tá vendo? Que essa aqui foi feita pelo
+- `[00:47:16]` Isso aqui é o
+- `[00:47:17]` né?
+- `[00:47:18]` Então ele quebrou com
+- `[00:47:20]` tá?
+- `[00:47:21]` Mas aí você vê que o o próprio
+- `[00:47:24]` eh aí você diz assim, pô André, mas aqui
+- `[00:47:26]` ele meio que se perdeu. É é às vezes ele
+- `[00:47:29]` não é perfeito, tá?
+- `[00:47:31]` Ele se perdeu aqui, ó.
+- `[00:47:33]` Ele botou esse e esse como out.
+- `[00:47:35]` Só que o me ajuda, porque ele tá
+- `[00:47:38]` dizendo, olha, isso aqui é tudo da mesma
+- `[00:47:40]` palavra, tá?
+- `[00:47:42]` Então eu consigo fazer uma regra para
+- `[00:47:44]` dizer, não, então isso tudo aqui é sinal
+- `[00:47:46]` e sintoma, tá?
+- `[00:47:49]` Eh, resultado final
+- `[00:47:52]` que você vai perceber aqui,
+- `[00:47:54]` o que que eu fiz?
+- `[00:47:56]` Né?
+- `[00:47:57]` Que que eu fiz?
+- `[00:47:59]` Eh,
+- `[00:48:00]` eu
+- `[00:48:01]` peguei isso aí
+- `[00:48:03]` e hã
+- `[00:48:04]` agrego, né? Então eu vou pegar esse bio
+- `[00:48:09]` e vou agregar. Ele tá mostrando aqui as
+- `[00:48:12]` agregações, tá vendo? Então ele mostra
+- `[00:48:15]` 44 ele pegou o
+- `[00:48:19]` Deixa eu sair de cima, né?
+- `[00:48:20]` 44
+- `[00:48:22]` Ele pegou
+- `[00:48:24]` eh o
+- `[00:48:28]` Eh,
+- `[00:48:29]` o intermediário juntou tudo e formou
+- `[00:48:32]` tá vendo?
+- `[00:48:37]` Ele vai juntando os pedaços.
+- `[00:48:39]` São dois tokens.
+- `[00:48:41]` Ele juntou porque é o intermediário e
+- `[00:48:43]` formou uma palavra só e isso é o
+- `[00:48:47]` E ele foi fazendo assim, ó, tá vendo?
+- `[00:48:51]` E aí depois tem uma forma que você pode
+- `[00:48:53]` chegar e é comum no texto, essa é uma
+- `[00:48:55]` apresentação tradicional, onde você
+- `[00:48:57]` mostra o texto e você vai mostrando as
+- `[00:49:01]` entidades
+- `[00:49:03]` que foram reconhecidas
+- `[00:49:05]` dentro do texto. Tá vendo, ó?
+- `[00:49:09]` Você vai mostrando
+- `[00:49:10]` as entidades.
+- `[00:49:12]` E aí aqui ele tem outras análises, o que
+- `[00:49:14]` que o fine tuning muda,
+- `[00:49:17]` tá?
+- `[00:49:18]` Eh,
+- `[00:49:21]` enfim.
+- `[00:49:23]` Eh, é que eu tinha pedido para ele fazer
+- `[00:49:25]` outras coisas.
+- `[00:49:26]` Deixa eu ver esse do macro batch.
+- `[00:49:30]` Eh, eu tinha pedido para ele mostrar,
+- `[00:49:34]` mas aí eu não não lembro os detalhes,
+- `[00:49:38]` mas
+- `[00:49:41]` eh
+- `[00:49:42]` do
+- `[00:49:43]` que recebeu fine tuning, o que não
+- `[00:49:45]` recebeu fine tuning,
+- `[00:49:47]` tá?
+- `[00:49:48]` E aí tem outras análises aqui que eu não
+- `[00:49:50]` tive tempo de olhar, né? Ele clusterizou
+- `[00:49:53]` algumas coisas.
+- `[00:49:55]` Enfim, ele fez outras análises
+- `[00:49:57]` que eu vou deixar para outra
+- `[00:49:58]` oportunidade
+- `[00:50:00]` analisar com vocês, tá?
+- `[00:50:02]` Eh,
+- `[00:50:05]` o exercício é esse aqui, tá? É uma
+- `[00:50:07]` tarefa em que você vai pegar esse
+- `[00:50:09]` notebook que eu mostrei para vocês
+- `[00:50:11]` e você vai adaptar para ele fazer o NR
+- `[00:50:13]` de uma outra sentença. Pode ser alguma
+- `[00:50:15]` que você pegou na internet da área de
+- `[00:50:16]` saúde
+- `[00:50:18]` ou pode ser do próprio
+- `[00:50:20]` do notebook, tá? Mas tem que ser uma
+- `[00:50:21]` outra sentença.
+- `[00:50:23]` OK? E aí você vai mostrar o NR final
+- `[00:50:25]` dele.
+- `[00:50:26]` Obrigado.

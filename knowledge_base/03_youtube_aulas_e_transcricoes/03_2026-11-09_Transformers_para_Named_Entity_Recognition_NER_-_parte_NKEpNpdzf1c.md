@@ -1,0 +1,1473 @@
+# Transformers para Named Entity Recognition (NER) - parte 2 – Embeddings Estáticos - NLP 2026
+
+- **YouTube URL:** https://www.youtube.com/watch?v=NKEpNpdzf1c
+- **Video ID:** `NKEpNpdzf1c`
+- **Data de Publicação:** `2026-11-09`
+- **Comando para baixar vídeo/áudio/legenda local via `yt-dlp`:**
+  ```powershell
+  yt-dlp --write-auto-sub --sub-lang pt,en --convert-subs srt -o "C:/Users/gusta/Desktop/Instituto de Computação/MC896 - NLP/knowledge_base/03_youtube_aulas_e_transcricoes/%(title)s.%(ext)s" https://www.youtube.com/watch?v=NKEpNpdzf1c
+  ```
+
+---
+
+## Descrição Oficial e Links dos Slides/Notebooks
+
+```text
+Esta é uma série de três vídeos que apresentam um pipeline de Processamento de Linguagens Naturais (PLN) utilizando Transformers para o Reconhecimento de Entidades Nomeadas (NER), explorando as principais abordagens de divisão de texto em unidades processáveis por modelos de linguagem. Neste vídeo, exploramos a transição entre vetores de vocabulário e a construção da representação de entrada dos modelos de linguagem.
+
+Inicialmente, detalhamos o fluxo completo do pipeline de NER, acompanhando a transformação dos dados desde a divisão de sentenças até a camada de classificação final. Em seguida, introduzimos os blocos constitutivos dos encoders de Transformers e a diferença de comportamento entre a autoatenção mascarada de modelos causais e a autoatenção bidirecional (Alammar, 2018).
+
+A aula aprofunda a arquitetura do modelo BERT (Devlin et al., 2019), examinando suas etapas de pré-treinamento por Masked Language Modeling (MLM) e Next Sentence Prediction (NSP), além de suas aplicações em tarefas de avaliação sintática e semântica (ex.: MNLI, SST-2, CoLA). A partir daí, exploramos a composição dos embeddings de entrada a partir da soma de três matrizes (Token Embeddings, Position Embeddings e Segment Embeddings), detalhando as funções operacionais dos tokens especiais [CLS], [SEP] e [PAD].
+
+Mostramos como a técnica de destilação de conhecimento permitiu a criação do DistilBERT, reduzindo o número de parâmetros e acelerando a inferência sem perda significativa de desempenho. Por fim, discutimos a diferença conceitual entre embeddings estáticos e contextuais e apresentamos um exercício prático de comparação de distâncias de embeddings estáticos entre termos biomédicos (ex.: constipation, hypokalemia, dyspnea) utilizando BERT e BiomedBERT.
+
+Por fim, apresentamos uma implementação prática em Jupyter Notebook disponível no repositório (https://github.com/santanche/nlp2learn), com uma atividade prática para demonstrar a produção de embeddings estáticos confrontando várias técnicas, que vão desde o Word2Vec até o BERT.
+
+Este vídeo é a gravação de uma aula ministrada no curso de Processamento de Linguagens Naturais no Instituto de Computação da UNICAMP.
+
+Veja mais detalhes sobre a disciplina em: https://www.ic.unicamp.br/~santanche/teaching/nlp/2026-2/
+```
+
+---
+
+## Transcrição Completa da Aula (1439 segmentos)
+
+- `[00:00:00]` Olá,
+- `[00:00:02]` eu sou o André e a gente vai dar
+- `[00:00:04]` continuidade a um laboratório sobre
+- `[00:00:07]` Transformers,
+- `[00:00:09]` não é? Onde a gente tá estudando eh o
+- `[00:00:13]` uso de modelos de linguagem na no na
+- `[00:00:17]` arquitetura Transformer para fazer
+- `[00:00:18]` reconhecimento de entidades. Essa é uma
+- `[00:00:21]` forma de estudar as diversas etapas de
+- `[00:00:24]` uso de um modelo, mais especificamente
+- `[00:00:26]` um decoder, que é o BERT. Esse vídeo é a
+- `[00:00:29]` parte dois, é uma continuação. Então eu
+- `[00:00:31]` recomendo que você assista a parte um,
+- `[00:00:34]` eh, em que eu vou falar da tokenização,
+- `[00:00:37]` tá? Então, apenas relembrando, a gente
+- `[00:00:41]` tá falando de named
+- `[00:00:44]` recognition. Esse é o tema do nosso
+- `[00:00:46]` vídeo, tá? E eu apresento, no outro
+- `[00:00:49]` vídeo apresentei o que que é o nameent
+- `[00:00:52]` recognition. Deixa eu passar rápido
+- `[00:00:54]` aqui. Mostrei a as etapas
+- `[00:00:59]` do processo todo, né? E vai desde a
+- `[00:01:03]` entrada das palavras
+- `[00:01:06]` até a a classificação final, né? Aos
+- `[00:01:10]` entes, arquitetura geral. Falei do
+- `[00:01:13]` laboratório e na aula, no vídeo passado,
+- `[00:01:15]` a gente viu a etapa um, que é a
+- `[00:01:18]` tokenização, né?
+- `[00:01:20]` E ah,
+- `[00:01:22]` eu indiquei um vídeo para vocês
+- `[00:01:24]` assistirem, falei das várias técnicas
+- `[00:01:27]` de tokenização, né? Fui vendo com vocês,
+- `[00:01:30]` vou passar bem rápido o BPE, a gente viu
+- `[00:01:32]` o BPE, depois falou do WordPie
+- `[00:01:35]` e ah,
+- `[00:01:38]` tem um laboratório. Ah, esse slide não
+- `[00:01:41]` tinha, depois vocês dão uma olhada nele.
+- `[00:01:43]` Eu eu hier feito pelo cloud dos vários
+- `[00:01:47]` do laboratório, né? Se vocês quiserem
+- `[00:01:49]` ver.
+- `[00:01:50]` mostrei como usar o V e terminamos com a
+- `[00:01:53]` tarefa um.
+- `[00:01:55]` Agora a gente vai ver a o passo dois
+- `[00:01:58]` desse processo, que é dado que a gente
+- `[00:02:02]` fez a tokenização, então a gente
+- `[00:02:04]` terminou nesse estágio aqui no vídeo eh
+- `[00:02:07]` anterior, agora a gente quer subir um
+- `[00:02:09]` nível
+- `[00:02:11]` e eu vou mostrar para vocês que eu vou
+- `[00:02:13]` mostrar os statics. Na verdade, no mundo
+- `[00:02:17]` real, a gente vai ver os notebooks,
+- `[00:02:19]` ninguém faz essa parte separada. Ela é
+- `[00:02:21]` um pedaço, a parte de entrada de todo o
+- `[00:02:25]` pipeline de modelos de linguagem
+- `[00:02:28]` transformer modernos, tá? Mas eu fiz um
+- `[00:02:34]` um toda articulação para poder fazer
+- `[00:02:38]` separado, né? pra gente poder ver o
+- `[00:02:42]` negócio eh eh funcionando, tá?
+- `[00:02:47]` Então vamos lá. Tô só vendo aqui
+- `[00:02:52]` qual é a melhor posição do microfone.
+- `[00:02:55]` Tá aqui. OK.
+- `[00:02:58]` Muito bem. Então,
+- `[00:03:01]` eh, agora a gente vai,
+- `[00:03:04]` eh, essa é uma visão detalhada da
+- `[00:03:07]` arquitetura que eu mostrei muito rápido
+- `[00:03:10]` na anterior e agora eu queria começar a
+- `[00:03:13]` ver mais os detalhes. Então, eh, eu já
+- `[00:03:17]` tinha mostrado que aqui embaixo, bem
+- `[00:03:20]` embaixo, a nossa sentença vai passar
+- `[00:03:22]` pelo WordPiece, que tá escrito bem
+- `[00:03:24]` pequenininho, Wordpiece, e vai
+- `[00:03:27]` transformar
+- `[00:03:29]` eh os a sentença em eh em peças, em
+- `[00:03:36]` pedaços, né? O Wordpiece, na verdade,
+- `[00:03:40]` ele é usado no BERT e ele é muito
+- `[00:03:46]` importante pro BERET, porque
+- `[00:03:48]` você imagina que eu tenho depois um
+- `[00:03:50]` dicionário da da dos tokens do WordPie e
+- `[00:03:54]` cada token tem uma identificação única,
+- `[00:03:57]` um número, tá? Então você vai ver aqui,
+- `[00:04:01]` ó, que aqui aparece o número, tá vendo?
+- `[00:04:03]` para cada token.
+- `[00:04:05]` Então, cada token daquele, você vai lá
+- `[00:04:08]` no ODP e vê qual é o código dele. Isso
+- `[00:04:10]` vai virar uma entrada. E esse código vai
+- `[00:04:14]` associar ele ao que a gente chama de
+- `[00:04:16]` embedings estáticos, que eu vou explicar
+- `[00:04:18]` daqui a pouco, que é um dicionário
+- `[00:04:20]` estático de embellis que vão servir de
+- `[00:04:22]` entrada para esse de Stetbert, que a
+- `[00:04:26]` gente também vai entender. E aí depois
+- `[00:04:28]` tem as outras camadas que eu já falei
+- `[00:04:30]` que vai ter uma classificadora linear,
+- `[00:04:32]` etc, etc.
+- `[00:04:35]` Bom, então aqui também tá escrito, né? A
+- `[00:04:39]` gente estudou no vídeo passado vários
+- `[00:04:41]` tokenizadores
+- `[00:04:43]` e a gente pegou o WordPiece, que é o que
+- `[00:04:46]` vai servir pra gente para poder rodar no
+- `[00:04:48]` Bet, tá?
+- `[00:04:51]` Para mostrar o próximo passo, né? Para
+- `[00:04:54]` entrar no próximo passo, eu vou ter que
+- `[00:04:56]` mergulhar em alguns aspectos da
+- `[00:04:58]` arquitetura Transformers. Eu já tinha
+- `[00:05:00]` introduzido isso em vídeo anterior,
+- `[00:05:03]` então tem vídeo anterior que eu já falei
+- `[00:05:05]` dos Transformers, só que aqui agora eu
+- `[00:05:08]` vou ter que e eu recomendo que você
+- `[00:05:10]` assista, tá? E só que agora eu vou ter
+- `[00:05:13]` que mostrar alguns detalhes que vão ser
+- `[00:05:15]` importantes do ponto de vista da
+- `[00:05:16]` implementação. Então o Transformer é uma
+- `[00:05:20]` arquitetura de redes neurais, né? eh,
+- `[00:05:24]` que usa modelos de atenção a arquitetura
+- `[00:05:27]` encoder decoder. Eu quero colocar aqui
+- `[00:05:29]` os agradecimentos a algum material que
+- `[00:05:31]` eu tô usando com base do dia de Alamar.
+- `[00:05:35]` E basicamente eu já tinha visto, já
+- `[00:05:38]` tinha mostrado para vocês essa figura do
+- `[00:05:40]` Transformer, né? Então, transformer é
+- `[00:05:43]` uma é uma proposta de arquitetura
+- `[00:05:45]` que tem várias camadas, né, que a gente
+- `[00:05:50]` chama de encoder, né?
+- `[00:05:53]` São camadas de rede neural de encoder
+- `[00:05:56]` que recebem uma entrada, que no nosso
+- `[00:06:00]` caso vão ser esses embedings, né, de
+- `[00:06:02]` entrada. E eles vão passar por várias
+- `[00:06:04]` camadas de encoder e vai produzir no
+- `[00:06:08]` final o que a gente vai falar de
+- `[00:06:10]` embedings contextualizados,
+- `[00:06:13]` tá? E aí depois tem um conjunto de
+- `[00:06:16]` camadas que recebem esses embedes
+- `[00:06:19]` contextualizados e vão fazer o decoder,
+- `[00:06:21]` que seria o processo
+- `[00:06:23]` para você produzir o produto final. Por
+- `[00:06:26]` exemplo, o exemplo clássico é uma
+- `[00:06:27]` tradução. Você pode pegar um conjunto de
+- `[00:06:30]` palavras que você quer traduzir. Você
+- `[00:06:32]` vai passar por essas camadas encoder,
+- `[00:06:35]` vai gerar essas camadas no contexto X e
+- `[00:06:39]` aí depois você passa pelo decoder até
+- `[00:06:42]` traduzir. O resultado do decoder vai ser
+- `[00:06:45]` produzir essas palavras numa outra
+- `[00:06:49]` língua,
+- `[00:06:51]` tá? Então, apesar da arquitetura geral
+- `[00:06:53]` ser construída assim, ah, antes de eu de
+- `[00:06:56]` eu falar da do desmembramento, eu
+- `[00:06:59]` mostrei também no vídeo como em detalhes
+- `[00:07:02]` isso funciona. Na prática, a gente tem
+- `[00:07:06]` uma camada que se chama de self
+- `[00:07:09]` attention, de autotensão, que a gente
+- `[00:07:12]` estudou na aula passada, onde eu mostrei
+- `[00:07:15]` que existem o que que é autoentenção,
+- `[00:07:19]` como é que funciona, né? que tem eh três
+- `[00:07:23]` matrizes, né, que é a querer aqui e a
+- `[00:07:26]` valer
+- `[00:07:27]` como é que você vai ver a tensão. E essa
+- `[00:07:30]` saída vai gerar vai para uma rede eh
+- `[00:07:34]` feed forward network, que é aquela que a
+- `[00:07:36]` gente tá acostumado a ver, né? Só que
+- `[00:07:40]` isso como como tá mostrado aqui em
+- `[00:07:42]` vários, né? São várias dessas pilhas,
+- `[00:07:46]` né? Assim, né? Self attention fit for
+- `[00:07:50]` fit for várias no encoder, tá? Eh,
+- `[00:07:56]` bom, eh, é uma coisa que fica mais ou
+- `[00:08:00]` menos assim, tá? Essa essa ilustração,
+- `[00:08:03]` eu não coloquei os créditos aí, mas foi
+- `[00:08:05]` o chat PT quem fez.
+- `[00:08:08]` Eh,
+- `[00:08:10]` ela mostra que o self attention ele tem
+- `[00:08:14]` essas,
+- `[00:08:15]` né? É tudo é interligado, não é? E
+- `[00:08:19]` depois esses tokens eles vão passar
+- `[00:08:23]` por uma camada, por camadas, né, que são
+- `[00:08:26]` separadas, independentes de fit forward,
+- `[00:08:29]` e vão produzir esses tokens da saída.
+- `[00:08:32]` Então essa é a arquitetura geral, tá?
+- `[00:08:37]` Na prática, apesar dessa rede ter sido
+- `[00:08:40]` criada dessa maneira ou pensada dessa
+- `[00:08:42]` maneira,
+- `[00:08:44]` eh
+- `[00:08:46]` se criaram redes que são encoder only e
+- `[00:08:51]` a gente vai estudar uma delas aqui que é
+- `[00:08:53]` o BS. Ela é, ela só usa o encoder e
+- `[00:08:56]` daqui a pouco a gente vai entender
+- `[00:08:57]` porque só o encoder. E existem redes
+- `[00:09:00]` decoder only que a gente, eu só vou
+- `[00:09:02]` mencionar, mas a gente não vai estudar
+- `[00:09:04]` hoje isso. O decoder, o encoder only,
+- `[00:09:08]` ele tem como produto final só aqueles
+- `[00:09:10]` embedings contextualizados. Daqui a
+- `[00:09:12]` pouco a gente vai entender porque que
+- `[00:09:13]` isso pode ser importante. E o decoder
+- `[00:09:17]` only, ele consegue eh eh produzir coisas
+- `[00:09:22]` sem precisar passar pelo encoder. Isso
+- `[00:09:24]` não era uma coisa talvez pensada no
+- `[00:09:26]` início, mas mostrou que funciona bem. E
+- `[00:09:28]` o GPT funciona dessa forma, ele é
+- `[00:09:31]` decoder only, tá? Mas também tem redes
+- `[00:09:34]` encoder e decoder, tá? Como algumas de
+- `[00:09:36]` tradução e outras coisas assim,
+- `[00:09:39]` tá?
+- `[00:09:41]` Eh, bom, então essas redes trabalham, a
+- `[00:09:45]` gente já viu, com o que a gente chama de
+- `[00:09:47]` self attention, tá?
+- `[00:09:50]` Eh, e, ã, eu queria falar um pouquinho
+- `[00:09:54]` agora
+- `[00:09:56]` de um tipo específico
+- `[00:09:59]` dessas redes encoder. Então, agora eu tô
+- `[00:10:03]` eu tô dando foco no encoder.
+- `[00:10:06]` Eh, e você pode treinar essas redes
+- `[00:10:08]` encoder de várias maneiras.
+- `[00:10:11]` Eh, e existe uma que fez muito sucesso
+- `[00:10:14]` com o Pert que se chama Masked Language
+- `[00:10:18]` Modeling, tá?
+- `[00:10:20]` Eh, então o que que é o McGed language
+- `[00:10:23]` modeling?
+- `[00:10:28]` A ideia é que você vai ah pegar textos
+- `[00:10:34]` que você vai usar para treinamento. A
+- `[00:10:36]` gente já tinha visto isso novec. É, em
+- `[00:10:40]` alguns aspectos ele é parecido, só que
+- `[00:10:42]` você vai pegar grandes sentenças e vai
+- `[00:10:44]` escolher pedaços desse texto, tá?
+- `[00:10:49]` E alguns pedaços desse texto você vai eh
+- `[00:10:53]` colocar máscaras, né?
+- `[00:10:57]` E em alguns casos você pode colocar
+- `[00:10:59]` inclusive
+- `[00:11:00]` palavras erradas para você fazer aquele
+- `[00:11:04]` treinamento
+- `[00:11:05]` eh negativo, né, de de negativo. Então,
+- `[00:11:10]` o que você quer que o sistema faça é que
+- `[00:11:14]` ele aprenda, ele tente predizer, aprenda
+- `[00:11:17]` a predizer quais são as palavras
+- `[00:11:21]` que vão estar nesses lugares faltantes,
+- `[00:11:25]` tá?
+- `[00:11:26]` Eh, o que que esse modelo aprende? Isso
+- `[00:11:29]` é a discussão aqui muito importante, é
+- `[00:11:31]` muito parecido
+- `[00:11:33]` com o que o funcionamento do Word
+- `[00:11:36]` Shuvec, né? Muito parecido.
+- `[00:11:39]` Eh, só que agora a gente vai ver uma
+- `[00:11:40]` arquitetura mais complexa que vai
+- `[00:11:42]` conseguir aprender todos os pesos para
+- `[00:11:44]` fazer isso dinamicamente dentro de
+- `[00:11:47]` frases. Mas ele aprende o quê? Ele
+- `[00:11:49]` aprende exatamente
+- `[00:11:52]` qual a similaridade das palavras. tá?
+- `[00:11:57]` que ocorrem, né, as palavras que
+- `[00:11:59]` aparecem em conjunto
+- `[00:12:01]` e especialmente isso eh vai ser
+- `[00:12:05]` trabalhado aqui muito, né, dentro de um
+- `[00:12:09]` certo contexto. Então, a gente vai ver
+- `[00:12:11]` que tem um esquema de pesos, não é mais
+- `[00:12:14]` não vai ser mais um conjunto de beds
+- `[00:12:16]` estáticos comoc que vai servir para
+- `[00:12:19]` qualquer cenário.
+- `[00:12:21]` Ele vai aprender a refinar o significado
+- `[00:12:25]` da palavra a depender do contexto dela.
+- `[00:12:28]` Mas o mais importante nesse momento é
+- `[00:12:30]` que a gente vai aprendendo pedaço por
+- `[00:12:31]` pedaço, é que você entenda que ele é
+- `[00:12:34]` treinado dessa maneira, né? Então eles
+- `[00:12:36]` vão pegar milhões, bilhões, trilhões de
+- `[00:12:38]` textos, vão mascarar algumas das partes
+- `[00:12:43]` e vão submeter ao modelo para ver se ele
+- `[00:12:47]` aprende.
+- `[00:12:49]` Eu tenho sempre repetido
+- `[00:12:51]` bilhões, trilhões, mas da onde vem esses
+- `[00:12:54]` dados? Aqui tem um slide da Young que
+- `[00:12:58]` mostra alguns dessas origens de dados
+- `[00:13:01]` que foram treinadas,
+- `[00:13:03]` eh, que foram usados para o treinamento
+- `[00:13:07]` desses modelos, tá certo? Então, vocês
+- `[00:13:09]` estão vendo aí Wikipedia
+- `[00:13:11]` eh é um cara muito usado, tem o o
+- `[00:13:17]` Pions, né? Tem o GitHub,
+- `[00:13:21]` né? P CC tem o Pub Central, tem o
+- `[00:13:24]` GitHub,
+- `[00:13:26]` tem um monte de de de fonte
+- `[00:13:31]` eh que é usada para fazer esse
+- `[00:13:34]` treinamento. E aí depois, se vocês forem
+- `[00:13:37]` lá na aula da Yang, ela fala de de
+- `[00:13:38]` questões de direitos autorais, várias
+- `[00:13:40]` preocupações em relação a essas origens
+- `[00:13:44]` dos dados.
+- `[00:13:46]` Eh, o Bert, além de usar um mask, mas,
+- `[00:13:50]` né, que a gente chama esse mask de
+- `[00:13:53]` language modeling, ele mostra uma coisa
+- `[00:13:56]` que é importante e depois foi bastante
+- `[00:13:59]` explorada, é que ele era ele é
+- `[00:14:02]` bidirecional.
+- `[00:14:04]` Então isso eh foi muito importante
+- `[00:14:08]` porque quando você usava, vocês lembram
+- `[00:14:12]` aqueles modelos, né, RNN que tinha da
+- `[00:14:15]` esquerda pra direita, você sempre
+- `[00:14:17]` prestava atenção no que vinha antes. E
+- `[00:14:20]` quando você usa o más, na verdade,
+- `[00:14:22]` automaticamente você tá prestando
+- `[00:14:24]` prestando atenção em ambas as direções,
+- `[00:14:27]` tá? Então, eh, se vocês lembram da aula
+- `[00:14:31]` em que eu falei daquela história de
+- `[00:14:33]` querer e key, não é, do matching de
+- `[00:14:36]` querer key,
+- `[00:14:39]` no bidirecional agora, que é esse de cá,
+- `[00:14:42]` naquele de lá é sempre da esquerda pra
+- `[00:14:44]` direita. No bidirecional
+- `[00:14:46]` você tá olhando query keyos dois lados.
+- `[00:14:49]` Então, você tá sendo sempre um
+- `[00:14:52]` treinamento bidirecional, tá?
+- `[00:14:56]` Eh, então o BERET ele surgiu como um
+- `[00:15:01]` solução encoder, então ele só é aquela
+- `[00:15:04]` parte de encoder, como eu falei para
+- `[00:15:06]` vocês, tá? Ele tem esse treinamento
+- `[00:15:10]` bidirecional e com eh a essa
+- `[00:15:17]` masc language modeling bidirecional e o
+- `[00:15:20]` B é de bidireal encoder representation
+- `[00:15:23]` for from transformers. Então você tá
+- `[00:15:25]` vendo que ele é bem, não é? Eh, ele usa
+- `[00:15:30]` 30.000
+- `[00:15:32]` tokens só em inglês do Wordpiece, que a
+- `[00:15:35]` gente viu no vídeo anterior. Então, note
+- `[00:15:37]` como eh usar o WordPie
+- `[00:15:40]` reduziu bastante
+- `[00:15:42]` o a entrada dele. Ele só precisa de
+- `[00:15:45]` 30.000 tokens, tipos de tokens
+- `[00:15:47]` diferentes para poder trabalhar, tá? a
+- `[00:15:51]` janela de contexto dele. Agora, isso
+- `[00:15:53]` aqui é um uma coisa importante, tá?
+- `[00:15:56]` Devia tá destacada, eu esqueci de
+- `[00:15:57]` destacar. Deixa eu destacar aqui para
+- `[00:15:59]` vocês. Pronto, destaquei. Então, eh,
+- `[00:16:02]` qual é a próxima coisa que tem que
+- `[00:16:04]` entender? É a janela de contexto. A
+- `[00:16:06]` janela de contexto aceita
+- `[00:16:09]` simultaneamente na entrada 512
+- `[00:16:14]` tokens, tá? Então, deixa eu explicar o
+- `[00:16:17]` que que é, que que são 512 tokens. Se eu
+- `[00:16:19]` pegar uma figura aqui da frente que a
+- `[00:16:22]` gente usou lá atrás, essa aqui, eu não
+- `[00:16:25]` sei se você lembra, mas lá atrás no
+- `[00:16:27]` curso a gente a gente tava vendo como
+- `[00:16:30]` seria uma rede neural
+- `[00:16:33]` se a gente pegasse os embes das palavras
+- `[00:16:35]` simultaneamente, colocasse na rede para
+- `[00:16:39]` eh tentar predizer a próxima palavra,
+- `[00:16:41]` né? Isso foi lá atrás em que eu mostrei
+- `[00:16:44]` várias palavras entrando simultaneamente
+- `[00:16:46]` nesse caso 13 ou três, desculpa.
+- `[00:16:49]` Então essa rede, por exemplo, entra três
+- `[00:16:54]` simultaneamente. Três. Se cada palavra
+- `[00:16:57]` fosse um token, não necessariamente é,
+- `[00:16:59]` mas vamos supor que fosse. Se cada
+- `[00:17:01]` palavra fosse um token, ele ia entrar
+- `[00:17:03]` três de uma vez. No BERT, e é essa
+- `[00:17:07]` comparação que eu quero fazer, são 500
+- `[00:17:11]` 512
+- `[00:17:13]` palavras, tá? Então, 512 palavras, não,
+- `[00:17:16]` 512 tokens, tá? Então são 512 de uma
+- `[00:17:21]` vez, tá?
+- `[00:17:24]` E ele usa uma dimensionalidade para
+- `[00:17:26]` representar esses tokens de 768, que
+- `[00:17:31]` seria o tamanho que ele vai usar pro
+- `[00:17:34]` eding dele de entrada, 768,
+- `[00:17:37]` tá? Que é uma outra coisa que devia
+- `[00:17:39]` estar no destaque aqui.
+- `[00:17:42]` Legal. E aí,
+- `[00:17:45]` eh, ele tem 12 camadas empilhadas. Cada
+- `[00:17:50]` camada tem, tem aquela coisa da tensão e
+- `[00:17:54]` do fitfold. Então, tem 12 camadas. Cada
+- `[00:17:58]` camada tem 12
+- `[00:18:01]` cabeças, né? Multiado. Lembra que que eu
+- `[00:18:05]` expliquei essa história do multihead?
+- `[00:18:07]` Isso em cada camada, tá?
+- `[00:18:10]` Tudo isso junto
+- `[00:18:12]` vai gerar uma rede, porque vocês lembram
+- `[00:18:14]` que o que importa no final da de tudo
+- `[00:18:17]` são os pesos dessa rede. É isso que
+- `[00:18:20]` importa. Quais, né, quantas conexões eu
+- `[00:18:23]` vou ter e quais são os pesos dessas
+- `[00:18:25]` conexões que vão virar no final matriz.
+- `[00:18:27]` São 100 milhões
+- `[00:18:30]` de pesos ou 100 milhões de parâmetros.
+- `[00:18:32]` Então, esses 100 milhões representam
+- `[00:18:34]` esses toda a soma de todos esses pesos
+- `[00:18:37]` que a gente precisa para executar o
+- `[00:18:40]` BERET, tá?
+- `[00:18:42]` Que na esse aqui é o que eu mostrei do
+- `[00:18:45]` aqui seriam três tokens, né? Imagina eh
+- `[00:18:50]` a gente ter 512.
+- `[00:18:53]` Isso, isso aí define então eh o tamanho
+- `[00:18:58]` que 100 milhões parece muito, mas hoje
+- `[00:19:00]` em dia é bem pequeno esse modelo. Ele
+- `[00:19:02]` roda no nosso computador pessoal, tá
+- `[00:19:05]` bom? Deixa eu mostrar essa figura. Ela
+- `[00:19:08]` vem do artigo que tá citado aí, original
+- `[00:19:10]` do BEF, que aliás vale a pena você dar
+- `[00:19:12]` uma olhada, ele tem uma explicação
+- `[00:19:14]` bacana, tem ilustrações. Essa é uma
+- `[00:19:15]` ilustração dele, né?
+- `[00:19:18]` Eh, então ele tá mostrando aqui eh pra
+- `[00:19:21]` gente eh que tem as entradas e aí depois
+- `[00:19:27]` ele ele mostra que durante o treinamento
+- `[00:19:29]` ele faz aquela coisa de de masked
+- `[00:19:32]` sentence, né, para treinar o modelo, tá?
+- `[00:19:38]` Eh, e o que que como é que o Bert
+- `[00:19:42]` funciona? Então você vai pegar aqueles
+- `[00:19:44]` bilhões ou trilhões de textos, vai
+- `[00:19:46]` passar pela por esse modelo usando o
+- `[00:19:49]` mask de attention e aí você vai treinar
+- `[00:19:53]` essas 12 camadas aí eh, para reconhecer
+- `[00:19:58]` contexto, tá? Aí a sua pergunta pode
+- `[00:20:01]` ser: o que que sai no final, né?
+- `[00:20:05]` Eh, do mesmo jeito que entram aí, né?
+- `[00:20:08]` Aqui ele mostra a a figura eh mostrando
+- `[00:20:14]` o é é é um é um conceito que ainda tava
+- `[00:20:17]` em formação, mas ele pré-treinou a rede,
+- `[00:20:20]` então ele primeiro fez a fase de
+- `[00:20:22]` treinamento que ele passou bilhões de
+- `[00:20:24]` textos ali dentro e fez usando maskets e
+- `[00:20:28]` aí fez o treinamento. E agora a gente
+- `[00:20:31]` vai usar a rede e na hora de usar a
+- `[00:20:33]` gente não precisa mais fazer o mesc, tá?
+- `[00:20:36]` a gente usa de uma forma de o que que a
+- `[00:20:37]` gente faz na base da rede, a gente
+- `[00:20:40]` injeta eh os nossos tokens que vão ser
+- `[00:20:44]` convertidos em embeddings. Eu daqui a
+- `[00:20:46]` pouco vou detalhar mais isso. Então, na
+- `[00:20:49]` verdade, os tokens vão ser feitos pelo
+- `[00:20:51]` WordPie, que a gente já olhou no vídeo
+- `[00:20:53]` passado, e cada token do WordPie vai
+- `[00:20:56]` virar um embed estático na entrada. Eles
+- `[00:20:59]` vão entrar nessa rede e no final dessa
+- `[00:21:02]` rede eles vão sair como embedings dentro
+- `[00:21:06]` do contexto da sentença que você entrou,
+- `[00:21:09]` daqueles 502 você tem, ele vai achar
+- `[00:21:11]` dentro daquele contexto e vai eh dar um
+- `[00:21:15]` contexto para aquele embed, tá?
+- `[00:21:20]` Tem uma tem uma questão que eu não vou
+- `[00:21:22]` tratar hoje, que é o que que acontece
+- `[00:21:25]` quando a gente tem mais do que 512
+- `[00:21:28]` tokens, tá? Então a gente vai ter que
+- `[00:21:30]` ter uma estratégia de quebrar isso, tá?
+- `[00:21:34]` Para poder eh eh tratar, né? Quebrar e
+- `[00:21:37]` eh essas e isso é um desafio em modelos
+- `[00:21:40]` de linguagem. Como você quebra para
+- `[00:21:43]` lidar com mais do que 512, por exemplo.
+- `[00:21:48]` O que importa no encoder, e isso tem que
+- `[00:21:50]` ser a lição mais importante de hoje, o
+- `[00:21:53]` que importa no encoder são esses
+- `[00:21:56]` embedings da saída contextualizados.
+- `[00:21:59]` eles vão ser a matériapra para fazer o
+- `[00:22:01]` que você quiser. Então isso é diferente
+- `[00:22:05]` dos modelos generativos ou dos modelos
+- `[00:22:07]` que a gente chama de decoder, que a
+- `[00:22:09]` gente vai estudar mais paraa frente, que
+- `[00:22:11]` vão gerar frases, sentenças na saída.
+- `[00:22:16]` Esse os encoders eles não servem para
+- `[00:22:18]` isso. Os encoders eles servem
+- `[00:22:22]` para gerar embedings contextualizados.
+- `[00:22:25]` Que que eu vou fazer com esses embedings
+- `[00:22:27]` contextualizados? Pelo amor de Deus, o
+- `[00:22:29]` próprio artigo já dá várias ideias, né?
+- `[00:22:32]` Por exemplo, ah, ele fala, você pode
+- `[00:22:34]` usar para name entity recognition,
+- `[00:22:37]` você pode usar para uma área que a gente
+- `[00:22:40]` chama de questioning, que você vai eh
+- `[00:22:44]` dizer qual das respostas serve para
+- `[00:22:46]` aquela questão, não é?
+- `[00:22:49]` Eh, você pode fazer um negócio que ele
+- `[00:22:53]` chama de definir se uma frase
+- `[00:22:57]` eh está contradizendo a outra entre
+- `[00:23:01]` elas. Ou seja, tem várias aqui eu fiz
+- `[00:23:03]` uma uma tabela mostrando várias
+- `[00:23:08]` aplicações que são citadas no artigo,
+- `[00:23:10]` não é? Então, por exemplo, tem essa MNLI
+- `[00:23:14]` que eu tava falando que você vai dizer
+- `[00:23:16]` se a segunda sentença é uma contradição
+- `[00:23:18]` da primeira eh neutra, é uma
+- `[00:23:22]` consequência, né? Um eh eh como é que eu
+- `[00:23:26]` chama? Enilement seria é uma implicação.
+- `[00:23:29]` Então você vai pegar, mas aí você vai
+- `[00:23:31]` falar: "André, mas você não tá falando
+- `[00:23:32]` de palavra, você tá falando de frase."
+- `[00:23:35]` A gente vai chegar nesse ponto aí porque
+- `[00:23:38]` o ele vai gerar embedings tanto das
+- `[00:23:41]` palavras, dos tokens, dos tokens quanto
+- `[00:23:45]` da sentença. Mas a gente chega nesse
+- `[00:23:47]` ponto aí. Eh, e aí vocês vão ver que tem
+- `[00:23:50]` algumas aplicações que são ligadas a
+- `[00:23:52]` tokens e algumas que são ligadas à
+- `[00:23:54]` sentença inteira. Por exemplo, se você
+- `[00:23:57]` pegar aqui eh o NR, né, que é esse aqui
+- `[00:24:01]` que a gente tava falando, ele é ligado,
+- `[00:24:03]` o NR é esse aqui, né, ele é ligado a
+- `[00:24:05]` token. Já esses outros dois squad MNLI é
+- `[00:24:09]` ligados à sentença inteira, tá? E aqui
+- `[00:24:13]` eu não vou passar um por um, tá gente?
+- `[00:24:15]` Mas vocês vão ver que tem vários aqui,
+- `[00:24:18]` várias aplicações interessantes. Mas o
+- `[00:24:21]` que eu quero chamar atenção com esse
+- `[00:24:23]` quadro que tô mostrando para vocês
+- `[00:24:26]` é que o encoder é sempre a matériapra
+- `[00:24:29]` para alguma outra coisa que você vai
+- `[00:24:31]` desenvolver. Então eles gerem embedes
+- `[00:24:34]` contextualizados para alimentar algum
+- `[00:24:36]` outro sistema de classificação, de
+- `[00:24:39]` qualquer coisa que você vai fazer
+- `[00:24:41]` baseado nele, tá? Ele é diferente dos
+- `[00:24:45]` generativos que, ah, eu vou escrever uma
+- `[00:24:47]` pergunta, vai sair uma resposta. Essa
+- `[00:24:48]` não é a função do encoder, tá
+- `[00:24:52]` bacana? Então, a gente viu em linhas
+- `[00:24:55]` gerais eh
+- `[00:24:58]` esse funcionamento, tá?
+- `[00:25:02]` E antes de seguir adiante,
+- `[00:25:04]` eu queria chamar a atenção que o bet ele
+- `[00:25:07]` tem variantes, certo?
+- `[00:25:10]` Existe o bet. O próprio bet tem tamanhos
+- `[00:25:13]` diferentes. Aí você vai ver lá no artigo
+- `[00:25:15]` que você tem BERET, tem um BERT base,
+- `[00:25:18]` tem um BERT large. E aí o LD vão ter
+- `[00:25:22]` mais camadas, vão ter mais parentes,
+- `[00:25:25]` enfim, você vai ter mais coisas, né? E
+- `[00:25:28]` também foram criados outros BT, por
+- `[00:25:30]` exemplo, esse o Steelbert,
+- `[00:25:32]` tá? O distelbert é o que a gente vai
+- `[00:25:34]` usar nesse nesse vídeo. Ele é uma visão
+- `[00:25:37]` compacta do BERT. Ele foi criado eh com
+- `[00:25:41]` um modelo instrutor aprendiz que que é
+- `[00:25:44]` um modelo o BERT em si é como se fosse
+- `[00:25:47]` um instrutor e vai ter um outro modelo
+- `[00:25:48]` que vai aprender num negócio menor.
+- `[00:25:51]` Então ele é bem menor, mas tem uma
+- `[00:25:54]` performance que se aproxima do Bert e a
+- `[00:25:56]` gente vai usar ele. E aí tem vários
+- `[00:25:59]` outros. O BERT é um dos caras que tem
+- `[00:26:02]` variantes 1000.
+- `[00:26:04]` Tem, por exemplo, e a gente vai est o o
+- `[00:26:06]` Biobert e o clinical Bert, que são fine
+- `[00:26:09]` turunning.
+- `[00:26:11]` A gente não vai falar hoje. Hoje eu só
+- `[00:26:12]` vou dar um sentimento do que é fine
+- `[00:26:14]` turuning, mas mais para frente eu vou
+- `[00:26:17]` falar de fine tunning, mas é quando você
+- `[00:26:19]` depois de ter treinado o modelo, você
+- `[00:26:22]` vai passar esse modelo por textos
+- `[00:26:24]` específicos de uma certa de um certo
+- `[00:26:26]` contexto que você quer para refinar o
+- `[00:26:29]` treinamento desse modelo. E aí existe o
+- `[00:26:31]` Biobert que é na área de biologia, o
+- `[00:26:33]` clínic é na área clínica e assim por
+- `[00:26:36]` diante, tá
+- `[00:26:38]` bom?
+- `[00:26:40]` Agora eu quero mostrar alguns aspectos
+- `[00:26:42]` da arquitetura do BERT que vão ser
+- `[00:26:44]` importantes para o que eu vou mostrar
+- `[00:26:46]` nessa parte do laboratório.
+- `[00:26:49]` É, na verdade eu quero mostrar o
+- `[00:26:51]` primeiro estágio do BERT, que são como
+- `[00:26:54]` você pega as palavras do dos tokens do
+- `[00:26:57]` Word to Piece, que foi o vídeo anterior,
+- `[00:26:59]` e transforma nos primeira camada de
+- `[00:27:02]` embedings, que eu vou chamar de
+- `[00:27:03]` embedings estáticos, porque eles não
+- `[00:27:06]` dependem de um contexto, elas eles só
+- `[00:27:08]` são um dicionário mesmo. você tem um um
+- `[00:27:11]` um bancozinho lá que você vai pegar cada
+- `[00:27:14]` palavra e vai associar
+- `[00:27:16]` a uma a um código, tá?
+- `[00:27:21]` e eh ou a um embedding prédefinido.
+- `[00:27:24]` Vocês devem se lembrar do TEAC, porque
+- `[00:27:28]` eu mostrei, a primeira vez que eu
+- `[00:27:30]` mostrei esse conceito de embeding
+- `[00:27:33]` estático foi novec e eu mostrei e aí
+- `[00:27:37]` presta atenção porque daqui eu vou
+- `[00:27:39]` extrapolar pro pro Bert. Eu mostrei que
+- `[00:27:42]` a gente tinha uma uma
+- `[00:27:46]` um vetor de entrada que era um one hot
+- `[00:27:49]` encoding, lembra? Que tinha uma posição
+- `[00:27:51]` para cada palavra que ele usava, depois
+- `[00:27:55]` tinha um hidden layer e depois tinha uma
+- `[00:27:57]` saída que era um a a gente ia tentar
+- `[00:28:01]` predizer as palavras do contexto ou o
+- `[00:28:04]` contrário. A gente dava o contexto e
+- `[00:28:05]` tentava predizer a palavra. Basicamente
+- `[00:28:08]` isso era o word,
+- `[00:28:10]` não é? E aí eu mostrei para vocês que o
+- `[00:28:12]` que vira em beding são esses pesos aqui,
+- `[00:28:16]` ó. Esses pesos viram em beding.
+- `[00:28:19]` Então, depois que a gente passa essa
+- `[00:28:20]` rede por milhões de textos ou bilhões, a
+- `[00:28:23]` gente pega esses pesos e para cada
+- `[00:28:26]` palavra, ou seja, para cada entrada
+- `[00:28:28]` desse one hot encoding aqui, né?
+- `[00:28:33]` E então imagina que essa é uma palavra,
+- `[00:28:36]` né? Para cada palavra, a gente vai gerar
+- `[00:28:40]` um conjunto que é o conjunto de pesos
+- `[00:28:43]` associado àquela palavra, não é? E aí eu
+- `[00:28:46]` tenho tanto um lado quanto outro dessa
+- `[00:28:48]` rede que eu posso ou tirar a média ou eu
+- `[00:28:51]` posso concatenar. Eu decido como eu vou
+- `[00:28:53]` fazer.
+- `[00:28:55]` E isso vai virar o que a gente chama de
+- `[00:28:57]` embeding. Então, por exemplo, eu peguei
+- `[00:28:59]` os pesos de um lado, os pesos do outro
+- `[00:29:01]` de uma palavra X, que é o context e o
+- `[00:29:03]` target. Isso virou o que a gente chama
+- `[00:29:05]` de embede. E esse embed ele vira uma
+- `[00:29:08]` lookup table só em inglês. É um
+- `[00:29:10]` dicionáriozinho lá que toda vez que eu
+- `[00:29:12]` precisar dele, eu não vou computar de
+- `[00:29:14]` novo, eu não vou passar pela rede de
+- `[00:29:16]` novo. Eu já mostrei isso para vocês. Ele
+- `[00:29:17]` é estático. Eu tenho um dicionário lá
+- `[00:29:19]` prédefinido da da palavra. Vou lá, pego
+- `[00:29:22]` o embeding daquela palavra e uso na
+- `[00:29:24]` entrada
+- `[00:29:26]` eh da minha rede. É isso. Eu mostrei
+- `[00:29:28]` isso. A mesma coisa vai acontecer com
+- `[00:29:31]` com o Bert, só que o BERET é um pouco
+- `[00:29:33]` mais complexo, tá?
+- `[00:29:36]` Uma das coisas que vocês têm que
+- `[00:29:37]` entender é que ovec ele foi criado para
+- `[00:29:42]` criar bedings estáticos de entrada por
+- `[00:29:46]` si só. Então existe lá o WVEC que você
+- `[00:29:49]` pode usar na aplicação que você quiser.
+- `[00:29:52]` Ele é independente de contexto. O BERT é
+- `[00:29:55]` um pouco diferente, tá? Então o o BERT o
+- `[00:29:59]` que que ele tem? Ele tem uma arquitetura
+- `[00:30:02]` em que na base tem que entrar esses
+- `[00:30:04]` tokens estáticos, como a gente já tinha
+- `[00:30:06]` previsto, certo?
+- `[00:30:09]` Só que o que eles fazem é o seguinte,
+- `[00:30:13]` eles também vão ter aquele famoso one h
+- `[00:30:16]` encoder
+- `[00:30:18]` ou one hot vector, que é um vetor onde
+- `[00:30:23]` eu tenho uma posição para cada palavra e
+- `[00:30:25]` eu vou ativar a palavra que eu tô
+- `[00:30:26]` treinando. Só que agora eu tô
+- `[00:30:29]` considerando que vão ser 30.000 porque o
+- `[00:30:31]` Word Piece tem 30.000, então vão ser
+- `[00:30:33]` 30.000. Espero que você esteja
+- `[00:30:34]` acompanhando. Então, ele também vai ter
+- `[00:30:37]` esse careta aqui de entrada com 30.000
+- `[00:30:40]` entradas, que é do WordPie, tá? Bacana.
+- `[00:30:44]` Então, e nesse sentido, ele é igual ao
+- `[00:30:49]` eh
+- `[00:30:50]` ele é igual ao ao WordC. A saída dele
+- `[00:30:55]` também é muito parecida do doc, porque
+- `[00:30:59]` só que o tipo de treinamento é um pouco
+- `[00:31:01]` diferente, porque a saída dele ele tem
+- `[00:31:05]` que predizer uma palavra. Enquanto que
+- `[00:31:07]` ovec você dava a palavra, ele tinha que
+- `[00:31:09]` predizer o contexto ou vice-versa. Aqui
+- `[00:31:11]` não é a palavra, ele tem que predizer a
+- `[00:31:13]` palavra com aquele mesqued, né? eh, que
+- `[00:31:18]` a gente viu.
+- `[00:31:21]` Eh, daí o que acontece também aqui? Eu
+- `[00:31:24]` vou treinar essa rede inteira de cima
+- `[00:31:26]` para baixo. Só que agora é diferente da
+- `[00:31:30]` anterior, eu tenho o quê? Primeiro, aqui
+- `[00:31:31]` eu só tinha um hidden layer. Aqui não.
+- `[00:31:34]` Aqui eu vou ter 12 hidden layers no
+- `[00:31:39]` modelo transformer com self attention,
+- `[00:31:42]` todo aquele negócio. Mas tá valendo que
+- `[00:31:44]` a entrada ela também vai fazer parte do
+- `[00:31:48]` back propagation e também vai fazer
+- `[00:31:50]` parte do treinamento.
+- `[00:31:52]` Tá legal? Terminou o treinamento, que
+- `[00:31:57]` que vai acontecer?
+- `[00:31:59]` Eh, eu não vou ter mais esse one hot. O
+- `[00:32:03]` que que eu vou ter? Eu vou ter também
+- `[00:32:04]` como se fosse um dicionário fixo, não é?
+- `[00:32:08]` Porque eu tenho um layer aí no meio que
+- `[00:32:10]` esses one hot virou em bedings, né? Que
+- `[00:32:14]` nem o hidden layer, ele virou, né?
+- `[00:32:18]` Porque ele teve que ser transformado
+- `[00:32:20]` naquela naquela matriz de 768 que a
+- `[00:32:23]` gente viu aqui, né?
+- `[00:32:26]` Como ele teve que ter transformado nessa
+- `[00:32:27]` matriz 768, ele também fez esse papel
+- `[00:32:32]` aqui que a gente tá vendo aqui de seis
+- `[00:32:36]` do one hot ser premido nesse cara aqui.
+- `[00:32:38]` Ele também fez isso, certo? Ele também
+- `[00:32:41]` fez isso no B, só que ele fez isso
+- `[00:32:43]` dentro de uma arquitetura maior, tá?
+- `[00:32:46]` Então o que que eu faço agora? Eu pego
+- `[00:32:48]` essa fatia em que eu espremi o os 30.000
+- `[00:32:52]` no 768 e essa e os pesos vão virar o meu
+- `[00:32:58]` beding de entrada, tá? Mesma ideia,
+- `[00:33:02]` mesmo princípio, tá? Ele vai virar, ele
+- `[00:33:04]` vai fazer exatamente isso, ele vai
+- `[00:33:07]` virar, os pesos vão virar esse embeding
+- `[00:33:09]` de entrada. Qual a diferença? A
+- `[00:33:13]` diferença é que esse embeding de entrada
+- `[00:33:16]` aqui agora não é um embeding
+- `[00:33:19]` eh genérico com de persi. Ele é um
+- `[00:33:23]` embeding de entrada estático preparado
+- `[00:33:28]` para a rede Bert. Então ele é diferente,
+- `[00:33:32]` ele tá muito ligado, é um uma espécie de
+- `[00:33:35]` começo para quem vai seguir essas 12
+- `[00:33:38]` camadas para contextualizar o mas é a
+- `[00:33:41]` mesma. Cada token vai ter lá um
+- `[00:33:45]` dicionário e vai pegar um embeding
+- `[00:33:47]` estático de entrada para ir associando
+- `[00:33:50]` ao token, tá?
+- `[00:33:52]` Eu preciso falar mais algumas coisas
+- `[00:33:54]` para vocês. O Ubert ele é um pouco mais
+- `[00:33:57]` complexo, tá? Que que eu mais eu preciso
+- `[00:34:00]` falar para vocês? Olha só, nochvec
+- `[00:34:06]` eu tava fazendo um treinamento, mas eu
+- `[00:34:09]` não me importava a posição das palavras.
+- `[00:34:11]` Eu só colocava quem eram as palav, não
+- `[00:34:13]` tinha nada ligado à posição, certo? Eu
+- `[00:34:16]` só ativava quem tava no contexto e ele
+- `[00:34:20]` descobria a palavra vice-versa. Mas eu
+- `[00:34:22]` eu não dizia quem era a primeira, quem
+- `[00:34:23]` era a segunda, quem era a terceira. Eu
+- `[00:34:24]` só ativava e desativava. Só era uma
+- `[00:34:27]` ativação. Só as posições não importavam.
+- `[00:34:32]` No bet elas importam, principalmente
+- `[00:34:34]` porque agora ele vai fazer um contexto
+- `[00:34:35]` dentro de uma frase. Então importa saber
+- `[00:34:40]` aonde, em que posição a palavra tá. Isso
+- `[00:34:43]` é muito importante. Eles resolveram isso
+- `[00:34:46]` da seguinte maneira.
+- `[00:34:49]` Cada embeding ou treinamento de
+- `[00:34:52]` embedings
+- `[00:34:53]` é quebrado em três, tá?
+- `[00:34:58]` O primeiro é o embeding do token em si.
+- `[00:35:03]` Então o token tem um embeding dele que
+- `[00:35:06]` nem era novac. Então é equivalente ao
+- `[00:35:08]` vec, o token tem o embed dele. Só que
+- `[00:35:10]` existe um outro embeding que é treinado
+- `[00:35:13]` em paralelo,
+- `[00:35:15]` que é o embeding posicional.
+- `[00:35:19]` Então existe um embeding pra primeira
+- `[00:35:21]` posição, um embeding para seg. Esse
+- `[00:35:22]` embeding ele não depende da palavra, ele
+- `[00:35:25]` é independente. Então imagina que eu
+- `[00:35:27]` tenho ali uma uma um conjunto de pesos
+- `[00:35:29]` que é treinado só pela posição. Então
+- `[00:35:33]` tem os pesos da primeira posição, os
+- `[00:35:34]` pesos da segunda, os pesos da terceira
+- `[00:35:36]` até 512.
+- `[00:35:38]` Eu tenho o peso por posição que vai
+- `[00:35:41]` servir para qualquer palavra e eu treino
+- `[00:35:44]` isso separado, tá?
+- `[00:35:47]` E depois eu tenho os pesos que são
+- `[00:35:51]` treinados pra primeira e pra segunda
+- `[00:35:53]` sentença. O que que é a primeira ou a
+- `[00:35:55]` segunda sentença? É porque entre uma
+- `[00:35:57]` sentença e outra eu posso ter um
+- `[00:35:59]` separador. Eu vou mostrar para vocês
+- `[00:36:00]` depois que o Bert tem uns caras
+- `[00:36:03]` especiais e tem um deles que separa
+- `[00:36:06]` sentenças, tá?
+- `[00:36:09]` E esses embedings eles do mesmo jeito
+- `[00:36:11]` que os posicionais eles foram treinados
+- `[00:36:14]` de uma forma independente para as duas
+- `[00:36:17]` sentenças, certo? Mas André, e se
+- `[00:36:20]` tiverem três? E se tiverem quatro
+- `[00:36:22]` sentenças? Aí é uma outra questão. Ele
+- `[00:36:24]` só tem duas, mas você pode intercalar,
+- `[00:36:27]` fazer 1 do 1, dois, é só para
+- `[00:36:29]` diferenciar os blocos de sentença, tá?
+- `[00:36:32]` Então tem técnicas para lidar com isso,
+- `[00:36:35]` mas são duas sentenças.
+- `[00:36:38]` Então, note, ele treinou separadamente
+- `[00:36:42]` cada uma das características. Então, ele
+- `[00:36:44]` treinou o token, ele treinou o segmento
+- `[00:36:48]` e ele treinou a posição separadamente,
+- `[00:36:50]` certo? Isso aqui é uma figura do artigo.
+- `[00:36:53]` O que que ele vai fazer? Essa é a
+- `[00:36:55]` entrada que são
+- `[00:36:58]` os tokens, que são aqueles produzidos
+- `[00:37:00]` pelo WordPie. Então, o out foi lá
+- `[00:37:03]` picotou e agora vai entrar aqui. Você tá
+- `[00:37:07]` vendo inclusive esse ing aqui do plane,
+- `[00:37:09]` né, que tá é um corte feito pelo pelo
+- `[00:37:13]` WordPie, tá bacana.
+- `[00:37:15]` Aí agora tem dois tokens que vocês vão
+- `[00:37:19]` ser apresentados para eles. Um deles é
+- `[00:37:22]` esse CLS
+- `[00:37:24]` classification token, que é um token
+- `[00:37:26]` especial, eu já vou falar dele, tá?
+- `[00:37:29]` E tem esse CEP que é um separador, que
+- `[00:37:32]` eu também vou falar para vocês daqui a
+- `[00:37:33]` pouco. O que eu quero que vocês entendam
+- `[00:37:35]` é que no WordPie, no dicionário, também
+- `[00:37:39]` tem um token para o class,
+- `[00:37:43]` tem um token especial para esses caras,
+- `[00:37:45]` tá certo? Tken feito só para eles, tá?
+- `[00:37:51]` E eh
+- `[00:37:55]` note, aqui eu tenho duas frases: "Mog,
+- `[00:37:58]` he likes play". E eu tenho um separador,
+- `[00:38:01]` esse separador terminou essa primeira
+- `[00:38:02]` frase. Aí aqui tem um outro separador
+- `[00:38:04]` terminando a segunda frase. Você pode
+- `[00:38:06]` usar isso para um ponto, alguma coisa
+- `[00:38:08]` assim que você queira, tá? Então,
+- `[00:38:11]` bacana. Então eu tenho os tokens dos
+- `[00:38:13]` embeds, eu tenho os tokens
+- `[00:38:18]` da posição. Então você tá vendo que esse
+- `[00:38:20]` aqui é o token da posição zero, token da
+- `[00:38:22]` posição 1, 2, até a posição 10, que são
+- `[00:38:25]` aqueles tokens que eu falei, tokens não,
+- `[00:38:28]` desculpa, embedings, desculpa, não é
+- `[00:38:30]` token. Então eu tenho os embedings por
+- `[00:38:33]` token, eu tenho os embedings por
+- `[00:38:35]` posição, que é como eu falei, são
+- `[00:38:37]` embedings que foram treinados
+- `[00:38:39]` separadamente para cada posição da
+- `[00:38:41]` entrada, certo? E eu tenho os os
+- `[00:38:45]` embedings de segmentos. Então, observe
+- `[00:38:48]` só o seguinte, aqui eu tenho um
+- `[00:38:50]` separador. Então, todo mundo antes do
+- `[00:38:54]` separador é o segmento A e todo mundo
+- `[00:38:56]` depois é o segmento B. Então ele vai
+- `[00:38:59]` usar os embedes do segmento A para todo
+- `[00:39:02]` mundo que tá antes do separador e usar
+- `[00:39:05]` os embedes do segmento B para todo mundo
+- `[00:39:08]` que está depois do separador, tá? Então
+- `[00:39:12]` é isso que ele faz. E aí ele junta os
+- `[00:39:14]` três e cria um token resultante dessa
+- `[00:39:19]` combinação dos três, tá?
+- `[00:39:22]` Algumas coisas importantes você saber,
+- `[00:39:26]` tá?
+- `[00:39:28]` algumas coisas importantes você saberem.
+- `[00:39:30]` Então, a gente tem eh um token especial,
+- `[00:39:35]` né?
+- `[00:39:37]` Dei uma pausa e acrescentei um terceiro
+- `[00:39:40]` que não tinha aqui. Então, eu vou falar
+- `[00:39:41]` de três tipos especiais de token, tá? O
+- `[00:39:45]` CLS é representado assim entre
+- `[00:39:47]` colchetes, que a gente chama de
+- `[00:39:48]` classification token, o separation token
+- `[00:39:51]` e o padding token. Quem é o
+- `[00:39:54]` classification token? O classification
+- `[00:39:57]` token é um token especial, tá? Que ele
+- `[00:40:02]` sempre vem como o primeiro elemento da
+- `[00:40:05]` sentença, sempre. Então ele vai ser
+- `[00:40:06]` sempre na primeira, na posição zero. É o
+- `[00:40:09]` primeiro token. Sempre. Que que esse
+- `[00:40:11]` token faz?
+- `[00:40:13]` Eh
+- `[00:40:17]` eh. E e aí esse token ele vem para para
+- `[00:40:21]` o todo, né? Não é? Eu falo sentença, mas
+- `[00:40:25]` quando fala sentença global é no começo
+- `[00:40:27]` das 512 posições. A gente só tem um CLS
+- `[00:40:30]` token, tá?
+- `[00:40:32]` E o que que esse cara faz no treinamento
+- `[00:40:35]` do BER? no treinamento, não, no
+- `[00:40:37]` processamento do Bert, quando a a frase
+- `[00:40:41]` vai passando, a sentença completa que eu
+- `[00:40:43]` entrei dos 512 passa pelas camadas,
+- `[00:40:46]` existe uma configuração em que esse
+- `[00:40:49]` token ele concentra, é como se fosse um
+- `[00:40:53]` token que sumariza a semântica da
+- `[00:40:57]` entrada, tá? Então ele é um token que é
+- `[00:41:00]` uma espécie de token sumário,
+- `[00:41:03]` OK?
+- `[00:41:05]` Eh, e ele é muito importante. Por quê?
+- `[00:41:07]` Porque toda vez que eu quiser fazer
+- `[00:41:09]` qualquer processamento e eu quiser
+- `[00:41:12]` considerar, né, do ponto de vista
+- `[00:41:16]` semântico,
+- `[00:41:17]` né, a sentença e não cada token
+- `[00:41:20]` separado, eu uso
+- `[00:41:23]` o embeding que sai
+- `[00:41:26]` do CLS. Então esse embeding do CLS ele
+- `[00:41:30]` vai concentrando nele, é como se ele
+- `[00:41:32]` fosse um sumário da semântica de da
+- `[00:41:36]` entrada inteira, tá? Eh, então vamos
+- `[00:41:40]` imaginar que eu quero fazer análise de
+- `[00:41:42]` sentimento de uma entrada. Eu posso usar
+- `[00:41:45]` o CLS
+- `[00:41:47]` como elemento para eu
+- `[00:41:50]` avaliar o sentimento da sentença. Mais
+- `[00:41:53]` para frente eu vou mostrar isso, tá?
+- `[00:41:56]` Então eu não preciso olhar o embeding de
+- `[00:41:58]` cada token, eu vou olhar o embeding só
+- `[00:42:01]` do CLS. E aí eu uso ele,
+- `[00:42:04]` coloco ele no classificador e classifico
+- `[00:42:06]` a sentença, porque ele representa. E aí
+- `[00:42:09]` eu quero usar a palavra sentença. Na
+- `[00:42:10]` verdade não é cada sentença por um
+- `[00:42:13]` separador, porque eu só tenho um CLS. Eu
+- `[00:42:15]` tô chamando de sentença global aqui a
+- `[00:42:17]` entrada inteira. Então ele vai me dar
+- `[00:42:19]` uma um embed que representa a
+- `[00:42:22]` classificação, vamos chamar assim, o
+- `[00:42:24]` sumariza o significado de toda a
+- `[00:42:28]` entrada. E isso tem a ver, eu não vou
+- `[00:42:30]` entrar em detalhes aqui com a topologia
+- `[00:42:32]` de como o BERET foi construído, em que
+- `[00:42:35]` ele vai direcionando ou conduzindo para
+- `[00:42:38]` esse CLS token esse essa sumarização. E
+- `[00:42:42]` ele é muito importante. Toda vez que a
+- `[00:42:44]` gente falar que a gente quer tratar uma
+- `[00:42:47]` entrada inteira, a semântica de uma
+- `[00:42:49]` entrada inteira, a gente vai atrás do
+- `[00:42:50]` embeding, que é resultante desse CLS.
+- `[00:42:54]` Beleza? Aí eu tenho o separation token.
+- `[00:42:56]` O separation token ele só serve para
+- `[00:42:58]` separar sentenças dentro. E isso é
+- `[00:43:02]` importante pro BERT. Ele em si, na
+- `[00:43:05]` saída, não vai ter nada aproveitável.
+- `[00:43:07]` Ele é diferente do CLS. O CLS tem um
+- `[00:43:10]` embeding final que vai ser importante
+- `[00:43:12]` pra gente. O CP não, o separation token,
+- `[00:43:15]` ele serve mais para eu separar o
+- `[00:43:18]` contexto A do contexto B.
+- `[00:43:21]` Eh, e com isso eu, quando o Bert fizer a
+- `[00:43:25]` atenção, ele saber o que tá na mesma
+- `[00:43:27]` sentença. É só isso, ele ele poder se
+- `[00:43:30]` situar na sentença, tá? E o pading ele
+- `[00:43:34]` serve só pelo seguinte, como a entrada
+- `[00:43:36]` tem que ser padrão no bet, eu não posso
+- `[00:43:39]` fazer entrada menor, entrada maior. Toda
+- `[00:43:41]` parte que eu não uso, eu preencho com
+- `[00:43:43]` pad, só isso. Ele não tem nenhuma
+- `[00:43:46]` utilidade. Depois a saída dele também
+- `[00:43:48]` não serve para nada, ok?
+- `[00:43:51]` Bom, deixa eu mostrar mais uns detalhes
+- `[00:43:54]` da arquitetura. Eu quero só lembrar
+- `[00:43:55]` vocês uma uma forma de representar que
+- `[00:43:58]` eu fiz aqui na aula passada em que eu
+- `[00:44:02]` mostrei, por exemplo, eu tenho a os
+- `[00:44:05]` layers aqui, né? Aqui é o layer de
+- `[00:44:06]` entrada, tem aquele hidden layer que tá
+- `[00:44:08]` tudo conectado. Eu tenho o output layer,
+- `[00:44:10]` tudo conectado. E eu usei uma
+- `[00:44:14]` representação sintetizada, né, que a
+- `[00:44:17]` Yang até introduziu, em que essas
+- `[00:44:20]` bolinhas vão representando os os
+- `[00:44:24]` embedings aqui, um conjunto reduzido de
+- `[00:44:26]` estados na entrada, aqui um conjunto de
+- `[00:44:29]` estatus na saída. E eu vou usar isso
+- `[00:44:31]` para esse diagrama aqui, tá? que é um
+- `[00:44:36]` diagrama que antes de eu ir pro
+- `[00:44:37]` laboratório, só retomando. Então, aonde
+- `[00:44:40]` nós estamos, a gente começou vendo uma
+- `[00:44:42]` entrada aqui embaixo que são o texto e
+- `[00:44:45]` ele passou pelo WordPie e o WordPie
+- `[00:44:50]` ele cortou em tokens. Então, por
+- `[00:44:53]` exemplo, essa entrada de quatro vai, né,
+- `[00:44:56]` take one sublíngual tablet, que é uma
+- `[00:44:58]` sentença, ele vai virar seis. 1 2 3 4 5
+- `[00:45:05]` 6 tokens. Então são seis tokens que
+- `[00:45:07]` entram e eles vão passar por esse
+- `[00:45:10]` processo que eu acabei de explicar onde
+- `[00:45:12]` ele vai gerar. Então vai ter uma lookup
+- `[00:45:15]` table do BERT em que ele vai pegar cada
+- `[00:45:18]` um desses tokens e para cada um desses
+- `[00:45:21]` tokens existe um código no ODPE para
+- `[00:45:24]` ele, um código numérico de 0 a 30.000,
+- `[00:45:27]` né?
+- `[00:45:28]` E aí ele vai, e o class tem um código, e
+- `[00:45:31]` o CP também tem um código, e o Pading
+- `[00:45:34]` também tem um código. E aí ele vai pegar
+- `[00:45:37]` o token e vai transformar esse token no
+- `[00:45:41]` código e pelo código ele recupera o
+- `[00:45:42]` embeding desse token que é um embeding
+- `[00:45:44]` estático, que é o que vai entrar nessa
+- `[00:45:46]` rede, vai alimentar essa rede. Então a
+- `[00:45:48]` gente vai ver isso agora, essa parte
+- `[00:45:50]` estática, a gente não vai ver a rede
+- `[00:45:52]` toda funcionando, tá?
+- `[00:45:55]` Eh, a gente vai usar uma variante que eu
+- `[00:45:58]` já tinha chamado atenção, que é o de
+- `[00:46:00]` Steelbert, tá? E o de Stilbert
+- `[00:46:05]` ele eh ele é um carinha bem
+- `[00:46:07]` interessante.
+- `[00:46:08]` Ele
+- `[00:46:10]` ele tá aqui disponível no huging face.
+- `[00:46:13]` Então, deixa eu mostrar um pouco o
+- `[00:46:14]` aspecto prático.
+- `[00:46:16]` Que que é o huging face? O Hing Face é
+- `[00:46:19]` um repositório que se ficou famoso
+- `[00:46:24]` porque ele traz eh
+- `[00:46:28]` modelos que você pode acessar esses
+- `[00:46:31]` modelos e botar esses modelos para
+- `[00:46:34]` funcionar.
+- `[00:46:36]` Então, usualmente quando você usa esses
+- `[00:46:39]` modelos de machine learning, você esses
+- `[00:46:41]` modelos são puxados porque todos eles
+- `[00:46:43]` ficam disponibilizados lá no no
+- `[00:46:48]` Hugin Face. Você cria uma conta lá e
+- `[00:46:50]` você consegue puxar esses modelos. Esses
+- `[00:46:54]` modelos são puxados programaticamente.
+- `[00:46:56]` Eu vou mostrar lá no notebook, né? Então
+- `[00:46:58]` você vai fazer, vai usar uma library do
+- `[00:47:00]` Hugin Face, ele vai puxar.
+- `[00:47:03]` O grande sacada do Hug Face. A grande
+- `[00:47:05]` sacada do Hug Face é que você quer usar
+- `[00:47:08]` um modelo como esse aqui, você não
+- `[00:47:11]` precisa
+- `[00:47:13]` eh eh ele tem APIs padrões, então ele
+- `[00:47:15]` criou uma biblioteca que você usa todos
+- `[00:47:17]` os modelos mais ou menos da mesma forma,
+- `[00:47:20]` tá? Ah, você quer tokenizar, você viu no
+- `[00:47:23]` vídeo passado, você chama um tokenize,
+- `[00:47:25]` ele independente, você escolhe qual você
+- `[00:47:28]` quer e ele faz. Então ele meio que
+- `[00:47:30]` padronizou. E aqui ele tem, você tá
+- `[00:47:33]` vendo, ó, aqui à esquerda, se você
+- `[00:47:34]` olhar, ó, inclusive ele tem vários
+- `[00:47:36]` modelos que são transformer, não são
+- `[00:47:38]` necessariamente encoder, mas são
+- `[00:47:41]` transformer, tá?
+- `[00:47:44]` OK. E aí, ã, então esse é o de
+- `[00:47:48]` Steelbert. E o de Stilbert, como eu
+- `[00:47:49]` falei para vocês, eh, se eu comparar com
+- `[00:47:53]` o Bert, enquanto o Bert tem 12 camadas,
+- `[00:47:56]` o Dilbert só tem seis, tá? O Bert tem
+- `[00:48:00]` 110 milhões de parâmetros, o o de
+- `[00:48:02]` Stilbert só tem 66 milhões. Então ele é
+- `[00:48:05]` bem menor, ele ocupa só 207 m, tá? Ele é
+- `[00:48:09]` mais rápido, enfim, ele tem várias
+- `[00:48:12]` vantagens
+- `[00:48:14]` e os resultados são muito próximos
+- `[00:48:18]` àqueles alcançados pelo Bert. Então a
+- `[00:48:22]` gente vai usar ele aqui, principalmente
+- `[00:48:23]` que ele ser mais leve na real, tá certo?
+- `[00:48:27]` Mais especificamente a gente vai usar
+- `[00:48:30]` também, né? Também a gente vai usar um
+- `[00:48:32]` modelo que é um fine turning do de
+- `[00:48:36]` Stebert, que é esse bioepidemiology
+- `[00:48:39]` ne. Quem é esse cara? Esse cara é o
+- `[00:48:42]` seguinte, imagina que o cara pegou o de
+- `[00:48:44]` Stilbert. Isso é lindo no deep learning,
+- `[00:48:46]` porque é isso que você vai reusando,
+- `[00:48:48]` reusando, reusando, né? É, você vai
+- `[00:48:50]` sempre, né? refinando. Então o Bert
+- `[00:48:54]` gerou o distert e do distert o cara fez
+- `[00:48:56]` um fine turunning que eu vou explicar em
+- `[00:48:58]` mais detalhes, mas basicamente ele
+- `[00:49:00]` passou esse cara por vários textos
+- `[00:49:02]` especializados
+- `[00:49:03]` na área médica, né, e
+- `[00:49:07]` especializou esse cara. E além disso,
+- `[00:49:10]` esse modelo acrescenta
+- `[00:49:12]` uma camada de classificação no final.
+- `[00:49:16]` Então, eh,
+- `[00:49:19]` o que que, como é que esse cara é?
+- `[00:49:21]` Primeiro, ele usa como base o Bert base
+- `[00:49:26]` e aí o Silbert Base, que aí também esses
+- `[00:49:29]` modelos tem o base, tem o large, tem o
+- `[00:49:31]` tine, tem tamanhos também que você pode
+- `[00:49:34]` usar uncased. E aí tem a ver com
+- `[00:49:36]` detalhes de que ele ele faz sempre caixa
+- `[00:49:39]` baixa. Eu não vou entrar em detalhes
+- `[00:49:41]` aqui. Aí tem ele foi foi fez o fine
+- `[00:49:45]` turunning com um dataset chamado
+- `[00:49:47]` Macrobate, que eu também não vou entrar
+- `[00:49:49]` em detalhe agora, mas que são eh
+- `[00:49:51]` relatórios médicos na área de saúde.
+- `[00:49:53]` Então ele foi fez o fine tuning e aí ele
+- `[00:49:56]` acrescentou uma uma camada de
+- `[00:49:59]` classificador linear, tá? Deixa eu
+- `[00:50:03]` mostrar como é que é. Pera aí. Eh,
+- `[00:50:06]` eu eu devia ter essa arquitetura aqui de
+- `[00:50:08]` novo, mas eu não tenho. Pera aí, deixa
+- `[00:50:10]` eu voltar lá.
+- `[00:50:12]` para mostrar essa arquitetura aqui, ó.
+- `[00:50:16]` Tá? Então, você lembra que eu mostrei
+- `[00:50:18]` isso aqui e que então eu tenho de
+- `[00:50:21]` Stilbert aqui e que em cima eu tenho
+- `[00:50:24]` essa esse classificador que é uma rede
+- `[00:50:26]` neural.
+- `[00:50:27]` Aquele cara já vem com essa rede plugada
+- `[00:50:31]` nele, tá? Então, deixa eu mostrar em
+- `[00:50:34]` mais detalhes
+- `[00:50:37]` isso aqui. Pera aí, deixa eu pegar. Eu
+- `[00:50:39]` devia ter pego isso.
+- `[00:50:45]` Eu queria mostrar aquela arquitetura
+- `[00:50:47]` detalhada, tá? Que é essa aqui, certo?
+- `[00:50:52]` Então essa arquitetura
+- `[00:50:55]` e essa arquitetura
+- `[00:50:58]` eu vou copiar para retomar aqui nesse
+- `[00:51:01]` ponto de steird. Então,
+- `[00:51:06]` tem essa aqui que eu mostrei para vocês
+- `[00:51:09]` que é ela. E aqui tá em detalhes como é
+- `[00:51:11]` que ela funciona. Então agora, eh,
+- `[00:51:15]` existe o de steel bird, que é esse cara,
+- `[00:51:18]` e vem essa outra, esse outro cara que já
+- `[00:51:21]` tem esse classificador
+- `[00:51:23]` na saída, né? E e aí eu passo um soft
+- `[00:51:26]` max, tá? Mas nesse momento a gente só
+- `[00:51:29]` vai falar dos embedings estáticos,
+- `[00:51:32]` porque eu quero dar foco nessa ideia. do
+- `[00:51:34]` lookup table. Então, para ver os edes
+- `[00:51:37]` estáticos, eu criei um notebook aqui
+- `[00:51:40]` naquela sequência, tá? Então, vamos lá.
+- `[00:51:44]` Eh, vocês devem se lembrar, né, que aqui
+- `[00:51:48]` no NLP to Learning tinha essa pasta NR
+- `[00:51:51]` que eu falei no último vídeo e tem esse
+- `[00:51:54]` segundo notebook aqui, ó. Pula do 01A
+- `[00:51:57]` pro 02A. Então, o 01B é um cara super
+- `[00:52:00]` detalhado que se você quiser você olha
+- `[00:52:03]` que é da parte de tokenização que o
+- `[00:52:05]` Cloud fez, mas eu simplifiquei.
+- `[00:52:08]` Então esse cara aqui ele vai mostrar
+- `[00:52:11]` para você a parte de
+- `[00:52:15]` de embeds, tá? Eu vou abrir aqui no meu
+- `[00:52:19]` no meu
+- `[00:52:22]` VS Code. No vídeo passado eu mostrei
+- `[00:52:24]` como é que você configura o VS Code.
+- `[00:52:27]` Depois que você configura o kernel,
+- `[00:52:29]` deixa eu mostrar uma coisa. Quando você
+- `[00:52:31]` der o select kernel aqui, ele já mostra
+- `[00:52:33]` aquele que você já configurou.
+- `[00:52:35]` Deixa eu mostrar o que eu fiz aqui. Eu
+- `[00:52:36]` tô na frente, eu acho. Aqui, ó. Quando
+- `[00:52:39]` eu dou o select kernel, ao invés de ter
+- `[00:52:40]` que fazer aquele caminho todo de novo,
+- `[00:52:42]` tá? Ele já vai mostrar aqui em cima
+- `[00:52:45]` aquele que a gente já configurou. para
+- `[00:52:46]` você escolher. Pronto, ele já tá comel
+- `[00:52:48]` certo. Então, o que que esse cara faz?
+- `[00:52:51]` Primeiro tem uma parte aqui que é ele
+- `[00:52:55]` vai pegar os mesmos caretas,
+- `[00:52:59]` os mesmos
+- `[00:53:01]` tokenizadores, né, do passado, mas o
+- `[00:53:04]` foco desse notebook não é tokenização.
+- `[00:53:06]` Então ele só vai pegar isso como entrada
+- `[00:53:08]` porque ele precisa, tá?
+- `[00:53:11]` Depois o que que ele vai fazer? O que eu
+- `[00:53:14]` pedi para fazer nesse vídeo é não usual,
+- `[00:53:17]` tá? Por quê? Porque o mais comum é a
+- `[00:53:20]` gente usar o o Bert inteiro de uma ponta
+- `[00:53:23]` a outra. Só que eu pedi para ele para eh
+- `[00:53:28]` fazer só
+- `[00:53:30]` eh
+- `[00:53:33]` a primeira camada, porque eu queria
+- `[00:53:34]` mostrar os edes estáticos. Então ele
+- `[00:53:36]` teve que fazer todo o malabarismo aqui,
+- `[00:53:38]` que eu não vou entrar em detalhes, para
+- `[00:53:40]` ele tirar só esse primeiro, essa
+- `[00:53:42]` primeira camada para mostrar pra gente,
+- `[00:53:45]` certo?
+- `[00:53:47]` Eh, e aí aqui ele tem as estratégias,
+- `[00:53:51]` quais são os caretas que ele mostra em
+- `[00:53:53]` beding pra gente. Aí você pode ver aqui,
+- `[00:53:55]` ó, ele tem o Bert que eu mostrei, tem o
+- `[00:54:01]` de steel Bert, tem o Biomed Bert, que é
+- `[00:54:04]` um Bert treinado na área específica de
+- `[00:54:08]` saúde. Tem o Roberta, tem o Malt, tem o
+- `[00:54:11]` Word TC, que eu pedi para ele colocar o
+- `[00:54:13]` Word TEC, que é aquele que a gente viu
+- `[00:54:15]` lá no começo, só pra gente poder
+- `[00:54:17]` comparar o jeitão dele. Então, vamos ver
+- `[00:54:20]` como é que tá aqui. Olha, eh, eu pedi
+- `[00:54:23]` para ele criar uma tabela, tá? Então,
+- `[00:54:27]` primeiro, essa tabela aqui tá mostrando
+- `[00:54:30]` o tamanho de cada um desses caras, tá?
+- `[00:54:32]` Então, vocês estão vendo aqui eh
+- `[00:54:36]` tamanho da tabela,
+- `[00:54:38]` posição, segmento.
+- `[00:54:41]` Agora vamos ver o que que ele fez aqui.
+- `[00:54:44]` Eu pedi para ele fazer aqui, eu não vou
+- `[00:54:46]` entrar em detalhes. Isso aqui ele fez
+- `[00:54:47]` usando uma função daquela coisa que ele
+- `[00:54:49]` criou lá. Eu não vou entrar em detalhes
+- `[00:54:51]` como ele fez, porque isso não é uma
+- `[00:54:52]` tarefa comum. A gente não faz comumente
+- `[00:54:55]` isso, olhar os embedings de entrada,
+- `[00:54:57]` ninguém faz isso. Isso é só didático,
+- `[00:54:59]` tá? Então o que que eu pedi para ele
+- `[00:55:01]` fazer aqui? ele gerar essa tabelinha,
+- `[00:55:03]` depois você pode brincar com ela se você
+- `[00:55:05]` quiser, que mostra o seguinte. Então
+- `[00:55:09]` você imagina essas palavras, lembra que
+- `[00:55:11]` eu escolhi um conjunto de palavras para
+- `[00:55:13]` ele?
+- `[00:55:15]` Para ele tinha um conjunto de palavras
+- `[00:55:17]` para ele analisar, lembra que era esse
+- `[00:55:19]` aqui, ó, constation,
+- `[00:55:23]` eh, hipocalemia,
+- `[00:55:26]` dispineia, tal. Isso foram as mesmas
+- `[00:55:28]` palavras que eu escolhi para a
+- `[00:55:31]` tokenização. Lembra que ele mostrou
+- `[00:55:33]` várias formas de tokenizar essas
+- `[00:55:34]` palavras? Então, legal. Aí aqui agora o
+- `[00:55:37]` que ele vai fazer é a mesma coisa com
+- `[00:55:39]` essas palavras. Então, imagina que ele
+- `[00:55:40]` pegou a primeira aqui, tá? Ele pegou a
+- `[00:55:44]` primeira, então a primeira que é
+- `[00:55:47]` constripation,
+- `[00:55:49]` tá? Se ele fosse enfiar só essa palavra
+- `[00:55:52]` no só a palavra, que não é muito comum,
+- `[00:55:54]` mas se ele fosse pegar só a palavra no
+- `[00:55:56]` B, o que que ia acontecer?
+- `[00:55:58]` Vamos ver então. Deixa eu diminuir minha
+- `[00:55:59]` tela aqui. Eu vir aqui para cima e vamos
+- `[00:56:03]` analisar esse cara aqui. Ele começa com
+- `[00:56:06]` o CLS. Lembra do CLS? Que é aquele CL
+- `[00:56:09]` especial que tá sempre na posição zero.
+- `[00:56:11]` O ID dele no WordPie é 101, tá na
+- `[00:56:15]` posição zero, segmento zero. Aí ele tem
+- `[00:56:18]` um o embeding do token,
+- `[00:56:22]` o embeding da posição zero. Tá vendo
+- `[00:56:25]` aqui? que é o embeding da posição zero,
+- `[00:56:27]` um embeding do segmento que é o segmento
+- `[00:56:31]` zero, tá? E isso vai fazer esse embeding
+- `[00:56:38]` final, tá?
+- `[00:56:41]` Do dos três carinhas,
+- `[00:56:44]` OK? Então, como ele tá mostrando aqui no
+- `[00:56:47]` vídeo, eh,
+- `[00:56:50]` os embeds, esses três embedes são
+- `[00:56:53]` somados, né, cada, né? Isso aí tá
+- `[00:56:56]` falando valor a valor. Eles são somados
+- `[00:56:58]` entre si os três. E ele passa por um
+- `[00:57:01]` processo de normalização
+- `[00:57:03]` e aí gera o embeding final que vai
+- `[00:57:06]` entrar no BERET. Então o BERET, o embed
+- `[00:57:08]` que vai entrar tem tamanho de 502. Essa,
+- `[00:57:11]` essa matriz, tá vendo aí? Tem tamanho de
+- `[00:57:12]` 502, que é o que vai entrar na base da
+- `[00:57:16]` rede BERT, tá? Aí você vai ver isso, a
+- `[00:57:20]` mesma coisa para cada token. Então vamos
+- `[00:57:22]` lá. O constipation foi quebrado, foi
+- `[00:57:26]` fatiado pelo OD Piece em quatro pedaços.
+- `[00:57:30]` Cada pedaço tem no OPCE um código. Vocês
+- `[00:57:35]` estão vendo aqui nessa coluna, né? Nessa
+- `[00:57:37]` coluna ID, cada um deles tem um código.
+- `[00:57:40]` E aí as posições são 1 2 3 4. Eles estão
+- `[00:57:43]` no segmento zero. E aí você vai ter um
+- `[00:57:46]` embed de cada token lá no PCEC. Tem o
+- `[00:57:50]` seu embeding, né? Lembra que o oute é um
+- `[00:57:52]` catálogo de embedings estáticos, tá?
+- `[00:57:55]` Então ele vai pegar a o 9530,
+- `[00:57:59]` pega aí. Aí ele vai pegar o embed do
+- `[00:58:01]` 9530, que é sempre o mesmo, porque a
+- `[00:58:04]` gente tá entrando na rede. Então ele
+- `[00:58:06]` pegou esse embed, um embed da posição
+- `[00:58:08]` que não depende do token, é sempre o
+- `[00:58:11]` embed da posição um vai ser esse aí.
+- `[00:58:14]` Um embed segmento zero, que se você
+- `[00:58:16]` olhar para todo mundo que é do segmento
+- `[00:58:18]` zero, o embeding do segmento zero é
+- `[00:58:21]` exatamente igual. Então um embeding de
+- `[00:58:24]` segmento,
+- `[00:58:26]` somou os três, normalizou, criou o
+- `[00:58:28]` embeding final. Então vocês estão vendo
+- `[00:58:30]` os imbenes como eles estão entrando. E
+- `[00:58:32]` finalmente o fim da frase tem esse
+- `[00:58:35]` separador que é o último em embeding. Eu
+- `[00:58:38]` espero que vocês tenham entendido. Então
+- `[00:58:39]` essa construção complexa de embeding
+- `[00:58:42]` permite que o embeding também traga
+- `[00:58:44]` dentro dele em que posição a palavra tá
+- `[00:58:47]` dentro do que da entrada. Isso é muito
+- `[00:58:50]` importante porque o o o PET ele sempre é
+- `[00:58:54]` ele precisa saber, né, a posição das
+- `[00:58:57]` coisas para poder analisar. atenção,
+- `[00:58:59]` analisar um monte de coisa, certo?
+- `[00:59:03]` Aqui ele tá fazendo a mesma coisa com
+- `[00:59:05]` várias palavras, tá? Hipocalemia,
+- `[00:59:09]` parará, ele vai fazendo com cada
+- `[00:59:11]` palavra, você pode brincar aqui, tá bom?
+- `[00:59:16]` Agora ele fez a mesma coisa, mudando a
+- `[00:59:19]` estratégia de embeding, tá gente? Então,
+- `[00:59:22]` se você quiser aqui, ele fez para cada
+- `[00:59:25]` tipo de embeding diferente, tá?
+- `[00:59:28]` Então, ai caramba, difícil aqui porque
+- `[00:59:31]` ele
+- `[00:59:35]` então ele ele vai
+- `[00:59:37]` descendo aqui.
+- `[00:59:40]` Eu tô tentando ir devagar, mas ele não
+- `[00:59:42]` tá indo muito devagar. Ele tem pro pet,
+- `[00:59:45]` né? Dispineia,
+- `[00:59:48]` coreografia e cada palavra. Aí depois
+- `[00:59:50]` ele vai ter,
+- `[00:59:54]` ele mudou a estratégia aqui, é de
+- `[00:59:56]` Stilbert. Aí vai fazer a mesma coisa pro
+- `[00:59:59]` de Stelbert, tá vendo? Aí depois vai
+- `[01:00:02]` fazer para o Biomedad Bert. Lá vai ele.
+- `[01:00:07]` Tá vendo aqui? É só para você ver que os
+- `[01:00:10]` tokens vão mudar, eles vão ficar
+- `[01:00:12]` diferentes, tá? Roberta,
+- `[01:00:15]` olha só como é que é, Roberta. O
+- `[01:00:17]` segmento berg do Roberto é tudo vazio,
+- `[01:00:19]` não sei por não me pergun, eu também não
+- `[01:00:21]` sei tanta coisa assim não. Spineria
+- `[01:00:26]` legal. Aí tem o Albert
+- `[01:00:30]` que usa
+- `[01:00:32]` um tokenizer que eu não sei qual é, mas
+- `[01:00:35]` vocês estão vendo que os os edad edings
+- `[01:00:37]` dele são bem pequenininhos, são meio
+- `[01:00:39]` parecidos com word, tá vendo?
+- `[01:00:43]` E tem o word. E aí, se vocês se lembram,
+- `[01:00:48]` o outro chuvec ele não tem embed de
+- `[01:00:50]` posição, de segmento, nada, porque ele é
+- `[01:00:52]` só de palavras. Aí ele vai ter um
+- `[01:00:56]` embeding estático para cada uma das
+- `[01:00:59]` palavras, tá vendo? Você tem a palavra,
+- `[01:01:01]` você tem o código novec e você tem um
+- `[01:01:03]` embeding para ele, certo?
+- `[01:01:07]` E aí você tem para cada palavra, tudo
+- `[01:01:10]` bem?
+- `[01:01:12]` Aqui você tem o mesmo exemplo agora para
+- `[01:01:14]` uma sentença grande que nem essa aqui.
+- `[01:01:16]` Agora é old woman pred history,
+- `[01:01:20]` and consp. E aí você tem também a mesma
+- `[01:01:23]` ideia, tá vendo? Para ela.
+- `[01:01:28]` Se você quiser, eu vou fazer essa
+- `[01:01:30]` brincadeira aqui
+- `[01:01:32]` só pra gente poder,
+- `[01:01:36]` não sei se eu consigo,
+- `[01:01:38]` tá? Eu queria passar
+- `[01:01:43]` mudar a sentença.
+- `[01:01:46]` Deixa eu ver se eu consigo mudar a
+- `[01:01:47]` sentença na raça.
+- `[01:01:51]` Só para mostrar uma coisa para vocês que
+- `[01:01:52]` me ocorreu agora, que aqui não tem duas
+- `[01:01:56]` sentences, né? Eu queria mostrar duas
+- `[01:01:59]` sentenças para vocês. Eu vou fazer uma
+- `[01:02:02]` coisa que vocês não deveriam repetir.
+- `[01:02:04]` Quer dizer, vocês podem sim, claro,
+- `[01:02:06]` devem repetir porque
+- `[01:02:08]` eu vou narrar aqui pegar essa sentença.
+- `[01:02:13]` Ah,
+- `[01:02:21]` na pin. Certo. Aí aqui eu vou botar
+- `[01:02:26]` she had
+- `[01:02:30]` nauseia and constipation para poder
+- `[01:02:33]` forçar duas sentenças. Deixa eu dar um
+- `[01:02:37]` run aqui. Eu não sei se ele vai, talvez
+- `[01:02:40]` ele demore bastante para chegar nesse
+- `[01:02:43]` lugar aqui, né? Porque eh eu acho que eu
+- `[01:02:47]` fiz uma bobagem. Eu acho que ele vai
+- `[01:02:48]` demorar muito para chegar aqui, porque
+- `[01:02:50]` ele roda todos esses tipos de Bert. É.
+- `[01:02:53]` né? Custa bastante para ele. Se ele
+- `[01:02:56]` rodar tempo, eu mostro para vocês. Mas
+- `[01:02:58]` basicamente o que vai acontecer é que do
+- `[01:03:01]` ponto em diante ele vai virar sentence
+- `[01:03:04]` um. Aí o embeding da sentença vai mudar
+- `[01:03:07]` na soma. É só isso que vai acontecer.
+- `[01:03:11]` E aqui tem eh um embed
+- `[01:03:17]` para usando cada abordagem paraa
+- `[01:03:19]` sentença inteira. Será que ele já fez?
+- `[01:03:22]` Nossa. Tô achando rápido esse negócio.
+- `[01:03:26]` Pera aí que minha máquina travou aqui.
+- `[01:03:28]` Vend
+- `[01:03:29]` vai parar até o vídeo.
+- `[01:03:34]` Não tá. Ah, tá. Tá. Parece que chegou
+- `[01:03:37]` aqui. Vamos ver.
+- `[01:03:42]` Agora the world sentence prov every
+- `[01:03:45]` approach. Mas esse aqui. Ah, ele fez.
+- `[01:03:48]` Não, ele fez.
+- `[01:03:50]` Ah, fez. Mas tem alguma coisa que eu
+- `[01:03:52]` tinha que fazer que ele não reconheceu
+- `[01:03:54]` que era.
+- `[01:03:56]` Tem alguma coisa que eu fiz errada aqui.
+- `[01:03:58]` Eu acho que eu que tinha que fazer isso.
+- `[01:04:01]` Talvez eu tivesse que colocar para ele
+- `[01:04:03]` entender que era uma segunda sentença.
+- `[01:04:05]` Ele não colocou o
+- `[01:04:07]` Ah, não, pera aí.
+- `[01:04:10]` É, ele não reconheceu que mudou de
+- `[01:04:12]` sentença quando eu botei o ponto, tá?
+- `[01:04:15]` Talvez eu mesmo tivesse que colocar lá
+- `[01:04:19]` um
+- `[01:04:21]` um separador,
+- `[01:04:24]` talvez até na mão Joana Grande, né?
+- `[01:04:28]` Vesse que
+- `[01:04:31]` parece que ele já não terminou não.
+- `[01:04:35]` Dar um restart aqui
+- `[01:04:40]` ver se eu mexer aqui.
+- `[01:04:45]` Oit
+- `[01:04:50]` start.
+- `[01:04:52]` Deixa eu mandar ele separar aqui. Eu não
+- `[01:04:55]` sei se é assim.
+- `[01:04:57]` Deixa eu botar um CEP aqui. Aqui
+- `[01:04:58]` geralmente é processado nas camadas de
+- `[01:05:01]` baixo lá.
+- `[01:05:06]` Bom, depois se der tempo eu mostro o que
+- `[01:05:09]` que vai acontecer. Aí ele vai mostrar
+- `[01:05:12]` depois a mesma coisa para cada tipo de
+- `[01:05:16]` tokenizador,
+- `[01:05:17]` tá
+- `[01:05:20]` bom?
+- `[01:05:21]` Então,
+- `[01:05:23]` como lição final desse vídeo, a intenção
+- `[01:05:27]` desse vídeo foi mostrar para vocês essa
+- `[01:05:31]` questão da entrada dos edes estáticos,
+- `[01:05:34]` né? Então, como é que aquela parte que
+- `[01:05:37]` foi a a tokenização ela se transformou
+- `[01:05:41]` num embeding para entrar na rede? E aí
+- `[01:05:44]` no próximo vídeo a gente vai ver essa
+- `[01:05:46]` diferença entre o estático e o dinâmico,
+- `[01:05:49]` tá?
+- `[01:05:50]` o o estático ou o contextualizado,
+- `[01:05:53]` aí fica uma tarefa para vocês, tá? Qual
+- `[01:05:55]` é a tarefa? O que eu quero é que eh
+- `[01:06:01]` vocês vão pegar as cinco palavras que eu
+- `[01:06:03]` usei, constipation, né, essas cinco
+- `[01:06:07]` palavras
+- `[01:06:08]` e vocês vão criar um notebook. Vocês
+- `[01:06:11]` podem usar um LLM para ajudar vocês, não
+- `[01:06:12]` tem problema nenhum. Pode escolher
+- `[01:06:13]` qualquer um deles. E podem usar pedaços
+- `[01:06:16]` do meu notebook se vocês quiserem.
+- `[01:06:19]` Eh, onde vocês vão pegar assim, olha,
+- `[01:06:21]` constipation e vai medir a distância dos
+- `[01:06:25]` cossenos entre os embedings delas,
+- `[01:06:28]` certo?
+- `[01:06:30]` Eh, então, eh,
+- `[01:06:34]` eu falei, a distância entre os é a
+- `[01:06:36]` distância dos cossenos. Você vai dizer
+- `[01:06:37]` quais são as distâncias. Vocês vão fazer
+- `[01:06:39]` isso pro BERT e pro Mioméber Bert. A
+- `[01:06:43]` expectativa, eu não fiz isso, eu só
+- `[01:06:45]` mandei para vocês, mas não fiz. A
+- `[01:06:47]` expectativa é que os edens ou Biobert
+- `[01:06:51]` fiquem mais próximos Biomedbet.
+- `[01:06:55]` Por quê? Porque são palavras da área de
+- `[01:06:57]` saúde e ele tá concentrado nessas áreas,
+- `[01:07:00]` tá? E no outro não, fica um pouco mais
+- `[01:07:03]` distante. Essa é a expectativa, mas eu
+- `[01:07:05]` quero que vocês façam o experimento para
+- `[01:07:06]` mim, tá?
+- `[01:07:09]` Vamos ver se terminou aqui.
+- `[01:07:12]` Eu botei um CP na raça. Vamos ver se ele
+- `[01:07:14]` vai entender esse CEP na raça. Não, não
+- `[01:07:17]` entendeu. Bom, enfim, mas tem um jeito
+- `[01:07:18]` de fazer isso. Eu não fiz certo. Peço
+- `[01:07:21]` desculpas. Tem essas falhas de vez em
+- `[01:07:23]` quando no caminho, mas eu espero que
+- `[01:07:25]` vocês tenham entendido isso. E no
+- `[01:07:27]` próximo vídeo a gente vai explorar
+- `[01:07:31]` eh
+- `[01:07:33]` os
+- `[01:07:34]` o pipeline, o resto do pipeline, tá?
+- `[01:07:37]` Então, a gente vai ver eh todo o resto
+- `[01:07:40]` até chegar ao final do NR lá do Pel, tá
+- `[01:07:43]` certo?

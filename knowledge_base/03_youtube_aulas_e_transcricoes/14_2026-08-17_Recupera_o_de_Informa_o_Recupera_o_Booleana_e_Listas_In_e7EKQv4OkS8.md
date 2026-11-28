@@ -1,0 +1,2017 @@
+# Recuperação de Informação – Recuperação Booleana e Listas Invertidas - NLP 2026
+
+- **YouTube URL:** https://www.youtube.com/watch?v=e7EKQv4OkS8
+- **Video ID:** `e7EKQv4OkS8`
+- **Data de Publicação:** `2026-08-17`
+- **Comando para baixar vídeo/áudio/legenda local via `yt-dlp`:**
+  ```powershell
+  yt-dlp --write-auto-sub --sub-lang pt,en --convert-subs srt -o "C:/Users/gusta/Desktop/Instituto de Computação/MC896 - NLP/knowledge_base/03_youtube_aulas_e_transcricoes/%(title)s.%(ext)s" https://www.youtube.com/watch?v=e7EKQv4OkS8
+  ```
+
+---
+
+## Descrição Oficial e Links dos Slides/Notebooks
+
+```text
+Neste vídeo, apresento os modelos de recuperação booleana e ranqueada de informação no contexto do Processamento de Linguagem Natural, explorando os conceitos fundamentais para satisfazer necessidades de informação a partir de grandes coleções de documentos não estruturados.
+
+Em seguida, introduzimos a posição do campo de Recuperação de Informação (IR) na interseção com Processamento de Linguagem Natural e Aprendizado de Máquina, analisando a transição entre dados estruturados, semiestruturados e não estruturados. Dentre as principais tarefas exploradas, destacam-se:
+* Localização de documentos específicos.
+* Navegação e filtragem em coleções textuais.
+* Agrupamento e organização de documentos (clustering).
+
+A aula aprofunda o modelo de recuperação booleana, demonstrando a ineficiência de estratégias baseadas em varredura sequencial direta (ex.: comando grep) em grandes volumes de texto e introduzindo a representação por matrizes e vetores de incidência termo-documento. Diante do problema de alta esparsidade que ocorre em acervos extensos (ex.: coleção de 1 milhão de documentos e 500 mil termos com matriz predominantemente zerada) , mostramos como a estrutura de índice invertido e as listas de ocorrências (postings lists) otimizam o armazenamento em memória e em disco.
+
+A partir daí, exploramos os algoritmos de intercalação de listas para resolver consultas conjuntivas e as estratégias de otimização que ordenam o processamento a partir de termos com menor frequência de ocorrência. Também apresentamos a aplicação de índices de zonas e metadados em sistemas práticos de busca (ex.: consulta avançada no PubMed com termos do vocabulário controlado MeSH para identificar enfermidades).
+
+Referências acadêmicas citadas na aula:
+* Manning, C. D., Raghavan, P., &amp; Schütze, H. (2009). Introduction to Information Retrieval. Cambridge University Press. [https://nlp.stanford.edu/IR-book/](https://nlp.stanford.edu/IR-book/) 
+* Cabot, R. C. (1906). Case teaching in medicine. D. C. Heath &amp; co. 
+* Cathro, W. (2010). Metadata: An Overview. Standards Australia Seminar.
+
+Veja mais detalhes sobre a disciplina em: https://www.ic.unicamp.br/~santanche/teaching/nlp/2026-2/
+```
+
+---
+
+## Transcrição Completa da Aula (Extraída via yt-dlp)
+
+- `[00:00:00]` vai começar tratando do primeiro terço
+- `[00:00:02]` do curso. O que é o primeiro terço do
+- `[00:00:04]` curso? São os fundamentos de information
+- `[00:00:08]` retrieval ou recuperação de informação
+- `[00:00:11]` que são comuns
+- `[00:00:13]` ao natural language processing. Então eu
+- `[00:00:16]` não vou dar uma disciplina completa de
+- `[00:00:18]` information retrieval, não dá tempo. Eu
+- `[00:00:21]` teria que gastar pelo menos um semestre.
+- `[00:00:24]` Eu não vou fazer isso e não é esse o
+- `[00:00:26]` propósito. Eu vou falar o que você
+- `[00:00:29]` precisa saber de recuperação de
+- `[00:00:30]` informação, que é suficiente e
+- `[00:00:34]` necessário e tem uma interação muito
+- `[00:00:36]` grande com NLP. Tem uma outra razão
+- `[00:00:39]` porque eu vou falar de information
+- `[00:00:40]` retrival. Quando a gente avançar em NLP,
+- `[00:00:42]` a gente chegar lá na frente em NLP,
+- `[00:00:45]` vocês vão perceber que NLP é uma das
+- `[00:00:49]` ferramentas modernas para se trabalhar
+- `[00:00:51]` com recuperação de formação ou fazer
+- `[00:00:54]` coisas relacionadas com recuperação de
+- `[00:00:56]` informação. Então você precisa entender
+- `[00:00:59]` do contexto, porque você não adianta só
+- `[00:01:00]` saber, ah, [risadas] a máquina sabe ler
+- `[00:01:03]` o que eu escrevo. Não é isso que a gente
+- `[00:01:04]` vai fazer aqui. A gente precisa saber o
+- `[00:01:06]` que que a máquina vai fazer com isso. E
+- `[00:01:08]` é por isso que vocês precisam saber de
+- `[00:01:10]` recuperação de informação.
+- `[00:01:12]` Então vocês vão ver também que eu vou
+- `[00:01:14]` seguir um processo de construção
+- `[00:01:16]` progressiva. A gente vai começar com
+- `[00:01:18]` ideias muito simples que vão parecer
+- `[00:01:21]` para vocês triviais. Eu espero que
+- `[00:01:23]` pareçam triviais porque deveriam. E a
+- `[00:01:26]` gente em cima disso vai construindo
+- `[00:01:28]` ideias mais poderosas, tá? Então no
+- `[00:01:31]` começo vocês vão ter que ter um pouco de
+- `[00:01:32]` paciência. Vai parecer que eu tô falando
+- `[00:01:34]` meio que chovendo no molhado, mas isso é
+- `[00:01:37]` importante pra gente ir construindo a
+- `[00:01:39]` nossa nossa base. Então, hoje a gente
+- `[00:01:41]` vai falar de dois tópicos, que é o bull
+- `[00:01:45]` e o ranked retrieval, tá? Então, a gente
+- `[00:01:47]` tá falando de recuperação de informação
+- `[00:01:49]` e a gente vai falar de recuperação
+- `[00:01:51]` buleana e ranqueada.
+- `[00:01:53]` E como eu falei, são bases para entender
+- `[00:01:56]` o contexto todo. Eu quero agradecer ao
+- `[00:01:59]` CELS, que é um colega dos quais esses
+- `[00:02:02]` slides se baseiam.
+- `[00:02:04]` Eu também chamo uma intenção especial
+- `[00:02:06]` para quem quiser aprofundar o que eu vou
+- `[00:02:10]` mostrar aqui. Esse é um livro que,
+- `[00:02:12]` apesar de ser antigo, apesar de ser de
+- `[00:02:15]` 2009, ainda é considerado
+- `[00:02:18]` a referência para quem quer entender de
+- `[00:02:21]` information retrieval. Ele tá todo
+- `[00:02:23]` disponível na web, em PDF. Vale a pena
+- `[00:02:27]` na hora eh depois quem quiser ir lendo o
+- `[00:02:30]` livro, tá? Eu tô seguindo, vou seguir
+- `[00:02:33]` esse começo, muita sequência deles. Em
+- `[00:02:36]` algumas coisas, não, eu vou enriquecer,
+- `[00:02:37]` eu vou mudar, mas tem muita coisa que eu
+- `[00:02:39]` vou seguir a sequência deles. E aí vocês
+- `[00:02:42]` vão ganhar muito mais insightes,
+- `[00:02:45]` conhecimentos
+- `[00:02:47]` de um cara que tá nessa área aí, é o
+- `[00:02:49]` papa dessa área aí há décadas. Então
+- `[00:02:51]` vocês vão, vale a pena vocês
+- `[00:02:53]` acompanharem por esse livro. Alguns
+- `[00:02:55]` slides deles também eu tô importando e
+- `[00:02:58]` eu sempre referencio quando eu usar
+- `[00:03:00]` slides tanto do Celso quanto de
+- `[00:03:03]` information Retrieval. O Celso é com
+- `[00:03:04]` esse logo aí. Information retriever é só
+- `[00:03:07]` colocando a referência,
+- `[00:03:09]` tá? Então o que que é eh recuperação de
+- `[00:03:12]` informação? Exatamente o que que a gente
+- `[00:03:15]` vai fazer aqui nesse primeiro terço do
+- `[00:03:17]` curso? O que a gente vai fazer aqui é
+- `[00:03:20]` que a gente tem um material de natureza
+- `[00:03:23]` não estruturada, tá certo? Então a gente
+- `[00:03:27]` quer recuperar um material de natureza
+- `[00:03:29]` não estruturada. A gente vai retomar
+- `[00:03:31]` isso aqui porque eu falei isso na aula
+- `[00:03:32]` passada, tá?
+- `[00:03:35]` que satisfaz
+- `[00:03:37]` uma necessidade de informação. E aí tá
+- `[00:03:40]` bem subjetivo de propósito, porque cada
+- `[00:03:43]` um quer um negócio diferente.
+- `[00:03:46]` Eh,
+- `[00:03:48]` de geralmente a gente tá trabalhando com
+- `[00:03:50]` grandes coleções, com grandes conjuntos
+- `[00:03:53]` de dados, tá certo?
+- `[00:03:57]` Então, eh,
+- `[00:04:02]` a gente quer, então,
+- `[00:04:05]` encontrar a informação.
+- `[00:04:09]` Eh, pois é, passou, estourou, que na na
+- `[00:04:11]` semana passada tinham 20 tantos, agora
+- `[00:04:13]` tem 51. [risadas]
+- `[00:04:17]` Então, olha só, gente. Primeira coisa, a
+- `[00:04:20]` gente quer encontrar o que é relevante.
+- `[00:04:22]` E relevante aqui vai ser um problema pra
+- `[00:04:24]` gente, tá certo? baseado numa
+- `[00:04:26]` necessidade de informação para completar
+- `[00:04:29]` uma tarefa,
+- `[00:04:31]` tá? Então vamos começar pensando comigo
+- `[00:04:34]` o seguinte: o que que é uma necessidade?
+- `[00:04:37]` O que que alguém pode querer quando a
+- `[00:04:39]` gente fala de recuperação de informação?
+- `[00:04:41]` E para quem fez banco de dados, isso é
+- `[00:04:44]` muito menos preciso do que a gente via
+- `[00:04:47]` em bancos de dados. Então, banco de
+- `[00:04:48]` dados era um negócio mais quadradinho.
+- `[00:04:51]` Aqui não. Que que pode ser uma
+- `[00:04:53]` necessidade de informação? Quem é que
+- `[00:04:55]` pode me dizer aí sem olhar os slides?
+- `[00:04:57]` Não vale olhar os slides, sem spoilers.
+- `[00:04:59]` Vamos lá. Que que seria uma necessidade
+- `[00:05:01]` de informação para alguém?
+- `[00:05:10]` &gt;&gt; É um conhecimento para desbloquear um
+- `[00:05:12]` objetivo. Mas eu não queria uma
+- `[00:05:13]` definição. Eu quero um exemplo.
+- `[00:05:14]` Exemplos. Que que vocês entram no Google
+- `[00:05:16]` para quê? Que que vocês querem de
+- `[00:05:18]` Google? Por exemplo, buscar uma notícia
+- `[00:05:21]` é uma necessidade de informação. Que
+- `[00:05:22]` mais?
+- `[00:05:24]` &gt;&gt; Hã?
+- `[00:05:25]` Tempo, tempo, temperatura.
+- `[00:05:27]` &gt;&gt; Ah, saber o tempo, temperatura. Que
+- `[00:05:30]` &gt;&gt; Tempo. Que mais?
+- `[00:05:32]` Vocês acham que é só o Google que vocês
+- `[00:05:33]` fazem recuperação de formação?Oonde
+- `[00:05:38]` mais vocês fazem
+- `[00:05:42]` &gt;&gt; redes sociais, né? Às vezes você quer
+- `[00:05:45]` alguma coisa de uma rede social e
+- `[00:05:48]` precisa ir atrás da da informação. Que
+- `[00:05:53]` Então, quando a gente tá falando isso,
+- `[00:05:57]` primeiro, quando você fala da
+- `[00:05:58]` necessidade de informação, a gente tem
+- `[00:06:00]` várias coisas, podem ser documentos,
+- `[00:06:02]` você pode estar procurando respostas
+- `[00:06:04]` diretas ao que você tá procurando.
+- `[00:06:05]` Então, tem coisas que você vai lá para
+- `[00:06:08]` saber, não é, se alguém respondeu aquele
+- `[00:06:11]` negócio que você tá procurando, né? Eh,
+- `[00:06:14]` termos relevantes, imagens, propagandas,
+- `[00:06:17]` novidades,
+- `[00:06:18]` notícias, né? Eh,
+- `[00:06:23]` e outra coisa importante vocês
+- `[00:06:25]` entenderem quando a gente falar de
+- `[00:06:26]` recuperação de informação é que a gente
+- `[00:06:28]` não quer só dado uma consulta te
+- `[00:06:31]` entregar um resultado. Não é só isso que
+- `[00:06:33]` a gente vai fazer em recuperação de
+- `[00:06:34]` informação. A gente pode, por exemplo,
+- `[00:06:36]` querer filtrar um conjunto de documentos
+- `[00:06:39]` ou um conjunto de elementos. Ou a gente
+- `[00:06:42]` pode fazer um processo que a gente chama
+- `[00:06:43]` de clusterizar. A gente quer agrupar
+- `[00:06:45]` coisas que tenham correlações entre
+- `[00:06:47]` elas. Então tudo isso tá ali no meio do
+- `[00:06:50]` da nossa tarefa de recuperação de
+- `[00:06:52]` informação, certo? Essa área ela é uma
+- `[00:06:57]` interseção de três áreas.
+- `[00:07:01]` Então information retrieval tem alta
+- `[00:07:03]` interação. Essa área não, o que a gente
+- `[00:07:05]` vai ver nessa disciplina, né? É uma
+- `[00:07:07]` interseção de três coisas. Então, tem a
+- `[00:07:09]` recuperação de informação que a gente tá
+- `[00:07:10]` começando a ver aqui, tem a parte de de
+- `[00:07:14]` processamento de linguagem natural que
+- `[00:07:15]` sempre teve muito ligado a recuperação
+- `[00:07:17]` de formação e machine learning que nos
+- `[00:07:20]` últimos nas nos últimos anos entrou com
+- `[00:07:24]` força nesse processo aí, tá?
+- `[00:07:29]` Então, dada uma necessidade de
+- `[00:07:31]` informação,
+- `[00:07:32]` o que que eu quero recuperar, que é o
+- `[00:07:34]` outro lado. Primeiro é a demanda, o
+- `[00:07:37]` outro lado é o que eu quero recuperar,
+- `[00:07:38]` que também é complicado, porque muitas
+- `[00:07:41]` vezes eu quero recuperar uma imagem,
+- `[00:07:43]` certo?
+- `[00:07:44]` Às vezes eu quero
+- `[00:07:47]` eu quero ter uma informação contextual,
+- `[00:07:50]` por exemplo, eu tô lá no Google Maps e
+- `[00:07:52]` eu quero saber quais são os restaurantes
+- `[00:07:54]` que tem na região. Isso é um problema de
+- `[00:07:56]` recuperação de informação, tá?
+- `[00:07:59]` Ah, eu posso querer saber o que que tá
+- `[00:08:02]` acontecendo agora de interessante na
+- `[00:08:04]` rede social. Eu quero buscar um produto
+- `[00:08:07]` que eu vou comprar, uma coisa
+- `[00:08:08]` semelhante,
+- `[00:08:10]` tá?
+- `[00:08:12]` Eh, inclusive
+- `[00:08:15]` tem esse vídeo que é interessante aí, é
+- `[00:08:16]` uma curiosidade,
+- `[00:08:18]` eh, que as pessoas, eles usam agora
+- `[00:08:22]` biosensores, não é, para ver, perceber
+- `[00:08:27]` como é que as pessoas respondem para
+- `[00:08:29]` certas coisas, certos estímulos, não é?
+- `[00:08:33]` Eh, para entender o que que é mais
+- `[00:08:36]` interessante, o que que é menos
+- `[00:08:37]` relevante. Então, tem todo esse tipo de
+- `[00:08:39]` coisa aí, tá?
+- `[00:08:41]` Então esse é o nosso problema. É uma
+- `[00:08:44]` encrenca grande, certo? Que a gente vai
+- `[00:08:47]` resolver nessa disciplina.
+- `[00:08:50]` Eh, eu acho que eu vou ter que botar um
+- `[00:08:52]` anúncio na porta assim, tem que pegar
+- `[00:08:54]` uma cadeira. [risadas]
+- `[00:08:57]` Botar o anúncio ali. Desculpa, gente. É
+- `[00:09:01]` que na semana passada tínhamos 20 e
+- `[00:09:03]` tantos alunos. Aí eu reservei essa sala
+- `[00:09:05]` e hoje na hora que eu fui para minhair a
+- `[00:09:07]` lista, há uns 10 minutos atrás apareceu
+- `[00:09:09]` o número 51 lá. Aí já era tarde demais.
+- `[00:09:12]` A gente vai ver como é que a gente
+- `[00:09:13]` resolve isso, tá?
+- `[00:09:16]` Eh, bom,
+- `[00:09:18]` então, eh, a gente vai tentar nessa
+- `[00:09:21]` disciplina resolver essa encrenca toda,
+- `[00:09:23]` tá? E a gente vai ver que, inicialmente
+- `[00:09:26]` a gente vai começar fortemente falando
+- `[00:09:27]` de texto. Texto vai ser o nosso foco
+- `[00:09:29]` principal, tá? A gente vai ter uns
+- `[00:09:33]` momentos que eu vou falar um pouco de
+- `[00:09:34]` outras mídias, mas não vai dar para dar
+- `[00:09:36]` um curso completo com outras mídias
+- `[00:09:38]` porque senão a disciplina fica muito
+- `[00:09:40]` extensa. Mas vocês vão conseguir
+- `[00:09:43]` entender como é que a gente vai
+- `[00:09:44]` transportar a noção de texto para outras
+- `[00:09:47]` mídias, tá certo?
+- `[00:09:49]` Na aula passada eu já tinha introduzido
+- `[00:09:51]` a ideia de estruturado e não estruturado
+- `[00:09:55]` ou semiestruturado, tá certo?
+- `[00:09:58]` Esse é um conceito que não é eh tão
+- `[00:10:02]` fechadinho assim, tá? Tem momentos que
+- `[00:10:05]` você pode querer classificar ali no
+- `[00:10:06]` meio, mas a ideia do estruturado é
+- `[00:10:09]` quando você tem alguma coisa que é muito
+- `[00:10:11]` bem, uma estrutura muito bem definida e
+- `[00:10:15]` preditível, previsível. Por exemplo, uma
+- `[00:10:17]` tabela num banco de dados relacional é
+- `[00:10:19]` classificado comumente como estruturado.
+- `[00:10:23]` Já semestruturados, você tem alguma
+- `[00:10:26]` estrutura, mas dentro dessa estrutura
+- `[00:10:28]` ela pode ser ter uma maleabilidade, né?
+- `[00:10:31]` Por exemplo, quem já viu o XML, que é um
+- `[00:10:33]` documento hierárquico, ele é meio
+- `[00:10:34]` maleável ali dentro, você pode ter
+- `[00:10:36]` subestruturas e a gente chama isso de
+- `[00:10:38]` semiestruturado.
+- `[00:10:40]` Grafos também, a gente vai trabalhar com
+- `[00:10:42]` grafos aqui na disciplina. O grafo, ele
+- `[00:10:44]` pode ter uma estrutura que é mais
+- `[00:10:46]` dinâmica do que uma tabela, a gente
+- `[00:10:48]` chama de semiestruturado.
+- `[00:10:50]` E não estruturado, é comum a gente
+- `[00:10:53]` chamar de não estruturado, por exemplo,
+- `[00:10:55]` texto livre. Apesar de que o próprio
+- `[00:10:57]` Manin fala: "No mundo real não existe
+- `[00:11:00]` nada que seja 100% não estruturado. Até
+- `[00:11:04]` um texto livre muitas vezes tem o
+- `[00:11:06]` capítulo, tem a sessão, tem não sei o
+- `[00:11:08]` quê, tem uma estrutura ali, tá certo?
+- `[00:11:10]` Mas por uma questão, é, tem que buscar
+- `[00:11:13]` uma, [roncando]
+- `[00:11:15]` por uma questão de simplicidade, a gente
+- `[00:11:17]` vai chamar não estruturado, o menos
+- `[00:11:21]` estruturado, que seria o texto livre, tá
+- `[00:11:24]` Então a nosso desafio é que agora, e
+- `[00:11:27]` essa é a a diferença chave quando a
+- `[00:11:31]` gente estrutura banco de dados e quando
+- `[00:11:33]` a gente estrutura eh estuda a
+- `[00:11:34]` recuperação de formação, que em banco de
+- `[00:11:37]` dados eu a priori já falo para vocês, eu
+- `[00:11:40]` tenho essa estrutura geralmente
+- `[00:11:42]` relacional, mas poderia ser outra, mas
+- `[00:11:44]` eu digo, dá um um modelo relacional e a
+- `[00:11:48]` gente começa a trabalhar com aquela
+- `[00:11:49]` coisa altamente eh que você tem uma uma
+- `[00:11:53]` estrutura muito muito clara. O que que
+- `[00:11:55]` tem acontecido, tá certo? Quando os
+- `[00:11:58]` bancos de dados relacionais surgiram,
+- `[00:12:02]` tá? Esse é o today? Pera aí, eu pulei
+- `[00:12:07]` um. Ah, tá ao contrário.
+- `[00:12:13]` Não, esse tá tá invertido, gente. Esses
+- `[00:12:15]` slides estão invertidos, tá?
+- `[00:12:19]` Esse aqui é o today
+- `[00:12:27]` inverti.
+- `[00:12:29]` Faz parte do processo. Esse aqui é o
+- `[00:12:31]` today,
+- `[00:12:35]` E esse aqui
+- `[00:12:37]` é na metade dos anos 90.
+- `[00:12:41]` Então, se você pegar a teoria dos bancos
+- `[00:12:43]` de dados, dos bancos de dados
+- `[00:12:44]` relacionais que são altamente
+- `[00:12:46]` estruturados, vocês vão ver que ali no
+- `[00:12:48]` na metade dos anos 90, tá certo?
+- `[00:12:52]` Eh, do ponto de vista do dos dados, a
+- `[00:12:57]` gente tinha uma alta predominância. Ué,
+- `[00:13:01]` pera aí.
+- `[00:13:03]` structure.
+- `[00:13:05]` Bom, agora
+- `[00:13:07]` agora já me perdi nesse slide, porque na
+- `[00:13:09]` verdade o que esse slides tinha mostrar
+- `[00:13:13]` é que eh
+- `[00:13:16]` de uma forma geral, né,
+- `[00:13:20]` a gente tinha em alguns contextos uma
+- `[00:13:23]` predominância de dados estruturados. Por
+- `[00:13:25]` exemplo, eh, se você pegasse no na no
+- `[00:13:29]` mercado, nas indústrias, você tinha na
+- `[00:13:32]` parte comercial uma predominância muito
+- `[00:13:34]` grande de dados estruturados, tá? E com
+- `[00:13:38]` o passar dos anos a gente teve um
+- `[00:13:41]` crescimento dos dados não estruturados.
+- `[00:13:44]` Há várias razões para isso, não vou
+- `[00:13:46]` entrar em detalhes aqui, mas a gente tem
+- `[00:13:48]` uma
+- `[00:13:50]` eh uma grande quantidade pervasiva aí de
+- `[00:13:54]` dados não estruturados. Então, é por
+- `[00:13:56]` isso que,
+- `[00:13:58]` eh, empresas que lidam com esse tipo de
+- `[00:14:01]` dado como a Google, não é, elas se
+- `[00:14:03]` tornaram tão importantes e tão famosas,
+- `[00:14:07]` porque passou a ser um dado muito eh
+- `[00:14:10]` muito disponível e eles começaram a
+- `[00:14:12]` descobrir várias aplicações para esses
+- `[00:14:15]` dados, tá?
+- `[00:14:18]` E é um pouco isso que a gente vai
+- `[00:14:19]` estudar nessa disciplina aqui,
+- `[00:14:26]` uma das coisas que a gente vai ver, e
+- `[00:14:28]` isso vai responder a pergunta, o que que
+- `[00:14:30]` isso é diferente de bancos de dados, é
+- `[00:14:32]` que quanto mais estruturado ou mais
+- `[00:14:36]` organizados são os dados,
+- `[00:14:38]` eh, é mais simples processar os dados.
+- `[00:14:42]` Por que que é mais simples processar os
+- `[00:14:44]` dados?
+- `[00:14:45]` Porque principalmente quando vocês
+- `[00:14:48]` estudaram aquelas disciplinas de começo,
+- `[00:14:51]` 102, 202, bancos de dados, vocês
+- `[00:14:54]` aprenderam que existe uma separação
+- `[00:14:57]` entre a representação de dados e a
+- `[00:15:00]` implementação física, não é? Então, por
+- `[00:15:03]` exemplo, eu posso, se vocês se lembram,
+- `[00:15:06]` vocês devem ter estudado tipo abstrato
+- `[00:15:08]` de dados, né? E eu posso definir um tipo
+- `[00:15:11]` abstrato de dados, uma lista, uma lista.
+- `[00:15:14]` e eu defino as características dessa
+- `[00:15:16]` lista, tá? Mas não necessariamente
+- `[00:15:19]` quando eu tô pensando o tipo abstrato de
+- `[00:15:21]` dados, eu penso na implementação dela,
+- `[00:15:23]` tá? No caso de banche de dados, no se
+- `[00:15:26]` forem estrutura de dados, a gente fala
+- `[00:15:27]` de tipo abstrato de dados. Se for em
+- `[00:15:30]` banche de dados, vocês devem se lembrar
+- `[00:15:32]` que a gente separa modelo conceitual,
+- `[00:15:34]` modelo lógico e modelo físico. E essa
+- `[00:15:36]` camada de cima podia estar associada ao
+- `[00:15:38]` modelo lógico. Eu posso falar de uma
+- `[00:15:40]` lista, mas eu não sei como essa lista
+- `[00:15:42]` foi implementada. Na implementação
+- `[00:15:44]` física, essa lista pode virar um vetor,
+- `[00:15:47]` pode virar uma lista encadeada, por
+- `[00:15:49]` exemplo, tá certo? São duas possíveis
+- `[00:15:51]` implementações.
+- `[00:15:55]` O que que isso me O que que por que que
+- `[00:15:57]` isso é legal? Eu queria que vocês me
+- `[00:15:58]` falassem agora. Queria que alguém me
+- `[00:16:00]` dissesse por essa separação facilita a
+- `[00:16:03]` nossa vida.
+- `[00:16:06]` Não é só pra gente ficar fazendo prova
+- `[00:16:08]` de
+- `[00:16:10]` banco de dados ou de estrutura de dados.
+- `[00:16:13]` Tem outra razão também que vocês vão
+- `[00:16:15]` descobrir hoje. Por que que essa
+- `[00:16:17]` separação nos ajuda?
+- `[00:16:20]` Quem pode me dizer?
+- `[00:16:25]` Fala.
+- `[00:16:27]` &gt;&gt; Você consegue
+- `[00:16:28]` educação?
+- `[00:16:30]` elas têm
+- `[00:16:33]` mexendoação.
+- `[00:16:38]` Certo? Vocês entenderam o que ele falou?
+- `[00:16:41]` Alguém quer complementar?
+- `[00:16:45]` Então, eu consigo criar uma
+- `[00:16:47]` implementação no nível abstrato. Eu
+- `[00:16:49]` consigo criar uma implementação pensando
+- `[00:16:52]` nos elementos abstratos, tá certo? E
+- `[00:16:56]` essa implementar e essa é a a a solução.
+- `[00:16:59]` Então eu posso imaginar uma aplicação
+- `[00:17:00]` chamando aquilo ali. Eu posso criar
+- `[00:17:02]` operações como, por exemplo, first.
+- `[00:17:06]` Aí a aplicação recebe o primeiro
+- `[00:17:08]` elemento. A aplicação não precisa saber
+- `[00:17:10]` se é um vetor ou se é uma lista
+- `[00:17:11]` encadeada.
+- `[00:17:13]` Next. E aí ele pega o próximo elemento.
+- `[00:17:17]` E next, o próximo elemento. Então o que
+- `[00:17:19]` que significa? Eu consigo separar a
+- `[00:17:21]` visão de quem tá consumindo aqueles
+- `[00:17:23]` dados dos dados em si. Eu consigo fazer
+- `[00:17:27]` isso. Se torna muito fácil, né? Aí você
+- `[00:17:31]` estuda orientação objeto, aí orientação
+- `[00:17:33]` objeto você estuda herança,
+- `[00:17:35]` polimorfismo. E aí isso aqui é uma festa
+- `[00:17:37]` para polimorfismo. Não sei se vocês
+- `[00:17:39]` chegaram a brincar disso aí no
+- `[00:17:40]` polimorfismo, mas é uma festa. Então
+- `[00:17:43]` isso é muito isso que vocês achavam
+- `[00:17:45]` difícil, agora é fácil, tá certo? Só
+- `[00:17:48]` para vocês terem uma ideia do que a
+- `[00:17:49]` gente vai ver aqui, essa parte. Ah, mas
+- `[00:17:51]` isso foi muito difícil estrutura de
+- `[00:17:52]` dados. Se foi difícil estrutura de
+- `[00:17:54]` dados, isso é fácil em NLP, tá? Por quê?
+- `[00:17:58]` Porque eu já sei como os dados estão e
+- `[00:18:00]` eu sei o que eu posso fazer com eles.
+- `[00:18:02]` Isso é tranquilo para mim. O nosso
+- `[00:18:05]` problema é quando eu não tenho isso.
+- `[00:18:08]` Então, vamos lá. Eh, aqui tem um
+- `[00:18:11]` gráfico, não é, de uma eh uma ideia do
+- `[00:18:16]` que que é menos estruturado para mais
+- `[00:18:19]` estruturado, tá certo?
+- `[00:18:22]` E nesse gráfico a gente pode ver que
+- `[00:18:25]` quanto mais estruturado a gente tá indo
+- `[00:18:27]` na direção dos bancos de dados, tá?
+- `[00:18:30]` Quanto menos estruturado, a gente tá
+- `[00:18:33]` pegando os desafios de information
+- `[00:18:34]` retrieval, tá?
+- `[00:18:39]` E novamente,
+- `[00:18:42]` de uma forma invertida, e isso é
+- `[00:18:43]` engraçado, mas é verdade, quanto menos
+- `[00:18:46]` estruturado, geralmente é mais human
+- `[00:18:49]` friendly, né? É mais, por que que é mais
+- `[00:18:51]` human friendly? Porque seres humanos
+- `[00:18:53]` gostam mais de ver figuras, ouvir
+- `[00:18:55]` música, conversar, escrever texto. Isso
+- `[00:18:58]` aqui é o que os seres humanos fazem e
+- `[00:19:00]` que é mais difícil para as máquinas, tá?
+- `[00:19:02]` aqueles lá de cima, tabela, lista, nem
+- `[00:19:05]` árvore, nem todo mundo consegue de fato
+- `[00:19:07]` trabalhar tão bem, mas as máquinas
+- `[00:19:09]` trabalham bem. Certo?
+- `[00:19:19]` agora
+- `[00:19:21]` a gente vai começar a entrar num
+- `[00:19:24]` processo que é prático. Então, eu tô
+- `[00:19:26]` falando de detalhes e a gente vai
+- `[00:19:29]` começar uma escalada
+- `[00:19:32]` no entendimento de como nós vamos lidar
+- `[00:19:36]` com esses dados não estruturados,
+- `[00:19:38]` [roncando] tá? E para começar, eu tô
+- `[00:19:41]` pegando esse exemplo, porque esse
+- `[00:19:42]` exemplo é do livro e dos slides do
+- `[00:19:45]` Manning, que ele traz, por exemplo, eh
+- `[00:19:50]` imagina que você tem vários
+- `[00:19:54]` eh várias peças ou vários textos
+- `[00:19:57]` escritos por Shakespeare, certo?
+- `[00:20:01]` Que são naturalmente não estruturados,
+- `[00:20:02]` são textos, então está não estruturado,
+- `[00:20:05]` tá? Então você tem lá várias todos, né,
+- `[00:20:09]` todos os os textos escritos por
+- `[00:20:11]` Shakespeare e aí você quer encontrar
+- `[00:20:14]` aqueles, não é, que contém a palavra
+- `[00:20:17]` brutos e a palavra César, mas não tem
+- `[00:20:20]` calpúrnia,
+- `[00:20:22]` certo? Então esse é o desafio. Eu dou
+- `[00:20:24]` para vocês esse desafio, tudo bem? Bom,
+- `[00:20:28]` não olhem o próximo slide, tá? Então,
+- `[00:20:31]` eh, o que que você poderia fazer? Você
+- `[00:20:34]` poderia
+- `[00:20:36]` pegar, todo mundo sabe o que é um grap?
+- `[00:20:39]` Deveria saber. Todos sabem o que é um
+- `[00:20:40]` grap. Quem não sabe o que é grap? Não,
+- `[00:20:43]` deve ser porque usa o Windows, né?
+- `[00:20:45]` Porque se usasse Linux teria que saber.
+- `[00:20:47]` O Grap é uma ferramenta do que se
+- `[00:20:51]` popularizou no nos Unix Like ou Linux,
+- `[00:20:55]` que é uma ferramenta que você faz busca
+- `[00:20:57]` dentro do texto, você lá dá grap, aí
+- `[00:20:59]` você tem várias opções para encontrar
+- `[00:21:01]` coisas dentro do texto. Você pode
+- `[00:21:02]` escrever expressões regulares, etc.
+- `[00:21:05]` Então, quando a gente fala assim que
+- `[00:21:06]` você poderia grab Shakespeare Place, as
+- `[00:21:10]` peças de Shakespeare, tá dizendo que
+- `[00:21:12]` você poderia usar uma ferramenta como
+- `[00:21:14]` essa, Grap, para ir lá nos textos e sair
+- `[00:21:16]` procurando, tá certo? É claro que o grap
+- `[00:21:19]` ele não é otimizado para grandes
+- `[00:21:23]` volumes. O que ele vai fazer é
+- `[00:21:24]` literalmente ir lá nos textos e procurar
+- `[00:21:27]` lá dentro usando técnica. Claro, ele é
+- `[00:21:29]` eficiente, mas dentro do contexto dele,
+- `[00:21:32]` ele não é um banco de dados, ele vai no
+- `[00:21:34]` seu diretório, vai pegar arquivo por
+- `[00:21:35]` arquivo e vai sair procurando o que você
+- `[00:21:37]` pediu, tá? Eh, por que que isso não é
+- `[00:21:42]` uma solução pro problema? Primeiro,
+- `[00:21:46]` não é fácil no grap dizer que você não
+- `[00:21:49]` quer calpônio. Não é fácil, não tem uma
+- `[00:21:51]` palavra, tá certo? Segundo,
+- `[00:21:54]` eh, é difícil você,
+- `[00:21:57]` segundo o autor, não é nem possível você
+- `[00:22:00]` pedir uma coisa do tipo, ah, eu quero
+- `[00:22:02]` alguma coisa onde os romanos estejam
+- `[00:22:06]` próximos dos camponeses, tá certo? Não
+- `[00:22:09]` tem como você escrever isso num grab e
+- `[00:22:13]` eh
+- `[00:22:16]` ranked retrieval, né? Aqui tá later
+- `[00:22:19]` lectures, mas se der tempo a gente vai
+- `[00:22:21]` ver hoje ainda. Não, não dá pra gente
+- `[00:22:23]` fazer. Basicamente o grap vai retornar
+- `[00:22:26]` os que t aquilo que você pediu, tá
+- `[00:22:28]` certo? Bom, então agora eu vou dar a
+- `[00:22:32]` primeira tarefa para vocês. Vocês podem
+- `[00:22:35]` ou escrever aí no bloco de notas se
+- `[00:22:37]` vocês quiserem, ou se escrever no papel
+- `[00:22:40]` vocês vão fotografar porque vocês vão
+- `[00:22:41]` submeter isso no Classroom, tá certo?
+- `[00:22:44]` Então, o que eu quero que vocês pensem
+- `[00:22:46]` aqui comigo agora é o seguinte. Imaginem
+- `[00:22:48]` que eu tenho 1 milhão de documentos ou 1
+- `[00:22:51]` bilhão de documentos, se vocês quiserem,
+- `[00:22:54]` tudo bem? Então eu quero que vocês
+- `[00:22:57]` proponham uma forma eficiente
+- `[00:23:01]` de eu estruturar qualquer coisa que
+- `[00:23:04]` vocês queiram imaginar, índice ou forma
+- `[00:23:07]` qualquer para eu encontrar, para eu
+- `[00:23:10]` responder de forma eficiente essa
+- `[00:23:13]` consulta que ele propõe aqui. Eu quero
+- `[00:23:16]` encontrar Brutos,
+- `[00:23:19]` César e não Calpúnia. Então imagina essa
+- `[00:23:22]` consulta. Eu quero que vocês proponham
+- `[00:23:24]` uma forma eficiente de, eu vou, eu tenho
+- `[00:23:26]` lá um sistema que vocês desenvolveram,
+- `[00:23:29]` tem 1 bilhão de textos, eu vou escrever,
+- `[00:23:31]` eu quero um texto com Bru Sesi, não
+- `[00:23:33]` quero calpúnia. E você tem que responder
+- `[00:23:35]` rápido. Eu quero que vocês proponham aí
+- `[00:23:37]` escrev. Você pode escrever ou você pode
+- `[00:23:39]` desenhar ou você pode fazer como você
+- `[00:23:40]` quiser.
+- `[00:23:49]` É,
+- `[00:23:52]` então a direção é a seguinte,
+- `[00:23:55]` é,
+- `[00:23:57]` a gente pode começar com a ideia de
+- `[00:24:01]` fazer uma
+- `[00:24:04]` um
+- `[00:24:05]` uma matriz, certo?
+- `[00:24:10]` Parece insano, mas sim, a gente pode
+- `[00:24:12]` tentar seguir nesse caminho, tá certo? E
+- `[00:24:15]` ao fazer essa matriz, a gente pode dizer
+- `[00:24:18]` assim: "Olha só, tá bom? Eh,
+- `[00:24:22]` eh, aqui eu de uma forma muito
+- `[00:24:27]` eh eleg, eu não, o autor, né, de uma
+- `[00:24:31]` forma muito elegante, ele só escolheu as
+- `[00:24:34]` palavras que lhe convém, [risadas]
+- `[00:24:36]` certo? Então você imagina que na nas
+- `[00:24:41]` colunas eu tenho os documentos, que nos
+- `[00:24:44]` casos são as peças de Shakespeare, tá? E
+- `[00:24:47]` nas linhas eu tenho as possíveis
+- `[00:24:51]` palavras. É claro que aqui não estão
+- `[00:24:53]` todas as palavras, tá? Ele escolheu
+- `[00:24:55]` algumas a título de exemplo, tá certo? E
+- `[00:24:59]` essa é uma matriz de incidência. O que
+- `[00:25:01]` que quer dizer a matriz de incidência?
+- `[00:25:03]` quer dizer o seguinte, se aparecer um,
+- `[00:25:06]` quer dizer que aquela palavra aparece
+- `[00:25:09]` uma ou mais vezes naquele texto, certo?
+- `[00:25:13]` Se aparecer zero, a palavra não aparece
+- `[00:25:16]` naquele texto. Tudo bem?
+- `[00:25:20]` Entenderam? Bom,
+- `[00:25:23]` como é que eu faria aquela consulta que
+- `[00:25:27]` vocês viram que seria uma consulta
+- `[00:25:35]` César?
+- `[00:25:37]` Era César e Brutos e não Calpônia. Como
+- `[00:25:40]` eu faria isso de forma eficiente nessa
+- `[00:25:43]` matriz? Vamos lá.
+- `[00:25:49]` Para cada
+- `[00:25:52]` para cada peça,
+- `[00:25:59]` eu tenho que olhar os 3 bits.
+- `[00:26:02]` Então, na verdade,
+- `[00:26:04]` na linha
+- `[00:26:06]` onde está brutos, o que que eu tenho que
+- `[00:26:09]` ter?
+- `[00:26:11]` Hã, eu tenho que ter um na linha onde
+- `[00:26:15]` está
+- `[00:26:17]` César
+- `[00:26:19]` um, é isso? E na linha onde tá Calpúnia.
+- `[00:26:23]` Oi,
+- `[00:26:37]` fácil não ter uma palavra. Eu
+- `[00:26:44]` gostei dessa parte, a gente vai chegar
+- `[00:26:45]` nela. Isso é a aula de banco de dados
+- `[00:26:47]` que já tá fazendo efeito aí, hein? Mas a
+- `[00:26:50]` gente vai chegar nessa parte aí. Mas
+- `[00:26:52]` nesse momento é difícil. Na verdade, eu
+- `[00:26:56]` vou mostrar para vocês o que que a gente
+- `[00:26:57]` faz aqui.
+- `[00:27:00]` Eh, basicamente,
+- `[00:27:05]` eh,
+- `[00:27:08]` você vai pegar
+- `[00:27:11]` o os vetores, tá certo?
+- `[00:27:14]` E você vai chegar à seguinte conclusão,
+- `[00:27:18]` você tem que ter esse and esse ou não,
+- `[00:27:22]` pera aí, and not. Então o terceiro é
+- `[00:27:25]` not, né? Então olha só,
+- `[00:27:29]` se você imaginar que você tem um um
+- `[00:27:33]` vetor
+- `[00:27:34]` para cada uma das coisas, tá certo?
+- `[00:27:38]` do que você tá do que você tá
+- `[00:27:40]` computando. E você tem um vetor de de
+- `[00:27:43]` bits, tá? Note, esse vetor de bits, ele
+- `[00:27:47]` vai ser feito pelas colunas. Então,
+- `[00:27:49]` vamos lá. Eh, vamos pegar Anthony
+- `[00:27:53]` Cleópatra, tá vendo? Ele tem isso aqui,
+- `[00:28:00]` E esse aqui é um outro vetor de bits,
+- `[00:28:02]` concorda? E esse aqui é um outro vetor
+- `[00:28:03]` de bits. Esse aqui virá lá. Tudo bem?
+- `[00:28:06]` Tá.
+- `[00:28:07]` Então, note,
+- `[00:28:09]` eh, o que eu quero fazer é quando eu tô
+- `[00:28:15]` procurando
+- `[00:28:16]` se tem um e tem o outro, então eu tô
+- `[00:28:20]` procurando se tem eh
+- `[00:28:26]` um elemento e tem um outro elemento.
+- `[00:28:28]` Pera aí, deixa eu ver aqui o que que eu
+- `[00:28:32]` Não, não tem alguma coisa aqui que tá.
+- `[00:28:37]` Tô fazendo por linha.
+- `[00:28:41]` Deixa eu ver. Brutos
+- `[00:28:45]` César.
+- `[00:28:48]` Tá, eu tô fazendo por linha. Então, tô
+- `[00:28:50]` fazendo, é, eu tô fazendo esse e esse
+- `[00:28:55]` porque são é, eu tô fazendo por linha.
+- `[00:28:57]` Tem razão. Eu eu peguei a linha de
+- `[00:28:58]` brutos, que é essa linha aqui. Ah, tem
+- `[00:29:01]` razão, tem razão. Desculpa, gente.
+- `[00:29:03]` Demorou um pouco de cair a ficha. Mas é
+- `[00:29:04]` o seguinte. Eh, eu pego a linha de
+- `[00:29:07]` brutos, então tem todos os documentos
+- `[00:29:09]` que tem brutos, tá certo? E faço um
+- `[00:29:13]` endesar,
+- `[00:29:15]` que tem todos os documentos que tem
+- `[00:29:17]` César. Tudo bem? Concorda comigo que só
+- `[00:29:20]` vai ficar um aqueles que tiverem um nas
+- `[00:29:23]` duas linhas, não é isso?
+- `[00:29:27]` Quando eu fizer o end, só vai ficar um
+- `[00:29:30]` aqueles tiverem um nas duas linhas, tá?
+- `[00:29:34]` No caso da calpúnia, eu quero note.
+- `[00:29:37]` Então, para fazer o not, eu inverto o
+- `[00:29:39]` vetor. Então, no vetor onde tem zero, eu
+- `[00:29:42]` coloco um. E onde tem um, eu coloco
+- `[00:29:45]` zero. Tá vendo? É o vetor invertido, tá
+- `[00:29:50]` Todo mundo entende porque eu inverto o
+- `[00:29:51]` vetor quando eu faço not
+- `[00:29:54]` e eu faço um and o not,
+- `[00:29:57]` tá certo? Ou seja, não tem calpúnia.
+- `[00:30:01]` Aí isso vai me dar um vetor, tudo bem?
+- `[00:30:04]` Esse vetor final é a minha resposta.
+- `[00:30:08]` Cada bit é um documento, é uma peça.
+- `[00:30:12]` Então eu vou ter aqui, esse cara
+- `[00:30:15]` responde corretamente. Então, por
+- `[00:30:17]` exemplo, aqui, ó, se você olhar,
+- `[00:30:18]` realmente, ó, ele tem brutos, ele tem
+- `[00:30:21]` César e ele não tem Calpúnia, tá certo?
+- `[00:30:24]` Tá vendo?
+- `[00:30:26]` Esse aqui zero, esse aqui zero, quer
+- `[00:30:30]` dizer que nenhum desses dois atendem.
+- `[00:30:32]` Então, se você for nele, você vai ver,
+- `[00:30:34]` ah, não, esse aqui tem brutos e César,
+- `[00:30:35]` mas tem calpún, não vale, tá certo? E
+- `[00:30:39]` assim por diante. Então, vocês vão ver
+- `[00:30:40]` que esse vetor final ele vai ter um para
+- `[00:30:43]` os documentos selecionados e zero pros
+- `[00:30:45]` documentos não selecionados.
+- `[00:30:47]` Todo mundo entendeu? Desculpa aí a
+- `[00:30:50]` inversão das coisas. Beleza? Por que que
+- `[00:30:52]` isso é eficiente?
+- `[00:30:54]` Porque a gente tá falando de bits, tá?
+- `[00:30:58]` bit ocupa muito pouco espaço. É muito
+- `[00:31:01]` comum eu ter índices desses de bits,
+- `[00:31:04]` botar tudo na memória e fazer operação
+- `[00:31:06]` de end, de or em vetores de bits. É
+- `[00:31:09]` muito rápido. É muito rápido. Então eu
+- `[00:31:13]` consigo responder essa pergunta muito
+- `[00:31:15]` rapidamente.
+- `[00:31:17]` Tudo bem? Todo mundo entendeu o que eu
+- `[00:31:19]` tô fazendo aí?
+- `[00:31:24]` Estão todos convencidos que essa é a
+- `[00:31:26]` melhor solução?
+- `[00:31:28]` Será? Fala para criar a matriz.
+- `[00:31:32]` &gt;&gt; E para criar a matriz, né? [risadas]
+- `[00:31:34]` Não faz pergunta difícil. Você adiantou
+- `[00:31:37]` o que eu vou mostrar exatamente agora,
+- `[00:31:39]` que é um notebook que vocês vão entrar
+- `[00:31:41]` aí. É por isso que vocês estão no
+- `[00:31:43]` laboratório, tá certo? Então eu queria
+- `[00:31:46]` que vocês tem um link aqui, ó, que eu
+- `[00:31:48]` quero que vocês entrem,
+- `[00:31:51]` tá,
+- `[00:31:54]` gente? Eu
+- `[00:32:01]` não sei se na máquina de vocês tem
+- `[00:32:04]` Júpiter Notebook no computador que vocês
+- `[00:32:06]` estão. Eu não sei se tem. Certo? A gente
+- `[00:32:10]` pode testar se tem. Se não tiver, a
+- `[00:32:15]` gente pode tentar usar o binder. Mas eu
+- `[00:32:17]` não sei se o binder vai funcionar. Eu
+- `[00:32:20]` esqueci de botar o link do binder.
+- `[00:32:23]` Deixa eu tentar fazer pelo binder. Pera
+- `[00:32:25]` aí, deixa eu dar uma. Então, eu vou
+- `[00:32:29]` mostrar algumas formas de acessar o
+- `[00:32:30]` notebook, tá? A primeira forma que eu
+- `[00:32:33]` vou deixar disponível, mas eu não sei o
+- `[00:32:35]` quanto isso vai dar funcionar, que às
+- `[00:32:37]` vezes dá uns procó, é usar o binder. O
+- `[00:32:40]` binder é um ambiente completamente
+- `[00:32:42]` online que você vai poder rodar
+- `[00:32:44]` inclusive de casa, tá certo? A única
+- `[00:32:47]` desvantagem do Binder que você tem que
+- `[00:32:50]` ficar fazendo download do notebook que
+- `[00:32:52]` você fez, tá? Eh, a outra solução é o
+- `[00:32:57]` Google Collab, mas eu vou mostrar
+- `[00:32:59]` primeiro a solução do Binder, tá certo?
+- `[00:33:02]` A solução do binder, eu vou fazer o
+- `[00:33:04]` seguinte, gente.
+- `[00:33:07]` Eh, pera aí,
+- `[00:33:11]` eu esqueci de fazer uma coisa.
+- `[00:33:14]` Eu
+- `[00:33:17]` vou copiar um link para vocês,
+- `[00:33:21]` Eu vou colocar esse link tanto nos
+- `[00:33:24]` slides aqui, ó. Quem tá com os slides
+- `[00:33:28]` abertos vai ter que reler os slides,
+- `[00:33:31]` mas eu vou colocar esse link aqui nos
+- `[00:33:33]` slides, ó. Se vocês seguirem esse link,
+- `[00:33:38]` ele vai abrir o notebook para vocês, tá
+- `[00:33:42]` Tá? Eu também vou colocar, mas vocês t
+- `[00:33:45]` que dar reload no slide, tudo bem? Se
+- `[00:33:47]` você clicar nesse link, ele vai abrir
+- `[00:33:49]` para vocês. A outra solução
+- `[00:33:53]` é vocês entrarem no Google Collab. Você
+- `[00:33:55]` escreve collab
+- `[00:33:59]` researchgoogle.com,
+- `[00:34:02]` certo? E aí ele vai abrir para vocês o
+- `[00:34:04]` ambiente do Google Collab, tá? E aí você
+- `[00:34:09]` pode puxar um notebook a partir do link.
+- `[00:34:12]` Alguém me falou quem foi, como é que
+- `[00:34:14]` puxa.
+- `[00:34:22]` &gt;&gt; É no new notebook ou no upload? Hã, no
+- `[00:34:26]` new. Então vou dar um new notebook aqui.
+- `[00:34:28]` Vamos lá.
+- `[00:34:35]` &gt;&gt; É no upload. Será? É aqui no new. Hã? F
+- `[00:34:41]` &gt;&gt; file,
+- `[00:34:43]` hã,
+- `[00:34:45]` &gt;&gt; open notebook.
+- `[00:34:47]` &gt;&gt; Aí aqui eu Ah, GitHub. Ah, boa, boa. Aí
+- `[00:34:52]` aqui eu pego o endereço desse notebook e
+- `[00:34:54]` colo. É isso.
+- `[00:34:56]` Tá. O que vocês vão pegar aqui dentro?
+- `[00:34:59]` Cadê o endereço? Pera aí. É que aqui eu
+- `[00:35:01]` tô na raiz. Pera aí.
+- `[00:35:04]` O que vocês vão entrar é information
+- `[00:35:06]` retrieval basics. Acabou. Aí aqui tem
+- `[00:35:10]` esse primeiro IR01 aqui, ó, que é o
+- `[00:35:15]` primeiro notebook, esse que vocês vão
+- `[00:35:17]` abrir. Então vocês vêm aqui no collab e
+- `[00:35:20]` colam esse careta aqui. Vamos ver se
+- `[00:35:21]` funciona.
+- `[00:35:26]` Aqui abriu o carinha.
+- `[00:35:30]` Aí ele vai abrir no collab.
+- `[00:35:32]` Funciona. Funciona para esses notebooks.
+- `[00:35:35]` Funciona. Tá certo? Ou se vocês abrirem
+- `[00:35:39]` pelo link que eu mandei para vocês, ele
+- `[00:35:40]` vai abrir esse ambiente.
+- `[00:35:44]` Vocês vão entrar em information
+- `[00:35:45]` retrieval basics e vão abrir cabo aqui e
+- `[00:35:51]` colocar esse primeiro aqui.
+- `[00:35:54]` Esse é um ambiente do binder. A
+- `[00:35:56]` diferença de um pro outro é que o collab
+- `[00:36:00]` ele vai deixando gravado o que você tá
+- `[00:36:01]` fazendo, porque depois vocês vão me
+- `[00:36:03]` entregar esse notebook.
+- `[00:36:05]` Já esse binder você tem que ficar
+- `[00:36:07]` fazendo download, porque se você ficar
+- `[00:36:09]` muito tempo inoperante nele, ele encerra
+- `[00:36:11]` a sua conexão e você perde o que você
+- `[00:36:13]` fez. Então de vez em quando você tem que
+- `[00:36:15]` ficar fazendo download nele, tá certo?
+- `[00:36:19]` Bom,
+- `[00:36:21]` o que que esse notebook tá fazendo? Ele
+- `[00:36:24]` tá começando
+- `[00:36:26]` a trabalhar
+- `[00:36:27]` porque aí veio a pergunta, quem foi que
+- `[00:36:29]` fez a pergunta? Como é que eu consigo
+- `[00:36:31]` esses dados? Foi você. Como é teu nome?
+- `[00:36:34]` Luiz. O Luiz falou assim: "Ah, mas como
+- `[00:36:35]` é que eu como é que eu vou fazer essa
+- `[00:36:37]` matriz?" A pergunta, como eu vou fazer
+- `[00:36:40]` essa matriz é uma excelente pergunta e é
+- `[00:36:43]` uma pergunta de, né? E esse notebook
+- `[00:36:46]` aqui,
+- `[00:36:48]` ele tenta trabalhar nesse contexto.
+- `[00:36:52]` A gente vai trabalhar nessa disciplina
+- `[00:36:55]` com um conjunto de dados que eu gosto
+- `[00:36:57]` muito,
+- `[00:36:58]` que é de um cidadão chamado Richard
+- `[00:37:02]` Cabô. Cadê meus slides? Já não sei mais
+- `[00:37:05]` onde estão meus slides. Bom, eu vou usar
+- `[00:37:07]` esse daqui por via das dúvidas.
+- `[00:37:13]` É um cidadão chamado Richard Cabô. O que
+- `[00:37:16]` que esse cidadão fez?
+- `[00:37:18]` Esse cidadão,
+- `[00:37:20]` ele resolveu escrever um livro para
+- `[00:37:22]` treinar médicos a fazer diagnóstico,
+- `[00:37:28]` Então, no livro do Richard Cabô, ele
+- `[00:37:31]` escreve um caso clínico de um lado e tem
+- `[00:37:35]` uma página em branco. O livro tem uma
+- `[00:37:37]` outra página em branco, branco. Um dia
+- `[00:37:39]` eu vou conseguir comprar um original
+- `[00:37:41]` desse livro. Deve custar o olho da cara,
+- `[00:37:43]` mas eu vou comprar só para tela lá em
+- `[00:37:44]` casa. E aí, nessa página em branco, o
+- `[00:37:47]` cidadão pode fazer anotações sobre o
+- `[00:37:49]` caso, não sei o quê, tará, tará, taralá,
+- `[00:37:51]` e tentar criar o diagnóstico daquele
+- `[00:37:53]` caso clínico. E aí depois no final ele
+- `[00:37:56]` fala qual é, né? tem o gabarito lá no
+- `[00:37:58]` final, mas a ideia é que o cara não leia
+- `[00:38:00]` o gabarito, ele primeiro tente resolver
+- `[00:38:02]` o caso clínico, tá? Eu gosto desse livro
+- `[00:38:06]` porque esse é um livro excelente pra
+- `[00:38:08]` gente fazer information retrieval,
+- `[00:38:10]` porque é legal para você fazer pergunta
+- `[00:38:12]` do tipo: "Ah, mas quais casos o cara
+- `[00:38:15]` teve febre, por exemplo, tá certo?" Em
+- `[00:38:18]` que casos, né? Você pode fazer várias
+- `[00:38:20]` perguntas nesse livro, várias.
+- `[00:38:23]` Quais são os sintomas típicos de quem
+- `[00:38:26]` vai ter um problema cardíaco? Eu poderia
+- `[00:38:28]` fazer uma pergunta assim: "Eh, então,
+- `[00:38:31]` mas esse livro é particularmente
+- `[00:38:33]` desafiador, tá certo? Porque eh o PDF
+- `[00:38:38]` ele ele foi escrito em 1900 e 6, então
+- `[00:38:44]` obviamente é um escaneamento das
+- `[00:38:47]` páginas. Naquela época ainda não tinha
+- `[00:38:49]` PDF, né? ou ou o cabô não sabia usar o o
+- `[00:38:52]` acrobat, alguma coisa assim, 1906. E aí
+- `[00:38:55]` é tudo escaneado e depois feito o CR.
+- `[00:38:58]` Isso gera um monte de problema
+- `[00:38:59]` interessante pra gente, tá? Mas nesse
+- `[00:39:03]` primeiro notebook eu resolvi pegar leve
+- `[00:39:06]` porque senão o pessoal ia sair correndo
+- `[00:39:07]` e gritando pelos corredores. E aí se é
+- `[00:39:10]` que eu podia não pegar leve para
+- `[00:39:11]` diminuir a disciplina pela metade dos
+- `[00:39:13]` alunos. Mas tudo bem. Eh, então vamos
+- `[00:39:17]` lá. Aí o que que vocês vão fazer aqui?
+- `[00:39:20]` Que que eu fiz nesse notebook aqui?
+- `[00:39:23]` Nesse notebook,
+- `[00:39:28]` depois eu explico as bibliotecas que eu
+- `[00:39:30]` importei, mas vocês podem só dar um.
+- `[00:39:32]` Como é que funciona o Júpiter Notebook?
+- `[00:39:34]` O Júpiter Notebook ele é uma mistura de
+- `[00:39:38]` texto escrito em MarkD. Então eu consigo
+- `[00:39:42]` escrever um texto
+- `[00:39:44]` para ir documentando o que eu tô fazendo
+- `[00:39:47]` e células que tódigo Python,
+- `[00:39:51]` certo? Tem código Python. Então você
+- `[00:39:55]` pode ver o código Python, editar o
+- `[00:39:57]` código Python e executar o código
+- `[00:40:00]` Python. Tudo bem?
+- `[00:40:03]` Por exemplo, vocês já conhecem Python?
+- `[00:40:06]` Essa primeira célula tá importando um
+- `[00:40:09]` buzilhão de bibliotecas
+- `[00:40:12]` que a gente vai usar mais para baixo.
+- `[00:40:15]` Então, se você der um play aqui, ó, ele
+- `[00:40:18]` vai mostrar esse asterisco dizendo que
+- `[00:40:20]` tava carregando as bibliotecas e vai
+- `[00:40:22]` aparecer um ali carreguei a biblioteca.
+- `[00:40:25]` A mesma coisa no A mesma coisa acontece
+- `[00:40:28]` no
+- `[00:40:31]` Colab aqui, tá? Você vem aqui nesse
+- `[00:40:34]` camaradinha aqui, tem um playzinho aqui,
+- `[00:40:36]` você dá play,
+- `[00:40:38]` eh, run anyway, qualquer coisa assim. E
+- `[00:40:42]` aí ele vai importar as bibliotecazinhas
+- `[00:40:44]` aqui, tá certo?
+- `[00:40:47]` Eu acho.
+- `[00:40:48]` Bom, tá demorando. Eu vou deixar ele
+- `[00:40:50]` trabalhando aí. Bom, aí aqui eu tenho um
+- `[00:40:54]` texto explicando. Na verdade, esse
+- `[00:40:56]` notebook eu peguei emprestado de um
+- `[00:40:59]` texto muito interessante que tá
+- `[00:41:00]` referenciado aí no notebook. em que ele
+- `[00:41:03]` faz um exercício de TFDF, só que eu
+- `[00:41:06]` adaptei o notebook do cidadão para
+- `[00:41:09]` exercícios que eu vou fazer com o Cabô,
+- `[00:41:13]` certo? Que que eu fiz? Eu peguei algumas
+- `[00:41:16]` frases do livro, tá?
+- `[00:41:21]` E criei três versões delas, tá? A
+- `[00:41:25]` primeira versão é mais simplona, é
+- `[00:41:29]` didaticamente preparada e eu vou
+- `[00:41:32]` tornando elas mais difíceis. Então, cada
+- `[00:41:34]` uma dessas células aqui, ó, tá? Tão três
+- `[00:41:38]` células, tá vendo? Cenário um, cenário
+- `[00:41:40]` dois, cenário três. O cenário três
+- `[00:41:44]` são as frases do jeito que eu encontrei
+- `[00:41:47]` no livro. Então, tem quatro frases que
+- `[00:41:51]` estão disponíveis em quatro textos, tá?
+- `[00:41:54]` Mais para frente a gente vai ter uma
+- `[00:41:57]` discussão na disciplina sobre
+- `[00:41:58]` granularidade.
+- `[00:42:00]` Que que vai ser a discussão sobre
+- `[00:42:01]` granularidade? Ah, mas eu tenho que
+- `[00:42:03]` indexar a frase, eu tenho que indexar o
+- `[00:42:05]` parágrafo, eu tenho que indexar o o
+- `[00:42:08]` capítulo, eu tenho que indexar o livro.
+- `[00:42:10]` Essa é uma outra encrenca. Aliás, essa é
+- `[00:42:12]` uma disciplina de encrencas, tá certo?
+- `[00:42:16]` Então, eh, tinha que ser natural trouble
+- `[00:42:19]` processing, certo? Porque a gente só tem
+- `[00:42:21]` encrenca aqui. Então, uma encrenca é a
+- `[00:42:22]` granularidade, é um outro problema, mas
+- `[00:42:24]` a gente não vai resolver ele hoje. Hoje
+- `[00:42:27]` vocês só vão confiar em mim, tá certo? O
+- `[00:42:30]` que eu fiz foi, eu recortei frases,
+- `[00:42:32]` quatro frases de quatro textos do cabô.
+- `[00:42:37]` Tudo bem? Todo mundo entende isso aqui
+- `[00:42:39]` em Python?
+- `[00:42:42]` O que que isso aqui vai virar? Todo
+- `[00:42:44]` mundo consegue entender isso? Isso aqui
+- `[00:42:46]` vocês tinham que entender bem, Python,
+- `[00:42:49]` que que ele fez? Eu criei um texto de
+- `[00:42:52]` quatro linhas, não é isso? Que que esse
+- `[00:42:55]` split faz?
+- `[00:42:58]` Hã,
+- `[00:43:00]` &gt;&gt; um split separa com um separador X, só
+- `[00:43:04]` que contra barra N é inte. Então ele tá
+- `[00:43:06]` separando uma linha da outra. Então ele
+- `[00:43:07]` vai separar, ele vai criar o quê? Um
+- `[00:43:08]` vetor, né? Separando cada uma das
+- `[00:43:12]` linhas, tá certo? Por que que eu tô
+- `[00:43:15]` começando da da posição?
+- `[00:43:18]` Porque eu quero tirar esse enter aqui.
+- `[00:43:21]` Então eu eu vou na posição. É, na
+- `[00:43:23]` verdade quem fez isso aí foi o autor do
+- `[00:43:24]` notebook. Eu talvez tivesse feito
+- `[00:43:26]` diferente, mas eu mantive do jeito que
+- `[00:43:27]` tá. Então ele vai criar um vetor com
+- `[00:43:30]` quatro posições. Cada posição do vetor é
+- `[00:43:32]` uma frase. Tá todo mundo comigo aí?
+- `[00:43:36]` Quem não consegue interpretar isso aqui
+- `[00:43:38]` precisa dar uma revisada lá no Python,
+- `[00:43:39]` que isso aqui é Python básico. Por
+- `[00:43:41]` exemplo, por que que é -1 aqui? O cara
+- `[00:43:43]` tem que saber. Quem sabe porque que é
+- `[00:43:44]` -1?
+- `[00:43:47]` &gt;&gt; Porque é até o fim do vetor, tá certo?
+- `[00:43:50]` Tudo bem? Legal.
+- `[00:43:53]` Então, por que que eu criei três
+- `[00:43:55]` cenários? Não é assim, aqui ele foi
+- `[00:43:59]` feito de um jeito que não é para rodar
+- `[00:44:00]` em série, não. Você vai escolher um dos
+- `[00:44:02]` três para rodar, porque um sobrepõe o
+- `[00:44:06]` outro. Vocês devem estar percebendo aí,
+- `[00:44:07]` tá? Então, a gente primeiro vai escolher
+- `[00:44:10]` o mais simplão. Que que eu fui fazendo
+- `[00:44:11]` de baixo para cima? Eu fui tirando
+- `[00:44:14]` palavras
+- `[00:44:16]` até que a primeira versão são quatro
+- `[00:44:19]` linhas, só que eu só tirei três sintomas
+- `[00:44:23]` de cada frase. Tudo bem? Então, eu
+- `[00:44:26]` peguei quatro frases, eu só tô mostrando
+- `[00:44:28]` os sintomas. É como se eu manualmente
+- `[00:44:31]` fosse selecionando o que eu acho que é
+- `[00:44:32]` relevante, tá?
+- `[00:44:35]` Então, a gente vai rodar só essa. Então,
+- `[00:44:37]` olha só, roda só essa aqui, não roda as
+- `[00:44:40]` outras duas, tá?
+- `[00:44:42]` Então você vai dar um play nesse carinha
+- `[00:44:47]` tá? Aí ele vai rodar esse cara. Legal.
+- `[00:44:51]` Aí agora
+- `[00:44:53]` a gente vai pular o dois e o três por
+- `[00:44:55]` enquanto.
+- `[00:44:57]` E
+- `[00:44:58]` olha só o que que a gente vai fazer.
+- `[00:45:01]` a gente vai pegar e vai criar quatro
+- `[00:45:04]` vetores, tá? O código tá bem tosco, tá?
+- `[00:45:09]` Mas a intenção é que ele seja didático,
+- `[00:45:11]` não é que ele seja eficiente, tá? Então
+- `[00:45:13]` eu tô fazendo toscão para ficar fácil de
+- `[00:45:15]` você ver o que que tá acontecendo. Então
+- `[00:45:17]` olha só, a o la tá pegando a primeira
+- `[00:45:21]` linha, tá botando tudo em lower case. A
+- `[00:45:24]` gente vai ter uma aula que a gente vai
+- `[00:45:26]` discutir esse negócio de maiúscula,
+- `[00:45:28]` minúscula, tem uma aula só sobre isso.
+- `[00:45:29]` Por enquanto a gente vai simplificar e
+- `[00:45:30]` vai botar tudo em our case.
+- `[00:45:33]` E tá dando um split. Eh, quando você não
+- `[00:45:37]` diz com que você quer dar o split, ele
+- `[00:45:38]` faz o split pelo space, pelo espaço.
+- `[00:45:40]` Então ele tá dando split. Então o que
+- `[00:45:42]` que ele tá fazendo? Aqui embaixo você tá
+- `[00:45:43]` vendo o resultado, ó. Ele tá criando um
+- `[00:45:46]` vetor em que cada posição tem uma
+- `[00:45:48]` palavra. Tudo bem?
+- `[00:45:53]` Estamos junto. Só que agora a gente quer
+- `[00:45:55]` criar a nossa matriz. Para criar nossa
+- `[00:45:58]` matriz, qual seria o próximo passo?
+- `[00:46:04]` Que que eu preciso fazer para criar
+- `[00:46:05]` nossa matriz? Vamos lá.
+- `[00:46:09]` Toda palavra,
+- `[00:46:11]` &gt;&gt; eu preciso saber toda não só concatenar,
+- `[00:46:13]` porque pode ter palavra repetida, tá
+- `[00:46:15]` certo? Então eu teria quase que como
+- `[00:46:18]` concatenar tirando os repetidos, tá
+- `[00:46:21]` Então é o que eu faço na próxima célula.
+- `[00:46:25]` Então o que que a próxima célula faz?
+- `[00:46:28]` Ele usa uma operação chamada união,
+- `[00:46:33]` tá? E deu um erro.
+- `[00:46:37]` Ué, eu não rodei lá o negócio. Deixa eu
+- `[00:46:38]` ver.
+- `[00:46:46]` &gt;&gt; Ah, eu não rodei a célula dos cenários.
+- `[00:46:47]` Tem razão. Obrigado.
+- `[00:46:50]` Agora essa aqui.
+- `[00:46:53]` Pronto. Então, o que que ele fez? Ele
+- `[00:46:56]` basicamente usa uma operação de união,
+- `[00:46:59]` tá? E união, na teoria dos conjuntos não
+- `[00:47:03]` tem repetição, né? Então você vai ter só
+- `[00:47:05]` um vetor com todo mundo unido. Estamos
+- `[00:47:07]` junto. Que que eu faço no próximo passo?
+- `[00:47:11]` No próximo passo
+- `[00:47:14]` eu vou fazer um bag of words binário,
+- `[00:47:19]` tá? Daqui a pouco eu vou introduzir a
+- `[00:47:21]` palavra bag of words para vocês, tá?
+- `[00:47:23]` Então o que que eu tô fazendo aqui?
+- `[00:47:24]` Vamos lá. Olha aqui comigo.
+- `[00:47:27]` Eh, basicamente
+- `[00:47:32]` eu tô criando
+- `[00:47:34]` eh um,
+- `[00:47:37]` olha só, o Wordset, para vocês lembrarem
+- `[00:47:41]` aqui, tá?
+- `[00:47:45]` Wordset é esse cara aqui,
+- `[00:47:48]` tá certo?
+- `[00:47:50]` Então ele tem eh
+- `[00:47:54]` essas palavras aqui, tá vendo?
+- `[00:47:57]` Então o que ele tá fazendo aqui é para
+- `[00:48:00]` cada um dos carinhas, o dicionário de A
+- `[00:48:03]` ou de B ou de C ou de D, tá certo? Ele
+- `[00:48:06]` tá criando
+- `[00:48:08]` um, todo mundo sabe o que é o dicionário
+- `[00:48:10]` em Python? é chave valor. Então ele tá
+- `[00:48:13]` criando um dicionário chave valor,
+- `[00:48:16]` eh, colocando
+- `[00:48:19]` zero como valor para todas as chaves.
+- `[00:48:22]` Então, ele pegou todas as chaves e
+- `[00:48:24]` colocou zero como valor. Tudo bem? Que
+- `[00:48:28]` são aquele conjunto união lá.
+- `[00:48:31]` Se alguém se perder avisa, viu, gente?
+- `[00:48:33]` Não tem problema nenhum. Vocês param e
+- `[00:48:34]` perguntam. Tá todo mundo acompanhando?
+- `[00:48:38]` Legal. Aí, o que que eu tô fazendo aqui?
+- `[00:48:39]` Me explica o que que esse cara aqui faz.
+- `[00:48:47]` &gt;&gt; Exato. Então eu vou correr todo mundo.
+- `[00:48:50]` Essa palavra tem. Tem. Aí eu coloco um.
+- `[00:48:52]` Não tem. Fica com o zero que já estava
+- `[00:48:54]` lá. Tudo bem?
+- `[00:48:56]` E esse cara aqui embaixo
+- `[00:48:59]` é o único que eu vou pedir desculpas.
+- `[00:49:03]` Quem sabe o que é pandas? levanta a mão.
+- `[00:49:07]` Uma parte sabe, é melhor o contrário.
+- `[00:49:09]` Quem não sabe o que é pandas,
+- `[00:49:13]` tá? Depois eu vou assim, não vai dar
+- `[00:49:15]` tempo de eu dar um curso de pandas aqui
+- `[00:49:17]` na disciplina. A gente vai usar pandas
+- `[00:49:19]` vira e mexe eventualmente, não é um
+- `[00:49:21]` negócio, você não tem que saber pandas
+- `[00:49:23]` até a alma. Pandas é um tool kit para
+- `[00:49:27]` você fazer eh tratamento, processamento
+- `[00:49:30]` de dados em memória, tá? Ele é muito
+- `[00:49:33]` usual. você tem um conceito chamado data
+- `[00:49:36]` frame, que é o que a gente tá usando
+- `[00:49:38]` aqui, ó, que ele eh consegue organizar o
+- `[00:49:42]` dados em estruturas tabulares que são
+- `[00:49:46]` muito fáceis de trabalhar, tá? Então
+- `[00:49:49]` depois seria interessante, eu vou ver se
+- `[00:49:51]` eu indico, que quem não sabe pandas
+- `[00:49:54]` pegasse ali um curso de introdução a
+- `[00:49:56]` pandas e fosse dar uma olhada ali pelo
+- `[00:49:57]` menos no começo para entender como é que
+- `[00:49:59]` pandas funciona, tá? Eh, infelizmente a
+- `[00:50:02]` disciplina é assim, não dá tempo de
+- `[00:50:04]` ensinar tudo, ela precisa de muita coisa
+- `[00:50:06]` e eu vou ter que mandar vocês estudarem
+- `[00:50:08]` algumas coisas, tá certo?
+- `[00:50:10]` Então aqui o que eu tô fazendo é pedindo
+- `[00:50:13]` pro Pandas criar um data frame. Um data
+- `[00:50:15]` frame é uma estrutura básica do pandas.
+- `[00:50:19]` Nesse momento, vamos só entender o
+- `[00:50:21]` seguinte, que que ele fez? Ele juntou os
+- `[00:50:23]` quatro vetores e criou esse arreio aqui,
+- `[00:50:26]` ó, ou essa essa matriz aqui, tá vendo?
+- `[00:50:30]` onde você tem cada um dos documentos,
+- `[00:50:33]` documentos 0, 1, 2 e 3, cada uma das
+- `[00:50:36]` palavras e a a incidência.
+- `[00:50:40]` Tudo bem?
+- `[00:50:49]` Eh, tem uma outra forma de fazer.
+- `[00:50:54]` Esse aqui é o mesmo algoritmo. Mesmo
+- `[00:50:56]` algoritmo,
+- `[00:50:58]` só que ele ao invés de contar um, ele
+- `[00:51:02]` soma um, ele faz o seguinte. Eh, que que
+- `[00:51:06]` você acha que é a diferença desse cara
+- `[00:51:08]` aqui que soma um em relação ao anterior
+- `[00:51:09]` que só atribui um?
+- `[00:51:13]` Ele conta o número de palavras, tá
+- `[00:51:15]` certo? Nesse caso não teve diferença,
+- `[00:51:18]` mas vamos lá. Agora a gente vai começar
+- `[00:51:21]` a mudar a frase para entender a
+- `[00:51:23]` encrenca, tá? Nessa aqui ficou mais ou
+- `[00:51:27]` menos igual. Concorda comigo? Legal.
+- `[00:51:30]` Vamos pegar agora umas frases. O segundo
+- `[00:51:33]` cenário. Então você pode pegar, rodar o
+- `[00:51:36]` segundo cenário. Não ficou muito
+- `[00:51:37]` eficiente isso aqui não, tá gente? Mas o
+- `[00:51:39]` mundo é assim, tá? Aí vai ter que passar
+- `[00:51:43]` todo mundo de novo. Você vai ter que
+- `[00:51:44]` passar esse cara aqui que vai montar os
+- `[00:51:47]` sets. Vai passar esse cara aqui que vai
+- `[00:51:50]` fazer a união. Aí você vai ver que o
+- `[00:51:52]` número de palavras aumenta.
+- `[00:51:55]` E aqui esse cara aqui, aí você vai ver
+- `[00:51:58]` que a matriz vai ficar maior porque
+- `[00:52:00]` agora tem mais palavras.
+- `[00:52:06]` você vai ver que a matriz também vai
+- `[00:52:08]` ficar maior. E agora aparece, por
+- `[00:52:10]` exemplo, lugar onde a palavra se repete.
+- `[00:52:15]` Certo?
+- `[00:52:18]` Agora
+- `[00:52:20]` vamos pegar o terceiro e último cenário
+- `[00:52:24]` e eu quero que vocês escrevam aí
+- `[00:52:29]` algumas coisas. Então, olha só, eu vou
+- `[00:52:31]` pegar, vou rodar o terceiro cenário,
+- `[00:52:37]` Então, eu quero aqui, ó, que vocês façam
+- `[00:52:39]` esse caminho pro terceiro cenário.
+- `[00:52:43]` Vejam só, porque vocês vão submeter isso
+- `[00:52:45]` como tarefa, tá, gente?
+- `[00:53:01]` Então, esse cenário ele tá mais parecido
+- `[00:53:04]` com o que você vai encontrar no mundo
+- `[00:53:06]` real, que são frases completas com todas
+- `[00:53:09]` as palavras, não era aquele negócio
+- `[00:53:11]` bonitinho, tá certo? Então agora cada um
+- `[00:53:14]` de vocês vai fazer o seguinte. Nessa
+- `[00:53:16]` última célula aqui,
+- `[00:53:19]` isso aqui é só como se fosse entreguei a
+- `[00:53:22]` atividade. Mas você vai fazer o
+- `[00:53:23]` seguinte, ó. Primeiro você vai dizer que
+- `[00:53:27]` essa céula, eu acho que o botão direito
+- `[00:53:28]` é, deixa eu ver se tem como mudar pra
+- `[00:53:32]` markd aqui. Deixa eu ver como é que eu
+- `[00:53:33]` faço aqui.
+- `[00:53:40]` É que eu uso agora. Eu me, eu eu sou
+- `[00:53:41]` viciado em VS Code. Eu me desacostumei
+- `[00:53:44]` desse cara aqui em cima.
+- `[00:53:46]` Aqui em cima você vai dizer que essa
+- `[00:53:47]` célula é markdown, tá? E aqui vocês vão
+- `[00:53:50]` escrever o seguinte: eu quero saber, tá
+- `[00:53:57]` O que que você percebe de vantagem e
+- `[00:54:01]` desvantagem nessa última abordagem? O
+- `[00:54:04]` que que você tá vendo que é diferente,
+- `[00:54:06]` que é uma vantagem e o que que é uma
+- `[00:54:09]` desvantagem? Nessa última abordagem
+- `[00:54:11]` aqui, eu quero que vocês escrevam aí.
+- `[00:54:14]` Lembrando, gente, quando eu pedi essas
+- `[00:54:15]` coisas, é, você escreve uma frase, tá?
+- `[00:54:18]` Ou duas. Não precisa ser assim:
+- `[00:54:20]` "Pressor, tendo em vista o seu pedido em
+- `[00:54:23]` sala de aula no dia tal, pererê, venha
+- `[00:54:25]` pro meio e desce explicar". Não, não,
+- `[00:54:27]` tá? E não pede pro chat GPT explicar,
+- `[00:54:29]` porque aí ele vai escrever uma página,
+- `[00:54:31]` tá certo? Fala que fale a desvantagem a
+- `[00:54:36]` frequência e a binária ou
+- `[00:54:38]` &gt;&gt; não? Eu quero que não não eu quero que
+- `[00:54:41]` você fale a vantagem e desvantagem do
+- `[00:54:43]` primeiro dataset que vocês testaram, que
+- `[00:54:45]` é aquele simplão, para esse último
+- `[00:54:47]` dataset que vocês testaram que tem tudo.
+- `[00:54:50]` Lembrando que o primeiro dataset eu fui
+- `[00:54:52]` selecionando palavras ali, não é? E esse
+- `[00:54:55]` aqui eu peguei a frase inteira do jeito
+- `[00:54:57]` que tá lá no texto do cabo, certo? Então
+- `[00:54:59]` eu queria saber a vantagem, desvantagem
+- `[00:55:01]` disso aqui, tá?
+- `[00:55:18]` Olha só, gente, uma vez que você
+- `[00:55:21]` escreveu, só porque depois se vocês
+- `[00:55:23]` deixarem isso aí parado, se vocês
+- `[00:55:26]` esverem usando binder, vai chegar uma
+- `[00:55:27]` hora que a conexão cai e vocês perdem o
+- `[00:55:30]` notebook, tá? Aí a minha sugestão é que
+- `[00:55:33]` depois vocês escreverem a resposta,
+- `[00:55:35]` vocês já podem fazer um download aqui,
+- `[00:55:37]` ó, porque essa é uma das coisas que
+- `[00:55:39]` vocês vão me entregar. Aí vocês fazem o
+- `[00:55:41]` download, já guardam, tá certo?
+- `[00:55:45]` Já guardam aí como um dos arquivos vocês
+- `[00:55:46]` vão me entregar depois vocês escrever a
+- `[00:55:47]` resposta. Lembrando que eu não vou dar
+- `[00:55:50]` nota pela qualidade da resposta porque
+- `[00:55:53]` eu não vou ter condições de toda aula
+- `[00:55:54]` ficar lendo o que todo mundo escreveu.
+- `[00:55:56]` Eu só vou olhar se o cara respondeu e
+- `[00:55:58]` vou dar um se entregou atividade ou zero
+- `[00:56:00]` se não entregou. Tá certo? Bom,
+- `[00:56:04]` agora eu quero ouvir de vocês
+- `[00:56:06]` quem é que vai me falar
+- `[00:56:09]` vantagem ou desvantagem. Vamos lá. Quem
+- `[00:56:12]` quer falar, fala.
+- `[00:56:20]` &gt;&gt; Eu tava na dúvida se alguém ia perceber
+- `[00:56:21]` isso. A vantagem aqui dessa solução é
+- `[00:56:24]` que eu peguei como está, né, bruto, né?
+- `[00:56:28]` Porque no outro eu tive que manualmente
+- `[00:56:30]` fazer a seleção. Aqui eu peguei do jeito
+- `[00:56:31]` que tá. Essa é uma vantagem. Aí alguém
+- `[00:56:33]` aqui na frente, quem foi? Foi você. Foi
+- `[00:56:36]` ele.
+- `[00:56:42]` &gt;&gt; Ela fica menor, que é a desvantagem
+- `[00:56:44]` dessa, né? Então ela, na verdade, o que
+- `[00:56:46]` que a gente começa a perceber que começa
+- `[00:56:48]` a ser um problema,
+- `[00:56:51]` começa a crescer, né? Começa expir,
+- `[00:56:53]` fala. Ah,
+- `[00:56:56]` tem condutores
+- `[00:56:58]` ou eh
+- `[00:57:02]` e essas palavras não t importância
+- `[00:57:05]` semântica e ah também o espaço da matriz
+- `[00:57:10]` é mais grande.
+- `[00:57:11]` &gt;&gt; Excelente resposta. Exatamente. Ele está
+- `[00:57:14]` falando o problema das stopws que a
+- `[00:57:16]` gente vai estudar aqui, que são palavras
+- `[00:57:19]` que não interessam muito do ponto de
+- `[00:57:21]` vista do information retrieval. Vai
+- `[00:57:23]` interessar depois quando a gente falar
+- `[00:57:25]` de NLP, mas information retrieval, stop,
+- `[00:57:28]` né? Fala,
+- `[00:57:30]` você
+- `[00:57:33]` palavra.
+- `[00:57:36]` &gt;&gt; Boa. Essa daí foi ótima. Se você fizer
+- `[00:57:39]` isso, você pode perder isso e você vai
+- `[00:57:40]` ver que essa encrenca é uma das
+- `[00:57:42]` encrencas que a gente só vai conseguir
+- `[00:57:44]` resolver no terceiro terço do curso.
+- `[00:57:46]` Praticamente é uma incrensa tão grande.
+- `[00:57:49]` Embolia pulmonar. mas como é que
+- `[00:57:51]` eu vou saber que tinha que estar essas
+- `[00:57:53]` duas palavras juntas? Isso é uma
+- `[00:57:55]` encrenca federal e é fundamental, tá? E
+- `[00:57:59]` a gente vai ter que resolver isso com
+- `[00:58:00]` modelo de linguagem, mas isso é lá na
+- `[00:58:02]` frente, tá? Mas é uma excelente questão.
+- `[00:58:04]` Então eu tô vendo que vocês estão
+- `[00:58:05]` pegando o espírito da coisa. É por aí
+- `[00:58:07]` que a gente vai e é nessa toada que a
+- `[00:58:09]` gente vai seguir o caminho, tá certo?
+- `[00:58:13]` alguém falou aqui, ah, alguém tinha
+- `[00:58:16]` sugerido inicialmente esse cenário? Quem
+- `[00:58:18]` foi que sugeriu inicialmente esse
+- `[00:58:19]` cenário? Tinha falado assim: "Ah, então
+- `[00:58:20]` o máximo de colunas eu vou ter o quê?"
+- `[00:58:22]` "O
+- `[00:58:24]` todo o vocabulário em inglês. É isso? É
+- `[00:58:27]` o máximo que eu vou ter de colunas? É
+- `[00:58:30]` isso que você acha que é o máximo? É
+- `[00:58:31]` todo vocabular em inglês? É isso que é o
+- `[00:58:33]` máximo?
+- `[00:58:34]` É, vocês acham? Vocês acham que é o
+- `[00:58:37]` máximo? Eu vou cobrar em inglês e
+- `[00:58:39]` acabou. É isso?
+- `[00:58:43]` &gt;&gt; Não, não. Vamos falar só inglês. Se for
+- `[00:58:45]` só inglês,
+- `[00:58:46]` &gt;&gt; você acha que
+- `[00:58:48]` &gt;&gt; hã
+- `[00:58:50]` &gt;&gt; abreviação.
+- `[00:58:53]` Eh, vamos vamos pegar só lá o case.
+- `[00:58:55]` Abreviação.
+- `[00:58:57]` Que mais? Siga. Nomes próprios. Que
+- `[00:59:02]` Hã?
+- `[00:59:04]` Gilhas. Que mais? Erros,
+- `[00:59:07]` &gt;&gt; erros, erros também. Que mais?
+- `[00:59:11]` &gt;&gt; Hã,
+- `[00:59:11]` &gt;&gt; dados.
+- `[00:59:12]` &gt;&gt; Dados pode ter número, né? Ah, a gente
+- `[00:59:14]` vai jogar fora o número. Não, não vai.
+- `[00:59:16]` Porque às vezes o cara quer saber onde é
+- `[00:59:17]` que tá, quem é que tem 500. Aí ele
+- `[00:59:20]` número. Pô, pera aí, pera aí, André.
+- `[00:59:22]` Agora você já tá aí, aí já tá, você já
+- `[00:59:24]` tá esculhambando esse negócio aí, porque
+- `[00:59:25]` o número de colunas agora, exatamente
+- `[00:59:28]` isso que vocês vão começar a perceber
+- `[00:59:30]` aqui, tá? Eh, então a gente vai pro
+- `[00:59:34]` próximo estágio do nosso problema. Eu
+- `[00:59:37]` não sei que raios que eu tô fazendo
+- `[00:59:38]` aqui, que eu nunca entro no mesmo slide,
+- `[00:59:40]` mas tudo bem.
+- `[00:59:46]` Então, a gente fez essa matriz,
+- `[00:59:57]` tá aqui, desculpa, eu pulei esse
+- `[00:59:59]` exemplo. Esse exemplo devia estar antes
+- `[01:00:00]` do outro. Mas é só mostrando
+- `[01:00:03]` respostas da query César e Brutos e não
+- `[01:00:06]` Calpúnia. Iam dar textos como esse aqui.
+- `[01:00:09]` Isso aqui eu só pulei, tá? E tem a
+- `[01:00:12]` imagem do Shakespeare ali que não pode
+- `[01:00:14]` ser, né? Mas é, vamos lá. Qual é o nosso
+- `[01:00:18]` problema?
+- `[01:00:20]` O mundo real não é comportado do jeito
+- `[01:00:22]` que a gente queria. Então, no mundo
+- `[01:00:23]` real, eu posso, imagina que eu tenho 1
+- `[01:00:26]` milhão de documentos, cada um com
+- `[01:00:28]` aproximadamente 1000 palavras e vão
+- `[01:00:31]` botar na média 6 bytes por palavra, tá
+- `[01:00:33]` certo? Eu ia ter 6 GB de documentos, tá
+- `[01:00:39]` Só que ele tá estimando aqui que eu
+- `[01:00:42]` poderia ter 500.000 termos diferentes,
+- `[01:00:46]` certo? Poderia, se eu pensar todas as
+- `[01:00:49]` possibilidades de termo, eu poderia ter
+- `[01:00:51]` uns 500.000 1000 termos diferentes.
+- `[01:00:53]` Então vocês estão imaginando que essa
+- `[01:00:55]` matriz vai acontecer o que com ela?
+- `[01:00:58]` Vai explodir. Vai explodir a matriz. E
+- `[01:01:01]` esse era um problema que a gente tinha e
+- `[01:01:04]` a gente vai resolver no segundo terço do
+- `[01:01:06]` curso. A gente vai resolver esse
+- `[01:01:08]` problema. Mas era a gente tem uma
+- `[01:01:10]` solução para essa matriz. A gente vai
+- `[01:01:12]` continuar com a matriz e tem uma solução
+- `[01:01:14]` para ela, mas a gente não vai resolver
+- `[01:01:15]` agora, tá certo? Eh, e aí se essa matriz
+- `[01:01:21]` é gigantesca e explode, que que se qual
+- `[01:01:24]` é o qual é o grande problema ali? Vocês
+- `[01:01:27]` vão perceber que tem um problema aí. Na
+- `[01:01:29]` verdade, essa matriz é gigantesca,
+- `[01:01:32]` mas
+- `[01:01:35]` porque essa matriz
+- `[01:01:38]` eh vai ser 500k x 1 milhão, não é isso?
+- `[01:01:43]` Mas eh
+- `[01:01:47]` a gente não tem mais do que 1 bilhão de
+- `[01:01:49]` uns. Por que que a gente não tem mais do
+- `[01:01:51]` que 1 bilhão de uns?
+- `[01:01:59]` &gt;&gt; Porque eu calculei o total de palavras
+- `[01:02:02]` que todos os documentos têm, né? Lá em
+- `[01:02:04]` cima, 1 milhão de documentos com 1000
+- `[01:02:07]` palavras cada um. Então eu eu não tenho
+- `[01:02:10]` mais do que um bilhão de uns. Então essa
+- `[01:02:14]` matriz é uma matriz muito esparsa,
+- `[01:02:18]` certo? Muito esparsa. Tudo bem? É
+- `[01:02:22]` imensamente esparsa essa matriz aí, tá?
+- `[01:02:27]` Isso aqui eu já é o eu já falei por quê?
+- `[01:02:29]` [risadas]
+- `[01:02:34]` então aí ele fala assim: "Qual seria uma
+- `[01:02:36]` melhor representação se eu quisesse
+- `[01:02:38]` guardar só o quem é um? Como é que eu
+- `[01:02:41]` faria isso? Fala
+- `[01:02:50]` com grafo
+- `[01:03:00]` [limpando a garganta]
+- `[01:03:08]` &gt;&gt; tá legal. O que eu vou mostrar aqui
+- `[01:03:10]` agora é quase isso. É, é prática,
+- `[01:03:12]` poderia ser pensado como um grafo. A
+- `[01:03:15]` gente não chama de grafo, mas poderia
+- `[01:03:17]` ser pensado como um grafo, tá certo? É a
+- `[01:03:19]` solução que a gente tem, que alguém
+- `[01:03:21]` sugeriu aí, tá? E que solução é essa?
+- `[01:03:25]` Que eu acho que é o que você tá
+- `[01:03:26]` pensando.
+- `[01:03:28]` A gente chama de índice invertido ou
+- `[01:03:31]` lista invertida, tá certo? Ou arquivo
+- `[01:03:34]` invertido. Tem várias coisas. O
+- `[01:03:36]` invertido sempre existe. O que muda é a
+- `[01:03:38]` segunda parte.
+- `[01:03:40]` Eh, o que que é um índice invertido ou
+- `[01:03:43]` um arquivo invertido?
+- `[01:03:46]` Eh, ele é muito comum em sistemas de
+- `[01:03:48]` recuperação de informação. Se você pegar
+- `[01:03:50]` sistemas clássicos como Soler e outros,
+- `[01:03:53]` eles usam muito isso. E qual é a ideia?
+- `[01:03:56]` A ideia básica é que você vai ter as
+- `[01:04:00]` palavras,
+- `[01:04:02]` certo? As palavras, tá? E aí,
+- `[01:04:07]` para cada palavra eu tenho uma lista
+- `[01:04:11]` apontando quais são os documentos que
+- `[01:04:13]` tem aquela palavra, que é praticamente
+- `[01:04:15]` ótico que você tava imaginando no seu
+- `[01:04:16]` gráfico, tá certo? Isso é conhecido como
+- `[01:04:19]` lista invertida, tá? Eh, alguém pode
+- `[01:04:23]` levantar a seguinte questão: "Pô, André,
+- `[01:04:25]` mas você falou que ia ter 500.000
+- `[01:04:28]` possíveis termos, né?
+- `[01:04:31]` Se tiver, dá para gerenciar 500.000
+- `[01:04:33]` ainda na minha lista invertida ainda dá
+- `[01:04:35]` para para gerenciar, mas a gente ainda
+- `[01:04:37]` também tem uma solução para isso que a
+- `[01:04:39]` gente vai falar mais paraa frente. É,
+- `[01:04:41]` como eu falei, hoje é aula de gerar
+- `[01:04:42]` vários problemas, a gente vai
+- `[01:04:43]` solucionando eles na medida que vai
+- `[01:04:45]` chegando. Eh,
+- `[01:04:48]` mas o que que a lista invertida faz? Ela
+- `[01:04:51]` resolve o problema de ser esparço.
+- `[01:04:54]` Agora, ele não é mais esparço, eu só vou
+- `[01:04:57]` gastar o espaço que eu preciso, tá
+- `[01:05:02]` Então, para cada termo T, eh, a gente
+- `[01:05:07]` vai guardar todos os documentos que
+- `[01:05:09]` contém ele, tá? E eu vou e eu vou dar um
+- `[01:05:12]` ID único para cada documento.
+- `[01:05:15]` Eh, a gente pode usar eh vetores de
+- `[01:05:18]` tamanho fixo para isso? Pode. Se a gente
+- `[01:05:22]` quiser, a gente pode, né? Mas no mundo
+- `[01:05:24]` real eles não vão ser de tamanho fixo. A
+- `[01:05:27]` gente vai usar alguma estrutura interna
+- `[01:05:30]` que permita a gente a a trabalhar com
+- `[01:05:33]` tamanhos variáveis, seja no disco, seja
+- `[01:05:36]` na memória, tá certo? Porque senão eh a
+- `[01:05:39]` gente vai ter variação muito grande, vai
+- `[01:05:41]` ter palavras que vão ocupar vetores
+- `[01:05:45]` enormes e palavras que não ocupam quase
+- `[01:05:48]` nada, tá?
+- `[01:05:52]` Tá aí.
+- `[01:05:53]` Então, só para vocês entenderem um pouco
+- `[01:05:55]` a nomenclatura, porque eventualmente a
+- `[01:05:57]` gente vai retomar ela aqui.
+- `[01:06:02]` esses caras aqui, que são os termos que
+- `[01:06:04]` eu tenho disponíveis, a gente chama de
+- `[01:06:07]` dicionário, tá? E
+- `[01:06:11]` a as posições dos documentos, os
+- `[01:06:14]` documentos que são encontrados dessas
+- `[01:06:17]` palavras são chamados de postings, tá
+- `[01:06:20]` certo? Cada casa desse aqui é um
+- `[01:06:23]` posting,
+- `[01:06:26]` Então o que que isso tá me dizendo? Que
+- `[01:06:28]` Brutus e César aparecem no documento um,
+- `[01:06:32]` tá? Que Brutos, César e Calpúnia
+- `[01:06:35]` aparecem no documento dois, tá certo? E
+- `[01:06:39]` assim por diante. Tudo bem?
+- `[01:06:42]` [aplausos]
+- `[01:06:44]` Agora eu tenho um desafio para vocês.
+- `[01:06:47]` Deixa eu ver se a resposta tá no próximo
+- `[01:06:48]` slide. Não olhem. Fechem o olho.
+- `[01:06:52]` Não, isso aqui é só para dizer Não,
+- `[01:06:54]` ainda não. Isso aqui é só para dizer que
+- `[01:06:55]` eu posso também guardar e é comum a
+- `[01:06:58]` frequência, ou seja, quantas vezes em
+- `[01:07:01]` quantos documentos brutos aparece, em
+- `[01:07:04]` quantos documentos César aparece,
+- `[01:07:06]` Calpúo. Tudo bem? Pera aí, não olhem
+- `[01:07:09]` agora. Agora, agora.
+- `[01:07:12]` Ah, isso. Bom,
+- `[01:07:15]` não olhem o que vem depois disso aqui.
+- `[01:07:17]` Bullan queries. Bom, eu mostrei para
+- `[01:07:20]` vocês que tendo a matriz, como é que eu
+- `[01:07:23]` faço uma query em cima da matriz, não é
+- `[01:07:25]` isso? A gente fazia os end das linhas e
+- `[01:07:29]` achava os caras que a gente queria.
+- `[01:07:34]` vai entrar o conhecimento de algoritmos
+- `[01:07:35]` de vocês. Escrevam aí texto livre ou eu
+- `[01:07:40]` não vou pedir para vocês fazerem o
+- `[01:07:41]` algoritmo, senão vai demorar muito
+- `[01:07:42]` tempo, mas eu quero que vocês escrevam o
+- `[01:07:44]` seguinte: imaginem que eu quero fazer
+- `[01:07:47]` aquela mesma query
+- `[01:07:51]` e dizendo que eu quero textos que tenham
+- `[01:07:54]` brutos César, mas não tenho calpôia,
+- `[01:07:58]` certo? Eu quero fazer essa query. Tudo
+- `[01:08:01]` bem?
+- `[01:08:03]` Como eu faria isso de forma eficiente no
+- `[01:08:07]` índice invertido?
+- `[01:08:11]` Aí agora eu quero ver, agora quero ver
+- `[01:08:13]` quem é o bamba.
+- `[01:08:16]` Como eu faria isso? Escrevam. Eu quero
+- `[01:08:17]` que vocês escrevam primeiro. Vou dar um
+- `[01:08:19]` tempinho para vocês escreverem.
+- `[01:08:26]` Esse era um algoritmo clássico. Eu tô
+- `[01:08:27]` tentando lembrar o nome que a gente
+- `[01:08:29]` fazia em cobol, mas que vocês nem sabem,
+- `[01:08:33]` alguns nem sabem o que é cobol, né? Eu
+- `[01:08:35]` tô tentando lembrar o nome agora que
+- `[01:08:37]` agora que eu associei com esse negócio
+- `[01:08:38]` que eu estudei lá na época de cobol, que
+- `[01:08:40]` é o seguinte, na verdade se as listas
+- `[01:08:43]` forem
+- `[01:08:45]` ordenadas, a gente consegue fazer esse
+- `[01:08:48]` algoritmo funcionar em ordem linear,
+- `[01:08:52]` em ordem de n. Por que a gente consegue
+- `[01:08:57]` eh o que que a gente vai fazer? Então,
+- `[01:09:00]` vamos pegar, a gente vai pensar por
+- `[01:09:03]` enquanto dois caras, tudo bem? Dois
+- `[01:09:06]` caras. Então, a gente vai pegar eh
+- `[01:09:09]` localizar brutos no dicionário. Então, a
+- `[01:09:12]` gente vai pegar primeiro, né? Depois eu
+- `[01:09:14]` falo do note. Vamos pegar brutos e
+- `[01:09:16]` calpúia, certo?
+- `[01:09:18]` Então eu vou pegar brutos no dicionário,
+- `[01:09:20]` pegar todas as strings que tem a brutos,
+- `[01:09:23]` ô, pegar é o posting, os post de brutos,
+- `[01:09:28]` vou localizar calpúnia, pegar os posting
+- `[01:09:30]` de calpúnia. A parte de localizar brutos
+- `[01:09:33]` de calpúnia pode ser uma busca binária,
+- `[01:09:35]` pode ser uma coisa eficiente, tá certo?
+- `[01:09:39]` E aí eu vou fazer uma interseção dos
+- `[01:09:41]` dois e eu vou retornar isso para o
+- `[01:09:44]` usuário. Como é que vai ser a
+- `[01:09:46]` interseção?
+- `[01:09:49]` Vejam só
+- `[01:09:52]` se ela está ordenada. Eu tô tentando
+- `[01:09:54]` lembrar o nome que a gente usava. Isso
+- `[01:09:56]` em cobol agora. Tinha um nome. Eu vou
+- `[01:09:59]` lembrar esse nome ainda. Se ela está
+- `[01:10:01]` ordenada, eu posso fazer o seguinte, ó.
+- `[01:10:04]` Eu olho a primeira posição de todo
+- `[01:10:05]` mundo, tudo bem?
+- `[01:10:08]` Tá? Como ela está ordenada, eu consigo
+- `[01:10:11]` dizer o seguinte: olha, naquela primeira
+- `[01:10:14]` posição ali, o um só está em brutos.
+- `[01:10:18]` Ô, dos três, não, dos dois, que esse
+- `[01:10:20]` aqui é interseção. O um só está em
+- `[01:10:22]` brutos, concorda?
+- `[01:10:25]` Então, eu não coloco ele no resultado
+- `[01:10:28]` e só mexo o ponteiro de brutos, calpia
+- `[01:10:31]` fica parada.
+- `[01:10:33]` Tudo bem? Agora eu vejo que o dois tá
+- `[01:10:37]` nos dois. Aí jogo o dois no resultado.
+- `[01:10:40]` Aí mexo o ponteiro dos dois porque tem
+- `[01:10:42]` os dois. Então na verdade eu só se eu
+- `[01:10:46]` der o meto o ponteiro dos dois. Se não
+- `[01:10:50]` der mete eu mexo o ponteiro do menor.
+- `[01:10:53]` Então presta atenção aqui, ó. 4,31,
+- `[01:10:56]` tá certo? Não deu met. Quem eu vou
+- `[01:10:59]` mexer? O ponteiro sempre do menor. Então
+- `[01:11:00]` vou mexer esse de cima. Não deu met, eu
+- `[01:11:04]` mexo de cima. Deu m, venho para cá e eu
+- `[01:11:07]` mexo os dois. Não deu mat, eu mexo de
+- `[01:11:10]` cima. Não deu m, eu mexo de baixo agora
+- `[01:11:12]` porque o de baixo é o menor. Não deu m,
+- `[01:11:15]` eu mexo de baixo. Acabei esse cara aqui,
+- `[01:11:18]` tá certo? Não preciso mais processar o
+- `[01:11:20]` de cima porque não tem mais quem dá mete
+- `[01:11:22]` aqui.
+- `[01:11:24]` Se eu fizer dessa maneira vai ser ordem
+- `[01:11:26]` linear. Diga.
+- `[01:11:28]` &gt;&gt; É, no outro caso, diferença que você
+- `[01:11:30]` sempre tem que somar o menor. Então muda
+- `[01:11:32]` isso, né? No outro caso, três a um com
+- `[01:11:35]` &gt;&gt; Ah, não, não. Um com três você pode ir
+- `[01:11:37]` fazendo três a três. É,
+- `[01:11:39]` &gt;&gt; dá para fazer os três simultaneamente.
+- `[01:11:41]` &gt;&gt; Você não precisa fazer dois a dois, não.
+- `[01:11:44]` &gt;&gt; Ah, você pode fazer dois a dois se você
+- `[01:11:45]` quiser, porque ainda tem outra história
+- `[01:11:47]` que eu vou falar aqui. Ainda tem outra
+- `[01:11:48]` história. Calma lá. interseção e aí
+- `[01:11:50]` fazer a interseção falta. Mas
+- `[01:11:52]` &gt;&gt; é exatamente exatamente isso. É,
+- `[01:11:57]` &gt;&gt; é isso mesmo. É isso mesmo.
+- `[01:11:59]` &gt;&gt; É a
+- `[01:12:04]` &gt;&gt; É, mas você tem que pensar que se você
+- `[01:12:06]` multiplica por uma constante, isso do
+- `[01:12:08]` ponto de vista da complexidade não
+- `[01:12:10]` interessa pra gente. Concorda? Não
+- `[01:12:12]` interessa. Você, né? Tudo bem. Tudo bem.
+- `[01:12:16]` Aqui funcionou. Então aí e essa mesma
+- `[01:12:21]` estratégia, ela pode ser adotada
+- `[01:12:25]` para fazer o notem, né? Porque o not eu
+- `[01:12:28]` poderia percorrer do mesmo jeito, mas eu
+- `[01:12:31]` poderia colocar aqui quem não tem net.
+- `[01:12:36]` Concorda? Se fosse note, calpúnia,
+- `[01:12:40]` tudo bem? O um tá no de cima, mas não tá
+- `[01:12:43]` no de baixo. Aí o um desce e eu mexo um.
+- `[01:12:45]` Então eu vou fazer o mesmo processo de
+- `[01:12:47]` andar, só que agora eu só vou descer
+- `[01:12:49]` quem não tem mat, tá tudo bem? Não é
+- `[01:12:53]` lindo isso? Vocês não tão não tá batendo
+- `[01:12:55]` mais sorte, coração agora assim, não tá?
+- `[01:12:58]` Então esse é o algoritmo, tá certo? Aí
+- `[01:13:00]` depois quem quiser estuda em casa, mas é
+- `[01:13:01]` basicamente isso que eu acabei de
+- `[01:13:02]` explicar aí, tudo bem?
+- `[01:13:12]` Então,
+- `[01:13:17]` então isso é a definição formal do que
+- `[01:13:19]` que é uma bullery, tá certo? Então o que
+- `[01:13:22]` a gente chama de bull query eh é é uma é
+- `[01:13:27]` um é um tipo de recuperação que você vai
+- `[01:13:29]` ter uma expressão boleana, tá? Então as
+- `[01:13:32]` queres usam and e not seus termos. Os
+- `[01:13:36]` documentos são vistos como um conjunto
+- `[01:13:38]` de palavras, tá certo?
+- `[01:13:41]` E a bulan, ela é precisa. Aí daqui a
+- `[01:13:44]` pouco a gente vai trabalhar com essa
+- `[01:13:45]` história da precisão, porque aí eu vou
+- `[01:13:46]` esculhambar esse negócio da precisão
+- `[01:13:48]` daqui a pouco. Mas a bolinha ela é
+- `[01:13:50]` precisa, ou seja, o documento atende a
+- `[01:13:52]` condição ou não. É fácil de pensar
+- `[01:13:56]` nisso, certo? Eh, ela foi uma das
+- `[01:13:59]` soluções principais durante três
+- `[01:14:01]` décadas, tá? Muitos sistemas
+- `[01:14:06]` eh que você usa até hoje fazem essa
+- `[01:14:09]` busca buleana. Mail, você quer saber se
+- `[01:14:12]` alguém escrever um e-mail e tal falando
+- `[01:14:14]` de não sei quê, né? Geralmente não
+- `[01:14:17]` funciona muito bem, mas tem,
+- `[01:14:20]` né?
+- `[01:14:22]` Então agora a gente vai ver um sistema
+- `[01:14:27]` que explora bem essa ideia de você fazer
+- `[01:14:30]` construções bulianas na consulta. né?
+- `[01:14:34]` Então, eh, existe um sistema chamado
+- `[01:14:36]` Pubmed. O que que é o PUBMED? Vocês
+- `[01:14:39]` podem acessar aí na máquina de vocês se
+- `[01:14:41]` vocês quiserem pelo link, tá certo? Eu
+- `[01:14:44]` não sei. Quem é que sabe me dizer o que
+- `[01:14:45]` que é o PUBM aqui? Vamos lá. Fala.
+- `[01:14:51]` &gt;&gt; É, na área de saúde em geral, né? Eh,
+- `[01:14:55]` então esse repositório não é ele que
+- `[01:14:58]` publica o documento, tá certo? Ele
+- `[01:15:00]` aponta para quem publica, mas ele
+- `[01:15:02]` geralmente mostra um resumo, não sei o
+- `[01:15:05]` quê. Às vezes ele mostra até o texto,
+- `[01:15:07]` mas o Pubmed ele não é a publicação
+- `[01:15:09]` principal, ele é só uma espécie de
+- `[01:15:11]` grande indexador. Então ele é muito
+- `[01:15:15]` usado, provavelmente um dos mais usados
+- `[01:15:17]` pelo pessoal da área de saúde para fazer
+- `[01:15:19]` busca, tá? E qual é a grande lance dele?
+- `[01:15:23]` Ele tem essa opção de advanced, certo?
+- `[01:15:27]` Então vamos dar uma olhada nessa opção
+- `[01:15:29]` de advanced aqui, tá?
+- `[01:15:33]` Nessa opção de advancedas
+- `[01:15:37]` como essa aqui. Olha, isso aqui é
+- `[01:15:40]` familiar para vocês? Eu quero coisas que
+- `[01:15:42]` tenham COVID-19 ou sarscov 2 e eh tosse
+- `[01:15:47]` ou febre, tá? Isso é uma expressão
+- `[01:15:50]` buleana, tá? Que eu posso escrever.
+- `[01:15:53]` Então, se vocês quiserem brincar aí um
+- `[01:15:55]` pouquinho, vocês podem copiar a
+- `[01:15:56]` expressão aqui em cima, colar e vai dar
+- `[01:16:00]` um resultado como esse aqui. Aliás, aqui
+- `[01:16:03]` tem um negócio muito curioso que vocês
+- `[01:16:04]` vão ver. Realmente curioso não é o mundo
+- `[01:16:06]` real, né? Que só quando explodiu a
+- `[01:16:11]` COVID-19 é que começou a ter publicações
+- `[01:16:14]` na área. É óbvio, né? Ninguém se alguém
+- `[01:16:16]` tava falando da COVID antes da Covid,
+- `[01:16:18]` tem alguma coisa estranha, né? Tá, mas
+- `[01:16:21]` aqui aí vocês vão encontrar arquivos
+- `[01:16:23]` nessa direção, tudo bem? Então isso é
+- `[01:16:25]` para mostrar para vocês que essa parte
+- `[01:16:27]` da da busca boleana ela é bastante
+- `[01:16:31]` importante até hoje, tá? Mesmo se ela
+- `[01:16:34]` vai ser depois a gente vai vendo outras
+- `[01:16:36]` coisas que a gente vai anexar aí no
+- `[01:16:38]` problema, tá? Por exemplo, uma das
+- `[01:16:41]` questões que a gente precisa tratar aí é
+- `[01:16:43]` o que a gente chama de busca paramétrica
+- `[01:16:47]` ou baseada na zona, tá? O que é uma
+- `[01:16:50]` busca paramétrica ou baseada na zona?
+- `[01:16:53]` Bom, para entender isso, existe um
+- `[01:16:56]` conceito que vira e mexe a gente vai
+- `[01:16:58]` usar nesse curso, que é o conceito de
+- `[01:17:00]` metadados,
+- `[01:17:02]` certo? A palavra metadados
+- `[01:17:06]` é uma palavra bastante prostituída, tá?
+- `[01:17:09]` Mas a gente vai tentar eh
+- `[01:17:13]` usar da seguinte maneira. A palavra
+- `[01:17:14]` metadados são dados sobre dados, né? Aí
+- `[01:17:18]` você, bom, mas dados sobre dados, então
+- `[01:17:20]` metadados também são dados, são, tá?
+- `[01:17:23]` Também são dados. E vocês vão trabal
+- `[01:17:24]` achar trabalhos que falam de meta,
+- `[01:17:26]` metadados, enfim. Mas eh a gente usa
+- `[01:17:31]` metadados
+- `[01:17:32]` quando a gente tá imaginando um conjunto
+- `[01:17:35]` de outros dados que geralmente
+- `[01:17:40]` acrescentam informações aos dados
+- `[01:17:42]` originais e que eles não fazem parte do
+- `[01:17:45]` corpo dos dados originais, eles apenas
+- `[01:17:48]` complementam os dados originais. Então
+- `[01:17:50]` isso a gente vai chamar de metadados,
+- `[01:17:55]` Eh, muitos desses documentos têm
+- `[01:17:58]` metadados, tá?
+- `[01:18:01]` E aí tem uma coisa interessante,
+- `[01:18:04]` é que aquela representação de lista
+- `[01:18:07]` invertida a gente pode usar
+- `[01:18:10]` por metadados. Então, eu posso fazer o
+- `[01:18:14]` que a gente chama de busca paramétrica.
+- `[01:18:16]` Então, ao invés de pegar todas as
+- `[01:18:18]` palavras do texto e botar no meu índice,
+- `[01:18:21]` eu vou botar os metadados, tá certo?
+- `[01:18:24]` Então essa é uma busca chamada
+- `[01:18:26]` paramétrica. Ou eu posso fazer uma busca
+- `[01:18:28]` por zona. A busca por zona é quando eu
+- `[01:18:33]` tenho,
+- `[01:18:35]` geralmente, apesar do autor não falar
+- `[01:18:37]` exatamente assim, tá? O maning ele fala
+- `[01:18:39]` que a diferença é principalmente porque
+- `[01:18:41]` a zona é um texto. Mas eu diria para
+- `[01:18:43]` vocês o seguinte, imagina um artigo. O
+- `[01:18:45]` artigo tem partes dele como o título, o
+- `[01:18:49]` abstract e essas partes do artigo eles
+- `[01:18:51]` têm importâncias diferentes. Por
+- `[01:18:53]` exemplo, se eu tenho uma palavra no
+- `[01:18:54]` título, é muito importante, concorda? A
+- `[01:18:58]` menos aqueles alunos que de vez em
+- `[01:18:59]` quando não sabem fazer título dos seus
+- `[01:19:01]` respectivos trabalhos. Mas fora esses,
+- `[01:19:03]` geralmente a palavra é muito importante.
+- `[01:19:05]` Se tiver no abstract, talvez seja um
+- `[01:19:07]` pouquinho menos, mas ainda é muito
+- `[01:19:09]` importante, certo? E assim por diante.
+- `[01:19:11]` Então você pode criar li índices
+- `[01:19:15]` invertidos por zona, certo? E
+- `[01:19:20]` o PUBMED faz isso.
+- `[01:19:24]` Como assim? Bom, aqui à esquerda,
+- `[01:19:29]` onde tem fields, você pode escolher
+- `[01:19:33]` campos
+- `[01:19:34]` ou zonas para fazer busca, tá certo?
+- `[01:19:39]` Campos. É porque se você entrar aqui na
+- `[01:19:42]` no Pubmed,
+- `[01:19:44]` deixa eu entrar aqui, eu não abri no meu
+- `[01:19:46]` aqui, mas vou entrar aqui.
+- `[01:19:51]` Então você vai ver aqui, ó,
+- `[01:19:54]` que você tem, tá vendo, ó? Ele chama de
+- `[01:19:56]` campos, por exemplo, autor. Autor
+- `[01:19:59]` poderia ser considerado um metadado, né,
+- `[01:20:02]` que é associado àquele texto ali, tá
+- `[01:20:06]` E você pode procurar pelo autor, mas se
+- `[01:20:08]` você quiser, você pode procurar pelo
+- `[01:20:12]` título
+- `[01:20:13]` ou pelo título e abstract, a palavra
+- `[01:20:16]` dentro do título ou do abstract, né?
+- `[01:20:19]` Então aqui você vai ver que eu fiz uma
+- `[01:20:23]` combinação de busca paramétrica,
+- `[01:20:28]` nesse caso é por zona. Eu fiz uma
+- `[01:20:30]` combinação de busca por zona com uma
+- `[01:20:34]` busca buleana, uma query buleana, tá?
+- `[01:20:37]` Então eu botei aqui, ó, título COVID-19,
+- `[01:20:42]` tá? Então quando eu boto entre aspas
+- `[01:20:44]` significa que eu quero exatamente essa
+- `[01:20:46]` palavra, não quero que ele procure
+- `[01:20:48]` coisas aproximadas. É o mesmo, é o mesmo
+- `[01:20:50]` caso que você faz no Google quando você
+- `[01:20:52]` põe entre aspas, tá certo? Aí eu boto
+- `[01:20:55]` ali, ó, adiciono ela. Aí eu digo: "Ah,
+- `[01:20:58]` tá bom, agora eu quero eh título
+- `[01:21:04]` Sarscov 9 or." Tá vendo, ó? Aí ele deu
+- `[01:21:07]` um or aqui, ó. Ó aqui, ó. Ó, ó, ó a
+- `[01:21:11]` expressão aquiando, tá vendo? Só que
+- `[01:21:13]` aqui agora eu tô definindo a zona que eu
+- `[01:21:15]` quero procurar, tá vendo? E eu posso eh
+- `[01:21:21]` colocar a tosse, eu vou botar um hand.
+- `[01:21:24]` Tá vendo? Aí eu boto febre end. Só só
+- `[01:21:29]` que
+- `[01:21:31]` eh ou eu botei ou tá? Só que ele não
+- `[01:21:34]` botou do jeito certo. Não, não é do
+- `[01:21:36]` jeito certo. Ele não botou do jeito que
+- `[01:21:38]` eu quero, porque na verdade ele botou
+- `[01:21:40]` esses dois and esse ou esse, né? Porque
+- `[01:21:45]` não tem como ele adivinhar como é que eu
+- `[01:21:46]` queria agrupar as coisas, né? Aí eu
+- `[01:21:49]` depois eu só mexi aqui na ordem, troquei
+- `[01:21:54]` esses parênteses e fiz na ordem que eu
+- `[01:21:56]` queria. Então na verdade eu peguei
+- `[01:21:59]` um desses dois no título e um desses
+- `[01:22:03]` dois no título ou no abstract, tá? Então
+- `[01:22:07]` vocês começam a ver o quão poderoso é
+- `[01:22:10]` esse tipo de busca, tá?
+- `[01:22:14]` E a gente vai aqui o resultado.
+- `[01:22:18]` E eu só vou dar uma palinha aqui para
+- `[01:22:20]` vocês, só uma palinha, porque a gente
+- `[01:22:22]` vai ter uma aula só para explorar isso.
+- `[01:22:25]` A gente tem um problema que esse negócio
+- `[01:22:27]` de ficar usando palavra livre, leve,
+- `[01:22:28]` solta, às vezes é um problema pra gente.
+- `[01:22:31]` Então a gente pode sistematizar o uso
+- `[01:22:33]` dessas palavras usando um dicionário ou
+- `[01:22:36]` usando um vocabulário controlado. Esse é
+- `[01:22:39]` o exemplo do mesh. O Mh Subject, o
+- `[01:22:43]` medical subject readings, o Mesh ele é
+- `[01:22:45]` um vocabulário controlado e ele é super
+- `[01:22:48]` organizado, tá? Ele tem esse tanto de
+- `[01:22:53]` descritores que vocês estão vendo de
+- `[01:22:54]` termos, tá? E vocês estão vendo aí, por
+- `[01:22:58]` exemplo, eu posso pegar uma palavra como
+- `[01:23:00]` miocardi infartium, tá? Se eu entrar no
+- `[01:23:04]` mesh, ele vai me mostrar o miocardial
+- `[01:23:07]` infartion. E aí ele tem uma hierarquia,
+- `[01:23:09]` é um tipo de isquemia do miocárdio, que
+- `[01:23:12]` é um tipo de doença cardíaca que é um
+- `[01:23:15]` tipo de doença cardiovascular. Então o
+- `[01:23:18]` Mesche ele é um vocabulário todo
+- `[01:23:20]` estruturado, todo controlado e que além
+- `[01:23:23]` disso estabelece as relações entre as
+- `[01:23:25]` palavras. Significa que eu poderia, por
+- `[01:23:29]` exemplo, numa busca pelo MESH, procurar,
+- `[01:23:33]` ah, eu quero artigos que tenham doenças
+- `[01:23:35]` cardiovasculares, tá certo? E ele vai
+- `[01:23:39]` colocar nessa busca eh hertesías,
+- `[01:23:43]` miocardiosquemia, tudo que tiver
+- `[01:23:45]` categorizado nas subclasses.
+- `[01:23:48]` Mas isso é só para vocês entenderem que
+- `[01:23:53]` você pode no
+- `[01:23:59]` PBMED fazer busca buleana
+- `[01:24:04]` com termos do MHadados,
+- `[01:24:10]` E aqui eu tô introduzindo um negócio que
+- `[01:24:12]` a gente vai explorar um pouco melhor na
+- `[01:24:14]` próxima aula, mas é: "Ah, André, a gente
+- `[01:24:18]` vai ficar usando palavras soltas. Você
+- `[01:24:20]` não falou que podia dar 5 500.000?
+- `[01:24:23]` Parece que 500.000 é muito, mas se você
+- `[01:24:25]` pensar que texto pode ter número, texto
+- `[01:24:27]` pode ter sigla, nome próprio, eh,
+- `[01:24:31]` não sei se chega a 500.000, mas chega
+- `[01:24:34]` facilmente a um número bem grande, tá
+- `[01:24:37]` certo? Então, a gente precisa começar a
+- `[01:24:39]` construir uma forma de controlar esse
+- `[01:24:41]` universo. E é uma das coisas que a gente
+- `[01:24:44]` vai estudar aqui, tá?
+- `[01:24:49]` Aqui é um um exemplo interessante de eh
+- `[01:24:53]` que médicos têm usado. Eh, o hiposíase é
+- `[01:24:57]` uma doença rara e que às vezes não é
+- `[01:25:00]` muito diagnosticada, tá certo?
+- `[01:25:03]` E aí tem um
+- `[01:25:05]` um exemplo aqui que na verdade é esse
+- `[01:25:08]` aqui mesmo. Desculpa, eu só mostrei, tá?
+- `[01:25:11]` A ordem tá invertida, mas imagina que eu
+- `[01:25:14]` sou um médico, eu digo assim: "Olha, eu
+- `[01:25:16]` recebi um paciente que tá tendo
+- `[01:25:17]` diarreia,
+- `[01:25:20]` astralgia,
+- `[01:25:22]` que é doença nas que é dor nas
+- `[01:25:23]` articulações, todo mundo sabe, né?
+- `[01:25:25]` Australgia é uma palavra do dia a dia
+- `[01:25:26]` ali, todo mundo conhece, né? E e perda
+- `[01:25:29]` de peso, certo? E aí eu não sei que que
+- `[01:25:33]` esse paciente tem, tá? Aí eu coloquei
+- `[01:25:36]` esses termos aqui e vocês vão ver que as
+- `[01:25:39]` primeiras entradas falam sobre wepos
+- `[01:25:42]` dease. Então esse é um mecanismo
+- `[01:25:44]` interessante para você inclusive
+- `[01:25:45]` encontrar doenças pouco diagnosticadas,
+- `[01:25:52]` otimização da query.
+- `[01:25:58]` agora entrou numa questão que alguém
+- `[01:26:00]` levantou aqui na sala. Qual é a questão?
+- `[01:26:04]` É, se eu tiver três caras,
+- `[01:26:09]` Tanto faz a ordem, isso aqui tá me
+- `[01:26:11]` parecendo uma aula de banco de dados,
+- `[01:26:14]` tanto faz a ordem que eu vou combinar
+- `[01:26:16]` eles.
+- `[01:26:19]` &gt;&gt; Não,
+- `[01:26:20]` &gt;&gt; eu cons pegar.
+- `[01:26:23]` &gt;&gt; É, então nesse caso é melhor pegar o
+- `[01:26:25]` quê?
+- `[01:26:31]` &gt;&gt; Se eu for fazer uma interseção, eu tô
+- `[01:26:33]` procurando o quê? a menor interseção
+- `[01:26:35]` primeiro. É isso. É claro que isso é uma
+- `[01:26:38]` heurística, né? Uma das técnicas de
+- `[01:26:41]` conseguir a menor interseção, o que que
+- `[01:26:43]` é?
+- `[01:26:46]` Começar com os dois menores, não é isso?
+- `[01:26:49]` Então, se eu fosse fazer aqui, eu ia
+- `[01:26:51]` começar com quem?
+- `[01:26:55]` Calpôia e brutos. Eu faço calpone e
+- `[01:26:58]` brutos primeiro porque vai dar uma
+- `[01:27:00]` interseção menor, tá certo? supostamente
+- `[01:27:03]` a maiorístico. E aí depois eu faço o
+- `[01:27:08]` resultante com César. Concordam comigo?
+- `[01:27:14]` Então essa é uma forma de fazer a
+- `[01:27:17]` otimização, tá? Começar Calpone e Brutos
+- `[01:27:21]` e depois vai para César. E é por isso
+- `[01:27:24]` que eu mostrei no slide lá atrás, que eu
+- `[01:27:26]` não sei se vocês lembram,
+- `[01:27:30]` que eh a gente guarda a frequência,
+- `[01:27:34]` lembra que eu mostrei que a gente guarda
+- `[01:27:35]` a frequência e a frequência vai ser
+- `[01:27:37]` importante para esse momento. Tudo bem?
+- `[01:27:40]` Já estamos acabando, gente. Eu tô vendo
+- `[01:27:42]` que eu tô rei a mente de vocês, mas essa
+- `[01:27:44]` é uma técnica para metade desistir no na
+- `[01:27:47]` primeira semana.
+- `[01:27:50]` Não tá indo bem? tão acompanhando? Tá
+- `[01:27:53]` tudo bem? Tá fácil até, né? Agora é o
+- `[01:27:56]` seguinte, no mundo real, certo? Eh, ah,
+- `[01:28:03]` outra coisa, isso aqui é só uma
+- `[01:28:04]` observação. Você pode fazer aquele
+- `[01:28:06]` negócio da zona que eu falei, você pode
+- `[01:28:09]` dar mais importância para uma zona e
+- `[01:28:11]` menos paraa outra. Isso se chama
+- `[01:28:13]` weighted zone scoring, tá? Você muda,
+- `[01:28:16]` por exemplo, o título vale mais do que o
+- `[01:28:19]` abstract. Aí tem toda uma subsessão lá
+- `[01:28:22]` do livro falando sobre isso, mas eu não
+- `[01:28:24]` vou falar sobre isso. O que eu vou falar
+- `[01:28:27]` para vocês é sobre ranked retrieval.
+- `[01:28:29]` Hoje a gente só vai dar o primeiro
+- `[01:28:30]` gostinho e a partir daí a gente vai na
+- `[01:28:33]` próxima aula expandir isso para o que a
+- `[01:28:35]` gente vai chamar de representação
+- `[01:28:37]` vetorial, que é a cereja do bolo.
+- `[01:28:41]` Que que é ranked retrieval? Tá?
+- `[01:28:45]` E agora isso tá baseado nesse outro
+- `[01:28:47]` conjunto de slides aqui, tá?
+- `[01:28:52]` Então, se você for olhar,
+- `[01:28:57]` desculpe, às vezes tem slides que tem
+- `[01:28:59]` muito texto, é porque são slides que eu
+- `[01:29:01]` peguei o original dos autores, aí eu não
+- `[01:29:02]` quis mudar muito, aí eu deixo muito
+- `[01:29:04]` texto. Mas porque eu costumo usar menos,
+- `[01:29:07]` né, nos meus slides, mas esses slides
+- `[01:29:09]` eles tem a vantagem de ser mais
+- `[01:29:11]` explicativos, né? Eh, olha só,
+- `[01:29:16]` busca buleana do jeito que a gente
+- `[01:29:18]` mostrou. Ela é ótima para usuários que
+- `[01:29:21]` são especialistas.
+- `[01:29:23]` Inclusive eu mostrei exemplos na área
+- `[01:29:24]` médica, tá? Mas pro usuário comum, a
+- `[01:29:28]` maior a maioria do do dos usuários,
+- `[01:29:32]` isso não serve, tá certo?
+- `[01:29:36]` Eu diria que uma grande quantidade, se
+- `[01:29:38]` você tentar explicar esse negócio de
+- `[01:29:40]` endor, né, eles não vão nem saber do que
+- `[01:29:44]` é que você está falando, tá certo? não
+- `[01:29:48]` são capazes de fazer isso, tá? E o
+- `[01:29:52]` problema da da busca
+- `[01:29:55]` eh boleana é que ele vai retornar um
+- `[01:29:58]` tanto de documentos que que atender. Se
+- `[01:30:01]` for 1000 documentos, ele vai retornar
+- `[01:30:02]` 1000. Só que isso não tem nenhuma ordem.
+- `[01:30:05]` Como é que você sabe desses 1000 qual é
+- `[01:30:07]` o mais importante? E isso é
+- `[01:30:09]` particularmente relevante na busca na
+- `[01:30:11]` web.
+- `[01:30:15]` Então, por isso existe uma outra forma
+- `[01:30:18]` de a gente tratar essa questão, que é o
+- `[01:30:21]` que se chama de ranked retrieval. O que
+- `[01:30:24]` é um ranked retrieval? O ranked
+- `[01:30:26]` retrieval significa que eu vou dar
+- `[01:30:31]` importâncias diferentes
+- `[01:30:35]` para cada documento.
+- `[01:30:38]` Quanto aquele documento está próximo
+- `[01:30:42]` à minha resposta,
+- `[01:30:47]` Tá? Então, como eu sei que vocês já tão
+- `[01:30:49]` já já tem gente que já tá entrando na
+- `[01:30:52]` proteção de tela, já tá ali, ó, na
+- `[01:30:53]` proteção de
+- `[01:30:56]` já tá quase morrendo.
+- `[01:30:58]` Ao invés de eu mostrar em detalhes
+- `[01:31:00]` agora, tá certo? Porque senão que ainda
+- `[01:31:04]` tem mais um monte de equação para
+- `[01:31:05]` mostrar isso, a gente vai fazer o
+- `[01:31:07]` seguinte, a gente vai dedicar esse final
+- `[01:31:10]` da aula. Eu quero saber de vocês, vocês
+- `[01:31:12]` vão escrever aí, vão me falar e a gente
+- `[01:31:14]` vai debater o seguinte, com o que a
+- `[01:31:17]` gente viu até agora. Só, então eu tenho
+- `[01:31:21]` aquelas matrizes, aquele negócio, só o
+- `[01:31:23]` que a gente viu até agora, tá certo? Eu
+- `[01:31:25]` quero que vocês façam uma proposta
+- `[01:31:29]` de ranquear as respostas por relevância,
+- `[01:31:32]` como vocês fariam?
+- `[01:31:35]` Pensem,
+- `[01:31:37]` tá certo? E aqui a gravação eu vou
+- `[01:31:39]` encerrar.
+- `[01:31:41]` E vou deixar esse exercício, mas não
+- `[01:31:43]` terminei a aula, a gente vai debater
+- `[01:31:44]` aqui na sala, tá certo?

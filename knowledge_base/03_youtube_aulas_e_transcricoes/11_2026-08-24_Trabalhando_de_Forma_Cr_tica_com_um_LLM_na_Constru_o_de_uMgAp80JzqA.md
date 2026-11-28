@@ -1,0 +1,1359 @@
+# Trabalhando de Forma Crítica com um LLM na Construção de um Projeto - parte 2 - NLP 2026
+
+- **YouTube URL:** https://www.youtube.com/watch?v=uMgAp80JzqA
+- **Video ID:** `uMgAp80JzqA`
+- **Data de Publicação:** `2026-08-24`
+- **Comando para baixar vídeo/áudio/legenda local via `yt-dlp`:**
+  ```powershell
+  yt-dlp --write-auto-sub --sub-lang pt,en --convert-subs srt -o "C:/Users/gusta/Desktop/Instituto de Computação/MC896 - NLP/knowledge_base/03_youtube_aulas_e_transcricoes/%(title)s.%(ext)s" https://www.youtube.com/watch?v=uMgAp80JzqA
+  ```
+
+---
+
+## Descrição Oficial e Links dos Slides/Notebooks
+
+```text
+Neste vídeo, reviso orientações e boas práticas para o uso de LLMs no desenvolvimento de projetos de software, explorando estratégias para integrar essas ferramentas de forma crítica e transparente na rotina de programação.
+
+Repasso a premissa de que o uso de modelos de linguagem não deve substituir o aprendizado da programação em si, ressaltando a distinção entre compreender a lógica do código e apenas escrevê-lo. Relembro a atuação da LLM além do papel de geradora de código, detalhando tarefas auxiliares e de suporte nas quais a ferramenta agrega valor:
+
+* Geração de estruturas e esqueletos de projetos
+
+* Revisão de ideias, arquiteturas de sistemas e códigos existentes
+
+* Execução de tarefas secundárias ou mecânicas (ex.: criação de testes unitários, documentação e elaboração de interfaces)
+
+* Construção de diagramas e representações visuais (ex.: geração de código Mermaid para autômatos finitos)
+
+Em seguida, repasso a dinâmica da janela de contexto (Context Window), detalhando o consumo de espaço por instruções do sistema, prompts, histórico da conversa e documentos fornecidos. Acompanhamos a progressão das etapas de uma interação em múltiplos turnos e apresentamos estratégias de higiene de contexto.
+
+A aula aprofunda a aplicação desses conceitos com o estudo de caso &quot;Zombie Health&quot;, demonstrando o processo de transformação de relatórios clínicos em texto livre (Markdown) para formatos estruturados. Mostramos como a estruturação dos dados viabiliza a implementação de funcionalidades práticas, incluindo:
+
+* Busca de registros clínicos com base em sintomas específicos
+
+* Associação entre sintomas e patologias para apoio ao diagnóstico
+
+* Análise de sintomas comuns ou exclusivos de determinadas condições médicas
+
+A partir daí, exploramos o ecossistema de ferramentas para suporte ao desenvolvimento, apresentando a plataforma DeepSeek, o repositório LLM Dialectical Partner e a integração com o ambiente do VS Code. Conectamos a atuação do modelo aos diferentes níveis de abstração em software (desde arquiteturas, componentes e padrões de projeto até classes, módulos e código linear), analisando o padrão de projeto Builder (Builder Design Pattern) como exemplo.
+
+Veja mais detalhes sobre a disciplina em: https://www.ic.unicamp.br/~santanche/teaching/nlp/2026-2/
+```
+
+---
+
+## Transcrição Completa da Aula (1313 segmentos)
+
+- `[00:00:01]` Olá, eu sou André, e esse vídeo ele está
+- `[00:00:03]` dando continuidade a um vídeo anterior
+- `[00:00:08]` com esse mesmo título, em que eu falo
+- `[00:00:11]` do eh de como boas práticas e diretrizes
+- `[00:00:16]` sobre usar LLM
+- `[00:00:19]` no desenvolvimento de projetos.
+- `[00:00:23]` Então eu recomendo que você eh
+- `[00:00:26]` assista o vídeo anterior,
+- `[00:00:28]` porque nele eu vou falar de vários
+- `[00:00:30]` aspectos,
+- `[00:00:31]` eh
+- `[00:00:32]` por exemplo,
+- `[00:00:33]` sobre primeiro propósito desse vídeo,
+- `[00:00:36]` que é
+- `[00:00:37]` eh codificar,
+- `[00:00:40]` né, fazer projeto, né, design, código
+- `[00:00:43]` com LLM e como a gente deveria trabalhar
+- `[00:00:46]` com isso.
+- `[00:00:47]` Tem alguns avisos importantes que eu
+- `[00:00:49]` quero repetir aqui, né, é que a gente
+- `[00:00:52]` não esse vídeo não é adequado para quem
+- `[00:00:55]` está aprendendo a programação, tá?
+- `[00:00:58]` Porque ele não foi projetado para isso.
+- `[00:01:00]` Esse é um vídeo desenhado
+- `[00:01:02]` para disciplina de processamento de
+- `[00:01:04]` linguagem natural em que os alunos
+- `[00:01:07]` já sabem
+- `[00:01:08]` eh os conceitos básicos de programação,
+- `[00:01:10]` estrutura de dados e programação
+- `[00:01:12]` orientada a objetos. Ele não foi
+- `[00:01:13]` desenhado
+- `[00:01:15]` para quem está aprendendo a programar.
+- `[00:01:17]` Então eu não recomendo ele,
+- `[00:01:19]` tá? Ele pode eh em
+- `[00:01:23]` não não contribuir.
+- `[00:01:25]` Portanto, eu quero que você assista o
+- `[00:01:26]` primeiro vídeo em que eu detalho esses
+- `[00:01:28]` aspectos. Eu falo várias coisas
+- `[00:01:31]` sobre, por exemplo, que entender o
+- `[00:01:32]` código
+- `[00:01:34]` é diferente de escrever o código e é por
+- `[00:01:36]` isso que esse vídeo
+- `[00:01:38]` ele tem que ser usado com bastante
+- `[00:01:40]` cuidado. E várias outras coisas
+- `[00:01:42]` eh que eu descrevo no no vídeo anterior,
+- `[00:01:46]` vários aspectos sobre
+- `[00:01:48]` a questão de de
+- `[00:01:51]` eh desenvolver né, junto com um modelo
+- `[00:01:54]` de linguagem, tá? Eu falo das várias
+- `[00:01:56]` coisas que o modelo de linguagem pode.
+- `[00:02:00]` E esse vídeo especificamente, eh,
+- `[00:02:03]` a gente vai entrar na parte prática, tá
+- `[00:02:06]` certo?
+- `[00:02:07]` Eu falei no vídeo passado as várias
+- `[00:02:09]` coisas que
+- `[00:02:11]` um LLM pode fazer.
+- `[00:02:13]` Então, pode gerar código, estruturas,
+- `[00:02:16]` pode revisar suas ideias, a gente vai
+- `[00:02:18]` praticar isso nesse vídeo,
+- `[00:02:20]` tá?
+- `[00:02:21]` Eh, fazer tarefas secundárias e desenhar
+- `[00:02:25]` diagramas. Inclusive, eu falei na aula
+- `[00:02:28]` passada e a gente vai trabalhar hoje com
+- `[00:02:30]` isso,
+- `[00:02:31]` que você existe um um padrão chamado
+- `[00:02:33]` Mermaid,
+- `[00:02:35]` que parte de uma especificação textual e
+- `[00:02:37]` você pode
+- `[00:02:39]` depois ver os diagramas e colocar no seu
+- `[00:02:41]` Git, etc.
+- `[00:02:44]` Então, eh, vamos trabalhar agora com
+- `[00:02:48]` essa coisa, né? Aqui eu tô só repassando
+- `[00:02:50]` todas as coisas que eu falei no vídeo
+- `[00:02:51]` passado
+- `[00:02:52]` que você deveria assistir,
+- `[00:02:54]` tá? Falei sobre a janela de contexto
+- `[00:02:57]` também e a importância dela.
+- `[00:02:59]` Então, a ideia aqui que você já tenha
+- `[00:03:01]` visto tudo isso, tá?
+- `[00:03:04]` Eh,
+- `[00:03:05]` eu queria completar uma coisa que eu não
+- `[00:03:07]` falei no vídeo passado,
+- `[00:03:09]` que é bastante importante,
+- `[00:03:11]` que esse vídeo, ele tem uma relação
+- `[00:03:14]` muito forte
+- `[00:03:16]` com uma tendência que tem hoje em dia
+- `[00:03:18]` que se chama
+- `[00:03:22]` tá?
+- `[00:03:23]` Eh, é uma forma de trabalhar com
+- `[00:03:26]` modelos de linguagem em que a máquina eh
+- `[00:03:29]` eh em que você eh faz
+- `[00:03:32]` eh
+- `[00:03:33]` trabalha com a máquina na construção de
+- `[00:03:35]` uma especificação,
+- `[00:03:37]` né? E a partir dessa construção de
+- `[00:03:39]` especifica dessa especificação você vai
+- `[00:03:41]` guiando a máquina
+- `[00:03:42]` na construção do projeto. É um pouco
+- `[00:03:44]` parecido
+- `[00:03:45]` com o que a gente vai fazer na aqui, tá?
+- `[00:03:47]` Na verdade eu já procurei padrões e tal,
+- `[00:03:50]` é como eu falei, tudo isso hoje em dia
+- `[00:03:52]` ainda está em construção e experimental.
+- `[00:03:55]` O pessoal usa muito Markdown, como a
+- `[00:03:57]` gente vai mostrar aqui, porque os
+- `[00:03:58]` modelos de linguagem trabalham bastante
+- `[00:04:00]` só com
+- `[00:04:01]` descrição textual
+- `[00:04:04]` e especificações textuais daquilo que
+- `[00:04:05]` você está fazendo. Então, de uma certa
+- `[00:04:07]` maneira, o que nós vamos fazer passa por
+- `[00:04:10]` essa tendência, tá?
+- `[00:04:12]` Tem, inclusive, se alguém quiser
+- `[00:04:13]` aprofundar, muita gente menciona esse
+- `[00:04:16]` GitHub Specification Kit, né, Spec Kit,
+- `[00:04:20]` que tenta eh eh ele é um documento
+- `[00:04:24]` interessante, ele tenta trazer
+- `[00:04:26]` toda uma documentação,
+- `[00:04:28]` né, que dá suporte a a
+- `[00:04:33]` ao
+- `[00:04:34]` ao Specification Driven Development, né?
+- `[00:04:36]` Inclusive o que que é, ele vai
+- `[00:04:38]` explicando, etc etc. Se alguém quiser
+- `[00:04:40]` aprofundar,
+- `[00:04:42]` pode ser.
+- `[00:04:43]` Mas ah
+- `[00:04:44]` eu não estou esperando, por exemplo, na
+- `[00:04:46]` minha disciplina que vocês conheçam ele,
+- `[00:04:49]` ele é bem complexo, tá?
+- `[00:04:53]` No vídeo passado eu mencionei uma coisa
+- `[00:04:55]` que a gente vai aprofundar hoje, que a
+- `[00:04:57]` gente vai pegar um projeto prático e vai
+- `[00:04:59]` interagir
+- `[00:05:01]` eh com o modelo de linguagem
+- `[00:05:03]` eh
+- `[00:05:04]` e o o o contexto é esse Zombie Health, é
+- `[00:05:07]` um cenário fictício
+- `[00:05:10]` de
+- `[00:05:11]` casos,
+- `[00:05:13]` né, de de
+- `[00:05:14]` relatórios clínicos de zumbis
+- `[00:05:17]` que a gente vai fazer a extração da
+- `[00:05:19]` informação
+- `[00:05:20]` para implementação, tá?
+- `[00:05:23]` Então eu mostrei para vocês o cenário em
+- `[00:05:26]` que eu estou imaginando, né, que eu
+- `[00:05:28]` tenho zumbis e aqui eu estou
+- `[00:05:30]` apresentando na forma de tabela,
+- `[00:05:33]` mas no fundo os dados não vão chegar
+- `[00:05:34]` para a gente assim. Isso aqui é só para
+- `[00:05:36]` vocês terem uma ideia
+- `[00:05:37]` no fundo de trás para frente, o que que
+- `[00:05:40]` no final eu quero obter, né? Então aqui
+- `[00:05:43]` os dados estão estruturados.
+- `[00:05:45]` Você imagina que eu tenho um zumbi, ele
+- `[00:05:47]` foi diagnosticado com alguma coisa,
+- `[00:05:50]` a gente tem alguns sintomas
+- `[00:05:52]` que foram observados,
+- `[00:05:54]` eh
+- `[00:05:56]` se foi encontrado alguma coisa na no
+- `[00:05:58]` exame sanguíneo
+- `[00:06:00]` e
+- `[00:06:01]` se ele teve anteriormente alguma outra
+- `[00:06:03]` coisa, né, esse pré diagnósticos aqui.
+- `[00:06:07]` Então tudo isso
+- `[00:06:08]` é é uma espécie de ficha, né? Cada linha
+- `[00:06:11]` dessa é um zumbi com um conjunto de
+- `[00:06:13]` sintomas, um diagnóstico, exames e e e
+- `[00:06:17]` algum diagnóstico prévio.
+- `[00:06:19]` Eh, eles vão servir como base
+- `[00:06:22]` para a a nossa análise. Eh,
+- `[00:06:25]` e e esse exercício que a gente vai fazer
+- `[00:06:27]` aqui vai ser um exercício de extração de
+- `[00:06:29]` dados. Então
+- `[00:06:30]` a ideia é que os dados não vão estar
+- `[00:06:32]` estruturados daquela maneira. Eles vão
+- `[00:06:34]` estar apresentados assim, como se fosse
+- `[00:06:35]` uma fichinha.
+- `[00:06:37]` Essa ficha
+- `[00:06:39]` ela vai estar em markdown, desse jeito
+- `[00:06:40]` que vocês estão vendo aí.
+- `[00:06:42]` Então se você não sabe o que é markdown,
+- `[00:06:44]` eu recomendo que você dê uma uma lida no
+- `[00:06:46]` no assunto. Não é muito difícil, é um
+- `[00:06:48]` formato textual
+- `[00:06:50]` eh eh com marcações simples que você
+- `[00:06:52]` pode usar
+- `[00:06:54]` para eh
+- `[00:06:57]` para para,
+- `[00:06:59]` digamos assim, definir, por exemplo, o
+- `[00:07:00]` título. Isso aqui, ó, essa marcação que
+- `[00:07:02]` você tá vendo aqui é de título. Esses
+- `[00:07:05]` dois asteriscos aqui são É uma
+- `[00:07:07]` formação textual muito simples para você
+- `[00:07:09]` estruturar um texto.
+- `[00:07:12]` E o nosso o nosso propósito nesse
+- `[00:07:15]` exercício que eu vou fazer aqui com
+- `[00:07:16]` vocês, que vai ser uma desculpa para a
+- `[00:07:18]` gente
+- `[00:07:19]` eh eh discutir essa questão de usar o
+- `[00:07:23]` é que eu quero transformar
+- `[00:07:25]` textos num formato estruturado, tá
+- `[00:07:28]` certo? Então essa é a ideia, ok?
+- `[00:07:31]` Então
+- `[00:07:32]` eh
+- `[00:07:34]` para que eu quero transformar no formato
+- `[00:07:35]` estruturado?
+- `[00:07:37]` Porque eu quero usar esse formato
+- `[00:07:38]` estruturado. E o formato estruturado
+- `[00:07:40]` poderia ser aquela tabela que eu mostrei
+- `[00:07:41]` para vocês. Então imagina que eu tenho
+- `[00:07:43]` os textos e quero chegar na tabela. Ou
+- `[00:07:46]` eu poderia chegar num formato JSON ou
+- `[00:07:48]` num grafo de conhecimento, que é
+- `[00:07:50]` o tema do trabalho que vai ser dado
+- `[00:07:52]` nessa disciplina.
+- `[00:07:54]` Por que que eu quero fazer isso? Eu
+- `[00:07:55]` quero encontrar registros,
+- `[00:07:58]` por exemplo, que tem certos sintomas e
+- `[00:07:59]` doenças. Então imagina que eu tenho e
+- `[00:08:02]` um conjunto de sintomas, eu quero
+- `[00:08:04]` deduzir uma doença.
+- `[00:08:05]` Então Então quero encontrar esses
+- `[00:08:07]` registros.
+- `[00:08:08]` Por isso eu quero extrair dos textos
+- `[00:08:10]` essa informação para facilmente fazer
+- `[00:08:13]` esse tipo de associação.
+- `[00:08:15]` Para encontrar, né, esses registros. Eu
+- `[00:08:17]` quero associar sintomas a doenças,
+- `[00:08:20]` tá? Por exemplo,
+- `[00:08:21]` para suporte a diagnóstico.
+- `[00:08:23]` E eu quero analisar sintomas que são
+- `[00:08:26]` comuns ou específicos em certas doenças.
+- `[00:08:29]` Então tudo isso são operações que eu
+- `[00:08:30]` tenho mais ou menos nessa base
+- `[00:08:32]` fictícia e que eu vou trabalhar com
+- `[00:08:34]` vocês aqui
+- `[00:08:36]` usando o modelo de linguagem.
+- `[00:08:38]` Tá? Eu já tinha falado na
+- `[00:08:41]` no vídeo passado que a gente vai usar o
+- `[00:08:43]` DeepPsy
+- `[00:08:44]` que é um modelo de linguagem e motivo da
+- `[00:08:47]` escolha dele é
+- `[00:08:49]` porque é pela questão de transparência e
+- `[00:08:52]` por ser um modelo que tem uma licença
+- `[00:08:53]` open source. Eu já comentei esse detalhe
+- `[00:08:55]` no vídeo anterior.
+- `[00:08:58]` O que eu vou fazer aqui com vocês agora
+- `[00:09:00]` tá todo documentado num projeto, nesse
+- `[00:09:02]` projeto do GitHub, tá?
+- `[00:09:05]` Então deixa eu só mostrar para vocês o
+- `[00:09:06]` que que a gente tem lá, que vai ser a
+- `[00:09:08]` base
+- `[00:09:09]` para vocês trabalharem.
+- `[00:09:11]` Primeiro, os dados dos zumbis que eu vou
+- `[00:09:14]` usar aqui e vou entregar para o meu
+- `[00:09:16]` eh
+- `[00:09:18]` para o meu sistema, eles estão aqui, ó.
+- `[00:09:21]` Deixa eu explicar direitinho. Aqui tem
+- `[00:09:23]` os zumbis, tá certo?
+- `[00:09:24]` Aquela tabela que eu mostrei para vocês
+- `[00:09:26]` final, é uma espécie de spoiler, vocês
+- `[00:09:29]` não vão usar ela, a gente não vai usar
+- `[00:09:31]` ela aqui. Eu só tenho ela como uma
+- `[00:09:32]` espécie de
+- `[00:09:34]` referência
+- `[00:09:35]` de resultado final esperado, tá certo?
+- `[00:09:38]` Para você ter uma o que a gente chama na
+- `[00:09:39]` computação de baseline. Você tem que
+- `[00:09:41]` saber aonde você quer chegar.
+- `[00:09:43]` Tá? Mas na verdade, ela inclusive o que
+- `[00:09:47]` eu fiz foi o contrário. Eu peguei essa
+- `[00:09:49]` tabela, tem um um programinha em Python
+- `[00:09:52]` que gera os textos a partir da tabela.
+- `[00:09:56]` E o que eu quero que vocês façam, o que
+- `[00:09:57]` a gente vai fazer aqui é imaginar um
+- `[00:09:58]` cenário fictício em que a gente só tem
+- `[00:10:00]` os textos. E dos textos eu quero chegar
+- `[00:10:02]` nos dados estruturados.
+- `[00:10:04]` Então aqui eu tenho
+- `[00:10:06]` cada arquivo desse é um
+- `[00:10:08]` relatório de um zumbi, tá? Então, se
+- `[00:10:12]` você clicar aqui,
+- `[00:10:13]` eh, ele vai abrir, ele tá em markdown,
+- `[00:10:15]` tá vendo?
+- `[00:10:17]` Eh, se você quiser ver o markdown raiz,
+- `[00:10:18]` como ele é mesmo, você pode clicar em
+- `[00:10:22]` ele vai mostrar para você,
+- `[00:10:24]` eh, como é que é no formato raiz do
+- `[00:10:27]` markdown, tá vendo?
+- `[00:10:28]` Eh, ou se você preferir também uma outra
+- `[00:10:31]` forma,
+- `[00:10:32]` é aqui, ó, você clica em code, aí ele
+- `[00:10:35]` mostra também
+- `[00:10:37]` mais formatado e bonitinho o markdown.
+- `[00:10:41]` Tá? Então, cada ficha dessa
+- `[00:10:43]` é um markdown, tá?
+- `[00:10:45]` E a gente a ideia é que a gente vai
+- `[00:10:48]` tentar fazer uma espécie de aquilo que
+- `[00:10:51]` ao contrário, ou seja, a gente vai pegar
+- `[00:10:53]` esses dados das fichas, vai tentar
+- `[00:10:54]` extrair os dados e transformar isso nos,
+- `[00:10:59]` eh, numa tabela ou num conjunto de
+- `[00:11:02]` arquivos
+- `[00:11:03]` tá? Essa é a proposta. Eu espero que
+- `[00:11:04]` vocês tenham entendido.
+- `[00:11:06]` OK.
+- `[00:11:07]` Aí,
+- `[00:11:09]` eh, bom, eh, eu vou usar aqui o Visual
+- `[00:11:13]` Studio.
+- `[00:11:15]` Então,
+- `[00:11:16]` se você não sabe o que é o Visual
+- `[00:11:17]` Studio, eu convido você a
+- `[00:11:19]` a a conhecer, tá certo? Porque
+- `[00:11:23]` eh, vai ser muito importante,
+- `[00:11:25]` né, a nosso desenvolvimento. Eu quero ir
+- `[00:11:27]` mostrando como é que eu vou produzindo
+- `[00:11:28]` os arquivos e colocando aqui no Visual
+- `[00:11:30]` Studio.
+- `[00:11:31]` Então, eh, o que eu fiz foi que eu
+- `[00:11:33]` baixei o projeto do GitHub, ele tá aqui,
+- `[00:11:38]` tá?
+- `[00:11:39]` E eh, eu vou colocando coisas aqui sobre
+- `[00:11:43]` as coisas que a gente vai desenvolvendo.
+- `[00:11:46]` Então, estão aqui os reports, tá vendo?
+- `[00:11:47]` Aqui no você consegue ver os reports
+- `[00:11:49]` aqui, ó. Ó que legal, tá vendo?
+- `[00:11:52]` E, ah, tem uma outra coisa que eu não
+- `[00:11:55]` mostrei.
+- `[00:11:56]` Ah, deixa eu mostrar aqui, eh,
+- `[00:12:00]` eh, essa parte.
+- `[00:12:02]` Deixa eu mostrar aqui para vocês.
+- `[00:12:04]` Eh,
+- `[00:12:10]` aqui na raiz do projeto
+- `[00:12:12]` eu
+- `[00:12:13]` o que eu vou fazer aqui agora, os
+- `[00:12:14]` prompts que eu vou, eh, construir aqui
+- `[00:12:17]` agora, eu deixei eles documentados.
+- `[00:12:19]` Porque se você quiser, você pode ir
+- `[00:12:22]` seguindo esses prompts, tá? Quem estiver
+- `[00:12:25]` fazendo a minha disciplina,
+- `[00:12:28]` a proposta
+- `[00:12:29]` é, como tarefa dessa disciplina, é que
+- `[00:12:33]` você, eh, siga esse roteiro do modelo de
+- `[00:12:37]` linguagem que você escolher, tá? E
+- `[00:12:40]` submeta como tarefa. Você só vai
+- `[00:12:42]` precisar ir até a etapa do design. Eu
+- `[00:12:45]` não preciso nessa tarefa que você
+- `[00:12:47]` escreva código, tá? Porque senão pode
+- `[00:12:51]` ser que
+- `[00:12:52]` eh, eu não quero que essa tarefa tome
+- `[00:12:54]` tempo demais porque eu quero que o foco
+- `[00:12:55]` seja no projeto. Eu vou dizer até o
+- `[00:12:57]` ponto
+- `[00:12:58]` que você deve entregar se você estiver
+- `[00:13:00]` fazendo a disciplina.
+- `[00:13:02]` Bacana. Então o que a gente vai fazer
+- `[00:13:04]` agora
+- `[00:13:05]` é que a gente vai entrar no Deep Psy
+- `[00:13:07]` então
+- `[00:13:08]` você escreve, eu escrevo
+- `[00:13:10]` chat.deeppsy.com,
+- `[00:13:12]` tá?
+- `[00:13:13]` Eh, você deveria criar uma conta. A
+- `[00:13:15]` vantagem de criar uma conta é que você
+- `[00:13:18]` depois aqui do lado tem o histórico,
+- `[00:13:20]` né, das coisas que você desenvolve, dos
+- `[00:13:24]` chats
+- `[00:13:25]` que você desenvolve no Deep Psy, tá?
+- `[00:13:28]` Eh,
+- `[00:13:29]` aqui tem algumas coisas que você deveria
+- `[00:13:32]` aprender a controlar.
+- `[00:13:35]` Eh, por exemplo, eh, aqui você pode
+- `[00:13:38]` controlar, por exemplo, a intensidade
+- `[00:13:42]` do que, do raciocínio dele, né?
+- `[00:13:45]` Eh,
+- `[00:13:47]` e
+- `[00:13:48]` na verdade aqui também, né? Eu não sei
+- `[00:13:51]` muito bem
+- `[00:13:52]` eh,
+- `[00:13:55]` a diferença aqui do Deep Sync para o
+- `[00:13:57]` Expert. Agora eu percebi que isso aqui é
+- `[00:14:00]` meio
+- `[00:14:02]` eh,
+- `[00:14:03]` meio, não sei se é redundante, mas
+- `[00:14:06]` eh, o que eu tô pensando aqui é o
+- `[00:14:09]` Expert,
+- `[00:14:10]` ele sempre fala que é limitado. Você tem
+- `[00:14:12]` que tomar cuidado
+- `[00:14:14]` quando você
+- `[00:14:16]` pedir esse recurso aqui, tá?
+- `[00:14:18]` E tem esse instant aqui, que ele vai dar
+- `[00:14:20]` mais rápido.
+- `[00:14:22]` Eh,
+- `[00:14:23]` mas se tiver coisas Eh, o que ele tá
+- `[00:14:25]` falando aqui é que esse Deep Sync é para
+- `[00:14:27]` coisas que exijam raciocínio. Então,
+- `[00:14:32]` eh controlar
+- `[00:14:34]` a intensidade que você vai usar o seu
+- `[00:14:35]` modelo de linguagem, cada um tem sua
+- `[00:14:37]` estratégia, ele vai ser uma coisa
+- `[00:14:39]` importante, tá?
+- `[00:14:41]` Porque muita muitos de vocês vão entrar
+- `[00:14:43]` até, inclusive, vão usar modelos
+- `[00:14:45]` comerciais ou vão contratar modelos de
+- `[00:14:47]` linguagem
+- `[00:14:49]` e vocês pagam por
+- `[00:14:50]` por o que a gente chama de token, que é
+- `[00:14:52]` a medida
+- `[00:14:53]` que você usa
+- `[00:14:55]` eh de processamento e e geralmente você
+- `[00:14:58]` tem que
+- `[00:14:59]` limitar esse negócio para não consumir
+- `[00:15:02]` muito rapidamente
+- `[00:15:03]` os seus recursos. Mesmo se você tiver
+- `[00:15:05]` usando o gratuito,
+- `[00:15:08]` eh esse processamento significa
+- `[00:15:10]` recursos, né? Energia e tudo. Então,
+- `[00:15:12]` seria interessante
+- `[00:15:14]` você começar. Eu deixei
+- `[00:15:16]` os meus prompts pré-escritos, tá? Porque
+- `[00:15:21]` vai parecer um pouco artificial, mas é
+- `[00:15:22]` só para o vídeo ficar mais rápido, tá?
+- `[00:15:25]` Na verdade, eu já fiz, inclusive, um
+- `[00:15:28]` ensaio
+- `[00:15:29]` com outro modelo de linguagem, um Z,
+- `[00:15:32]` só para testar
+- `[00:15:34]` esse negócio. Então,
+- `[00:15:36]` eh o primeiro prompt, ele tá aqui,
+- `[00:15:39]` inclusive, ó, esse round um aqui, se
+- `[00:15:41]` vocês quiserem ver,
+- `[00:15:42]` tá certo?
+- `[00:15:44]` Eh,
+- `[00:15:45]` eu descrevo para ele o meu problema,
+- `[00:15:48]` tá certo? Depois você pode dar uma lida
+- `[00:15:50]` com calma, né? Então, eh eu quero
+- `[00:15:54]` eh
+- `[00:15:56]` extrair dados em formato estruturado. Se
+- `[00:15:58]` você tá vendo esse vídeo, eu vou colocar
+- `[00:16:00]` esse endereço
+- `[00:16:02]` no na descrição do vídeo, tá?
+- `[00:16:06]` Eh, então, o que eu vou entregar para o
+- `[00:16:08]` meu modelo de linguagem, para o Deep
+- `[00:16:11]` Sync nesse caso, eu vou colocar
+- `[00:16:14]` eh
+- `[00:16:16]` para ele arquivos de exemplo
+- `[00:16:19]` para ele tomar como base para trabalhar
+- `[00:16:22]` comigo, tá certo?
+- `[00:16:24]` Eh, então eu eu tô explicando para ele
+- `[00:16:27]` que eu quero desenvolver um código
+- `[00:16:30]` Python, tá?
+- `[00:16:32]` Eh,
+- `[00:16:33]` para extrair dados e colocar no formato
+- `[00:16:35]` estruturado desse cenário dos zumbis,
+- `[00:16:38]` tá?
+- `[00:16:39]` Aí eu vou eu falo para ele que os
+- `[00:16:40]` primeiros três anexos que eu vou colocar
+- `[00:16:44]` são eh
+- `[00:16:45]` exemplos em Markdown, o que significa
+- `[00:16:48]` então que
+- `[00:16:49]` eu vou trazer para ele aqui,
+- `[00:16:51]` eu vou no diretório
+- `[00:16:53]` onde estão
+- `[00:16:55]` os
+- `[00:16:56]` onde está esse projeto,
+- `[00:16:59]` né?
+- `[00:17:00]` Então, se você tiver usando
+- `[00:17:02]` eh
+- `[00:17:03]` o VS Code, você consegue inclusive
+- `[00:17:06]` clicar aqui e
+- `[00:17:09]` falar assim, olha, open container
+- `[00:17:10]` folder, aí ele abre a pastinha, legal,
+- `[00:17:13]` né?
+- `[00:17:14]` Ele abre a pastinha aqui e aí eu vou
+- `[00:17:17]` arrastar três exemplos
+- `[00:17:19]` e isso é sempre uma coisa boa você dar
+- `[00:17:22]` exemplos, né?
+- `[00:17:23]` Para ele ter uma ideia
+- `[00:17:25]` de como tá formatado esse Markdown.
+- `[00:17:29]` Então eu dei para ele três exemplos, tá?
+- `[00:17:33]` Eh, e o que mais? E aí eu falo que
+- `[00:17:36]` primeiro eu digo o que que eu quero
+- `[00:17:38]` fazer, eu tô dando um contexto para ele
+- `[00:17:41]` que é aquilo que tá lá no slide, né? Que
+- `[00:17:42]` são as atividades que eu quero fazer,
+- `[00:17:44]` então eu quero transformar num num
+- `[00:17:46]` formato estruturado para quê?
+- `[00:17:48]` Tá?
+- `[00:17:49]` E eh
+- `[00:17:51]` e note, aqui, e aí isso é muito
+- `[00:17:54]` importante, tá?
+- `[00:17:55]` Lembra que eu falei para vocês que vocês
+- `[00:17:57]` têm que usar
+- `[00:17:58]` o modelo de linguagem, principalmente
+- `[00:18:00]` porque esse vídeo tá falando de
+- `[00:18:01]` aprendizagem, tá? Como um parceiro para
+- `[00:18:04]` você raciocinar. Então não pede para ele
+- `[00:18:07]` te dar a solução, tá? Mas apresenta
+- `[00:18:10]` coisas para ele e pede a opinião dele
+- `[00:18:14]` sobre isso, tá certo? Então, por
+- `[00:18:16]` exemplo, eu falei para ele assim, olha,
+- `[00:18:18]` eu tenho as seguintes ideias de formatos
+- `[00:18:20]` que eu quero gerar.
+- `[00:18:21]` Eu quero gerar uma saída em CSV,
+- `[00:18:24]` porque eu acho que é mais fácil de
+- `[00:18:25]` processar, mais ou menos flexível. Eu
+- `[00:18:28]` quero em JSON, porque
+- `[00:18:30]` eh
+- `[00:18:32]` razoavelmente bom para processar, mas é
+- `[00:18:34]` mais flexível.
+- `[00:18:36]` Eh,
+- `[00:18:38]` e a outra possibilidade é eu ter as duas
+- `[00:18:42]` opções, tá? É um pouco mais difícil de
+- `[00:18:44]` implementar,
+- `[00:18:46]` né?
+- `[00:18:47]` Mas eu teria os dois cenários, tá? E aí
+- `[00:18:49]` eu peço
+- `[00:18:50]` eh quais são o que que ele pensa sobre
+- `[00:18:53]` isso, tá vendo?
+- `[00:18:56]` E
+- `[00:18:57]` eu não quero que eu peço para ele não
+- `[00:18:59]` não apresenta esquemas ainda, tá certo?
+- `[00:19:02]` Eu quero que só que você me ajude na
+- `[00:19:04]` decisão. Note, eu não estou querendo que
+- `[00:19:06]` ele faça as coisas para mim, eu estou
+- `[00:19:07]` querendo que ele raciocine
+- `[00:19:09]` comigo.
+- `[00:19:10]` Então eu coloquei esse prompt aqui,
+- `[00:19:13]` tá?
+- `[00:19:15]` E
+- `[00:19:16]` eh
+- `[00:19:18]` eu posso, por enquanto, eu acho que é um
+- `[00:19:20]` raciocínio
+- `[00:19:22]` simples, eu acho que não não tem grandes
+- `[00:19:24]` coisas que ele tem que pensar, então eu
+- `[00:19:25]` posso deixar do jeito que tá aqui, tá?
+- `[00:19:29]` E pedir para ele
+- `[00:19:31]` eh responder. Você tá vendo que ele
+- `[00:19:33]` respondeu até rápido, tá vendo?
+- `[00:19:36]` Então
+- `[00:19:37]` o que que ele vai trazer?
+- `[00:19:39]` Eh,
+- `[00:19:41]` ele
+- `[00:19:43]` ele
+- `[00:19:44]` olha, o modelo de linguagem sempre
+- `[00:19:47]` vai te elogiar, todos eles,
+- `[00:19:50]` né? Então eh eh
+- `[00:19:54]` e eles competem quem
+- `[00:19:56]` elogia mais você. Então se você tiver um
+- `[00:20:00]` dia que você precisa de alguém para te
+- `[00:20:01]` elogiar, é só você ficar falando com
+- `[00:20:05]` Então eh então olha só,
+- `[00:20:09]` ele pegou os casos que eu coloquei lá,
+- `[00:20:12]` tá?
+- `[00:20:13]` Eh, e ele fala que quais são as
+- `[00:20:15]` necessidades de cada um, olha. Por
+- `[00:20:17]` exemplo, esse aqui, ó.
+- `[00:20:23]` tá
+- `[00:20:26]` Eh, aí ele fala, olha, comece com JSON
+- `[00:20:29]` como se fosse o seu formato master,
+- `[00:20:31]` tá?
+- `[00:20:33]` Eh, e aí gere o CSV para análise.
+- `[00:20:38]` Tá certo?
+- `[00:20:40]` Eh,
+- `[00:20:44]` e aí ele fala, por que não somente um
+- `[00:20:46]` formato?
+- `[00:20:47]` Certo?
+- `[00:20:48]` E aí ele dá as sugestões.
+- `[00:20:52]` Então ele tá sugerindo que eu gere o
+- `[00:20:55]` JSON, gere o CSV
+- `[00:20:57]` e eh
+- `[00:21:01]` Então é interessante o que ele tá
+- `[00:21:03]` falando, ele fez uma crítica, ele
+- `[00:21:05]` ele analisou a coisa de forma
+- `[00:21:08]` interessante,
+- `[00:21:10]` mas ele tá indo num caminho diferente do
+- `[00:21:12]` que eu queria. Na verdade, eu vou
+- `[00:21:14]` explicar o que que eu queria
+- `[00:21:16]` e eu vou mostrar para vocês aqui.
+- `[00:21:18]` Eh,
+- `[00:21:20]` eu queria propor para eles o seguinte.
+- `[00:21:23]` Eh, eu quero que vocês pensem comigo, e
+- `[00:21:24]` isso é uma das coisas importantes,
+- `[00:21:27]` e aí vocês vão entender por que que
+- `[00:21:30]` eh os modelos de linguagem não servem só
+- `[00:21:32]` para cuspir código para você, tá?
+- `[00:21:36]` Uma das coisas que você tem que
+- `[00:21:39]` avançar e tem que se trabalhar
+- `[00:21:43]` é que eu acho sempre que desenvolvimento
+- `[00:21:45]` de código é você saber trabalhar com os
+- `[00:21:47]` vários níveis de abstração, né? Então no
+- `[00:21:51]` quando vocês estudaram desenvolvimento
+- `[00:21:52]` de código, vocês estudaram código
+- `[00:21:54]` linear, os módulos, classes,
+- `[00:21:58]` padrões de projeto,
+- `[00:22:00]` né?
+- `[00:22:01]` Então cada um desses níveis são
+- `[00:22:04]` abstrações sobre o nível anterior que te
+- `[00:22:06]` dão poder de manipular as coisas
+- `[00:22:09]` e pensar nas coisas e agora discutir o
+- `[00:22:11]` modelo de linguagem. Por exemplo,
+- `[00:22:14]` eh
+- `[00:22:15]` eh eu quero falar para vocês sobre um
+- `[00:22:17]` padrão de projeto, um design pattern.
+- `[00:22:20]` Se vocês não sabem o que é design
+- `[00:22:21]` pattern,
+- `[00:22:22]` eu recomendo que vocês até assistam uma
+- `[00:22:25]` aula minha ou vejam um livro que eu vou
+- `[00:22:28]` falar daqui a pouco,
+- `[00:22:29]` são padrões de construção de projeto. E
+- `[00:22:32]` existe um padrão que eu gosto bastante
+- `[00:22:34]` chamado Builder. Isso aqui é um desenho
+- `[00:22:36]` ilustrativo,
+- `[00:22:37]` mas a ideia do Builder é que você separa
+- `[00:22:42]` eh
+- `[00:22:43]` quem eh a
+- `[00:22:46]` a as as partes do que você quer
+- `[00:22:48]` construir, né? A a visão abstrata dos
+- `[00:22:51]` elementos que você quer construir
+- `[00:22:53]` da forma como você vai construir, tá
+- `[00:22:55]` certo?
+- `[00:22:57]` Então, por exemplo, eh
+- `[00:22:59]` aqui ele fala assim, olha, eh geralmente
+- `[00:23:02]` você quer construir uma coisa mais
+- `[00:23:03]` complexa. Aqui no na ilustração ele
+- `[00:23:06]` falou, imagina que você quer
+- `[00:23:07]` eh fazer um uma
+- `[00:23:09]` uma refeição. Então você pode dizer,
+- `[00:23:11]` olha, faça eh infantil, né? Faça um
+- `[00:23:14]` hambúrguer, depois faça batata frita, um
+- `[00:23:17]` refrigerante
+- `[00:23:18]` e um carrinho, porque é infantil, e aí
+- `[00:23:22]` pega o meu. Então o Builder ele serve
+- `[00:23:24]` para você ter um pattern que você
+- `[00:23:27]` orienta a construção de alguma coisa em
+- `[00:23:29]` várias etapas.
+- `[00:23:30]` Mas ele tem uma vantagem muito
+- `[00:23:32]` interessante, eu não vou entrar em
+- `[00:23:33]` detalhes, se você quiser assistir um
+- `[00:23:35]` vídeo meu falando sobre isso,
+- `[00:23:37]` mas que é assim.
+- `[00:23:38]` Primeiro você tem um cara chamado
+- `[00:23:40]` Director, que é o cara
+- `[00:23:42]` que vai dizendo o que que tem que tem
+- `[00:23:44]` que ser construído em que etapas, tá
+- `[00:23:46]` certo? Mas ele fala isso de forma
+- `[00:23:48]` abstrata chamando o método, tá?
+- `[00:23:51]` E aí depois tem o Builder que ao
+- `[00:23:54]` eh
+- `[00:23:55]` receber as chamadas de método,
+- `[00:23:58]` ele que vai de fato fazer o que você tá
+- `[00:24:00]` pedindo,
+- `[00:24:01]` tá? O interessante é que o Builder ele é
+- `[00:24:03]` uma interface, ele só tem os métodos lá
+- `[00:24:06]` onde você diz assim, olha, tem isso, tem
+- `[00:24:08]` isso, tem isso, tem isso, tem isso,
+- `[00:24:10]` e
+- `[00:24:11]` eh você pode eh
+- `[00:24:15]` criar várias implementações concretas do
+- `[00:24:18]` Builder
+- `[00:24:19]` para fazer a mesma coisa de formas
+- `[00:24:20]` diferentes. Então imagina
+- `[00:24:23]` que eu peguei
+- `[00:24:24]` os extraí os dados do zumbi
+- `[00:24:27]` e vou gravar. E eu quero gravar tanto em
+- `[00:24:30]` CSV quanto em JSON. Então vocês podem
+- `[00:24:33]` imaginar que
+- `[00:24:35]` o o cara que tá extraindo os dados, né?
+- `[00:24:40]` Que vai lendo e vai
+- `[00:24:43]` entendendo as partes do documento, ele
+- `[00:24:44]` funciona como director. Aí fala assim,
+- `[00:24:46]` olha, aqui eu achei a identificação do
+- `[00:24:47]` zumbi, agora eu achei o nome, tá aqui os
+- `[00:24:50]` sintomas. E vai avisando pro builder. E
+- `[00:24:54]` o builder
+- `[00:24:55]` é uma só uma interface onde eu vou
+- `[00:24:56]` falando cada parte do zumbi. E aí o
+- `[00:24:59]` concrete builder vai ter um para, por
+- `[00:25:00]` exemplo, CSV que na hora que eu der ele
+- `[00:25:03]` vai ele vai gerando o CSV. O JSON vai
+- `[00:25:06]` fazendo a mesma coisa pro JSON. Então eu
+- `[00:25:08]` posso ter vários formatos. Eu queria
+- `[00:25:10]` seguir isso. E o que ele me sugeriu de
+- `[00:25:12]` fazer primeiro JSON e depois ir pro CSV
+- `[00:25:15]` foge um pouco disso. Então eu vou tentar
+- `[00:25:18]` meio que contra-argumentar com ele.
+- `[00:25:21]` Eh, certo. Eu eu já tinha uma
+- `[00:25:23]` argumentação preparada aqui, como eu
+- `[00:25:26]` falei pra pra ele.
+- `[00:25:28]` Eh,
+- `[00:25:31]` mas eu vou contra-argumentar com ele, tá
+- `[00:25:34]` certo? Então deixa eu mostrar mais ou
+- `[00:25:37]` menos como é que eu vou
+- `[00:25:38]` contra-argumentar com ele agora, só pra
+- `[00:25:40]` você entender o que eu vou fazer.
+- `[00:25:43]` OK. Eu vou colocar aqui
+- `[00:25:45]` pra ele
+- `[00:25:47]` a minha sugestão. Ah, deixa eu mostrar
+- `[00:25:49]` mais uma coisa aqui do builder.
+- `[00:25:51]` Eh, aqui, por exemplo, é um exemplo
+- `[00:25:53]` clássico do builder, né?
+- `[00:25:55]` Que o o diretor, por exemplo, pode
+- `[00:25:57]` chamar os métodos. Cria título, cria
+- `[00:26:00]` autor, cria data de publicação, encerra.
+- `[00:26:02]` E aí eu posso ter
+- `[00:26:04]` eh builders concretos
+- `[00:26:06]` para construir um formato TXT, em
+- `[00:26:09]` formato XML e assim por diante. Vocês
+- `[00:26:11]` vão ver isso funcionando aqui
+- `[00:26:13]` na prática.
+- `[00:26:14]` Eu vou chegar aqui
+- `[00:26:16]` e dizer para ele o seguinte, olha só
+- `[00:26:18]` eh a mensagem como eu construí aqui.
+- `[00:26:21]` Eu vou falar para ele o seguinte,
+- `[00:26:23]` que ele tem um argumento bem
+- `[00:26:25]` convincente,
+- `[00:26:26]` né? Primeiro JSON, depois CSV.
+- `[00:26:29]` Eh, mas eu quero ir numa direção
+- `[00:26:31]` diferente, tá certo? Eu quero projetar
+- `[00:26:33]` uma solução em Python, organizando em
+- `[00:26:35]` classe interface seguindo o design
+- `[00:26:39]` pattern builder,
+- `[00:26:40]` tá?
+- `[00:26:42]` Eh, e aí, eh, eu tô sugerindo para ele
+- `[00:26:47]` uma estrutura. Então eu tenho uma classe
+- `[00:26:50]` que eu tô chamando
+- `[00:26:51]` eh
+- `[00:26:53]` certo?
+- `[00:26:54]` Que vai ter eh, inclusive às vezes a
+- `[00:26:57]` gente pode colocar até umas indicações
+- `[00:27:00]` assim, ó,
+- `[00:27:02]` né?
+- `[00:27:03]` Um markdown, isso quer dizer que isso
+- `[00:27:05]` aqui é como se fosse um literal, né?
+- `[00:27:07]` E aí às vezes isso ajuda ele a ler
+- `[00:27:10]` coisa, né?
+- `[00:27:11]` E aí eu tô dando a ideia do que que eu
+- `[00:27:14]` quero.
+- `[00:27:15]` Eu queria uma uma classe eh
+- `[00:27:19]` E essa classe
+- `[00:27:21]` eu gostaria de
+- `[00:27:22]` eh
+- `[00:27:25]` ter o método parse, que eu dou um nome
+- `[00:27:27]` de um documento e ele faz o parse, ou
+- `[00:27:29]` parse set, que eu dou um diretório e ele
+- `[00:27:32]` faz o parse do diretório inteiro, tá?
+- `[00:27:35]` Na classe builder, que é o outro lado,
+- `[00:27:38]` então tem um cara que é o director que
+- `[00:27:39]` vai ler e vai chamar métodos do outro
+- `[00:27:42]` lado.
+- `[00:27:43]` Eu vou ter um método static que diz
+- `[00:27:45]` assim, olha, comecei a a fazer a coisa,
+- `[00:27:48]` vai ter o método record que diz que um
+- `[00:27:50]` registro começou.
+- `[00:27:52]` Quando ele conseguir achar na extração
+- `[00:27:54]` patient ID,
+- `[00:27:56]` ele vai chamar esse patient ID,
+- `[00:27:58]` o nome.
+- `[00:27:59]` E aí aqui é cada uma das coisas que ele
+- `[00:28:01]` vai achando no documento,
+- `[00:28:04]` ele vai
+- `[00:28:05]` eh reportando,
+- `[00:28:08]` né?
+- `[00:28:09]` Eh,
+- `[00:28:10]` para a
+- `[00:28:14]` o para o o
+- `[00:28:16]` o sistema, né?
+- `[00:28:18]` Então ele vai falar, achei isso, achei
+- `[00:28:19]` isso,
+- `[00:28:20]` achei isso aqui.
+- `[00:28:22]` Tá vendo?
+- `[00:28:24]` E assim por diante,
+- `[00:28:26]` tá?
+- `[00:28:27]` Então
+- `[00:28:29]` aqui eu vou botar
+- `[00:28:30]` se eu tiver propondo como sendo um
+- `[00:28:32]` método, né?
+- `[00:28:34]` E o finish, tá vendo? Então eu propus
+- `[00:28:36]` para ele como eu tô pensando
+- `[00:28:39]` em fazer, tá?
+- `[00:28:40]` E aí depois eu tô sugerindo para ele
+- `[00:28:42]` duas subclasses, o CSV Builder e o JSON
+- `[00:28:46]` Builder. Uma
+- `[00:28:48]` São duas implementações dessa interface,
+- `[00:28:50]` tá? Uma vai gerar na saída um CSV
+- `[00:28:55]` e a outra vai gerar um JSON. Então aí eu
+- `[00:28:57]` peço a opinião dele. Eu quero saber Eu
+- `[00:28:59]` quero que ele verifique a consistência,
+- `[00:29:01]` que ele me fale o que que ele achou.
+- `[00:29:03]` Note então que eu construí um plano.
+- `[00:29:06]` Eu não tô pedindo para ele fazer para
+- `[00:29:08]` mim, eu tô pensando com ele. Eu tô
+- `[00:29:09]` construindo um plano e tô pedindo a
+- `[00:29:12]` opinião dele sobre esse plano, tá? Então
+- `[00:29:16]` ah
+- `[00:29:17]` ele
+- `[00:29:19]` ele colocou aqui, ó, tá vendo? Ele
+- `[00:29:21]` sempre me elogia, né?
+- `[00:29:22]` [risadas]
+- `[00:29:26]` Aí
+- `[00:29:27]` eh
+- `[00:29:29]` ele tá analisando toda a estrutura,
+- `[00:29:32]` ele tá
+- `[00:29:33]` eh
+- `[00:29:35]` sugerindo
+- `[00:29:37]` eh
+- `[00:29:40]` mudanças nesse nesse problema na na
+- `[00:29:45]` na na nos nomes, né?
+- `[00:29:48]` Então ele tá sugerindo eh mudanças
+- `[00:29:52]` eh
+- `[00:29:54]` que eu deveria usar. Isso é bem legal,
+- `[00:29:55]` tá? Isso ele serve Por exemplo,
+- `[00:29:58]` ele tá sugerindo assim, olha, por que
+- `[00:30:00]` que você não chama, por exemplo, de
+- `[00:30:06]` ao invés de
+- `[00:30:07]` no nome da classe. Não é legal isso?
+- `[00:30:10]` Eh,
+- `[00:30:11]` ele fala algumas coisas, por exemplo, ao
+- `[00:30:13]` invés de de fazer
+- `[00:30:17]` ou
+- `[00:30:19]` eu eu eu poderia passar um
+- `[00:30:21]` por exemplo.
+- `[00:30:24]` E aí ele vai me dando outras coisas, tá?
+- `[00:30:28]` Outras ideias. Ele meio que se adiantou,
+- `[00:30:32]` tá? E já foi
+- `[00:30:34]` eh mostrando o código. Eu não Eu não
+- `[00:30:36]` queria
+- `[00:30:37]` que ele mostrasse tanto o código, tá
+- `[00:30:39]` certo?
+- `[00:30:41]` É, quando eu testei isso no G, ele ele
+- `[00:30:44]` verificou uma outra inconsistência que
+- `[00:30:47]` eu tô vendo que o
+- `[00:30:50]` que o DeepSeek não detectou, né?
+- `[00:30:54]` Eu passo para ele como parâmetro o
+- `[00:30:56]` formato de saída,
+- `[00:30:58]` mas na verdade eh no padrão
+- `[00:31:02]` eh
+- `[00:31:03]` no padrão builder, o ideal é que eu
+- `[00:31:06]` passe para o director
+- `[00:31:08]` uma instância de quem é o builder. Eu
+- `[00:31:11]` estancio um objeto da classe builder e
+- `[00:31:12]` passo para ele. Ele chama os métodos
+- `[00:31:14]` desse cara sem precisar saber quem é.
+- `[00:31:16]` Porque se eu passar na forma de uma
+- `[00:31:18]` string,
+- `[00:31:19]` eu vou precisar de alguma forma saber
+- `[00:31:23]` quem é o builder, tá certo?
+- `[00:31:26]` Então eu vou agora
+- `[00:31:28]` eh
+- `[00:31:30]` fazer o seguinte.
+- `[00:31:31]` Eu vou dizer para ele, porque eu quero
+- `[00:31:34]` que esse vídeo seja rápido. O ideal o
+- `[00:31:35]` ideal se você fosse fazer na prática
+- `[00:31:38]` é que você verificasse cada uma das
+- `[00:31:41]` sugestões dele. Não seja preguiçoso, não
+- `[00:31:43]` é essa a ideia do LLM, tá?
+- `[00:31:46]` E você trabalhar-se em cima
+- `[00:31:48]` dessas sugestões ou dessas questões que
+- `[00:31:51]` ele tá trazendo aqui, tá?
+- `[00:31:53]` No meu caso,
+- `[00:31:55]` o que eu vou fazer
+- `[00:31:56]` é que eu vou eh
+- `[00:31:59]` primeiro
+- `[00:32:00]` vou eu vou pedir só vou comentar
+- `[00:32:04]` sobre essa essa mudança. Talvez se eu
+- `[00:32:07]` tivesse pedido para ele fazer um um um
+- `[00:32:10]` pensamento mais
+- `[00:32:13]` pesado, né?
+- `[00:32:15]` Ele detectaria, né? Então talvez eu
+- `[00:32:18]` tivesse que usar um modelo
+- `[00:32:20]` mais forte,
+- `[00:32:22]` porque eu tô usando esse instant, né?
+- `[00:32:24]` Que é meio
+- `[00:32:26]` talvez seja meio,
+- `[00:32:28]` tá?
+- `[00:32:28]` Em alguns modelos, esse aqui eu não sei
+- `[00:32:30]` se é possível,
+- `[00:32:32]` você pode pedir para ele
+- `[00:32:34]` Não, esse aqui eu não sei. Você teria
+- `[00:32:36]` que dar um edit
+- `[00:32:38]` e
+- `[00:32:40]` colocar o deep sync.
+- `[00:32:42]` Vamos ver se funciona.
+- `[00:32:44]` E dá um novo send.
+- `[00:32:47]` Porque eu quero que ele pense melhor.
+- `[00:32:50]` Vamos ver se ele pensando melhor,
+- `[00:32:53]` se ele
+- `[00:32:56]` eh consegue perceber eh tá vendo, ó,
+- `[00:33:01]` Então, o outro também o
+- `[00:33:04]` o
+- `[00:33:08]` Qual é o nome dele?
+- `[00:33:10]` O
+- `[00:33:11]` o Z
+- `[00:33:12]` ele também
+- `[00:33:13]` sugere várias coisas em termos de nome,
+- `[00:33:16]` tá vendo? Aqui ele já tá quase que
+- `[00:33:18]` implementando as coisas. Eu devia ter
+- `[00:33:20]` avisado para ele
+- `[00:33:22]` não implementar as coisas para mim. Eu
+- `[00:33:23]` devia ter colocado isso no arquivo.
+- `[00:33:26]` Eh, mas vamos ver
+- `[00:33:28]` se ele conseguiu entender
+- `[00:33:31]` no método que eu deveria passar
+- `[00:33:35]` eh
+- `[00:33:36]` consistency.
+- `[00:33:39]` Tá. Deixa eu ver se ele entendeu que eu
+- `[00:33:42]` deveria passar no parse
+- `[00:33:45]` eh
+- `[00:33:48]` builder interface, extract class.
+- `[00:33:52]` Tá.
+- `[00:33:54]` Ah.
+- `[00:33:57]` Eh,
+- `[00:33:58]` tá vendo, ó? Agora sim. Ele entendeu que
+- `[00:34:01]` eu não deveria passar o nome
+- `[00:34:04]` do que eu quero, mas a instância do
+- `[00:34:08]` builder,
+- `[00:34:09]` não é? Porque o que acontece? Eu vou
+- `[00:34:10]` criar um objeto que pode ser um objeto
+- `[00:34:12]` eh CSV ou pode ser um um builder CSV ou
+- `[00:34:16]` um builder JSON. E aí eu chamo o parser
+- `[00:34:18]` e entrego para ele. Ele vai chamar os
+- `[00:34:19]` métodos desse cara e esse cara vai
+- `[00:34:21]` produzir o negócio, mas quem tá lendo o
+- `[00:34:23]` arquivo não precisa saber.
+- `[00:34:25]` Tá. Agora eu vou para a terceira parte
+- `[00:34:29]` que é
+- `[00:34:30]` eh
+- `[00:34:32]` eu vou dizer para ele assim, olha,
+- `[00:34:34]` por enquanto, tá certo? Eh, não é a
+- `[00:34:36]` forma, você deveria olhar cada coisa,
+- `[00:34:38]` mas para o meu vídeo não ficar imenso,
+- `[00:34:42]` eu vou colocar aqui. Aí, eu concordo com
+- `[00:34:44]` todas as sugestões.
+- `[00:34:48]` E agora é uma outra coisa que você tem
+- `[00:34:49]` que aprender, tá certo? Que aí entra no
+- `[00:34:54]` tá?
+- `[00:34:58]` Eh, e aí eu digo assim, eu concordo com
+- `[00:35:00]` as suas sugestões, então eu quero que
+- `[00:35:02]` ele aplique essas sugestões,
+- `[00:35:04]` certo?
+- `[00:35:05]` Eh,
+- `[00:35:07]` aí eu vou colocar
+- `[00:35:12]` dois arquivos. Eu vou pedir para ele
+- `[00:35:13]` fazer um
+- `[00:35:15]` que vai ter o UML, o diagrama UML do que
+- `[00:35:18]` eu tô fazendo, tá certo? E um
+- `[00:35:22]` documentando tudo isso. Isso é muito
+- `[00:35:24]` importante você se acostumar a fazer.
+- `[00:35:26]` Eh, você pedir
+- `[00:35:28]` para o modelo e criando esses documentos
+- `[00:35:31]` que você vai colocando e você vai
+- `[00:35:33]` acompanhando o processo.
+- `[00:35:35]` Tem uma outra coisa que eu quero chamar
+- `[00:35:37]` a atenção que eu fiz aqui, que é o
+- `[00:35:39]` seguinte.
+- `[00:35:40]` Por que que eu estabeleci uma classe e
+- `[00:35:42]` eu disse que eu quero
+- `[00:35:43]` e eu disse como é que eu quero a
+- `[00:35:45]` estrutura?
+- `[00:35:46]` Quando você
+- `[00:35:49]` eh desenvolve com o modelo de linguagem,
+- `[00:35:52]` eh você tem que evitar o que a gente
+- `[00:35:55]` chama efeito
+- `[00:35:56]` que é
+- `[00:35:58]` eh você simplesmente
+- `[00:36:01]` pede um negócio, faz isso para mim. Ele
+- `[00:36:03]` faz uma solução lá e você nem sabe como
+- `[00:36:07]` isso foi implementado em detalhes. Você
+- `[00:36:10]` só tem lá uma caixa preta e uma solução
+- `[00:36:13]` que roda, tá certo?
+- `[00:36:15]` O ideal é que
+- `[00:36:17]` você crie um nível de granularidade que
+- `[00:36:20]` você possa revisar e acompanhar o que
+- `[00:36:23]` ele tá fazendo.
+- `[00:36:25]` Então vamos pensar aqui comigo, por
+- `[00:36:26]` exemplo, aqui é aí que você trabalha com
+- `[00:36:29]` abstração,
+- `[00:36:30]` tá?
+- `[00:36:31]` Depende do nível. Por exemplo, eh eu dou
+- `[00:36:34]` uma disciplina de componentes que muitas
+- `[00:36:36]` vezes o seu nível de abstração pode ser
+- `[00:36:37]` em componentes. Recentemente eu fiz um
+- `[00:36:39]` trabalho longo com modelo de linguagem
+- `[00:36:42]` trabalhando na especificação e
+- `[00:36:44]` componentes.
+- `[00:36:46]` Mas vocês ainda não sabem trabalhar
+- `[00:36:47]` componentes, mas vocês podem trabalhar
+- `[00:36:48]` com classes. E aí eu posso revisar e
+- `[00:36:52]` posso discutir com ele os métodos. Então
+- `[00:36:54]` vocês estão vendo o que eu que
+- `[00:36:57]` o que eu fiz aqui foi escolher uma
+- `[00:36:58]` abstração de classes, porque aí eu posso
+- `[00:37:01]` método por método e discutindo com ele,
+- `[00:37:04]` testando, vendo. No caso de vocês que
+- `[00:37:06]` estão aprendendo alguns métodos, vocês
+- `[00:37:08]` deveriam implementar o método e outros
+- `[00:37:12]` vocês deveriam deixar
+- `[00:37:14]` se for uma tarefa secundária para ele
+- `[00:37:16]` desenvolver. Então eh
+- `[00:37:19]` eu queria eh o que eu fiz foi isso, tá?
+- `[00:37:22]` E agora eu vou pedir para ele pegar tudo
+- `[00:37:24]` isso, as sugestões dele. Agora eu não
+- `[00:37:26]` preciso de
+- `[00:37:28]` porque ele só vai
+- `[00:37:29]` eh note, eu estou controlando aqui, né?
+- `[00:37:33]` E eu vou pedir para ele fazer esses dois
+- `[00:37:35]` artefatos para mim.
+- `[00:37:37]` Isso é o que você tem que aprender a
+- `[00:37:39]` fazer isso. Não pede só para ele ficar
+- `[00:37:41]` gerando o código para você. Bom, Mermaid
+- `[00:37:44]` é esse careta aqui, ó, tá vendo?
+- `[00:37:47]` Eh, deixa eu ver o que que ele fez aqui
+- `[00:37:50]` para ver se ele entendeu.
+- `[00:37:54]` Tá. Então ele tem o
+- `[00:37:56]` Ah, ele criou mais uns carinhas aqui,
+- `[00:37:59]` tá, gente?
+- `[00:38:00]` Bom, eu eu posso mostrar para vocês o
+- `[00:38:02]` resultado dos erros. O erro foi mais
+- `[00:38:04]` direto.
+- `[00:38:06]` É que eu não li a especificação dele, tá
+- `[00:38:08]` certo?
+- `[00:38:09]` Mas a única coisa que ele fez a mais
+- `[00:38:12]` foi que ele criou eh um Markdown Parser.
+- `[00:38:16]` Ele sugeriu aqui um Markdown Parser que
+- `[00:38:18]` vai fazer o parsing do Markdown.
+- `[00:38:21]` E aí depois ele vai pegar esse Markdown
+- `[00:38:24]` Parser e ele vai fazer o parseamento
+- `[00:38:27]` de cada
+- `[00:38:28]` parte dentro do Markdown.
+- `[00:38:31]` E aí
+- `[00:38:32]` a ideia é Note, existe uma interface
+- `[00:38:35]` builder padronizada, tá vendo?
+- `[00:38:39]` E eu vou chamando essa interface builder
+- `[00:38:42]` e aí eu tenho duas implementações
+- `[00:38:44]` concretas, que é o CSV Builder e o JSON
+- `[00:38:47]` Builder, tá? Então ele criou um diagrama
+- `[00:38:50]` para mim, ok?
+- `[00:38:51]` E aqui ele criou um arquivo markdown que
+- `[00:38:54]` é um overview
+- `[00:38:56]` do da arquitetura e das decisões. Eu já
+- `[00:38:59]` tô documentando o que eu tô fazendo, tá
+- `[00:39:01]` vendo?
+- `[00:39:02]` Que legal.
+- `[00:39:03]` E aí eh
+- `[00:39:06]` ele inclusive fez um workflow de como
+- `[00:39:08]` vai funcionar.
+- `[00:39:10]` É esforçado, né? É um rapaz esforçado.
+- `[00:39:14]` Aí aqui, ó, ele até tá sugerindo aqui
+- `[00:39:16]` para você a estrutura de diretórios, tá
+- `[00:39:18]` certo?
+- `[00:39:19]` Bacana, isso é legal, você aprende
+- `[00:39:22]` algumas coisas com ele, como estruturar.
+- `[00:39:23]` E aí cada um desses arquivos,
+- `[00:39:26]` né,
+- `[00:39:27]` você pode fazer o download, tá vendo?
+- `[00:39:30]` Então vamos lá, eh vamos pegar o esse
+- `[00:39:33]` esse carinha aqui,
+- `[00:39:35]` que é esse diagrama, eu vou fazer um
+- `[00:39:37]` download.
+- `[00:39:38]` E aí ele pergunta, eu quero fazer o quê?
+- `[00:39:40]` Eu quero o código, o código
+- `[00:39:42]` Eu vou mostrar para vocês como é que
+- `[00:39:43]` funciona isso.
+- `[00:39:45]` Então eu vou gravar isso lá no meu
+- `[00:39:48]` projeto
+- `[00:39:50]` LLM
+- `[00:39:51]` LLM Interaction. Aí aqui
+- `[00:39:54]` no Zombi Extraction
+- `[00:39:57]` Não, não é aqui não, desculpa. É.
+- `[00:40:00]` Ah, não. Deixa eu Deixa eu fazer aqui,
+- `[00:40:02]` ó.
+- `[00:40:03]` Eu vou colocar
+- `[00:40:06]` Que vai ser
+- `[00:40:08]` eh como se fosse o código, né? E aí aqui
+- `[00:40:12]` como se fosse essa pasta fosse onde eu
+- `[00:40:14]` vou fazer o código de extração.
+- `[00:40:16]` E aí aqui eu vou criar uma pasta docs,
+- `[00:40:18]` tá vendo?
+- `[00:40:19]` E eu vou gravar esse mermaid aqui,
+- `[00:40:22]` tá?
+- `[00:40:24]` Eu vou pegar o outro arquivo que ele vai
+- `[00:40:26]` gerar aqui.
+- `[00:40:28]` Ah, não, tá logo abaixo do mermaid.
+- `[00:40:31]` É esse
+- `[00:40:32]` dois aqui, tá?
+- `[00:40:35]` Deixa eu ver onde é que tá o
+- `[00:40:40]` Eu acho que ele final do arquivo.
+- `[00:40:42]` Esse aqui é o workflow, tem o download.
+- `[00:40:45]` Eu queria ver como é que eu faço o
+- `[00:40:46]` download desse readme dele aqui.
+- `[00:40:52]` Né? Esse file dois aqui.
+- `[00:41:01]` Como é que eu faço? Eu não sei se no
+- `[00:41:03]` final desse readme
+- `[00:41:06]` tem
+- `[00:41:07]` copy do código.
+- `[00:41:09]` É assim.
+- `[00:41:11]` Ele vai falando das partes do código.
+- `[00:41:15]` É.
+- `[00:41:16]` Deixa eu ver se no final
+- `[00:41:18]` ele tem alguma coisa que me permite
+- `[00:41:22]` baixar
+- `[00:41:23]` o readme inteiro.
+- `[00:41:26]` É, pelo jeito
+- `[00:41:30]` não tá tão fácil assim,
+- `[00:41:33]` eu acho.
+- `[00:41:34]` Geralmente os os
+- `[00:41:37]` geralmente eles dão essa essa
+- `[00:41:39]` possibilidade de baixar o arquivo aqui.
+- `[00:41:46]` Não sei onde ele foi que ele colocou
+- `[00:41:48]` isso.
+- `[00:41:52]` Né? Tem o file um.
+- `[00:41:55]` E tem o download.
+- `[00:41:57]` Diagram e código, tá vendo?
+- `[00:42:01]` Eu vou descobrir, espera aí.
+- `[00:42:03]` Bom, a forma que eu encontrei aqui, eu
+- `[00:42:05]` posso estar errado,
+- `[00:42:06]` eu dei um copy aqui,
+- `[00:42:08]` mas aí ele copiou a mensagem inteira,
+- `[00:42:10]` tá?
+- `[00:42:11]` É,
+- `[00:42:12]` talvez tenha uma outra forma,
+- `[00:42:15]` mas eu vou fazer o seguinte aqui, ó.
+- `[00:42:17]` Aqui
+- `[00:42:19]` eu tô criando essa pasta extraction.
+- `[00:42:21]` Aqui eu coloquei o arquivo mermaid, tá
+- `[00:42:23]` vendo?
+- `[00:42:24]` Deixa eu até renomear ele. Ele botou o
+- `[00:42:25]` número de série aqui no final.
+- `[00:42:29]` Aqui eu vou botar
+- `[00:42:30]` é UML
+- `[00:42:33]` diagram.
+- `[00:42:35]` Daqui a pouco eu explico para vocês essa
+- `[00:42:37]` coisa do mermaid.
+- `[00:42:38]` E aqui
+- `[00:42:40]` eu vou fazer um outro
+- `[00:42:42]` é hã
+- `[00:42:44]` architecture, por exemplo.
+- `[00:42:47]` .markdown.
+- `[00:42:50]` Aí aqui eu vou colar ó, que ele me deu
+- `[00:42:52]` todo, tá vendo?
+- `[00:42:53]` Só que
+- `[00:42:55]` eu vou, ele
+- `[00:42:56]` Bom, ele fez tudo
+- `[00:42:58]` como se fosse um grande arquivão aqui,
+- `[00:43:00]` tá vendo?
+- `[00:43:01]` Mas na verdade o o que eu eu vou pegar o
+- `[00:43:03]` que ele chama de file to. Eu vou pegar
+- `[00:43:05]` tudo aqui para cima
+- `[00:43:08]` e vou tirar
+- `[00:43:09]` e vou deixar o file to que é a
+- `[00:43:11]` documentação.
+- `[00:43:13]` Tá?
+- `[00:43:13]` Apesar de que
+- `[00:43:15]` se eu deixasse tudo junto
+- `[00:43:18]` ele ia ter a
+- `[00:43:19]` o ML aqui dentro, por exemplo, tá? Tá.
+- `[00:43:22]` Não precisa ficar perfeito, é só para
+- `[00:43:24]` vocês terem uma ideia.
+- `[00:43:25]` Então aqui eu tenho a documentação em
+- `[00:43:26]` markdown, aqui no se você der essa
+- `[00:43:28]` lupinha aqui no
+- `[00:43:30]` no você consegue ver a documentação
+- `[00:43:32]` bonitinha, tá vendo?
+- `[00:43:34]` E o o Mermaid
+- `[00:43:37]` ele é um um aplicativo web, né?
+- `[00:43:41]` Que
+- `[00:43:42]` eh
+- `[00:43:43]` chama Mermaid Live, tá?
+- `[00:43:46]` Que se você botar
+- `[00:43:49]` o
+- `[00:43:51]` se você botar aqui à esquerda o código
+- `[00:43:54]` que ele gerou
+- `[00:43:56]` tá certo? Ele gera o diagrama. Então ele
+- `[00:43:58]` é uma forma textual
+- `[00:44:00]` de você escrever as coisas e ele gera o
+- `[00:44:04]` diagrama, não é legal isso? Então isso
+- `[00:44:06]` pode ficar na sua documentação.
+- `[00:44:08]` E tem um jeito, eu não vou ver com isso
+- `[00:44:10]` com vocês agora, de dentro do markdown
+- `[00:44:13]` você colocar uma indicação de que aquilo
+- `[00:44:15]` é Mermaid e aí na hora que ele renderiza
+- `[00:44:17]` o markdown ele mostra o diagrama em
+- `[00:44:19]` Mermaid.
+- `[00:44:20]` É lindo isso, né?
+- `[00:44:22]` Então o que que eu fiz aqui com vocês?
+- `[00:44:24]` Eu produzi um conjunto de documentos.
+- `[00:44:27]` E
+- `[00:44:28]` lembrem-se, eu posso, a partir daqui,
+- `[00:44:31]` seguir, né? Eh,
+- `[00:44:34]` discutindo com ele e evoluindo na
+- `[00:44:36]` implementação, mas aí você tem que ter
+- `[00:44:38]` cuidado porque você tem que pensar no
+- `[00:44:40]` tamanho do prompt. Na medida que você
+- `[00:44:41]` vai seguindo o prompt vai crescendo, o
+- `[00:44:44]` prompt vai crescendo.
+- `[00:44:45]` Ou o que a gente pode fazer é, dado que
+- `[00:44:48]` eu tenho esses documentos agora,
+- `[00:44:51]` a partir desses documentos eu trago o
+- `[00:44:53]` documento
+- `[00:44:55]` para o modelo de linguagem e diz assim,
+- `[00:44:56]` olha, agora eu quero trabalhar no método
+- `[00:44:58]` tal, certo?
+- `[00:45:00]` Como é que eu faço isso?
+- `[00:45:02]` Tá? E aí
+- `[00:45:05]` ou
+- `[00:45:06]` ou você escreve um método e
+- `[00:45:09]` e
+- `[00:45:10]` pede para o modelo de linguagem eh
+- `[00:45:13]` testar o método, validar o método,
+- `[00:45:15]` produzir um teste para aquele método.
+- `[00:45:19]` E o ideal é que você não não faça ele
+- `[00:45:23]` escrever todo o código para você. Você
+- `[00:45:25]` vai ter que meio que separar o que que
+- `[00:45:27]` você acha que é fundamental
+- `[00:45:30]` e o que que você acha que, por exemplo,
+- `[00:45:32]` nessa disciplina de processamento de
+- `[00:45:35]` linguagem natural,
+- `[00:45:36]` você pode terceirizar umas tarefas do
+- `[00:45:38]` tipo ler o arquivo, sabe? Tem tem um
+- `[00:45:42]` um método que eu sugeri que ele passasse
+- `[00:45:44]` pelo diretório e fosse pegando arquivo
+- `[00:45:46]` por arquivo e processando, que é o
+- `[00:45:48]` extract directory que ele criou, não é?
+- `[00:45:51]` Esse aí, sinceramente,
+- `[00:45:53]` não acrescenta não agrega muito
+- `[00:45:56]` no na disciplina de NLP. Você pode pedir
+- `[00:45:58]` para ele fazer, tá?
+- `[00:46:01]` Já a parte onde você vai ter o texto na
+- `[00:46:03]` mão e você vai ter que achar os tokens,
+- `[00:46:06]` não é? Aí você deveria usar, por
+- `[00:46:08]` exemplo, expressão regular ou outras
+- `[00:46:11]` técnicas, essa vale a pena você
+- `[00:46:13]` implementar, porque é a parte que você
+- `[00:46:15]` tem que aprender. Então é um pouco isso
+- `[00:46:18]` que eu acho que vocês têm que ir
+- `[00:46:20]` dosando. Eu não vou seguir aqui,
+- `[00:46:23]` se der eu tiver condições de jogar,
+- `[00:46:25]` gravo um terceiro vídeo, porque esse
+- `[00:46:26]` aqui levou mais tempo do que eu
+- `[00:46:28]` imaginava, que eu tô fazendo on the fly,
+- `[00:46:31]` mas eu gravo um terceiro vídeo mostrando
+- `[00:46:33]` os próximos passos. Mas aqui eu já quis
+- `[00:46:35]` dar uma primeira ideia
+- `[00:46:37]` do que que a gente de como a gente faz,
+- `[00:46:39]` tá? Eu quero mostrar algumas interações
+- `[00:46:41]` que eu fiz com o o Z,
+- `[00:46:44]` porque tem coisas
+- `[00:46:46]` assim, é é difícil é não não tem modelo
+- `[00:46:49]` melhor ou modelo pior, na minha opinião,
+- `[00:46:51]` tá? Você tem que ir conhecendo e vendo.
+- `[00:46:54]` No caso do Z,
+- `[00:46:55]` eh na na na rodada, ele ele fez uma
+- `[00:47:00]` crítica dos meus métodos, tá?
+- `[00:47:03]` Que nem o o
+- `[00:47:04]` que fez.
+- `[00:47:06]` Usei um outro modelo de linguagem
+- `[00:47:07]` também, tá? É
+- `[00:47:11]` E ah,
+- `[00:47:14]` e aí,
+- `[00:47:15]` eh, ele não propôs aquela coisa de fazer
+- `[00:47:18]` o e depois o Então eu não precisei
+- `[00:47:21]` de dizer, eu só disse que
+- `[00:47:23]` eh, eu só sugeria aqui, né, a a a
+- `[00:47:25]` estrutura, tá?
+- `[00:47:28]` Eh, e aí, então desculpa, eu me eu me
+- `[00:47:30]` perdi aqui. Na verdade, primeiro eu
+- `[00:47:32]` disse
+- `[00:47:33]` o que que eu tava pensando em fazer e aí
+- `[00:47:34]` ele me me, obviamente,
+- `[00:47:37]` elogia sempre e aí ele vai falando da da
+- `[00:47:40]` dos prós e dos contras.
+- `[00:47:42]` E aí beleza, aí eu
+- `[00:47:44]` falei, tá bom, então eu quero fazer essa
+- `[00:47:46]` estrutura. E aí ele fez a crítica, que
+- `[00:47:48]` nem o que fez a crítica, tá?
+- `[00:47:51]` E ele ele de primeira já falou a
+- `[00:47:54]` história de manter o
+- `[00:47:56]` padrão e eu gostei um pouco mais da
+- `[00:47:58]` estrutura que ele propôs. Ele foi
+- `[00:48:00]` falando umas coisas do tipo, ah, ao
+- `[00:48:01]` invés de falar
+- `[00:48:03]` aí disso você bota
+- `[00:48:06]` Ele Eu vou Eu vou publicar isso lá no
+- `[00:48:08]` repositório se vocês quiserem ver, tá?
+- `[00:48:11]` E aí o modelo que ele propôs ficou mais
+- `[00:48:13]` simples e direto, que é o que eu queria,
+- `[00:48:15]` que tem o
+- `[00:48:16]` aqui em cima, tá vendo?
+- `[00:48:18]` Tá?
+- `[00:48:19]` Eh, onde você pede para fazer um
+- `[00:48:23]` E
+- `[00:48:24]` e aí os métodos
+- `[00:48:26]` na interface e depois as implementações,
+- `[00:48:29]` tá?
+- `[00:48:30]` E aí ele criou a documentação para mim,
+- `[00:48:33]` fez os arquivos, tá? Aqui eu achei mais
+- `[00:48:35]` fácil baixar, porque aqui eu consegui
+- `[00:48:37]` baixar
+- `[00:48:38]` os dois agora, já não lembro mais como,
+- `[00:48:40]` mas foi mais fácil para mim baixar os
+- `[00:48:42]` arquivos.
+- `[00:48:43]` E
+- `[00:48:45]` e é isso. Então eu vou compartilhar os
+- `[00:48:47]` as duas interações para vocês verem.
+- `[00:48:50]` Então a ideia era essa,
+- `[00:48:51]` eh, se eu
+- `[00:48:53]` eh, a depender da disponibilidade eu vou
+- `[00:48:55]` gravar mais vídeos tentando, eh, fazer
+- `[00:48:57]` os próximos passos, mas eu acho que eu
+- `[00:48:59]` já consegui dar uma primeira ideia da
+- `[00:49:02]` da
+- `[00:49:04]` da coisa, não é? Muito obrigado e até a
+- `[00:49:07]` próxima.

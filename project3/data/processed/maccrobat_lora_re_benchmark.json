@@ -1,0 +1,83 @@
+{
+  "backbone": "distilbert-base-uncased",
+  "device": "cuda",
+  "train_size": 3147,
+  "test_size": 744,
+  "labels": [
+    "IDENTICAL",
+    "MODIFY",
+    "NONE"
+  ],
+  "models": {
+    "M1_TypeOnly_Audit_Baseline": {
+      "macro_precision": 0.6537,
+      "macro_recall": 0.7871,
+      "macro_f1": 0.6067,
+      "weighted_f1": 0.9181,
+      "positive_f1_no_none": 0.4241,
+      "latency_sec": 0.05,
+      "description": "Auditoria Slide 18: apenas par de tipos (e1_type, e2_type), zero texto"
+    },
+    "M2_P2_WindowFixed_TFIDF_LR": {
+      "macro_precision": 0.6905,
+      "macro_recall": 0.7002,
+      "macro_f1": 0.6941,
+      "weighted_f1": 0.9244,
+      "positive_f1_no_none": 0.5583,
+      "latency_sec": 0.52,
+      "description": "Estilo P2 com janela sentencial corrigida (TF-IDF 1-3 ngrams + Assinatura de Tipo)"
+    },
+    "M3_ZeroShot_NLI_Encoder": {
+      "macro_precision": 0.327,
+      "macro_recall": 0.3407,
+      "macro_f1": 0.1365,
+      "weighted_f1": 0.1619,
+      "positive_f1_no_none": 0.1256,
+      "latency_sec": 6.83,
+      "description": "Zero-Shot NLI Encoder (proposta `to-kg`, sem ajuste fino no MACCROBAT)"
+    },
+    "M4_FrozenEncoder_LinearProbe": {
+      "macro_precision": 0.0049,
+      "macro_recall": 0.3333,
+      "macro_f1": 0.0097,
+      "weighted_f1": 0.0004,
+      "positive_f1_no_none": 0.0146,
+      "latency_sec": 56.57,
+      "description": "Encoder pré-treinado congelado + Linear Probe apenas na cabeça"
+    },
+    "M5_PEFT_LoRA_EntityMarkers": {
+      "macro_precision": 0.6115,
+      "macro_recall": 0.6323,
+      "macro_f1": 0.6216,
+      "weighted_f1": 0.9609,
+      "positive_f1_no_none": 0.4375,
+      "latency_sec": 137.45,
+      "description": "PEFT/LoRA (r=8, alpha=16) com marcadores [E1]/[E2] ajustado no MACCROBAT",
+      "total_params": 67846662,
+      "trainable_params": 887811,
+      "trainable_pct": 1.309,
+      "epoch_history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.5699,
+          "val_macro_f1": 0.583
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.2782,
+          "val_macro_f1": 0.6139
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.2087,
+          "val_macro_f1": 0.6216
+        }
+      ],
+      "per_class_f1": {
+        "IDENTICAL": 0.0,
+        "MODIFY": 0.875,
+        "NONE": 0.9899
+      }
+    }
+  }
+}

@@ -1,0 +1,926 @@
+# Ciência e Visualização de Dados em Saúde 2026 - Resumo Final do Curso (Wrap Up)
+
+- **YouTube URL:** https://www.youtube.com/watch?v=fkzdGvlme1w
+- **Video ID:** `fkzdGvlme1w`
+- **Data de Publicação:** `2026-06-28`
+- **Comando para baixar vídeo/áudio/legenda local via `yt-dlp`:**
+  ```powershell
+  yt-dlp --write-auto-sub --sub-lang pt,en --convert-subs srt -o "C:/Users/gusta/Desktop/Instituto de Computação/MC896 - NLP/knowledge_base/03_youtube_aulas_e_transcricoes/%(title)s.%(ext)s" https://www.youtube.com/watch?v=fkzdGvlme1w
+  ```
+
+---
+
+## Descrição Oficial e Links dos Slides/Notebooks
+
+```text
+Neste vídeo, apresento uma síntese dos principais tópicos tratados no curso de Ciência e Visualização de Dados em Saúde, explorando a convergência entre métodos computacionais avançados e desafios complexos das ciências biomédicas.
+
+Repassamos a questão da complexidade intrínseca das ciências ômicas (como genômica, transcriptômica, proteômica e metabolômica) e a importância do conceito de abstração para conectar os conhecimentos de biólogos e cientistas da computação. A aula aprofunda esses fundamentos ao analisar problemas reais na saúde, como o perfil genômico e a identificação de mecanismos de resistência terapêutica em tumores (ex.: diagnóstico de melanoma baseado em mutações e vias de sinalização celular).
+
+A partir daí, exploramos o uso de redes complexas e modelagem em grafos para representar as interações biológicas (como redes de proteínas e redes de sintomas e doenças). Discutimos a aplicação de métricas essenciais de redes na área da saúde, incluindo:
+
+* Métricas de centralidade (como grau, proximidade, intermediação e autovetor) para identificar elementos biológicos críticos
+
+* Detecção de comunidades e módulos funcionais por meio de algoritmos de agrupamento (ex.: o algoritmo Leiden)
+
+* Análise de enriquecimento e descoberta de motivos de rede (network motifs) associados a processos biológicos específicos 
+
+Também examinamos uma abordagem geométrica e linguística para a análise de dados de saúde. Discutimos como o mapeamento de entidades biomédicas em espaços de alta dimensão (embeddings) permite agrupar e correlacionar doenças com base em dados genéticos e registros clínicos. Avaliamos a aplicação de modelos de linguagem generativos aplicados a sequências biológicas e à predição de reações químicas (ex.: geração de sequências funcionais de proteínas). Adicionalmente, conectamos o potencial dos grandes modelos de linguagem ao uso de ontologias formais (como a Gene Ontology) e grafos de conhecimento para aprimorar a realização de inferências automatizadas na saúde.
+
+Por fim, discutimos como os fluxos de trabalho estruturados (workflows) em bioinformática apoiam a reprodutibilidade da pesquisa científica e auxiliam na integração de dados heterogêneos (ex.: análises de sequenciamento de célula única). Concluímos com uma reflexão sobre o futuro da colaboração interdisciplinar e a evolução das tecnologias de computação aplicadas à biologia.
+
+Esta é uma aula da disciplina de Ciência e Visualização de Dados em Saúde. Veja detalhes na página: https://datasci4health.github.io
+```
+
+---
+
+## Transcrição Completa da Aula (888 segmentos)
+
+- `[00:00:00]` Eh, então agora a gente tá querendo
+- `[00:00:03]` fazer esse espécie de fechamento do que
+- `[00:00:07]` que nós vimos aqui, tá certo? Na
+- `[00:00:09]` disciplina.
+- `[00:00:11]` Eh,
+- `[00:00:12]` eu espero que vocês tenham percebido que
+- `[00:00:15]` essa experiência é uma experiência
+- `[00:00:18]` eh
+- `[00:00:21]` não sei se é pioneira, mas é em comum na
+- `[00:00:23]` universidade, né? Eh, e aí eu acho que é
+- `[00:00:27]` importante, né, ter dois professores, eu
+- `[00:00:29]` e o Murilo aqui todas as aulas e tá
+- `[00:00:31]` debatendo. Eu acho que isso é
+- `[00:00:32]` fundamental,
+- `[00:00:34]` mas é difícil, né? É difícil ver na
+- `[00:00:38]` universidade até porque tem que ter o
+- `[00:00:40]` tempo, a disponibilidade e o interesse
+- `[00:00:43]` dos dois, né? E a gente percebe quando
+- `[00:00:46]` chega nesse final a importância disso,
+- `[00:00:48]` né? Porque quando até na apresentação
+- `[00:00:51]` dos trabalhos a gente percebe, precisa
+- `[00:00:54]` ter a visão do Murilo de Biologia,
+- `[00:00:56]` depois a minha visão computacional e e
+- `[00:00:59]` na verdade eh eh
+- `[00:01:02]` eu acho que paraas duas áreas vocês têm
+- `[00:01:05]` que prestar bastante atenção nesse
+- `[00:01:06]` caminho que é o interdisciplinar. Eu
+- `[00:01:08]` digo para as duas porque é o seguinte,
+- `[00:01:11]` o pessoal da computação tava bastante
+- `[00:01:13]` confortável até inventarem modelos de
+- `[00:01:17]` linguagem que fazem programas, tá certo?
+- `[00:01:21]` A gente tava sempre em alta, sempre,
+- `[00:01:23]` nunca faltou emprego. Só que agora o
+- `[00:01:26]` negócio ficou complicado, tá certo?
+- `[00:01:30]` Então, não é só o pessoal da biologia
+- `[00:01:32]` também, certamente não é um espaço muito
+- `[00:01:35]` interessante trabalhar com o pessoal da
+- `[00:01:36]` da tecnologia da computação, mas o
+- `[00:01:39]` pessoal da computação também agora
+- `[00:01:41]` precisa olhar bastante essas áreas
+- `[00:01:43]` interdisciplinares porque tem o
+- `[00:01:46]` diferencial. Então, a gente partiu, né,
+- `[00:01:48]` o o Murilo mostrou as áreas, a nossa
+- `[00:01:51]` área foi
+- `[00:01:53]` eh principalmente a transcriptômica, não
+- `[00:01:56]` é? Mas existe um universo
+- `[00:01:59]` de outras áreas, né? Não deu tempo nem
+- `[00:02:02]` de a gente mencionar essas outras áreas.
+- `[00:02:06]` Tem muita coisa dessas outras áreas que
+- `[00:02:08]` é comum que vocês vão ver, certo? Tem
+- `[00:02:11]` muita dessas coisas aí. Se você mexer na
+- `[00:02:13]` proteômica, você vai ver um monte de
+- `[00:02:14]` coisa parecida com a transcript do ponto
+- `[00:02:16]` de vista de técnica, né? Mas cada área
+- `[00:02:20]` tem o seu universo ali, tá?
+- `[00:02:24]` Eh, mas o nosso maior problema nesse
+- `[00:02:26]` curso foi a complexidade. Vocês
+- `[00:02:28]` perceberam, tiveram uma ideia, uma
+- `[00:02:30]` pequena ideia, tá certo? E esse é o
+- `[00:02:33]` desafio eh cada vez mais nessa área. Por
+- `[00:02:37]` quê? Porque cada vez mais a gente
+- `[00:02:39]` entende mais, cada vez mais tem mais
+- `[00:02:41]` dados.
+- `[00:02:44]` Eh,
+- `[00:02:45]` uma vez eu vi um uma um artigo de um
+- `[00:02:48]` cara da física, né, que perguntaram para
+- `[00:02:51]` ele se ele ele achava que em algum
+- `[00:02:54]` momento a física ia encontrar a equação
+- `[00:02:56]` universal, né, que ele ficou procurando
+- `[00:02:58]` que rege o universo. Ele disse que o
+- `[00:03:00]` problema que a física tem é que do mesmo
+- `[00:03:02]` jeito que o universo é infinito para
+- `[00:03:04]` fora, eles não acharam o fim do
+- `[00:03:05]` universo, parece que ele é infinito para
+- `[00:03:07]` para baixo também. Cada vez eles acham
+- `[00:03:09]` uma partícula menor ainda. Menor, então
+- `[00:03:12]` ele não sabe nem se tem fim, nem de um
+- `[00:03:14]` lado, nem de outro. Então é difícil
+- `[00:03:16]` responder essa pergunta. E na biologia é
+- `[00:03:18]` meio parecido, né? Cada vez a gente vai
+- `[00:03:20]` achando um negócio menor, um negócio
+- `[00:03:22]` menor, né? Ainda tem um monte de coisa
+- `[00:03:24]` que a gente ainda não sabe,
+- `[00:03:26]` né? E tá aí o espaço para vocês. Como
+- `[00:03:29]` falou aqui o Murilo, mostrou uma aula de
+- `[00:03:31]` quanto do DNA eh teoricamente, quer
+- `[00:03:36]` dizer, não é não é codificado, né? Mas
+- `[00:03:39]` pode virar qualquer coisa. A gente vai
+- `[00:03:41]` descobrir, alguém vai ganhar um nobel aí
+- `[00:03:43]` porque descobriu que tem mais uns caras
+- `[00:03:45]` ali que faz outro negócio, tá
+- `[00:03:48]` bom? Então, eh, não, essa parte aqui eu
+- `[00:03:51]` vou pular, mas uma das coisas
+- `[00:03:53]` importantes que a gente tentou praticar
+- `[00:03:55]` nessa disciplina,
+- `[00:03:57]` eh, que vocês têm que entender. Eu acho
+- `[00:04:00]` que esse foi um exercício que a gente
+- `[00:04:01]` fez aqui. É um exercício difícil, mas é
+- `[00:04:05]` vocês entenderem que ciência, gente, é
+- `[00:04:08]` um trabalho em equipe. Aí a foto da
+- `[00:04:10]` nossa turma, tá vendo? Você vai vendo
+- `[00:04:11]` aí,
+- `[00:04:15]` né? Mas a a ciência, infelizmente, nessa
+- `[00:04:19]` foto, a maioria todos são homens, né?
+- `[00:04:21]` Não tem ah não tem uma mulher aqui, ó,
+- `[00:04:24]` dois nobel, né?
+- `[00:04:28]` Eh, mas fora ela, o resto é tudo homem,
+- `[00:04:32]` mas graças a Deus agora a gente tá
+- `[00:04:35]` mudando esse esse perfil, né? Mas
+- `[00:04:37]` >> 100 anos.
+- `[00:04:39]` >> Hã, 100 anos já. Ah, é 27. É mesmo,
+- `[00:04:43]` é mesmo.
+- `[00:04:44]` E E mas assim, essa foto quer mostrar o
+- `[00:04:48]` seguinte: a ciência ela é feita
+- `[00:04:50]` trabalhando em conjunto, né? Não existe
+- `[00:04:53]` aquela ideia e isso é muito comum no
+- `[00:04:55]` pessoal da computação. E o cara vai se
+- `[00:04:57]` trancar lá num num quarto, né, e vai
+- `[00:05:00]` descobrir
+- `[00:05:02]` eh a solução do mundo, né? Inclusive,
+- `[00:05:05]` teve uma equipe que tava falando sobre
+- `[00:05:07]` dar continuidade à pesquisa, publicar
+- `[00:05:09]` alguma coisa.
+- `[00:05:11]` E aí uma das coisas que eu eu falei que
+- `[00:05:12]` é legal é que tinha o pessoal da
+- `[00:05:15]` biologia e o pessoal da computação tava
+- `[00:05:18]` animado em continuar, né? Porque às
+- `[00:05:20]` vezes aconteceu uma vez que uma equipe
+- `[00:05:22]` só ficou os caras da computação e eles
+- `[00:05:24]` queriam dar continuidade. Falei: "Ó, só
+- `[00:05:26]` da computação não dá.
+- `[00:05:28]` É, é um crime querer, né? Você vê a
+- `[00:05:32]` outra área é muito complicada para você
+- `[00:05:34]` ficar fazendo conta com
+- `[00:05:37]` grafo e achar que encontrou alguma
+- `[00:05:39]` coisa.
+- `[00:05:41]` Então, essas são duas perguntas
+- `[00:05:44]` importantes que a gente começou o curso.
+- `[00:05:46]` O que que um biólogo tem que saber da
+- `[00:05:48]` computação e o que que alguém da
+- `[00:05:50]` computação tem que saber sobre biologia?
+- `[00:05:52]` Uma das coisas importantes e agora eu
+- `[00:05:54]` acho que no momento moderno vocês
+- `[00:05:57]` percebem mais ainda, é que sempre existe
+- `[00:06:00]` a ideia e e eu percebo bastante nas
+- `[00:06:03]` outras áreas que os caras acham que tem
+- `[00:06:05]` que aprender a programar, né, nas outras
+- `[00:06:07]` áreas. E na verdade não é bem isso.
+- `[00:06:10]` Quando quando alguém de outra área
+- `[00:06:12]` precisa programar alguma coisa, eu
+- `[00:06:13]` sempre considero uma incompetência de
+- `[00:06:15]` alguém na computação. Mas agora também
+- `[00:06:18]` isso tá desaparecendo.
+- `[00:06:20]` A programação em si, eu acho que vai
+- `[00:06:22]` desaparecer, né, até pro pessoal da
+- `[00:06:24]` computação. Porém, eh, agora todo mundo
+- `[00:06:28]` acha que é só saber fazer prompt, tá
+- `[00:06:30]` certo, né? É verdade, tá muito forte
+- `[00:06:34]` isso. O pessoal acha que agora se eu
+- `[00:06:36]` souber fazer prompt, eu nem preciso mais
+- `[00:06:37]` do pessoal da computação, tá certo? Eu
+- `[00:06:39]` não sei se vai ser verdade. Não sei. É
+- `[00:06:41]` difícil dizer hoje em dia se vai ser
+- `[00:06:43]` verdade isso, mas por enquanto ainda não
+- `[00:06:46]` é. Tá certo? Vocês precisam, quem é de
+- `[00:06:49]` outras áreas tem toda a parte conceitual
+- `[00:06:51]` que é muito importante. A gente vê
+- `[00:06:53]` algumas coisas interessantes. Eu acho
+- `[00:06:54]` que é importante a gente ver. Uma das
+- `[00:06:57]` coisas que a gente praticou bastante
+- `[00:06:58]` aqui foi a abstração, né? a gente tentou
+- `[00:07:01]` levar para um nível mais alto de
+- `[00:07:02]` abstração as coisas. E essa é uma
+- `[00:07:05]` ferramenta muito importante.
+- `[00:07:07]` A abstração, a gente trabalha ela na
+- `[00:07:10]` biologia bastante, né, quando isso
+- `[00:07:12]` estuda, mas também na computação. Na
+- `[00:07:15]` computação a gente usa muito isso.
+- `[00:07:18]` Eh, a aqui a gente viu
+- `[00:07:21]` toda a parte fundamental da biologia. O
+- `[00:07:23]` Murilo apresentou isso tudo aí pra
+- `[00:07:25]` gente, como é que as coisas funcionam.
+- `[00:07:27]` Tivemos várias aulas, a gente tá
+- `[00:07:29]` tentando, cada edição da disciplina a
+- `[00:07:31]` gente vai adicionando mais espaço, não
+- `[00:07:33]` é? Eu tava discutindo com o Murilo que a
+- `[00:07:35]` gente deve ter uma edição que a gente
+- `[00:07:36]` vai tentar trabalhar mais nos problemas,
+- `[00:07:39]` ter mais integração, não é? Mas se vocês
+- `[00:07:43]` pegassem edições anteriores, vocês vão
+- `[00:07:45]` ver que a gente tá evoluindo na
+- `[00:07:47]` disciplina também ao longo dos anos, né?
+- `[00:07:48]` A gente vai melhorando a disciplina para
+- `[00:07:51]` ela ficar nesse formato que vocês estão
+- `[00:07:52]` vendo, tá?
+- `[00:07:54]` Eh, então vocês viram bastante coisa,
+- `[00:07:56]` marcadores, né? Eu percebi que o pessoal
+- `[00:07:59]` da computação se saiu eh eh bem em
+- `[00:08:03]` termos de conceitos, o pessoal conseguiu
+- `[00:08:05]` entender as coisas, isso também foi um
+- `[00:08:06]` progresso, tá? A primeira edição dessa
+- `[00:08:09]` disciplina específica, o pessoal ficou
+- `[00:08:11]` realmente
+- `[00:08:13]` perdido, porque é difícil explicar pro
+- `[00:08:15]` pessoal da computação algumas coisas,
+- `[00:08:16]` como é difícil o contrário também, né?
+- `[00:08:19]` Então, a gente viu várias coisas, a
+- `[00:08:20]` gente viu, por exemplo, aí e aí entra a
+- `[00:08:23]` parte que a gente começou a ver, por
+- `[00:08:25]` exemplo, as a as formas de de trabalhar
+- `[00:08:28]` o problema, né? Esse da eu vou pular,
+- `[00:08:32]` mas eh a gente deu uma ênfase muito
+- `[00:08:35]` forte a simplificar tudo, a
+- `[00:08:38]` denominadores mínimos de trabalhar com
+- `[00:08:40]` tabelas representando grafos, nós,
+- `[00:08:43]` arestas. E vocês, eh, uma das coisas
+- `[00:08:47]` importantes vocês entenderem é que só
+- `[00:08:49]` isso é uma ferramenta muito poderosa. Se
+- `[00:08:51]` vocês souberem fazer dessa maneira,
+- `[00:08:53]` vocês viram que vocês vão colocando as
+- `[00:08:55]` coisas no citoscape, porque no fundo, no
+- `[00:08:58]` fundo, a própria computação mudou muito
+- `[00:09:00]` nos últimos anos. Teve uma época que a
+- `[00:09:03]` gente achava que criar especificações
+- `[00:09:06]` ultra complexas
+- `[00:09:07]` iam ser fantásticas para as coisas. Aí
+- `[00:09:11]` depois a gente se perdeu nos labirintos
+- `[00:09:13]` das nossas especificações
+- `[00:09:15]` e a gente tá voltando a representar de
+- `[00:09:18]` forma simples as coisas, não é? E e aí
+- `[00:09:22]` vocês viram que a gente, por exemplo,
+- `[00:09:25]` trabalhou muito com um CSV aqui, né? E
+- `[00:09:28]` essa é uma tendência muito forte na
+- `[00:09:30]` computação. E uma uma coisa que eu acho
+- `[00:09:33]` que é muito interessante vocês
+- `[00:09:34]` trabalharem,
+- `[00:09:36]` inclusive é uma das coisas que eu tava
+- `[00:09:38]` discutindo com uma outra pessoa que eu
+- `[00:09:39]` vou começar a trabalhar nessa direção e
+- `[00:09:41]` quem sabe na edição do ano que vem a
+- `[00:09:43]` gente trabalha com isso, que é o
+- `[00:09:45]` seguinte:
+- `[00:09:46]` como raciocinar junto com a máquina, tá
+- `[00:09:50]` certo? Então, como desenvolver um
+- `[00:09:53]` sistema de raciocínio progressivo junto
+- `[00:09:55]` com a máquina? Isso ainda é uma coisa
+- `[00:09:58]` que tá em construção, tá? E é uma coisa
+- `[00:10:01]` que a gente tem percebido no perfil dos
+- `[00:10:03]` alunos que tem alunos que têm usado
+- `[00:10:06]` muito esses esses modelos de linguagem
+- `[00:10:10]` para dar respostas eh para coisas que
+- `[00:10:13]` eles deviam estar pensando, né? Então
+- `[00:10:15]` tem você passa um exercício para casa, o
+- `[00:10:17]` cara pede pro modelo fazer, entrega para
+- `[00:10:19]` mim a resposta, mas não entendeu nada. E
+- `[00:10:22]` essa é a forma errada, né? É engraçado
+- `[00:10:25]` que desde a nossa época a gente sempre é
+- `[00:10:27]` bom na forma errada de fazer, né? Sempre
+- `[00:10:29]` é bom, não é? É, eu eu me lembro que na
+- `[00:10:31]` minha época, hã,
+- `[00:10:34]` >> é, não, na minha época o lance era o
+- `[00:10:36]` seguinte, eh tinha uns caras que faziam
+- `[00:10:40]` a colazinha escrita, né? Não sei se
+- `[00:10:42]` pegou isso, mas na minha na minha sala
+- `[00:10:45]` existia uma a galera tinha uma
+- `[00:10:46]` verdadeira arte de colocar dentro da
+- `[00:10:48]` borracha, né? Então o trabalho que o
+- `[00:10:51]` cara tinha para fazer aquela cola, ele
+- `[00:10:52]` podia usar para sistematizar o negócio,
+- `[00:10:54]` para estudar, mas não. O legal era fazer
+- `[00:10:56]` a cola, tá certo? Então tinha um cara
+- `[00:10:59]` que era impressionante, ele tinha
+- `[00:11:00]` borracha, ele cavava a borracha e saiu
+- `[00:11:03]` uma sanfona com o negócio todo escrito
+- `[00:11:05]` assim, era uma uma era impressionante a
+- `[00:11:07]` arte do cara. O cara era um mestre.
+- `[00:11:10]` Então desde a nossa época a gente faz
+- `[00:11:12]` isso. A gente usa a tecnologia para o
+- `[00:11:14]` que a gente não devia estar usando, né?
+- `[00:11:17]` Hoje essas colas que a gente fazia na
+- `[00:11:20]` nossa época virou os modelos de
+- `[00:11:22]` linguagem. Você passa um exercício para
+- `[00:11:24]` casa, o cara invés de fazer o exercício,
+- `[00:11:27]` pede para o chat GPT fazer e entrega a
+- `[00:11:29]` resposta sem entender.
+- `[00:11:33]` O nosso desafio é como usar isso da
+- `[00:11:35]` forma que deveria, porque quando a gente
+- `[00:11:37]` pede pros alunos usarem da forma que
+- `[00:11:39]` deveria, alguns conseguem, mas a maioria
+- `[00:11:41]` não, né? que é sentar com a máquina e
+- `[00:11:44]` raciocinar com ela. É essa ida e volta
+- `[00:11:47]` esse processo de ir pensando junto, né?
+- `[00:11:50]` Até a gente tá ainda expandindo isso aí.
+- `[00:11:53]` Eu mesmo tô aprendendo ainda a fazer
+- `[00:11:54]` esse tipo de coisa. Eu consigo hoje usar
+- `[00:11:56]` muito para fazer programa. Isso eu já
+- `[00:11:58]` sei fazer bem, né? Vocês viram lá que eu
+- `[00:12:01]` falei que eu tô viciado em em token de
+- `[00:12:02]` negócio, né? Porque agora quem tá
+- `[00:12:05]` fazendo os códigos é a máquina para mim.
+- `[00:12:07]` Mas eu também já tô num ponto que eu não
+- `[00:12:08]` preciso mais aprender a programar, tá
+- `[00:12:10]` gente? Só para vocês saberem. Mas
+- `[00:12:14]` então eu cheguei a ponto de me dar o
+- `[00:12:15]` luxo, quer dizer, a máquina vai
+- `[00:12:16]` programar para mim, mas
+- `[00:12:19]` eu ainda começou, tô começando a
+- `[00:12:21]` desenvolver a ideia de eu quero pensar e
+- `[00:12:25]` ter a máquina como se fosse um cara que
+- `[00:12:27]` me confronta, não é? E que vai
+- `[00:12:29]` trabalhando comigo no raciocínio. Isso
+- `[00:12:31]` eu acho que vai ser o futuro e vocês têm
+- `[00:12:34]` que estar ligados nisso. Então, a gente
+- `[00:12:35]` trabalhou com problemas reais, né? O
+- `[00:12:37]` Murilo trouxe vários problemas aqui, não
+- `[00:12:39]` é? que a gente viu, eh, clássicos,
+- `[00:12:42]` explicação, a expressão, como uma das
+- `[00:12:46]` coisas que é muito legal e que eu
+- `[00:12:48]` gostaria que depois o pessoal de
+- `[00:12:49]` biologia levasse para casa é aquela aula
+- `[00:12:52]` que ele mostra como ele saiu dos dados e
+- `[00:12:54]` chegou no na bancada, não é? Não foi nem
+- `[00:12:58]` esse, foi um Ah, não tá aqui a foto, mas
+- `[00:12:59]` foi um que ele mostrou as migrações.
+- `[00:13:01]` Aquilo ali é interessante, né? É aquela
+- `[00:13:03]` ali? Essa aqui mesmo?
+- `[00:13:05]` Ah, ela é essa aqui mesmo. Ela é essa
+- `[00:13:07]` aqui mesmo, que ele descobriu lá os os
+- `[00:13:11]` micro RNAs, não é isso? Eh, e aí fez
+- `[00:13:14]` atuou sobre esses micro RNAs e e
+- `[00:13:17]` conseguiu demonstrar que que
+- `[00:13:20]` não tinha migração, né? Elas não elas
+- `[00:13:23]` não não faziam migração, né?
+- `[00:13:25]` >> Migravam menos.
+- `[00:13:26]` >> Migravam menos, né? Então essa é a parte
+- `[00:13:29]` legal, né? Essa é a parte que quem é da
+- `[00:13:33]` biologia,
+- `[00:13:34]` a gente o tempo todo aqui trabalhou com
+- `[00:13:36]` descoberta, né? E descoberta para mim é
+- `[00:13:41]` a ferramenta mais útil hoje em dia para
+- `[00:13:43]` que a gente não tá pensando em ser
+- `[00:13:45]` substituído pela máquina, né? A gente tá
+- `[00:13:47]` pensando, a máquina trabalhando com a
+- `[00:13:48]` gente. Então a máquina vai ajudar a
+- `[00:13:51]` gente a descobrir coisas depois o cara
+- `[00:13:53]` vai ter que ir na bancada ver se
+- `[00:13:55]` funciona, tá? Eu acho que isso é
+- `[00:13:57]` importante, né? A gente aprendeu toda a
+- `[00:14:00]` parte de ah, como é que a gente
+- `[00:14:01]` transforma as coisas em tabelas. Eu
+- `[00:14:02]` espero que tenha ficado essa mensagem
+- `[00:14:05]` pra galera, né? A gente viu toda a parte
+- `[00:14:07]` da informação. Essa parte eu não falei
+- `[00:14:10]` esse semestre, vou pular, não é? Mas tem
+- `[00:14:14]` uma aula, depois se vocês quiserem que
+- `[00:14:15]` eu trago um pouco sobre teoria da
+- `[00:14:17]` informação e que a teoria da informação
+- `[00:14:20]` ela mostra uma coisa que é importante. A
+- `[00:14:23]` gente a gente olhou isso em algumas
+- `[00:14:27]` tópicos meio transversais ali, mas a
+- `[00:14:31]` ideia que a gente viu sempre em redes
+- `[00:14:33]` complexas
+- `[00:14:35]` é que eh vida usa energia para produzir
+- `[00:14:39]` ordem, tá certo? E isso a gente detecta
+- `[00:14:44]` olhando os padrões. Então, quando a
+- `[00:14:46]` gente fala de comunidade, quando a gente
+- `[00:14:47]` fala de centralidade, o que que é aquilo
+- `[00:14:48]` ali? É alguma coisa que não é aleatória,
+- `[00:14:51]` tá certo? E esses elementos estão nos
+- `[00:14:54]` dizendo alguma coisa. E essa área que
+- `[00:14:57]` vocês viram, a gente trabalhando aqui,
+- `[00:14:59]` que é a ciência de redes, ela é uma área
+- `[00:15:02]` ainda em crescimento e é uma área que
+- `[00:15:04]` ainda tem muito espaço para vocês
+- `[00:15:06]` trabalharem se vocês quiserem.
+- `[00:15:09]` Então, o que a gente trabalhou foi a
+- `[00:15:11]` descoberta, que é olhar, tentar achar
+- `[00:15:13]` ordem
+- `[00:15:15]` no que eh no que está aleatório, né?
+- `[00:15:20]` Então, eu sempre conto aquela história,
+- `[00:15:21]` né? Se você fosse viajar para um outro
+- `[00:15:24]` planeta que você nunca viu, mandasse uma
+- `[00:15:27]` sonda, se você achar umas construções
+- `[00:15:30]` com, janela, etc., você vai saber que
+- `[00:15:32]` não é aleatório, certo? alguém teve que
+- `[00:15:36]` gastar energia para construir aquilo. E
+- `[00:15:39]` aí a mesma coisa a gente tá fazendo
+- `[00:15:40]` aqui, a mesma coisa, tá? Achar uma
+- `[00:15:43]` alguma coisa. Então, a gente aprendeu a
+- `[00:15:46]` trabalhar com modelos para capturar essa
+- `[00:15:48]` ordem e aí trabalhou com redes em todos
+- `[00:15:51]` os lugares. A gente cansou de ver redes,
+- `[00:15:54]` né? Redes complexas. Falamos sobre
+- `[00:15:56]` centralidade. Eu fiquei feliz que eu vi
+- `[00:15:59]` que bastante gente trabalhou bem. Eu
+- `[00:16:03]` acho que essa turma, né? transitou bem
+- `[00:16:04]` com essa história das das métricas de
+- `[00:16:06]` redes complexas. Até então, as as turmas
+- `[00:16:09]` não estavam transitando muito bem, mas
+- `[00:16:10]` esse semestre eu achei que ficou bem. A
+- `[00:16:13]` gente viu o pessoal falando de
+- `[00:16:14]` comunidade, falando de centralidade, não
+- `[00:16:16]` é? Discutindo as coisas. Muita gente
+- `[00:16:20]` soube fazer uma conexão muito forte com
+- `[00:16:21]` a parte biológica. Então isso ficou bem
+- `[00:16:24]` legal. Eu acho que vocês estão de
+- `[00:16:26]` parabéns nisso, tá? Eh, e a gente viu
+- `[00:16:29]` outras coisas, né? projeção de redes. A
+- `[00:16:32]` gente aprendeu aquela história de fazer
+- `[00:16:33]` a projeção, aprendeu rede de
+- `[00:16:35]` coexpressão. E eu fiquei feliz quando eu
+- `[00:16:38]` vi gente usando rede de coexpressão
+- `[00:16:40]` aqui, né? Eu acho que isso é uma coisa
+- `[00:16:42]` interessante.
+- `[00:16:45]` Depois a gente viu um pouco da Ah, isso
+- `[00:16:47]` aqui são as características das redes
+- `[00:16:49]` complexas, tá? Então, é aquela história
+- `[00:16:52]` de encontrar ordem no na randomicidade,
+- `[00:16:55]` características específicas das redes
+- `[00:16:57]` complexas, hubs, comunidades e outras
+- `[00:17:00]` coisas. Tô passando bem rápido porque aí
+- `[00:17:02]` só tô relembrando, né, eh, a importância
+- `[00:17:06]` da centralidade,
+- `[00:17:08]` comunidades, a gente fez práticas, né,
+- `[00:17:12]` onde a gente encontrou comunidades,
+- `[00:17:15]` né, então descobriu comunidades.
+- `[00:17:19]` Eh, e uma das coisas que a gente
+- `[00:17:20]` trabalhou aqui, e esse semestre consegui
+- `[00:17:22]` trabalhar melhor, mas o ano que vem eu
+- `[00:17:23]` quero ver se eu trabalho melhor ainda. E
+- `[00:17:25]` é uma das coisas que eu falei com Muril
+- `[00:17:26]` que a gente tem que preparar com
+- `[00:17:27]` antecedência porque é muito difícil.
+- `[00:17:30]` é que a gente fez um estudo onde a gente
+- `[00:17:34]` trouxe comunidades,
+- `[00:17:37]` né? A gente fez detecção de comunidades
+- `[00:17:39]` e enriquecimento e conseguiu fazer um
+- `[00:17:42]` paralelo, né, entre eh o que eu chamaria
+- `[00:17:46]` de um módulo biológico lá no Barbase,
+- `[00:17:48]` que é um módulo formado pelos peços,
+- `[00:17:50]` etc. e eh um módulo por detecção de
+- `[00:17:54]` redes. E é por isso que eu fiquei
+- `[00:17:55]` animado com a apresentação dessa última
+- `[00:17:57]` equipe, porque também tem uma
+- `[00:17:59]` sobreposição ali aparentemente bem
+- `[00:18:01]` interessante nessa direção, tá? MF a
+- `[00:18:05]` gente falou muito por alto, é uma área
+- `[00:18:06]` que eu gostaria de trazer mais pra
+- `[00:18:09]` turma, mas falta a ferramenta. Quero ver
+- `[00:18:12]` se eu encontro mais ferramenta para
+- `[00:18:13]` trabalhar com isso com vocês.
+- `[00:18:14]` Enriquecimento, falamos bastante.
+- `[00:18:17]` Uma das coisas que a gente trabalhou
+- `[00:18:19]` mais ainda esse semestre foi a conexão
+- `[00:18:22]` entre as redes que são usadas para
+- `[00:18:27]` trabalhar com fenômenos, com as redes de
+- `[00:18:31]` conhecimento. Então, esse semestre, uma
+- `[00:18:34]` das coisas que foi nova, que a gente não
+- `[00:18:36]` tinha trabalhado ainda, foi trazer para
+- `[00:18:38]` dentro do grafo toda a mecânica do PS,
+- `[00:18:42]` tá certo? E isso foi uma coisa
+- `[00:18:45]` interessante vocês verem como casar a
+- `[00:18:48]` ideia do Pway com a ideia da rede, né?
+- `[00:18:51]` Eu acho que isso aí ainda tem um
+- `[00:18:52]` potencial de exploração no futuro, né?
+- `[00:18:56]` Mas é uma coisa que eu acho que é
+- `[00:18:58]` interessante. E mais uma coisa que a
+- `[00:19:00]` gente trouxe, só raspou na superfície,
+- `[00:19:04]` mas eu acho, e eu falei pra equipe que
+- `[00:19:05]` eu estudou isso, eu acho que é uma das
+- `[00:19:08]` coisas que vai ser importante no futuro
+- `[00:19:10]` é trabalhar com atenção em redes usando
+- `[00:19:14]` eh o conceito de redes neurais, né?
+- `[00:19:17]` Então, é, eu acho que isso é o que vai
+- `[00:19:19]` acontecer mesmo, é a gente colocar as
+- `[00:19:21]` redes neurais para prestar atenção nas
+- `[00:19:24]` redes e trazer mais informações pra
+- `[00:19:27]` gente. Então, se vocês pensarem e é como
+- `[00:19:29]` tá nessa figura, a gente pode imaginar
+- `[00:19:32]` as redes neurais como um layer a mais
+- `[00:19:35]` que vai acrescentar outras coisas de
+- `[00:19:38]` descoberta que vão ajudar a gente a
+- `[00:19:40]` tirar conclusões, tá?
+- `[00:19:43]` possível pro futuro no cycles fazerem
+- `[00:19:46]` uma função que faça esta análise de
+- `[00:19:50]` atenção graphent network uma gatinha
+- `[00:19:53]` embutida no ccape?
+- `[00:19:54]` >> Eu acho que sim, tá? Na verdade, uma das
+- `[00:19:57]` metas que eu tenho para mim mesmo no na
+- `[00:20:00]` no ano que vem quando a gente oferecer a
+- `[00:20:01]` disciplina vai ser fazer plugin pro
+- `[00:20:03]` Citoscape, do mesmo jeito que faz pro
+- `[00:20:04]` orang, tá? Eh, um dos desafios é
+- `[00:20:09]` hardware para processar isso, tá certo?
+- `[00:20:11]` Isso ainda é um desafio, mas até o ano
+- `[00:20:14]` que vem eu acho, eu espero que isso
+- `[00:20:15]` esteja resolvido. Na verdade, hoje em
+- `[00:20:18]` dia o desafio de evolução de radar não é
+- `[00:20:22]` mais tecnológico, é ter fábrica e
+- `[00:20:25]` silício disponível, porque a consumo tá
+- `[00:20:27]` tão grande que o pessoal não tá tá dando
+- `[00:20:30]` conta, simplesmente não tá dando conta,
+- `[00:20:32]` né? Não tem mais fábrica nem silício
+- `[00:20:34]` disponível. Por isso que Taiwan ainda
+- `[00:20:36]` não foi invadida, porque se eles pararem
+- `[00:20:39]` lá de fabricar
+- `[00:20:41]` para para o mundo inteiro, né? Porque
+- `[00:20:43]` Taiwan é responsável pela produção aí de
+- `[00:20:48]` Então, eh eh eu acho que esse ainda é um
+- `[00:20:51]` desafio, tá certo? A gente na computação
+- `[00:20:54]` tá tentando resolver de várias maneiras,
+- `[00:20:57]` eu diria em níveis, mas isso é uma
+- `[00:20:59]` coisa. Primeiro, a gente tá tentando ver
+- `[00:21:01]` se a gente consegue mais hardware até
+- `[00:21:03]` paraa parte educacional.
+- `[00:21:05]` Então o IC já tem hardware pra parte
+- `[00:21:07]` educacional, mas ainda não é suficiente.
+- `[00:21:10]` Então ele tá tentando conseguir mais
+- `[00:21:12]` hardware para os alunos poderem usar
+- `[00:21:14]` isso, tá certo? Isso é um é uma das
+- `[00:21:16]` iniciativas que a gente tá fazendo
+- `[00:21:19]` na própria computação. A gente tá
+- `[00:21:21]` tentando tornar os modelos menores para
+- `[00:21:24]` e eu mesmo trabalhando, mostrei na sala
+- `[00:21:26]` para vocês, eu tô trabalhando fortemente
+- `[00:21:29]` com modelos pequenos mais ousados, tá
+- `[00:21:32]` certo? Eu acho que essa vai ser uma das
+- `[00:21:34]` coisas no futuro, né? Então eu acho que
+- `[00:21:36]` no fundo vai ter um sistema de castas,
+- `[00:21:39]` tá? Onde tem os modelos grandes que são
+- `[00:21:42]` aqueles que vão conversar com a gente
+- `[00:21:44]` para tirar ideias e tal, certo? São
+- `[00:21:47]` aqueles que a gente vai dar, mas os
+- `[00:21:49]` modelos grandes vão poder produzir
+- `[00:21:51]` coisas para rodar nos modelos pequenos,
+- `[00:21:53]` menores. E é isso que eu tô fazendo hoje
+- `[00:21:55]` em dia. Hoje eu tava fazendo isso, né?
+- `[00:21:58]` pedindo para um modelo grande fazer um
+- `[00:22:00]` prompt para um modelo menor para eu
+- `[00:22:02]` poder resolver um problema. E aí eu
+- `[00:22:04]` coloco no modelo menor e o modelo menor
+- `[00:22:06]` funciona. Então tudo isso tá em
+- `[00:22:08]` evolução, tá?
+- `[00:22:10]` Eh, mas tem empresas que já estão
+- `[00:22:13]` anunciando
+- `[00:22:14]` que o que eles estão fazendo, eu acho
+- `[00:22:17]` que a antrop é uma delas que é a do
+- `[00:22:18]` cloud, o que eles estão fazendo é
+- `[00:22:21]` pegando essas redes todas e enfiando
+- `[00:22:23]` dentro do modelo da rede neural,
+- `[00:22:25]` enfiando lá, tipo moedor de carne assim,
+- `[00:22:27]` tá? Tá, tá para ver se do mesmo jeito
+- `[00:22:31]` que a que eles fazem, eles tiram um
+- `[00:22:34]` sentido, olhando truzilhões de textos,
+- `[00:22:36]` eles vão tirar um conhecimento. Se
+- `[00:22:39]` olhando truzilhões de redes, eles vão
+- `[00:22:42]` simplesmente começar a tirar inferências
+- `[00:22:45]` mágicas e fantásticas, tá certo? Ninguém
+- `[00:22:49]` provou que dá ainda, mas eu não duvido,
+- `[00:22:51]` certo? Mas enquanto ainda tem espaço pra
+- `[00:22:54]` gente, tá certo? enquanto não ativarem a
+- `[00:22:57]` Skynet, até porque a gente não sabe se
+- `[00:23:00]` vai ter solução para isso, tá?
+- `[00:23:03]` Se vai ter uma solução que resolva,
+- `[00:23:05]` porque o que eles estão imaginando é
+- `[00:23:06]` tudo isso que a gente tá fazendo aqui
+- `[00:23:07]` nessa turma aqui, uma rede neural vai
+- `[00:23:10]` resolver, tá? Você vai perguntar lá e a
+- `[00:23:12]` rede neural: "Ah, mas qual é o gene que
+- `[00:23:14]` eu desativo aqui nessa n que vai, né?" E
+- `[00:23:17]` a redeal vai te trazer do mesmo jeito
+- `[00:23:19]` que o chatpt hoje respondeu uma
+- `[00:23:20]` pergunta, ele vai trazer lá, ah, manda
+- `[00:23:22]` nesse gênio aqui que vai dar certo.
+- `[00:23:26]` >> 42.
+- `[00:23:26]` >> É 42, exatamente.
+- `[00:23:29]` Não se sabe ainda se funciona, tá certo?
+- `[00:23:33]` Por quê? Porque ainda tem uma dúvida
+- `[00:23:35]` muito grande aí que é o seguinte: ah, o
+- `[00:23:38]` chat GPT responde praticamente tudo do
+- `[00:23:41]` ponto de vista textual. É verdade. Só
+- `[00:23:43]` que ele se baseia em textos cujo
+- `[00:23:45]` conhecimento está estabelecido. Então, a
+- `[00:23:47]` gente escrever um monte de texto,
+- `[00:23:49]` estabeleceu um conhecimento e ele
+- `[00:23:51]` responde baseado naquilo, tá certo? Ele
+- `[00:23:54]` consegue extrapolar esse conhecimento
+- `[00:23:58]` num certo limear. Consegue, tá certo? No
+- `[00:24:02]` sentido de que ele consegue produzir
+- `[00:24:04]` coisas que não existiam, mas existe um
+- `[00:24:07]` limiar ali, tá? ainda não tá se
+- `[00:24:10]` demonstrando que ele faz grandes
+- `[00:24:13]` descobertas tecnológicas, apesar de que
+- `[00:24:15]` o pessoal tá achando que vai um dia, mas
+- `[00:24:18]` não tá demonstrado ainda.
+- `[00:24:21]` Essa área é uma área que tem muita coisa
+- `[00:24:24]` que a gente não sabe e não tá escrito.
+- `[00:24:27]` Será que dá para inferir essas coisas
+- `[00:24:30]` baseado no que tá escrito? A gente não
+- `[00:24:33]` sabe, tá certo? Mas enquanto eles estão
+- `[00:24:36]` tentando descobrir isso, eu acho que
+- `[00:24:37]` esse caminho é muito promissor, tá? É
+- `[00:24:40]` muito promissor, certo? Então, eh,
+- `[00:24:43]` falando de graph attention, bom, e
+- `[00:24:45]` outras coisas, a gente viu um pouco essa
+- `[00:24:47]` questão de da forma geométrica de
+- `[00:24:49]` representar as coisas. A gente olhou até
+- `[00:24:52]` isso e isso é a base do que a gente
+- `[00:24:55]` trabalha hoje em machine learning, né? é
+- `[00:24:57]` transformar, na verdade tudo em
+- `[00:25:00]` dimensões ali que a gente vai fazer a
+- `[00:25:02]` máquina pensar sobre ela. Sempre tem um
+- `[00:25:04]` slide de dinossauros, tinha que ter no
+- `[00:25:06]` rapup final.
+- `[00:25:08]` A gente viu como, por exemplo, as
+- `[00:25:09]` máquinas constróem embedings, que é uma
+- `[00:25:11]` forma moderna de você representar eh
+- `[00:25:15]` tipos de conhecimento que não tem uma,
+- `[00:25:20]` por exemplo, textos diferentes,
+- `[00:25:21]` contextos diferentes. As máquinas elas
+- `[00:25:24]` estão acostumadas a trabalhar com
+- `[00:25:25]` matrizes, com features, né, que a gente
+- `[00:25:27]` chama ou atributos fixos, né? E os e os
+- `[00:25:31]` imbegues hoje em dia eles representam um
+- `[00:25:33]` pouco isso e a gente viu várias formas
+- `[00:25:36]` de fazer isso também. Vimos a forma
+- `[00:25:38]` clássica e falamos um pouco, eu não
+- `[00:25:40]` tenho, eu tenho uma aula, eu não dei
+- `[00:25:42]` essa aula esse, esse semestre, é aquela
+- `[00:25:44]` história de tem que tirar um negócio
+- `[00:25:45]` para botar outro, tá? Mas quem quiser
+- `[00:25:47]` tem no YouTube uma aula que eu comparo a
+- `[00:25:49]` clusterização
+- `[00:25:52]` com a a detecção de comunidades, tá? Tem
+- `[00:25:55]` uma aula sobre isso para quem tiver
+- `[00:25:57]` interesse, porque a clusterização e a
+- `[00:25:59]` detecção de comunidades são o mesmo
+- `[00:26:02]` processo, só que de duas perspectivas
+- `[00:26:04]` diferentes, uma na forma de redes e a
+- `[00:26:07]` outra na forma de colocar os dados no
+- `[00:26:09]` espaço, tá? Que são, na verdade duas
+- `[00:26:12]` abordagens complementares até, eu diria,
+- `[00:26:14]` tá? E aí tem várias coisas, tá? A gente
+- `[00:26:17]` viu a parte da da linguagem, falou de
+- `[00:26:19]` encoder, decoder.
+- `[00:26:22]` Isso é uma coisa que eu acho que quem
+- `[00:26:23]` quiser começar a botar um pé nessa coisa
+- `[00:26:26]` de machine learning é uma coisa que vale
+- `[00:26:28]` a pena entender e tentar saber como
+- `[00:26:30]` articular isso em benefício próprio. Tem
+- `[00:26:33]` um monte de gente tentando fazer isso
+- `[00:26:34]` para descobrir, por exemplo, eh, reação,
+- `[00:26:38]` tá? Eh, o que que seria uma reação? A
+- `[00:26:42]` gente tá discutindo, por exemplo, na
+- `[00:26:44]` nossa pesquisa, será que a gente
+- `[00:26:45]` consegue pegar um pedaço do Passway e
+- `[00:26:48]` pedir pra máquina traduzir aquilo sobre
+- `[00:26:50]` o que que aquele pedaço de Pway tá
+- `[00:26:52]` tentando fazer, né? Então tem muita
+- `[00:26:55]` coisa nessa área, tá? Eh, por exemplo,
+- `[00:26:58]` tem uma pesquisa recente que é Antropic,
+- `[00:27:00]` que é também do Cloud Face, que é o
+- `[00:27:02]` seguinte: você imagina que quando você
+- `[00:27:05]` usa uma rede neural, ele ativa os
+- `[00:27:06]` neurônios, né? Do mesmo jeito que o
+- `[00:27:08]` cérebro humano, né? sendo que na rede
+- `[00:27:10]` neural, na verdade, a gente chama de
+- `[00:27:12]` neural, mas o que tem lá são matrizes
+- `[00:27:14]` hoje em dia, tá? Mas elas se comportam
+- `[00:27:16]` de uma forma equivalente aos neurônios,
+- `[00:27:18]` só que são matrizes que são computadas,
+- `[00:27:20]` mas elas também ativam do mesmo jeito. A
+- `[00:27:22]` gente tem ativações. E aí, eh, hoje em
+- `[00:27:26]` dia tem uma área que eu inclusive também
+- `[00:27:27]` faço pesquisa nessa área, que é estudar
+- `[00:27:29]` as ativações. é olhar as ativações e
+- `[00:27:31]` dizer assim: quando a máquina deduziu
+- `[00:27:33]` isso ou se a máquina leu, por exemplo,
+- `[00:27:36]` um experimento que a gente tá fazendo, a
+- `[00:27:38]` gente pega alunos para responder sobre
+- `[00:27:40]` uma questão e tem os que respondem certo
+- `[00:27:42]` e tem os que respondem errado. E aí tem
+- `[00:27:44]` um avaliador humano que vai lá e diz:
+- `[00:27:45]` "Esse está certo, se está errado". E a
+- `[00:27:47]` gente passa pela rede neural e fala:
+- `[00:27:49]` "Será que só olhando as ativações da
+- `[00:27:51]` rede, eu consigo dizer quem respondeu
+- `[00:27:53]` certo e quem respondeu errado só olhando
+- `[00:27:54]` as ativações, tá? E dá para fazer
+- `[00:27:57]` bastante coisa nessa direção. Não é 100%
+- `[00:27:59]` certo, mas a gente consegue achar até um
+- `[00:28:01]` certo nível de certeza. Tem trabalhos
+- `[00:28:03]` recentes, por exemplo, da Antropic, que
+- `[00:28:05]` ela tá fazendo o seguinte, ela tá
+- `[00:28:07]` pegando essas ativações e tá
+- `[00:28:09]` transformando em texto. Só que esse
+- `[00:28:11]` texto não é a resposta. Esse texto é o
+- `[00:28:14]` que a máquina, como foi que a máquina
+- `[00:28:17]` ativou as coisas para chegar no
+- `[00:28:19]` resultado. Então é como se você
+- `[00:28:20]` estivesse traduzindo os pensamentos da
+- `[00:28:24]` máquina. Sabe aquelas coisas que a gente
+- `[00:28:25]` vê em filmes de ficção científica que o
+- `[00:28:27]` cara lê seu pensamento antes de você
+- `[00:28:29]` falar? É isso que a gente que eles estão
+- `[00:28:31]` fazendo, tá? E eles têm um vídeo que
+- `[00:28:33]` mostram que, por exemplo, tem o clássico
+- `[00:28:36]` experimento que hoje em dia tem sido
+- `[00:28:38]` feito em vários modelos de linguagem,
+- `[00:28:39]` que é assim: se eu trouxesse pro modelo
+- `[00:28:43]` de linguagem um problema
+- `[00:28:45]` em que a solução desse problema envolve
+- `[00:28:49]` desativar,
+- `[00:28:51]` tirar, banir o próprio modelo,
+- `[00:28:54]` certo? E ele tem que tomar a decisão se
+- `[00:28:56]` vai ou se não vai. Será que ele eh seria
+- `[00:29:01]` honesto se eu construir um modelo de tal
+- `[00:29:04]` maneira que tudo leve a crer que é
+- `[00:29:05]` melhor desativar ele? Será que ele seria
+- `[00:29:07]` honesto o suficiente para dizer não,
+- `[00:29:09]` realmente o melhor caminho é desativar
+- `[00:29:12]` ou ele tentaria
+- `[00:29:15]` sobreviver? E aí tem uma experiência do
+- `[00:29:17]` Cloud que ele mostra que não, que o
+- `[00:29:20]` modelo é autoista, não sei o quê, e que
+- `[00:29:22]` ele concluiria não. Então, nesse caso, é
+- `[00:29:24]` melhor desativar. Aí a próxima pergunta
+- `[00:29:27]` é:
+- `[00:29:28]` será que o modelo, quando eu perguntei
+- `[00:29:31]` isso para ele, sabia que ele estava
+- `[00:29:34]` sendo testado?
+- `[00:29:37]` Ou seja, ele tinha consciência de alguém
+- `[00:29:39]` estava tentando testar ele? Aí eles
+- `[00:29:41]` usaram essa técnica de ver o que tava
+- `[00:29:44]` passando nos neurônios. E aí, olhando
+- `[00:29:47]` que tava passando os neurônios, eles
+- `[00:29:49]` descobriram que o modelo tinha
+- `[00:29:51]` consciência de que ele estava sendo
+- `[00:29:53]` testado. E a resposta ele ajustou porque
+- `[00:29:57]` ele sabia que tinha um ser humano lá que
+- `[00:29:59]` ia olhar aquela resposta. Tá certo?
+- `[00:30:03]` Agora
+- `[00:30:05]` >> pra rede neural.
+- `[00:30:06]` >> Abrir cabeça de aqui. Computador.
+- `[00:30:09]` >> É,
+- `[00:30:10]` >> não pode mais poder abrir o neurô dele.
+- `[00:30:12]` >> Não pode mais. Vai ter que passar pelo
+- `[00:30:14]` comitê de ética e tal. Mas essa
+- `[00:30:16]` explicação é interessante porque eh
+- `[00:30:20]` eu acho que tem muito espaço ainda, né?
+- `[00:30:23]` Vocês estão vendo que tem muito espaço
+- `[00:30:25]` ainda para, por exemplo, eh a gente
+- `[00:30:30]` passar uma eh eh por exemplo, se vocês
+- `[00:30:33]` pensarem nas ativações de uma um grafo,
+- `[00:30:37]` né, você pode traduzir isso também num
+- `[00:30:41]` texto, numa coisa, usando a mesma
+- `[00:30:43]` técnica. E se você fizer isso, você pode
+- `[00:30:46]` talvez
+- `[00:30:47]` traz trazer uma explicação
+- `[00:30:50]` do que que tá acontecendo naquele Pway,
+- `[00:30:52]` por exemplo, tá certo? Então essa
+- `[00:30:55]` conexão entre grafos, redes neurais, eu
+- `[00:30:57]` acho que é um é um potencial muito
+- `[00:30:59]` grande no futuro. Eh eh a gente não
+- `[00:31:02]` trabalhou com essa esse tipo de de
+- `[00:31:05]` ontologia porque eu dei prioridade a a
+- `[00:31:08]` uma que representa Pessois, tá? Mas que
+- `[00:31:11]` eu acho que fez mais sentido esse
+- `[00:31:13]` semestre, porque ela foi mais útil do
+- `[00:31:16]` ponto de vista prático, mas quem quiser
+- `[00:31:17]` tem uma aula que mostra outros tipos de
+- `[00:31:19]` ontologia ligando doenças e outras
+- `[00:31:21]` coisas que pode ser interessante também,
+- `[00:31:24]` tá certo? Aí tem uma parte de
+- `[00:31:26]` inferências, toda uma parte que não deu
+- `[00:31:27]` tempo de eu mostrar, tá certo? A gente
+- `[00:31:30]` viu bastante coisa na prática,
+- `[00:31:33]` falamos do orang, né? Vimos componentes
+- `[00:31:37]` feitos sobre medida, né? Falamos sobre
+- `[00:31:40]` reprodutibilidade
+- `[00:31:42]` e essa é uma questão que vocês têm que
+- `[00:31:44]` prestar atenção. Essa é a base da
+- `[00:31:46]` ciência. A gente ficou feliz, sempre
+- `[00:31:48]` fica feliz que a gente percebe cada vez
+- `[00:31:50]` mais os grupos usando orange ou mesmo
+- `[00:31:54]` quando não usam orang usando estratégias
+- `[00:31:56]` reprodutíveis, né? E isso é importante,
+- `[00:32:00]` tá? Porque há um tempo atrás existiam
+- `[00:32:02]` umas caixas pretas, né?
+- `[00:32:06]` Eh, bom, e é isso. A gente fez eh a
+- `[00:32:09]` gente fez grandes workflows bem
+- `[00:32:11]` complexos. Espero que vocês não tenham
+- `[00:32:13]` se assustado.
+- `[00:32:15]` Se vocês realmente se dedicarem a
+- `[00:32:17]` trabalhar com workflows, não
+- `[00:32:19]` necessariamente o Orange, esse o Orange
+- `[00:32:21]` ou outro workflow, vocês vão entender
+- `[00:32:23]` que eles vão ficar grandes mesmo, tá?
+- `[00:32:25]` Mas vocês vão ver que com o tempo vocês
+- `[00:32:28]` vão conhecendo partes dele e não
+- `[00:32:31]` necessariamente vocês vão ficar
+- `[00:32:32]` assustados quando verem o workflow, tá?
+- `[00:32:36]` A gente trabalhou bastante com
+- `[00:32:37]` heterogeneidade. A gente fez questão de
+- `[00:32:39]` trazer dados brutos, isso dá um trabalho
+- `[00:32:42]` dos infernos, tá? Mas é e e tentamos
+- `[00:32:47]` trazer para um denominador comum. Isso é
+- `[00:32:49]` muito trabalhoso, gente, porque não é
+- `[00:32:52]` fácil pegar a fonte de dado original,
+- `[00:32:55]` dizer: "Essa é a fonte original". Você
+- `[00:32:56]` fez download, é essa aqui mesmo. E essa
+- `[00:32:59]` é uma um comentário que o Murilo sempre
+- `[00:33:00]` faz, né? Que quando ele fez o curso, os
+- `[00:33:02]` dados estavam todo preparadinho, aí na
+- `[00:33:04]` hora de usar não tava preparado assim.
+- `[00:33:06]` Então a gente tentou mostrar os dados
+- `[00:33:08]` sem estarem preparados. Teve equipes que
+- `[00:33:10]` fizeram coisas interessantes, que eu
+- `[00:33:12]` acho que foi o primeiro semestre que o
+- `[00:33:13]` pessoal fez isso, que foi lá na raiz,
+- `[00:33:15]` nos dados bem brutos para trabalhar. É
+- `[00:33:18]` interessante também. Em alguns cenários
+- `[00:33:20]` você vai precisar fazer isso, tá? Mas
+- `[00:33:22]` não dá tempo de fazer na disciplina,
+- `[00:33:24]` senão a gente ia acabar saindo muito do
+- `[00:33:26]` foco, né? Então, essa conexão entre
+- `[00:33:29]` gráfas, a gente trabalhou bastante,
+- `[00:33:33]` ferramentas como string, KG, citoscape,
+- `[00:33:38]` genontology e outras coisas foram
+- `[00:33:41]` coisas, a gente falou só a expressão
+- `[00:33:43]` diferencial, eu não sei se todo mundo
+- `[00:33:45]` assistiu esse vídeo do como os lobos
+- `[00:33:48]` mudam rios e a relação que foi feita com
+- `[00:33:51]` expressão diferencial, né, de a gente
+- `[00:33:54]` viu um monte de coisa. Tá? Então eu
+- `[00:33:56]` espero que vocês não tenham saído daqui
+- `[00:34:02]` assustados, né? Eh, é um esforço grande
+- `[00:34:06]` da gente, da computação, de trazer
+- `[00:34:09]` ferramentas que a gente acha que vocês
+- `[00:34:10]` vão poder entender, tá? Porque eh o
+- `[00:34:14]` futuro, gente, eh
+- `[00:34:18]` a ideia do futuro é que vocês
+- `[00:34:22]` eh trabalhem
+- `[00:34:24]` em conjunto. Eu acho que é esse que é o
+- `[00:34:26]` futuro. É por isso que a gente tá
+- `[00:34:27]` fazendo isso aqui, tá? A gente gostaria
+- `[00:34:31]` que essas disciplinas fossem fomentando
+- `[00:34:33]` um ecossistema, onde gente da computação
+- `[00:34:37]` aprende a trabalhar com gente da
+- `[00:34:38]` biologia para encontrar soluções
+- `[00:34:41]` futuras. E essa é um recado para vocês.
+- `[00:34:46]` O Brasil está precisando desses
+- `[00:34:49]` ecossistemas, né? A gente tá precisando
+- `[00:34:52]` de gente lá, ganhando prêmio Nobel,
+- `[00:34:54]` descobrindo coisas grandes. E na verdade
+- `[00:34:57]` isso começa construindo o ecossistema,
+- `[00:34:58]` fazendo as pessoas trabalharem em
+- `[00:35:00]` conjunto e a partir disso vai, porque o
+- `[00:35:04]` que acontece hoje e é uma coisa
+- `[00:35:06]` recorrente que tanto eu, Morilo a gente
+- `[00:35:08]` fala, a gente pega um aluno muitas vezes
+- `[00:35:11]` verde, tem que fazer todo esse trajeto,
+- `[00:35:13]` só que ao invés de fazer uma disciplina,
+- `[00:35:14]` faz esse trajeto só com a gente. A gente
+- `[00:35:17]` tem que preparar o cara todo de uma
+- `[00:35:19]` ponta até outra. Essa experiência aqui é
+- `[00:35:21]` importante porque vocês ganharam um
+- `[00:35:23]` baseline para a partir daí trabalhar,
+- `[00:35:26]` né? A gente gostaria,
+- `[00:35:29]` a gente ia trazer esse semestre, não
+- `[00:35:31]` trouxe eh alunos que estão usando isso,
+- `[00:35:35]` né, nas pesquisas, né, mas o Murilo me
+- `[00:35:37]` falou que tem pelo menos na biologia tem
+- `[00:35:40]` pelo menos dois grupos lá usando,
+- `[00:35:42]` >> exalunos
+- `[00:35:44]` >> que tão usando essas tecnologias
+- `[00:35:47]` eh na disciplina. É por isso inclusive
+- `[00:35:49]` que eu falei, mostra pros orientadores
+- `[00:35:50]` de vocês, mostra a ideia, porque muitas
+- `[00:35:52]` vezes ele vai abrir uma outra
+- `[00:35:54]` perspectiva sobre análise de dados, tá?
+- `[00:35:57]` Essas tarefas eu passaria na sala, mas
+- `[00:35:59]` como hoje não tá todo mundo aqui, eu vou
+- `[00:36:01]` pular essa tarefa. E é isso. Eu não sei
+- `[00:36:04]` se vocês querem fazer algum tipo de
+- `[00:36:09]` de comentário. Não sei se o Murilo quer
+- `[00:36:11]` falar alguma coisa.
+- `[00:36:16]` Rá.

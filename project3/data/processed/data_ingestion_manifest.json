@@ -1,0 +1,72 @@
+{
+  "multicare": {
+    "zenodo_version": "3.0.1",
+    "publication_date": "2026-05-27",
+    "total_cases_duckdb": 98641,
+    "total_articles_duckdb": 76137,
+    "valid_enriched_cases": 98488,
+    "paper_reported_cases": 93816,
+    "drift_vs_paper": 4825,
+    "drift_pct": 5.14,
+    "longitudinal_cohort_size": 56,
+    "stratified_deep_cohort_size": 1000,
+    "specialty_distribution_full": {
+      "General_Surgery_Internal": 89519,
+      "Oncology": 3377,
+      "Infectious_Diseases": 1654,
+      "Cardiology": 1000,
+      "Neurology": 684,
+      "Gastroenterology": 610,
+      "Pulmonology": 468,
+      "Nephrology_Urology": 467,
+      "Endocrinology": 390,
+      "Immunology_Rheumatology": 319
+    },
+    "specialty_distribution_1000": {
+      "Cardiology": 100,
+      "Endocrinology": 100,
+      "Gastroenterology": 100,
+      "General_Surgery_Internal": 100,
+      "Immunology_Rheumatology": 100,
+      "Infectious_Diseases": 100,
+      "Nephrology_Urology": 100,
+      "Neurology": 100,
+      "Oncology": 100,
+      "Pulmonology": 100
+    }
+  },
+  "maccrobat_gold": {
+    "total_documents": 200,
+    "train_documents": 160,
+    "test_documents": 40,
+    "annotated_sentences": 4407,
+    "entity_counts_by_type": {
+      "HistoricalContext": 392,
+      "Finding": 626,
+      "SymptomObservation": 3382,
+      "Qualifier": 3657,
+      "Anatomy": 2953,
+      "LabResult": 2848,
+      "ExamInstance": 4598,
+      "Diagnosis": 1362,
+      "ProcedureInstance": 1036,
+      "DrugAdministration": 1080
+    },
+    "total_gold_re_instances": 3891,
+    "relation_counts_by_label": {
+      "LOCATED_IN": 380,
+      "NONE": 3357,
+      "HAS_RESULT_OR_QUALIFIER": 154
+    }
+  },
+  "cabot_1906": {
+    "total_cabot_cases": 78,
+    "avg_narrative_chars": 1696.7,
+    "cases_with_explicit_diagnosis_hint": 49
+  },
+  "canonical_tbox": {
+    "mesh_concepts": 266,
+    "canonical_triples": 36,
+    "diachronic_bridges": 23
+  }
+}

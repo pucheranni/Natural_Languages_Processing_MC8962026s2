@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Comparação de Qualidade — SVG 3b1b Interativo vs. Manim Real (MP4)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #090D16; color: #F1F5F9; font-family: "Segoe UI", system-ui, sans-serif; padding: 24px 30px; }
+  header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #CC0000; padding-bottom: 14px; margin-bottom: 22px; flex-wrap: wrap; gap: 12px; }
+  h1 { font-size: 22px; font-weight: 800; }
+  header small { color: #94A3B8; font-size: 13px; display: block; margin-top: 3px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; max-width: 1480px; margin: 0 auto; }
+  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
+  .panel { background: #111827; border: 1px solid #334155; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .panel.svg-side { border-top: 4px solid #38BDF8; }
+  .panel.mp4-side { border-top: 4px solid #CC0000; }
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+  .tag.blue { background: rgba(56,189,248,0.16); color: #38BDF8; }
+  .tag.red { background: rgba(204,0,0,0.22); color: #FCA5A5; }
+  .stage { background: radial-gradient(circle at 20% 20%, #162033 0%, #0B1120 100%); border: 1px solid #334155; border-radius: 10px; overflow: hidden; aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center; position: relative; }
+  video { width: 100%; height: 100%; object-fit: contain; display: block; background: #0B1120; }
+  .emb-dot { transition: cx 1.15s cubic-bezier(0.22, 1, 0.36, 1), cy 1.15s cubic-bezier(0.22, 1, 0.36, 1); }
+  .emb-halo { opacity: 0; transition: opacity 0.8s ease 0.5s; }
+  .emb-separated .emb-halo { opacity: 1; }
+  .btn { background: #CC0000; color: #FFF; border: none; border-radius: 8px; padding: 9px 14px; font-weight: 700; cursor: pointer; font-size: 12.5px; }
+  .btn.alt { background: #0284C7; }
+  .pros { font-size: 12.5px; color: #CBD5E1; line-height: 1.5; }
+  .pros li { margin-left: 18px; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Comparação Lado a Lado: SVG 3b1b Nativo vs. Manim Real (Python MP4)</h1>
+      <small>Mesma cena científica (Mapa de Significado: DistilBERT 0.046 → PubMedBERT 0.539) para você comparar fluidez, controle e visual</small>
+    </div>
+    <a href="apresentacao_p3_storytelling.html" style="text-decoration:none;">
+      <button class="btn">Abrir Keynote IC-UNICAMP Completo (16 Slides)</button>
+    </a>
+  </header>
+
+  <div class="grid">
+    <!-- OPÇÃO 1: SVG INTERATIVO -->
+    <div class="panel svg-side">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="tag blue">Opção 1 · SVG + CSS/JS Nativo (60 FPS)</span>
+        <button class="btn alt" onclick="toggleSvg()">▶ Animar / Alternar Estado</button>
+      </div>
+      <div id="svgStage" class="stage">
+        <span id="svgLbl" style="position:absolute;top:10px;right:12px;background:rgba(15,23,42,0.88);color:#FCA5A5;border:1px solid #475569;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;">Antes: DistilBERT Genérico (0.046)</span>
+        <svg viewBox="0 0 640 360" width="100%" height="100%">
+          <g stroke="#1E293B" stroke-width="1">
+            <line x1="60" y1="20" x2="60" y2="330"/><line x1="160" y1="20" x2="160" y2="330"/>
+            <line x1="260" y1="20" x2="260" y2="330"/><line x1="360" y1="20" x2="360" y2="330"/>
+            <line x1="460" y1="20" x2="460" y2="330"/><line x1="560" y1="20" x2="560" y2="330"/>
+            <line x1="40" y1="60" x2="610" y2="60"/><line x1="40" y1="125" x2="610" y2="125"/>
+            <line x1="40" y1="190" x2="610" y2="190"/><line x1="40" y1="255" x2="610" y2="255"/>
+            <line x1="40" y1="320" x2="610" y2="320"/>
+          </g>
+          <line x1="40" y1="320" x2="610" y2="320" stroke="#475569" stroke-width="2"/>
+          <line x1="60" y1="20" x2="60" y2="330" stroke="#475569" stroke-width="2"/>
+          <g class="emb-halo">
+            <circle cx="170" cy="115" r="62" fill="rgba(248,113,113,0.12)" stroke="#F87171" stroke-dasharray="6 4" stroke-width="2"/>
+            <text x="170" y="42" text-anchor="middle" fill="#FCA5A5" font-size="14" font-weight="800">Pancreatite</text>
+            <circle cx="490" cy="118" r="62" fill="rgba(56,189,248,0.12)" stroke="#38BDF8" stroke-dasharray="6 4" stroke-width="2"/>
+            <text x="490" y="45" text-anchor="middle" fill="#7DD3FC" font-size="14" font-weight="800">Endocardite</text>
+            <circle cx="330" cy="255" r="62" fill="rgba(52,211,153,0.12)" stroke="#34D399" stroke-dasharray="6 4" stroke-width="2"/>
+            <text x="330" y="336" text-anchor="middle" fill="#6EE7B7" font-size="14" font-weight="800">Tuberculose</text>
+          </g>
+          <circle class="emb-dot" data-x0="440" data-y0="88" data-x1="145" data-y1="100" cx="440" cy="88" r="9" fill="#EF4444" stroke="#FFF" stroke-width="1.8"/>
+          <circle class="emb-dot" data-x0="462" data-y0="102" data-x1="194" data-y1="96" cx="462" cy="102" r="9" fill="#EF4444" stroke="#FFF" stroke-width="1.8"/>
+          <circle class="emb-dot" data-x0="426" data-y0="110" data-x1="158" data-y1="138" cx="426" cy="110" r="9" fill="#EF4444" stroke="#FFF" stroke-width="1.8"/>
+          <circle class="emb-dot" data-x0="450" data-y0="120" data-x1="196" data-y1="132" cx="450" cy="120" r="9" fill="#EF4444" stroke="#FFF" stroke-width="1.8"/>
+
+          <circle class="emb-dot" data-x0="474" data-y0="82" data-x1="464" data-y1="100" cx="474" cy="82" r="9" fill="#38BDF8" stroke="#FFF" stroke-width="1.8"/>
+          <circle class="emb-dot" data-x0="488" data-y0="104" data-x1="514" data-y1="104" cx="488" cy="104" r="9" fill="#38BDF8" stroke="#FFF" stroke-width="1.8"/>
+          <circle class="emb-dot" data-x0="448" data-y0="96" data-x1="472" data-y1="138" cx="448" cy="96" r="9" fill="#38BDF8" stroke="#FFF" stroke-width="1.8"/>
+          <circle class="emb-dot" data-x0="472" data-y0="122" data-x1="518" data-y1="136" cx="472" cy="122" r="9" fill="#38BDF8" stroke="#FFF" stroke-width="1.8"/>
+
+          <circle class="emb-dot" data-x0="434" data-y0="100" data-x1="305" data-y1="242" cx="434" cy="100" r="9" fill="#10B981" stroke="#FFF" stroke-width="1.8"/>
+          <circle class="emb-dot" data-x0="456" data-y0="86" data-x1="356" data-y1="240" cx="456" cy="86" r="9" fill="#10B981" stroke="#FFF" stroke-width="1.8"/>
+          <circle class="emb-dot" data-x0="480" data-y0="114" data-x1="312" data-y1="274" cx="480" cy="114" r="9" fill="#10B981" stroke="#FFF" stroke-width="1.8"/>
+          <circle class="emb-dot" data-x0="440" data-y0="126" data-x1="354" data-y1="272" cx="440" cy="126" r="9" fill="#10B981" stroke="#FFF" stroke-width="1.8"/>
+        </svg>
+      </div>
+      <ul class="pros">
+        <li><strong>Interativo na hora:</strong> dispara exatamente no seu clique (pode ir e voltar quantas vezes quiser).</li>
+        <li><strong>Vetor infinito:</strong> nitidez perfeita em 4K, pesa &lt; 15 KB e exporta limpo no PDF.</li>
+        <li>Já está integrado nos <strong>Slides 6, 7, 8, 10 e 13</strong> do Keynote IC-UNICAMP!</li>
+      </ul>
+    </div>
+
+    <!-- OPÇÃO 2: MANIM REAL MP4 -->
+    <div class="panel mp4-side">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="tag red">Opção 2 · Manim Real (Python + ffmpeg MP4)</span>
+        <button class="btn" onclick="const v=document.getElementById('manimVid'); v.currentTime=0; v.play();">↻ Reiniciar Vídeo Manim</button>
+      </div>
+      <div class="stage">
+        <video id="manimVid" src="manim_media/videos/manim_demo_scenes/720p30/embedding_world_manim.mp4" controls autoplay loop muted playsinline></video>
+      </div>
+      <ul class="pros">
+        <li><strong>Estética 100% autêntica do 3Blue1Brown:</strong> interpolação vetorial nativa do motor Manim.</li>
+        <li><strong>Trade-off:</strong> é um vídeo fechado (.mp4), não pausa por sub-clique e não aparece animado no PDF.</li>
+        <li>Excelente se quiser embutir 1 ou 2 vídeos de impacto dentro dos slides HTML ao vivo!</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    let sep = false;
+    function toggleSvg() {
+      sep = !sep;
+      const st = document.getElementById('svgStage');
+      st.classList.toggle('emb-separated', sep);
+      st.querySelectorAll('.emb-dot').forEach(d => {
+        d.setAttribute('cx', d.getAttribute(sep ? 'data-x1' : 'data-x0'));
+        d.setAttribute('cy', d.getAttribute(sep ? 'data-y1' : 'data-y0'));
+      });
+      const lbl = document.getElementById('svgLbl');
+      lbl.textContent = sep ? 'Depois: PubMedBERT Biomédico (0.539 — 11,7× maior!)' : 'Antes: DistilBERT Genérico (0.046)';
+      lbl.style.color = sep ? '#6EE7B7' : '#FCA5A5';
+    }
+    setTimeout(toggleSvg, 1200);
+  </script>
+</body>
+</html>

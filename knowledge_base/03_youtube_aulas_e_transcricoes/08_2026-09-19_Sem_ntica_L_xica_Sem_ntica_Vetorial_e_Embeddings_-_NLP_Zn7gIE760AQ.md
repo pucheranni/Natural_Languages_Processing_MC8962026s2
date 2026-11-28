@@ -1,0 +1,1544 @@
+# Semântica Léxica, Semântica Vetorial e Embeddings - NLP 2026
+
+- **YouTube URL:** https://www.youtube.com/watch?v=Zn7gIE760AQ
+- **Video ID:** `Zn7gIE760AQ`
+- **Data de Publicação:** `2026-09-19`
+- **Comando para baixar vídeo/áudio/legenda local via `yt-dlp`:**
+  ```powershell
+  yt-dlp --write-auto-sub --sub-lang pt,en --convert-subs srt -o "C:/Users/gusta/Desktop/Instituto de Computação/MC896 - NLP/knowledge_base/03_youtube_aulas_e_transcricoes/%(title)s.%(ext)s" https://www.youtube.com/watch?v=Zn7gIE760AQ
+  ```
+
+---
+
+## Descrição Oficial e Links dos Slides/Notebooks
+
+```text
+Neste vídeo, transicionamos da recuperação de informação para o estudo da Semântica em Processamento de Linguagens Naturais (PLN). Investigamos como representar o significado das palavras, a diferença fundamental entre sintaxe e semântica, e os conceitos basilares da semântica léxica, cobrindo relações como sinonímia, similaridade, associação (*relatedness* / campos semânticos), antonímia e conotação afetiva (modelo VAD: *Valence*, *Arousal*, *Dominance*).
+
+Em seguida, exploramos o paradigma da Semântica Vetorial (*Vector Semantics*) e o conceito de *Embeddings*. Fundamentado na Hipótese Distribucional (&quot;palavras que ocorrem em contextos similares tendem a ter significados similares&quot;), o modelo vetorial permite projetar o significado das palavras como pontos em um espaço multidimensional.
+
+São apresentados:
+
+* Distinção entre Sintaxe e Semântica (ex.: &quot;Colorless green ideas sleep furiously&quot;)
+* Ambiguidade, Polissemia, Lemas e Sentidos
+* Relações semânticas: Sinonímia, Similaridade, Associação (*Relatedness*) e Antonímia
+* Campos Semânticos e avaliação humana de similaridade (Dataset SimLex-999)
+* Dimensões afetivas da conotação (Valença, Arousal e Dominância - NRC VAD Lexicon)
+* Introdução à Semântica Vetorial (*Vector Semantics*) e representações numéricas
+* Operações vetoriais e relações de deslocamento estático (ex.: $Rei - Homem + Mulher \approx Rainha$)
+* Hipótese Distribucional (Wittgenstein, Firth, Harris) e o exemplo do termo &quot;ongchoi&quot;
+* Conceito de *Embeddings* e vetores densos vs. esparsos
+
+Veja mais detalhes sobre a disciplina em: https://www.ic.unicamp.br/~santanche/teaching/nlp/2026-2/
+
+Este vídeo é a gravação de uma aula ministrada no curso de Processamento de Linguagens Naturais no Instituto de Computação da UNICAMP.
+```
+
+---
+
+## Transcrição Completa da Aula (1504 segmentos)
+
+- `[00:00:00]` dar continuidade é um tema que eu
+- `[00:00:03]` comecei na aula passada.
+- `[00:00:05]` Então, e a gente vai primeiro dar uma
+- `[00:00:09]` repassada rápida o que nós fizemos na
+- `[00:00:11]` aula passada. Quem é que me lembra?
+- `[00:00:13]` Alguém lembra
+- `[00:00:16]` que que nós falamos? O título tá
+- `[00:00:19]` sugerindo aí, vector space.
+- `[00:00:23]` transformava
+- `[00:00:27]` >> transformava textos em um vetor. E esse
+- `[00:00:29]` vetor ele era baseado em quê? Vocês
+- `[00:00:32]` lembram?
+- `[00:00:34]` >> A gente usou uma técnica chamada TF IDF,
+- `[00:00:38]` não é isso?
+- `[00:00:40]` Eh, então vamos lá. Aqui são as
+- `[00:00:43]` referências.
+- `[00:00:46]` Eh, e aí a gente tava falando do ranked
+- `[00:00:48]` retrieval, que a gente queria
+- `[00:00:51]` ah, rankear os resultados e a gente
+- `[00:00:54]` partiu dessa matriz de incidência. Eu tô
+- `[00:00:56]` repassando porque isso vai ser muito
+- `[00:00:58]` importante hoje, tá? Eh, e a gente
+- `[00:01:03]` resolveu primeiro contar as palavras, só
+- `[00:01:06]` que a gente viu vários problemas, não é?
+- `[00:01:09]` E aí a gente falou sobre o term
+- `[00:01:10]` frequency,
+- `[00:01:12]` eh, e como calcula. Inclusive, uma coisa
+- `[00:01:16]` interessante, gente, para quem se
+- `[00:01:19]` interessa por TFDF,
+- `[00:01:22]` é que o essa não é uma disciplina
+- `[00:01:25]` exclusiva de recuperação de informação.
+- `[00:01:27]` Então, eu decidi aprofundar isso. Mas
+- `[00:01:29]` quem quiser o o livro do Mening, que eu
+- `[00:01:32]` recomendo aí, ele tem toda uma parte que
+- `[00:01:36]` mostra várias formas de calcular o TF, o
+- `[00:01:39]` IDF e faz toda uma comparação entre
+- `[00:01:42]` elas, tá? Então, quem tem realmente
+- `[00:01:45]` interesse em entender mais sobre isso,
+- `[00:01:48]` seria legal dar uma olhada, tá?
+- `[00:01:53]` Eh,
+- `[00:01:55]` aí a gente começou a a fazer todas o o
+- `[00:01:59]` TFDF
+- `[00:02:00]` e aí a gente falou: "Tá legal, se o
+- `[00:02:03]` nosso documento é um vetor e é isso que
+- `[00:02:07]` é o tema, como a gente compara?
+- `[00:02:16]` como a gente compara
+- `[00:02:20]` similaridade por cosseno? Então, a gente
+- `[00:02:22]` começou a brincar, não é? Eh, que a
+- `[00:02:27]` gente poderia, a gente começou lembrando
+- `[00:02:29]` Pitágoras, aquela coisa do colégio, aí
+- `[00:02:32]` falou sobre as propriedades da distância
+- `[00:02:34]` e a gente viu que só medir a distância
+- `[00:02:38]` não é uma boa ideia por causa das
+- `[00:02:40]` diferenças. Aí a gente viu que o cosseno
+- `[00:02:43]` seria uma boa forma de fazer uma espécie
+- `[00:02:47]` de normalização dessa medição de
+- `[00:02:50]` distância, né? Então a gente viu como é
+- `[00:02:53]` que a gente fazia essa, a gente partiu
+- `[00:02:55]` para uma representação vetorial e a
+- `[00:02:57]` gente falou sobre o vetor unitário, tá?
+- `[00:03:02]` Eh, essa parte é uma parte que é muito
+- `[00:03:05]` importante, a gente acabou gastando
+- `[00:03:06]` bastante tempo. É muito importante vocês
+- `[00:03:09]` entenderem a matemática por trás disso.
+- `[00:03:11]` A gente viu como é que a gente faz a
+- `[00:03:13]` conta do vetor unitário e que uma vez
+- `[00:03:15]` que a gente faça isso para medir as
+- `[00:03:18]` distâncias,
+- `[00:03:20]` não é? Então aqui tem toda uma discussão
+- `[00:03:23]` do das
+- `[00:03:25]` do livros, né? Eh, eh, sense and
+- `[00:03:29]` sensibility,
+- `[00:03:31]` eh, são os ventosivantes e pride and
+- `[00:03:34]` prejudice, né? E, e aí a gente criou
+- `[00:03:39]` aqui eh alguns termos, não é? Aí a gente
+- `[00:03:45]` eh fez uma uma um log da frequência,
+- `[00:03:50]` a gente não colocou o IDF, só para
+- `[00:03:53]` simplificar o exemplo, né? E eu tenho
+- `[00:03:56]` uma conta que eu fiz em sala de aula, tá
+- `[00:03:59]` certo? Que eh eu deixei aqui embaixo pra
+- `[00:04:03]` gente entender que é como é que a gente
+- `[00:04:06]` transformou da frequência log para o
+- `[00:04:09]` nosso vetor unitário, não é? Então, a
+- `[00:04:12]` gente calculou aqui a distância e aí
+- `[00:04:14]` pegou cada medida e dividiu por ela. E
+- `[00:04:17]` aí a gente tem aquele vetor unitário. E
+- `[00:04:19]` aí isso permite a gente na hora de
+- `[00:04:21]` calcular a distância
+- `[00:04:24]` apenas multiplicar,
+- `[00:04:27]` não é, cada dimensão de cada um dos
+- `[00:04:31]` vetores e somar o valor todo. E isso
+- `[00:04:33]` aqui vai me dar o valor da distância, tá
+- `[00:04:36]` bom? Se alguém não ainda tá com
+- `[00:04:38]` dificuldade nisso, seria bom dar uma
+- `[00:04:40]` revisada. Tem que dar uma olhada lá em
+- `[00:04:43]` toda a parte da, eu imagino que vocês
+- `[00:04:47]` consigam, mas isso é muito importante. A
+- `[00:04:49]` gente vai começar a usar muito isso
+- `[00:04:50]` daqui paraa frente, tá certo? Então,
+- `[00:04:52]` quem tem ainda dificuldade, seria bom
+- `[00:04:53]` dar uma revisada nesses conceitos, tá
+- `[00:04:56]` bom? Semântica. A gente começou no
+- `[00:04:58]` início da aula passada a falar um
+- `[00:05:00]` pouquinho de semântica. A gente começou
+- `[00:05:01]` a arranhar só a superfície do negócio e
+- `[00:05:04]` hoje a gente vai aprofundar mais, tá?
+- `[00:05:08]` Então, ah, a, eu comecei com a questão
+- `[00:05:12]` de que simplesmente olhar os part of
+- `[00:05:15]` split, por exemplo, a posição no texto e
+- `[00:05:17]` tal, não traduz a semântica porque eu
+- `[00:05:20]` posso escrever um texto correto e e não
+- `[00:05:25]` a gente e não faz sentido, por exemplo.
+- `[00:05:29]` Aí eu puxei a ideia e essa ideia a gente
+- `[00:05:32]` vai explorar muito do contexto, não é?
+- `[00:05:36]` que a mesma palavra, a depender do
+- `[00:05:38]` contexto, eu introduzir a palavra
+- `[00:05:40]` contexto, pode significar coisas
+- `[00:05:43]` diferentes, tá certo? Então, célula aqui
+- `[00:05:47]` tem dois significados diferentes por
+- `[00:05:49]` causa do contexto. Só que aí entra uma
+- `[00:05:52]` questão histórica que a gente vai ver
+- `[00:05:55]` agora lá desde 1950. A gente vai voltar
+- `[00:05:58]` para lá, os caras dizendo: "Tá, mas
+- `[00:06:01]` como é que eu
+- `[00:06:04]` defino de uma forma mais formal
+- `[00:06:07]` semântica? Como é que eu pego a palavra
+- `[00:06:09]` célula, que tem duas semânticas, e eu
+- `[00:06:12]` consigo estruturar ela e representar
+- `[00:06:15]` ela, tá? Eh,
+- `[00:06:21]` a gente aí se criaram várias teorias,
+- `[00:06:25]` várias formas de você formalizar isso e
+- `[00:06:28]` tentar representar as relações entre as
+- `[00:06:30]` palavras.
+- `[00:06:32]` Então, vou mostrar o caminho número um,
+- `[00:06:35]` que é mais antigo, tá certo?
+- `[00:06:38]` E ele vai servir pra gente em alguns
+- `[00:06:41]` contextos,
+- `[00:06:42]` porque é o caminho que os seres humanos
+- `[00:06:46]` utilizam para se comunicar. E até hoje a
+- `[00:06:49]` gente vai precisar dele como uma ponte
+- `[00:06:52]` para os modelos modernos. E depois eu
+- `[00:06:55]` vou mostrar como a gente mudou tudo isso
+- `[00:06:57]` usando vector semantics e como as
+- `[00:07:00]` máquinas interpretam isso. Então a gente
+- `[00:07:02]` vai começar com o que ele tá chamando de
+- `[00:07:05]` lexical semantics,
+- `[00:07:07]` que é o eh o estudo que é feito na
+- `[00:07:12]` linguística sobre o significado das
+- `[00:07:14]` palavras, tá certo?
+- `[00:07:18]` Então, se você tem uma palavra como
+- `[00:07:21]` mouse, tá? A gente diz que essa, esse
+- `[00:07:25]` termo, a forma escrita dela, palavra é
+- `[00:07:27]` um lema, tá? E esse lema ele pode ter
+- `[00:07:32]` vários sentidos, tá? Então, nesse caso,
+- `[00:07:36]` por exemplo, o mouse, ele tá mostrando
+- `[00:07:37]` dois sentidos. Um deles é um roedor e o
+- `[00:07:41]` outro é o mouse do computador, certo?
+- `[00:07:46]` Eh,
+- `[00:07:50]` então o sens, o sentido, o senso, né, ou
+- `[00:07:53]` conceito é o significado
+- `[00:07:56]` do da palavra, tá certo? Os lemas que
+- `[00:08:00]` são a forma, o que você escreve, a
+- `[00:08:02]` palavra escrita, ela pode ser
+- `[00:08:05]` policêmeusos, ou seja, ter múltiplos
+- `[00:08:08]` sentidos, tá?
+- `[00:08:12]` Daí, eh, entra uma questão que eu vou
+- `[00:08:14]` começar, eu, eu, eu vou fazer um
+- `[00:08:16]` paralelo aqui, apesar de, só para vocês
+- `[00:08:19]` entenderem, é que, ah, na computação, em
+- `[00:08:23]` outras áreas também, mas na computação
+- `[00:08:25]` uma das coisas que também foi surgindo é
+- `[00:08:28]` o que a gente chama de ontologia. Vocês
+- `[00:08:31]` viram isso num num vídeo que eu falei
+- `[00:08:33]` sobre grafo de conhecimento. Então, a
+- `[00:08:36]` ideia é, será que eu consigo de um de um
+- `[00:08:40]` modo formal representar no computador
+- `[00:08:44]` esses conceitos, as relações entre eles,
+- `[00:08:48]` esses sentidos, tá? Aí vocês vão ver
+- `[00:08:51]` várias iniciativas. Existe o Wordnet,
+- `[00:08:54]` por exemplo, e se você olhar no Wordnet,
+- `[00:08:57]` você vai ver, por exemplo, a palavra
+- `[00:08:59]` célula.
+- `[00:09:01]` Tá certo? Ela existe uma um dentro da
+- `[00:09:06]` representação do do Wordnet existe,
+- `[00:09:10]` vamos chamar assim, eh eh o o que a
+- `[00:09:14]` gente chamaria de lema lá em cima, né,
+- `[00:09:17]` que é esse esse cara aqui, lema, né?
+- `[00:09:19]` Então, se você olhar ali céu, é como se
+- `[00:09:22]` fosse o lema cé, né? E dentro desse lema
+- `[00:09:26]` você vai ter mais de um sentido, tá?
+- `[00:09:32]` Eh, então, por exemplo, você tem dois
+- `[00:09:35]` sentidos ali na biologia, uma um lugar
+- `[00:09:38]` pequeno, mas não só isso, você tem
+- `[00:09:40]` relação com outros conceitos, tá?
+- `[00:09:46]` Eh,
+- `[00:09:51]` então, o que que as palavras
+- `[00:09:54]` significam?
+- `[00:09:57]` Eh, e aí começou a ver
+- `[00:10:01]` eh
+- `[00:10:03]` várias tentativas,
+- `[00:10:06]` não é, de trabalhar com as palavras. a
+- `[00:10:09]` gente tem usado até agora a forma
+- `[00:10:13]` textual dela escrita, uma string, né? E
+- `[00:10:16]` a gente viu que isso não é muito
+- `[00:10:17]` satisfatório, tá certo?
+- `[00:10:20]` Eh, houve tentativas,
+- `[00:10:24]` certo, de representar
+- `[00:10:28]` o sentido das palavras usando uma lógica
+- `[00:10:32]` formal, tá certo?
+- `[00:10:34]` Então, eh, por exemplo, se você tem o
+- `[00:10:37]` dog minúsculo dentro dessa desse
+- `[00:10:40]` contexto, ele significava a palavra dog.
+- `[00:10:43]` E o dog todo em caixa alta significava a
+- `[00:10:47]` a semântica associada à palavra dog, tá?
+- `[00:10:52]` E a semântica associada a cat seria cat
+- `[00:10:55]` em todo em caixa alta, tá certo?
+- `[00:10:58]` E aí você existiu toda uma uma tentativa
+- `[00:11:03]` e aí se vocês quiserem entender mais
+- `[00:11:05]` sobre isso, vocês vão ter que voltar no
+- `[00:11:07]` tempo e assistir umas aulas minhas de
+- `[00:11:08]` representação do conhecimento. Então
+- `[00:11:10]` isso aqui é uma tentativa de utilizar
+- `[00:11:13]` lógica para representar e você construir
+- `[00:11:16]` eh eh sentenças lógicas, qualquer que
+- `[00:11:19]` seja o X, certo? Se o X é um cachorro,
+- `[00:11:24]` isso implica que X é um mamífero, tá
+- `[00:11:26]` certo? E aí a ideia é que você pudesse
+- `[00:11:28]` ir aplicando essas coisas e você pudesse
+- `[00:11:31]` saber que, por exemplo, um gato e um
+- `[00:11:33]` cachorro, os dois são mamíferos, mas não
+- `[00:11:35]` são a mesma coisa, por exemplo. Eh,
+- `[00:11:40]` eh, só que aí tem uma uma brincadeira,
+- `[00:11:45]` uma piada da Bárbara parte que diz
+- `[00:11:47]` assim: "Isso não traz o significado da
+- `[00:11:51]` palavra, porque qual é o significado de
+- `[00:11:54]` life?" Isso aqui é uma piada, né? é life
+- `[00:11:58]` todo em caixa alta. Quer dizer, qual o
+- `[00:12:00]` significado da vida? E life isso é uma
+- `[00:12:02]` piadinha para dizer assim: "Olha, essas
+- `[00:12:04]` essas sentenças não estão trazendo
+- `[00:12:07]` significado
+- `[00:12:08]` eh
+- `[00:12:11]` para pra gente, mas isso já é uma um
+- `[00:12:15]` progresso, tá?
+- `[00:12:19]` Eh,
+- `[00:12:21]` vocês vão precisar seguir comigo esse
+- `[00:12:23]` caminho, mesmo sabendo que hoje em dia
+- `[00:12:24]` as coisas são muito mais sofisticadas
+- `[00:12:26]` para vocês entenderam onde a gente tá
+- `[00:12:27]` hoje, né? Então, eh, aí entram as
+- `[00:12:33]` relações entre esses conceitos, as
+- `[00:12:36]` relações entre ah, essas essas palavras
+- `[00:12:41]` com um certo significado, tá? Uma delas
+- `[00:12:44]` é o sinônimo, né? Então, eh,
+- `[00:12:50]` a ideia de sinônimo, todo mundo sabe o
+- `[00:12:53]` que significa sinônimo, mas não é tão
+- `[00:12:56]` simples quanto vocês acham, tá certo? O
+- `[00:12:59]` cara vai num dicionário sinônimo, né?
+- `[00:13:02]` Então, primeiro tem uma questão que é o
+- `[00:13:05]` seguinte: duas palavras
+- `[00:13:07]` podem ser sinônimos em alguns ou em
+- `[00:13:10]` todos os contextos. Essa é uma das
+- `[00:13:12]` questões. Pode ser que o sinônimo
+- `[00:13:15]` dependa do contexto, tá certo?
+- `[00:13:19]` Eh,
+- `[00:13:21]` só que existe uma questão que é muito
+- `[00:13:23]` interessante, que é tratada pelos
+- `[00:13:24]` linguistas, tá certo? Eh, é que não
+- `[00:13:29]` existe sinônimo perfeito ou não há
+- `[00:13:33]` exemplo de sinônimo perfeito, tá? Daqui
+- `[00:13:36]` a pouco a gente vai discutir a a origem
+- `[00:13:39]` dessas dessas questões.
+- `[00:13:42]` Eh, mesmo se em muitos aspectos, duas
+- `[00:13:45]` palavras
+- `[00:13:46]` têm um significado idêntico, tá?
+- `[00:13:50]` Eh, elas podem ter sutis diferenças
+- `[00:13:55]` baseadas eh no gênero, no no quão polido
+- `[00:14:00]` você quer ser na fala, em vários outros
+- `[00:14:02]` aspectos,
+- `[00:14:04]` tá?
+- `[00:14:05]` Então, a teoria por trás disso é que
+- `[00:14:09]` se elas significassem e fosse usad
+- `[00:14:11]` sempre exatamente em todos os lugares,
+- `[00:14:14]` não seriam necessárias duas palavras,
+- `[00:14:17]` tá? Então, note que, por exemplo, a água
+- `[00:14:22]` é sinônimo de H2O.
+- `[00:14:26]` Tudo bem, mas quando eh você tá falando
+- `[00:14:31]` do cara que tá surfando, né, você
+- `[00:14:34]` dificilmente vai usar a palavra H2O.
+- `[00:14:37]` Você provavelmente, né, eh
+- `[00:14:41]` você pode dizer que big é sinônimo de
+- `[00:14:43]` large, depende, né? Você pode falar big
+- `[00:14:47]` sister, que você tá querendo falar a sua
+- `[00:14:49]` irmã mais velha, não é? Mas você não
+- `[00:14:53]` usaria my large sister, tá certo? Que aí
+- `[00:14:56]` quer dizer uma outra coisa, um outro
+- `[00:14:58]` significado.
+- `[00:15:02]` Eh,
+- `[00:15:03]` então existe um um princípio linguístico
+- `[00:15:06]` de contraste dizendo que se há diferença
+- `[00:15:08]` na forma, há diferença no significado,
+- `[00:15:11]` tá?
+- `[00:15:13]` Eh,
+- `[00:15:17]` então, e aí tem um texto muito antigo,
+- `[00:15:19]` você tá vendo aí, 1718,
+- `[00:15:22]` tá? Onde ele fala que ele não acredita
+- `[00:15:25]` que haja eh sinônimos em nenhuma
+- `[00:15:29]` linguagem, ou seja,
+- `[00:15:31]` eh não há sinônimos exatos, né? Essa é
+- `[00:15:35]` uma teoria. E por que que eu tô trazendo
+- `[00:15:37]` tudo isso para vocês? para mostrar para
+- `[00:15:38]` vocês que o raio de representar as
+- `[00:15:41]` coisas usando esse formalismo que a
+- `[00:15:44]` gente usa é muito difícil e é sempre
+- `[00:15:47]` impreciso, tá?
+- `[00:15:51]` Eh,
+- `[00:15:54]` às vezes as palavras elas não têm o
+- `[00:15:58]` mesmo significado, tá?
+- `[00:16:02]` Mas elas compartilham algum elemento de
+- `[00:16:06]` significado, tá? Por exemplo, carro e
+- `[00:16:10]` bicicleta são meios de transporte, vaca
+- `[00:16:13]` e cavalo são eh animais, quadrúpedes e
+- `[00:16:19]` seja lá mais o que vocês que que estão
+- `[00:16:21]` em fazendas e coisas afim, certo? afins.
+- `[00:16:27]` Eh,
+- `[00:16:31]` se você
+- `[00:16:34]` e aqui a gente vai começar a entrar no
+- `[00:16:36]` contexto, se preparem porque daqui a
+- `[00:16:37]` pouco eu vou fazer essa uma enquete com
+- `[00:16:39]` vocês. Então, vocês vão virar o meu
+- `[00:16:42]` vector machines.
+- `[00:16:45]` Eh, se a gente perguntasse paraas
+- `[00:16:48]` pessoas, fizesse uma enquete da
+- `[00:16:51]` similaridade das palavras, tá certo?
+- `[00:16:54]` Eh, vocês iam ver que mesmo aquelas
+- `[00:16:58]` palavras vanish e disappear,
+- `[00:17:02]` não é 100% das pessoas que
+- `[00:17:06]` eh acham que elas são exatamente a mesma
+- `[00:17:09]` coisa, certo?
+- `[00:17:14]` A gente pode
+- `[00:17:17]` estabelecer
+- `[00:17:18]` relações entre as palavras, tá certo?
+- `[00:17:21]` que significa
+- `[00:17:23]` morder relatedness, ou seja, o quão como
+- `[00:17:27]` é que a gente relaciona as palavras. Por
+- `[00:17:29]` exemplo, café e chá, café e copo. E aqui
+- `[00:17:33]` podem ser similares ou podem ter funções
+- `[00:17:36]` relacionadas, né? Café e e xícara, né?
+- `[00:17:40]` Então, café pode ser relacionado com
+- `[00:17:43]` xícara porque você toma café na xícara,
+- `[00:17:46]` tá? E você pode eh relacionar palavras
+- `[00:17:51]` num num campo semântico, né? Então você
+- `[00:17:54]` vai ter várias palavras que estão dentro
+- `[00:17:57]` do campo semântico da saúde, eh, e assim
+- `[00:18:01]` por diante, tá? Que que a gente tá
+- `[00:18:03]` tentando fazer aqui? Como o Odnet já
+- `[00:18:07]` tentou fazer, o que eu já mostrei para
+- `[00:18:08]` vocês, não é? E eu vou mostrar outros
+- `[00:18:12]` exemplos. É, será que eu formalmente
+- `[00:18:15]` consigo estabelecer essas relações entre
+- `[00:18:18]` as palavras? Teve um grupo aqui que usou
+- `[00:18:20]` o MLS. O MLS tenta fazer isso na área de
+- `[00:18:23]` saúde, não é? Será que tem duas palavras
+- `[00:18:26]` que representam a mesma doença? Tá? E se
+- `[00:18:31]` você entrar a fundo no MLS, eu tenho um
+- `[00:18:33]` aluno que tá trabalhando com ele, cara,
+- `[00:18:37]` você fala assim: "Infarto tem 327
+- `[00:18:41]` palavras para infarto". Não tô
+- `[00:18:42]` brincando, tem um monte de palavra para
+- `[00:18:45]` infarto.
+- `[00:18:46]` Algumas é porque são variações da mesma
+- `[00:18:48]` coisa. São variações, seriam esses
+- `[00:18:51]` sinônimos aproximados.
+- `[00:18:53]` Tem outras que é porque tem tipos mais
+- `[00:18:56]` específicos de infarto e assim por
+- `[00:19:00]` diante. Então aqui vocês estão vendo no
+- `[00:19:01]` Ordinet, por exemplo, ele tenta
+- `[00:19:02]` estabelecer eh hipernímia e hiponímia
+- `[00:19:06]` seria generalização e especialização, tá
+- `[00:19:09]` certo? Depois você vai ver que ele tem
+- `[00:19:11]` sinônimos aqui e ele tenta estabelecer
+- `[00:19:14]` essas coisas, tá?
+- `[00:19:17]` eh na área de saúde e naquele vídeo que
+- `[00:19:20]` eu pedi para vocês assistirem, eu mostro
+- `[00:19:22]` isso. Esse tipo de formalização é muito
+- `[00:19:25]` importante para fazer investigação
+- `[00:19:27]` científica, tá? Por exemplo, eh para
+- `[00:19:30]` você saber que a mitocôndria é uma
+- `[00:19:33]` organela que fica dentro do da da
+- `[00:19:37]` dentro do citoplasma e assim por diante.
+- `[00:19:40]` Mas por que isso é importante na
+- `[00:19:41]` pesquisa científica? Porque se você for
+- `[00:19:44]` conhecer, por exemplo, o diontology,
+- `[00:19:46]` você vai ver que isso é um é um grafo
+- `[00:19:48]` imenso.
+- `[00:19:50]` E muitas vezes eh a gente tá querendo
+- `[00:19:53]` saber o seguinte: ah, será que tem eh
+- `[00:19:57]` tem duas operações na área genômica que
+- `[00:20:00]` estão acontecendo no núcleo da célula,
+- `[00:20:04]` tá? E muitas vezes tem uma delas que tá
+- `[00:20:07]` registrada em algum lugar que não é
+- `[00:20:09]` especificamente núcleo, mas que pela
+- `[00:20:12]` ontologia eu consigo deduzir que é no
+- `[00:20:14]` núcleo, tá? E aí eu consigo fazer esse
+- `[00:20:17]` mapping. Então tudo isso é muito
+- `[00:20:19]` importante. Toda essa formalização, ela
+- `[00:20:22]` continua sendo importante. Aí a gente
+- `[00:20:25]` tem o antônimo. O antônimo é uma outra
+- `[00:20:28]` encrenca, tá certo? Por que o antônimo é
+- `[00:20:31]` uma outra encrenca?
+- `[00:20:33]` Porque o antônimo e geralmente você, a
+- `[00:20:38]` palavra pode ser antônimo em um, em
+- `[00:20:40]` relação a um, a um aspecto, mas nem
+- `[00:20:44]` outros não, tá? Eh, por exemplo, dark
+- `[00:20:48]` and light, eles são antônimos se a gente
+- `[00:20:52]` tiver falando do ponto de vista de quão
+- `[00:20:56]` iluminado está, não é?
+- `[00:20:59]` Por outro lado, elas são altamente
+- `[00:21:01]` relacionadas em todos os outros
+- `[00:21:02]` aspectos. Elas se referem à luz e nesse
+- `[00:21:04]` sentido, elas são muito próximas, tá
+- `[00:21:06]` certo? Elas têm, em todos os outros
+- `[00:21:08]` aspectos, eu tô falando do mesmo
+- `[00:21:10]` contexto e isso vai valer para as outras
+- `[00:21:13]` palavras, tá? E palavras podem ser eh eh
+- `[00:21:23]` o que a gente tá chamando de antônimo
+- `[00:21:25]` pode ser porque as palavras estão em em
+- `[00:21:28]` pontos opostos da de uma escala, não é
+- `[00:21:31]` isso? Long and short, fast and slow. Ou
+- `[00:21:35]` pode ser que uma seja o reverso da
+- `[00:21:38]` outra, cair, subir, eh, para cima e para
+- `[00:21:41]` baixo. Então, vocês estão vendo que a
+- `[00:21:43]` própria o próprio sentido do que a gente
+- `[00:21:45]` tá chamando de antônimo
+- `[00:21:47]` não é muito fácil de estabelecer. O
+- `[00:21:50]` próprio antônimo parece que é meio, né,
+- `[00:21:53]` tem eh policêmico, tem vários sentidos,
+- `[00:21:56]` tá?
+- `[00:21:58]` Depois
+- `[00:22:01]` existe a ideia de conotação. E agora eu
+- `[00:22:04]` quero que vocês prestem muita atenção,
+- `[00:22:05]` porque agora eu vou começar a pegar isso
+- `[00:22:08]` aí e vou começar a fazer uma transição
+- `[00:22:12]` para o que a gente mais para frente vai
+- `[00:22:14]` chamar de representação vetorial, tá? O
+- `[00:22:18]` que que é a conotação?
+- `[00:22:22]` Notem,
+- `[00:22:24]` a conotação é a ideia de que uma palavra
+- `[00:22:29]` pode ter por trás dela, presta atenção
+- `[00:22:32]` nisso aqui, que isso aqui vai ser muito,
+- `[00:22:33]` pode ter por trás dela uma soma de
+- `[00:22:38]` significados
+- `[00:22:40]` que se estabelecem numa palavra.
+- `[00:22:43]` A gente pode chamar isso de fatores,
+- `[00:22:45]` componentes ou seja lá o que vocês
+- `[00:22:47]` quiserem, certo?
+- `[00:22:50]` E a gente pode chamar de conotação.
+- `[00:22:53]` Por exemplo, presta atenção que vocês
+- `[00:22:55]` vão fazer uma tarefa sobre isso.
+- `[00:22:59]` Happy and
+- `[00:23:01]` são duas palavras, né?
+- `[00:23:05]` Uma tem conotação positiva. É como se eu
+- `[00:23:08]` extraísse um componente da palavra
+- `[00:23:10]` positiva e a outra tem a conotação
+- `[00:23:13]` negativa. Note que eu chamo de
+- `[00:23:15]` componente por quê? Porque eu posso ter
+- `[00:23:17]` várias palavras com conotação positiva,
+- `[00:23:21]` várias palavras com conotação negativa.
+- `[00:23:24]` Tá certo?
+- `[00:23:26]` Concordam comigo? Vocês estão entendendo
+- `[00:23:28]` o que eu tô chamando de conotação?
+- `[00:23:32]` A
+- `[00:23:36]` a conotação pode ser sutil, né? cópia,
+- `[00:23:39]` réplica, reprodução,
+- `[00:23:41]` fake. Ah, forgeria falsificação, não é
+- `[00:23:46]` isso? Forgery, falsificação.
+- `[00:23:50]` Essa knock off eu não tenho a menor
+- `[00:23:52]` ideia, mas enfim. Eh, avaliação, né? E
+- `[00:23:58]` isso é uma área enorme na computação que
+- `[00:24:02]` se chama análise de sentimento, tá
+- `[00:24:05]` certo? E análise de sentimento sempre tá
+- `[00:24:09]` tentando trazer. O sentimento é uma
+- `[00:24:12]` conotação, né? É um componente. Tudo
+- `[00:24:15]` bem? Por exemplo, eu posso querer pegar
+- `[00:24:18]` um texto e querer saber isso é positivo
+- `[00:24:21]` ou é negativo. Por que que alguém
+- `[00:24:22]` precisa fazer an de sentimento? Me fala
+- `[00:24:24]` aí.
+- `[00:24:29]` Por causa de um para saber a sensação de
+- `[00:24:32]` um produto, né? E por que que eu não
+- `[00:24:34]` boto uma pessoa para olhar?
+- `[00:24:38]` trabalhoso, custoso
+- `[00:24:40]` e fazer por computação é mais rápido, tá
+- `[00:24:44]` certo? Eu posso ser alertado, por
+- `[00:24:46]` exemplo, se tem alguma coisa acontecendo
+- `[00:24:49]` ali, né? Posso fazer análise de
+- `[00:24:51]` sentimento. Então, análise de sentimento
+- `[00:24:53]` é uma área muito forte e sentimento é
+- `[00:24:55]` uma conotação, é um componente.
+- `[00:24:58]` Ah, um sentimento positivo. Vocês estão
+- `[00:25:00]` acompanhando o que eu tô tentando fazer
+- `[00:25:02]` aqui? Ainda não, né?
+- `[00:25:05]` Tá? Agora a gente vai começar a arrancar
+- `[00:25:09]` uns pedaços da palavra para transformar
+- `[00:25:12]` ela num vetor, mas aí a gente vai fazer
+- `[00:25:13]` isso devagar, tá certo? Então esse cara
+- `[00:25:17]` was good escreveu um livro The
+- `[00:25:21]` Measurment of Meaning. O que que esse
+- `[00:25:24]` cara quis fazer? Olha, a gente tá
+- `[00:25:26]` falando de 1957, nem eu tinha nascido
+- `[00:25:28]` ainda e o cara já tava medindo. Que que
+- `[00:25:32]` ele tava querendo fazer? Olha o que tá
+- `[00:25:34]` escrito no livro dele. Ele tava buscando
+- `[00:25:37]` uma medida quantitativa
+- `[00:25:41]` do significado. Então ele falou assim:
+- `[00:25:43]` "Bom, pera aí, tem uma palavra aqui.
+- `[00:25:46]` Quão positiva é essa palavra? Eu quero
+- `[00:25:49]` medir, eu quero botar uma régua nesse
+- `[00:25:51]` negócio." E ele fala da importância.
+- `[00:25:55]` Eh, e ele fala assim: "Olha, tem toda
+- `[00:25:58]` uma um, você acredita que a conotação,
+- `[00:26:03]` olha aqui a conotação da do significado
+- `[00:26:05]` das palavras parece ser non material.
+- `[00:26:10]` Esse cara, e eu vou trazer ele de novo
+- `[00:26:12]` lá na frente, ele começou a plantar um
+- `[00:26:15]` negócio que depois
+- `[00:26:19]` veio virar o que a gente conhece na na
+- `[00:26:23]` no tecnologia mod." interna como
+- `[00:26:26]` representação vetorial das palavras,
+- `[00:26:29]` embedings, etc. Então, a gente vai
+- `[00:26:30]` desembocar nisso. E esse cara começou a
+- `[00:26:32]` brincadeira.
+- `[00:26:35]` Bom, vamos ver o que que ele fez.
+- `[00:26:39]` Primeiro, eu não vou entrar em detalhes
+- `[00:26:41]` aqui, senão a gente vai fazer uma aula
+- `[00:26:43]` só sobre isso, tá?
+- `[00:26:45]` Mas ele eh fez uma análise que a gente
+- `[00:26:50]` chama de fatores. Ele tentou encontrar
+- `[00:26:54]` quais são os componentes
+- `[00:26:56]` que representam palavras, certo?
+- `[00:27:01]` E ele fez isso, é uma técnica
+- `[00:27:03]` estatística
+- `[00:27:04]` onde você vai analisando, você você
+- `[00:27:07]` define quem são os seus fatores e você
+- `[00:27:10]` vai analisando estatisticamente
+- `[00:27:13]` a correlação das palavras com esses
+- `[00:27:15]` fatores. E aí você vai tentar reduzir ao
+- `[00:27:18]` menor número de fatores possível.
+- `[00:27:21]` Estatisticamente, como vai ser feito
+- `[00:27:22]` isso? A gente não vai ver isso aqui, mas
+- `[00:27:24]` basicamente ele chegou em três, tá
+- `[00:27:27]` certo? O primeiro ele chama de valens.
+- `[00:27:30]` que eu devia ter visto como é em
+- `[00:27:32]` português valences. Se alguém quiser
+- `[00:27:34]` procurar aí para mim como é que é em
+- `[00:27:36]` português,
+- `[00:27:38]` Rosal e Dominus, tá certo?
+- `[00:27:41]` Eh, o Valens é uma dimensão que eh me
+- `[00:27:47]` diz quão quanto prazer aquele estímulo,
+- `[00:27:51]` estímulo, entenda-se aí, a o impacto da
+- `[00:27:54]` palavra, a sensação da palavra, ele me
+- `[00:27:57]` traz, tá certo? A Rosal me traz a a
+- `[00:28:02]` ideia da intensidade,
+- `[00:28:06]` certo?
+- `[00:28:07]` E dominance é qual grau de controle
+- `[00:28:12]` exercido pelo estímulo. E segundo o que
+- `[00:28:15]` você vai ver no livro dele, essas três
+- `[00:28:18]` dimensões, esses três fatores são
+- `[00:28:21]` capazes de posicionar ou classificar
+- `[00:28:25]` muito bem palavras, tá certo?
+- `[00:28:29]` E aí você imagina
+- `[00:28:32]` que eh para cada palavra, tá? Você tem a
+- `[00:28:39]` palavra,
+- `[00:28:41]` você tem a o fator ou a dimensão e você
+- `[00:28:45]` vai dar um valor para ele, tá? Tá certo?
+- `[00:28:49]` Por exemplo, love tem
+- `[00:28:53]` o máximo de valência,
+- `[00:28:57]` porque todo mundo acredita que love é
+- `[00:29:00]` uma palavra que eh do ponto de vista do
+- `[00:29:03]` do da satisfação, do prazer, você
+- `[00:29:06]` alcança o máximo, tá certo? E toxic
+- `[00:29:12]` é quase zero,
+- `[00:29:14]` certo? Então, a ideia é, será que eu
+- `[00:29:17]` consigo encontrar esses componentes de
+- `[00:29:19]` significado
+- `[00:29:21]` e representar as palavras por eles? A
+- `[00:29:24]` gente vai voltar nisso
+- `[00:29:27]` até agora. O que que a gente viu? A
+- `[00:29:29]` gente viu
+- `[00:29:31]` que todo esse trabalho de tentar mapear
+- `[00:29:35]` o significado das palavras num contexto
+- `[00:29:38]` formal
+- `[00:29:40]` é uma trabalheira, tá certo?
+- `[00:29:43]` Eh, porque existe essa relação de muitos
+- `[00:29:46]` para muitos eh entre os conceitos e as
+- `[00:29:50]` palavras. E além disso, tem várias
+- `[00:29:51]` relações que a gente viu aqui que
+- `[00:29:55]` complicam todo esse cenário.
+- `[00:29:59]` E é por isso que quando a gente vai
+- `[00:30:01]` estudar os a a o processamento de
+- `[00:30:03]` linguagem natural moderno, a gente não a
+- `[00:30:07]` gente aprendeu muito com isso, mas a
+- `[00:30:09]` gente não vai seguir esse caminho. Mas
+- `[00:30:11]` se a gente não vai seguir esse caminho,
+- `[00:30:13]` por que que a gente gastou esse tempo
+- `[00:30:15]` todo estudando o grafo de conhecimento?
+- `[00:30:17]` Fez inclusive uma tarefa? Porque eu vou
+- `[00:30:19]` resgatar isso lá na frente de novo. Eu
+- `[00:30:21]` vou mostrar para vocês que o passo que a
+- `[00:30:24]` gente vai estudar agora, que é vector
+- `[00:30:28]` semantics, é um conceito extremamente
+- `[00:30:31]` poderoso,
+- `[00:30:33]` mas ele é muito apropriado para
+- `[00:30:36]` máquinas,
+- `[00:30:38]` mas não para humanos. E aí a gente vai
+- `[00:30:41]` ter todo esse esse trânsito entre
+- `[00:30:43]` máquinas e humanos. E como é que a gente
+- `[00:30:45]` lida com isso, certo?
+- `[00:30:49]` Então, para vocês entenderem o vector
+- `[00:30:52]` semantics, a gente vai andando
+- `[00:30:53]` devagarinho. A gente vai fazer um
+- `[00:30:55]` trânsito dessa semântica formal que a
+- `[00:30:57]` gente apresentou e a gente vai andar pro
+- `[00:30:59]` vector semantics. E para isso eu escolhi
+- `[00:31:03]` um cenário em que eu vou começar
+- `[00:31:06]` representando numa semântica formal
+- `[00:31:08]` esses quatro conceitos:
+- `[00:31:11]` rei, rainha, plebeu e plebeia. E eu vou
+- `[00:31:16]` tentar fazer um paralelo com vector sem,
+- `[00:31:20]` tá?
+- `[00:31:22]` E mais para frente eu vou mostrar um
+- `[00:31:25]` paralelo. A gente viu de um lado
+- `[00:31:27]` knowledge graph, do outro lado a gente
+- `[00:31:29]` vai ver os embeddings, tá?
+- `[00:31:33]` O knowledge graph que a gente viu até
+- `[00:31:35]` agora,
+- `[00:31:37]` ele é, a gente diz que é humaned,
+- `[00:31:40]` ou seja, tem uns caras lá, tem umas
+- `[00:31:42]` pessoas que vão definindo as coisas,
+- `[00:31:44]` conectando as palavras, construindo os
+- `[00:31:46]` dicionários, as ontologias, as
+- `[00:31:48]` taxonomias e assim por diante, tá? Esse
+- `[00:31:52]` tipo de semântica, a gente, quando você
+- `[00:31:55]` representa isso computacionalmente num
+- `[00:31:57]` grafo de conhecimento ou numa ontologia,
+- `[00:32:00]` a gente diz que isso é uma semântica
+- `[00:32:02]` formal, tá?
+- `[00:32:05]` Então, vamos imaginar que eu tenho
+- `[00:32:07]` quatro conceitos e que eu quero
+- `[00:32:10]` relacionar de alguma maneira esses
+- `[00:32:12]` conceitos, tá? Então, eu quero construir
+- `[00:32:15]` um grafo de conhecimento, uma ontologia,
+- `[00:32:17]` ou seja lá o que for desses quatro
+- `[00:32:19]` conceitos. Eu [roncando]
+- `[00:32:21]` vou escolher
+- `[00:32:23]` uma representação muito simples, tá?
+- `[00:32:26]` Porque eu poderia fazer um grafo mesmo
+- `[00:32:28]` fazendo relações horizontais e tal, mas
+- `[00:32:31]` isso ia complicar muito o meu exemplo.
+- `[00:32:32]` Então o meu exemplo vai ser só uma
+- `[00:32:34]` taxonomia que generaliza e especializa,
+- `[00:32:38]` tá? E aí nessa minha taxonomia eu tenho
+- `[00:32:41]` um conceito lá em cima chamado pessoa.
+- `[00:32:45]` Eh, e aí plebeu e plebeia são pessoas. E
+- `[00:32:48]` eu tenho uma especialização desse
+- `[00:32:50]` conceito chamado realeza. E rei, e
+- `[00:32:52]` rainha são realeza. Tudo bem?
+- `[00:32:56]` Tá.
+- `[00:33:00]` Ah, não. Aí é homem e mulher. Tem razão.
+- `[00:33:02]` Homem e mulher.
+- `[00:33:07]` É porque faltava essa parte do
+- `[00:33:10]` aí. Eh, eh, aí aqui, isso aqui agora já
+- `[00:33:14]` está parecendo um, não é mais uma
+- `[00:33:16]` árvore, se parece um dag, que é um d, um
+- `[00:33:20]` grafo acíclico direcionado, né? Eh,
+- `[00:33:25]` directedy
+- `[00:33:26]` graph, tá? Então, aí eu tenho eh pessoa,
+- `[00:33:31]` agora eu tenho homem e mulher aqui, eu
+- `[00:33:34]` tenho realeza. E aí o conceito de rei
+- `[00:33:36]` rainha, ele deriva tanto de realeza
+- `[00:33:40]` quanto de mulher ou de homem. Tá vendo?
+- `[00:33:43]` E aqui agora eu tenho plebe e plebeia,
+- `[00:33:47]` certo? Tudo bem? Essa é uma forma de
+- `[00:33:50]` fazer. Tem outras formas de fazer.
+- `[00:33:53]` Inclusive, teve equipe aqui que mostrou
+- `[00:33:55]` o gráfico de conhecimento usando
+- `[00:33:56]` propriedade para caracterizar o
+- `[00:33:58]` elemento. Por exemplo, para não criar um
+- `[00:34:01]` DAG, se eu quisesse manter a
+- `[00:34:03]` característica
+- `[00:34:05]` eh do do grafo, eu poderia ter rótulos
+- `[00:34:10]` masculino e feminino associados a cada
+- `[00:34:14]` um dos conceitos, tá? E aí eu ia fazer
+- `[00:34:17]` isso na forma de um conhecimento formal,
+- `[00:34:21]` tá?
+- `[00:34:25]` Já teve gente que me perguntou sobre
+- `[00:34:28]` outros gêneros nessa nesse exemplo. Eu
+- `[00:34:31]` simplifiquei para homem e mulher para o
+- `[00:34:33]` exemplo não ficar muito complexo, tá
+- `[00:34:35]` certo?
+- `[00:34:38]` Eu posso criar uma hierarquia,
+- `[00:34:40]` não é, ali em cima de propriedades, tá
+- `[00:34:44]` bom?
+- `[00:34:45]` Então, sexo masculino e feminino e assim
+- `[00:34:47]` por diante.
+- `[00:34:49]` Bom, então eu só dei uma, eu peguei um
+- `[00:34:52]` exemplo e disse como esse exemplo seria
+- `[00:34:54]` numa semântica formal. Agora a gente vai
+- `[00:34:57]` começar a introduzir a ideia do vector
+- `[00:35:01]` sem, tá? A gente vai puxar algumas
+- `[00:35:04]` coisas que a gente viu lá do TFDF e a
+- `[00:35:07]` gente vai trazer um pouco dessa parte do
+- `[00:35:10]` da formalização. Então eu quero fazer a
+- `[00:35:13]` mesma coisa usando vetores, tá?
+- `[00:35:19]` Então a representação de vetores a gente
+- `[00:35:23]` vai construir aqui como uma espécie de
+- `[00:35:26]` semântica paraas máquinas, tá? Então, é
+- `[00:35:29]` como se a gente tivesse dizendo, o que
+- `[00:35:32]` que seria uma semântica para as
+- `[00:35:33]` máquinas? E a gente poderia imaginar que
+- `[00:35:36]` a semântica de vetores é o que mais se
+- `[00:35:38]` aproxima disso.
+- `[00:35:41]` Vamos trabalhar aqui um pouco com a
+- `[00:35:42]` semântica de vetores. O que eu resolvi
+- `[00:35:44]` fazer aqui foi o seguinte. Primeiro eu
+- `[00:35:47]` tenho que ter um vetor, ou seja, cada
+- `[00:35:51]` conceito vai ser representado por um
+- `[00:35:54]` vetor, tá? Nesse caso, como eu tô indo
+- `[00:35:58]` devagar para vocês não saírem correndo
+- `[00:35:59]` pela porta e e dizendo que não aguentam
+- `[00:36:03]` mais essa disciplina, eu resolvi fazer
+- `[00:36:05]` um vetor binário um e zero, tá? E eu
+- `[00:36:09]` criei duas dimensões aqui.
+- `[00:36:12]` Uma dimensão, ela é bolana para dizer se
+- `[00:36:15]` é feminino ou não é feminino. Então, se
+- `[00:36:17]` for feminino, ele ganha um. Se não for
+- `[00:36:19]` feminino, ele ganha zero. E a outra
+- `[00:36:22]` dimensão é para dizer se é uma realeza
+- `[00:36:24]` ou se não é uma realeza.
+- `[00:36:26]` Tudo bem?
+- `[00:36:29]` Todo mundo de acordo com essa esse esse
+- `[00:36:32]` vetor? Então, cada conceito agora não é
+- `[00:36:35]` mais representado por uma hierarquia, é
+- `[00:36:37]` representado por um vetor, certo?
+- `[00:36:44]` Se tivesse,
+- `[00:36:50]` como assim? Para ser tridimensional
+- `[00:36:52]` teria que ter mais uma coluna. Esse daí
+- `[00:36:54]` ele é bidimensional.
+- `[00:36:57]` Cada coluna dessa aqui é uma dimensão.
+- `[00:37:12]` >> Ah, sim. Você tá falando aquele grafo
+- `[00:37:15]` mais complexo,
+- `[00:37:17]` esse aqui, né?
+- `[00:37:19]` Então, na na verdade na verdade, de uma
+- `[00:37:22]` certa maneira, eu tô conseguindo
+- `[00:37:24]` representar isso aqui, porque na hora
+- `[00:37:26]` que eu coloco um e zero em realeza, eu
+- `[00:37:30]` tô conseguindo dizer que isso aqui é um
+- `[00:37:32]` plebê ou uma plebeia,
+- `[00:37:34]` entendeu? Então, eu tô conseguindo
+- `[00:37:37]` através desse vetor representar aquela
+- `[00:37:39]` mesma coisa que eu tinha representado
+- `[00:37:41]` lá. Tudo bem?
+- `[00:37:44]` Tá, todo mundo entendeu esse essa
+- `[00:37:46]` representação vetorial?
+- `[00:37:49]` Tá? Notem que de uma certa maneira vocês
+- `[00:37:52]` vão sentir alguma familiaridade com o
+- `[00:37:55]` que a gente fez com o TFDF. Só que aqui
+- `[00:37:57]` agora eu tô mudando as regras do jogo. O
+- `[00:38:00]` que tá nas minhas colunas agora são eh
+- `[00:38:03]` componentes de significado. E se vocês
+- `[00:38:06]` começarem a ligar com coisas que eu
+- `[00:38:08]` acabei de mostrar lá atrás, vocês vão
+- `[00:38:10]` começar a ver que daqui a pouco eu vou
+- `[00:38:11]` juntar tudo e vai
+- `[00:38:13]` explodir na cabeça de vocês. Isso aí,
+- `[00:38:17]` OK?
+- `[00:38:19]` Então agora,
+- `[00:38:21]` ah, eu quero criar
+- `[00:38:25]` certos conceitos.
+- `[00:38:27]` Então, vejam o que eu vou fazer. Eu
+- `[00:38:28]` quero criar conceitos.
+- `[00:38:31]` E esses conceitos
+- `[00:38:33]` e eu tô colocando com a inicial
+- `[00:38:35]` maiúscula para diferenciar das minhas
+- `[00:38:37]` colunas, certo?
+- `[00:38:40]` Eles vão dizer o seguinte: existe um
+- `[00:38:42]` conceito que é feminino e existe um
+- `[00:38:45]` conceito que é masculino, tá certo? Esse
+- `[00:38:49]` conceito feminino e masculino, o
+- `[00:38:51]` feminino tem sempre um na primeira
+- `[00:38:54]` coluna do vetor e não importa o que tem
+- `[00:38:57]` na segunda coluna do vetor. O masculino
+- `[00:39:00]` sempre tem zero na primeira coluna do
+- `[00:39:03]` vetor e não importa a segunda.
+- `[00:39:06]` Realeza e eh
+- `[00:39:10]` plebe,
+- `[00:39:12]` não importa o que tem na primeira
+- `[00:39:13]` coluna. Realeza é um e plebeu é zero.
+- `[00:39:16]` Todo mundo entendeu? com esses quatro
+- `[00:39:18]` conceitos.
+- `[00:39:25]` Fala
+- `[00:39:29]` [risadas]
+- `[00:39:31]` >> a ideia. Eita, nossa, esse negócio
+- `[00:39:34]` soltou. A ideia do conceito aqui é uma
+- `[00:39:36]` generalização.
+- `[00:39:38]` E como é que eu tô generalizando? Eu tô
+- `[00:39:40]` dizendo o seguinte: olha, realeza não
+- `[00:39:42]` importa o que tem na primeira posição,
+- `[00:39:45]` pode ser homem, pode ser mulher.
+- `[00:39:47]` Mas a segunda tem que ser um. Essa é a
+- `[00:39:49]` ideia do conceito.
+- `[00:39:52]` Tudo bem? É uma generalização.
+- `[00:39:55]` Agora eu vou fazer agora é você começa o
+- `[00:39:58]` Montecha assim na frente. Agora vou
+- `[00:40:00]` passar o Montecha por trás assim. Vou
+- `[00:40:01]` pegar do outro lado. Certo? Olha só. Ó o
+- `[00:40:04]` que eu vou fazer agora. Por que eu fiz
+- `[00:40:06]` isso com vocês? Porque agora a gente vai
+- `[00:40:09]` começar a fazer uma álgebra.
+- `[00:40:12]` Uma álgebra com esses vetores, certo?
+- `[00:40:16]` E um dos caras que é muito importante na
+- `[00:40:19]` história da da dos modelos de linguagem
+- `[00:40:22]` modernos escrever um artigo exatamente
+- `[00:40:24]` com esse exemplo. E é por isso que eu
+- `[00:40:26]` usei esse exemplo.
+- `[00:40:28]` E aqui está é o mi pera aí que tem que o
+- `[00:40:31]` nome dele sumiu aqui. É o micolov aqui,
+- `[00:40:33]` ó. Esse artigo tá aí nas referências,
+- `[00:40:37]` ele é super importante, tá?
+- `[00:40:40]` E
+- `[00:40:44]` ele fala assim: "Olha,
+- `[00:40:47]` eh,
+- `[00:40:50]` ele fala assim, ó,
+- `[00:40:55]` e ele mostra como o sistema, depois a
+- `[00:40:57]` gente vai entrar nisso, aprende as
+- `[00:40:59]` relações. Aí ele fala: "King menos man
+- `[00:41:04]` results in queen". Então o que ele tá
+- `[00:41:07]` mostrando no artigo dele é que na hora
+- `[00:41:10]` que a gente cria uma representação
+- `[00:41:12]` vetorial,
+- `[00:41:14]` eu posso fazer o seguinte. Imagine que
+- `[00:41:16]` eu faço male mais royalty. Então male,
+- `[00:41:20]` eu quero lembrar vocês, é um conceito e
+- `[00:41:22]` royalty é outro conceito. Tudo bem?
+- `[00:41:26]` Se tiverem dúvida, falem, hein? Tudo
+- `[00:41:28]` bem?
+- `[00:41:30]` Então, na verdade, o que eu fiz foi eu
+- `[00:41:31]` peguei o conceito mail, someia o
+- `[00:41:34]` conceito royalty e deu king. Eu tô
+- `[00:41:37]` querendo uma álgebra aqui, uma coisa que
+- `[00:41:40]` eu não conseguia fazer quando eu tinha a
+- `[00:41:43]` minha ontologia.
+- `[00:41:47]` Aí eu vou mais adiante. King menos male
+- `[00:41:50]` mais female,
+- `[00:41:53]` certo?
+- `[00:41:55]` Então, King menos male sobrou só a
+- `[00:42:00]` coluna do um, certo?
+- `[00:42:04]` Mas aí ele virou royalty, né? Porque
+- `[00:42:06]` essa coluna é royalt
+- `[00:42:09]` female virou queen.
+- `[00:42:12]` Então note que fala
+- `[00:42:18]` >> é, mas isso aqui é só, na verdade, na
+- `[00:42:21]` verdade esse exemplo, eu tô criando um
+- `[00:42:22]` exemplo fictício para você entender a
+- `[00:42:24]` base da coisa, mas não existe esse tipo
+- `[00:42:27]` de de conta na vida real, porque eu vou
+- `[00:42:30]` mostrar para vocês que é muito difícil
+- `[00:42:32]` definir quem são as colunas. Eu criei
+- `[00:42:34]` colunas arbitrárias só para discutir com
+- `[00:42:37]` vocês a ideia, tá certo?
+- `[00:42:40]` Tá? Mas o que eu tô mostrando aqui, isso
+- `[00:42:43]` é um fato, é que eu consigo praticamente
+- `[00:42:47]` fazer uma álgebra, eu consigo
+- `[00:42:48]` praticamente fazer eh, vamos chamar
+- `[00:42:51]` contas com a semântica do negócio, que
+- `[00:42:53]` eu não conseguia fazer antes. Certo?
+- `[00:42:57]` Tudo bem?
+- `[00:43:02]` Que mais? Agora agora a gente vai voltar
+- `[00:43:07]` para o que a gente fez com o TFDF. Eu
+- `[00:43:10]` consigo neste momento pegar esses
+- `[00:43:13]` conceitos, rei, rainha, plebe ou plebeia
+- `[00:43:16]` e colocar eles no espaço. E como é que
+- `[00:43:19]` eu coloco eles no espaço?
+- `[00:43:23]` Bom, antes de chegar no Rei Rainha, eu
+- `[00:43:27]` eu devo ter mostrado em alguma aula, eu
+- `[00:43:28]` mostrei em algumas aulas que eu posso
+- `[00:43:30]` colocar qualquer coisa no espaço. Não
+- `[00:43:31]` sei se eu dei essa aula aqui, não sei.
+- `[00:43:34]` Mas basicamente toda vez que eu tenho
+- `[00:43:37]` uma representação vetorial,
+- `[00:43:40]` tá certo?
+- `[00:43:42]` Eh, se aquela coluna que eu estiver
+- `[00:43:46]` usando na minha representação,
+- `[00:43:49]` eu puder, digamos assim, considerar como
+- `[00:43:52]` sendo uma distância dentro daqueles
+- `[00:43:54]` critérios que a gente já discutiu,
+- `[00:43:57]` eu posso eh colocar essas coisas no
+- `[00:44:00]` espaço. Então, por exemplo, se eu pegar
+- `[00:44:02]` esses cinco zumbis, não é, e colocar a
+- `[00:44:06]` altura e o peso deles,
+- `[00:44:09]` certo?
+- `[00:44:10]` Eh, eu posso colocar eles no espaço,
+- `[00:44:13]` concordam? Então, eu posso, tem uma
+- `[00:44:16]` linha que é a a o peso, uma não, uma
+- `[00:44:21]` linha não, uma é na horizontal o peso,
+- `[00:44:23]` na vertical a altura. E eu posso ir
+- `[00:44:27]` colocando eles no espaço,
+- `[00:44:31]` certo?
+- `[00:44:32]` E aí vocês aprendem uma coisa muito
+- `[00:44:35]` importante,
+- `[00:44:37]` é que as mulheres zumbis são mais leves
+- `[00:44:39]` do que os homens zumbis. Na verdade, se
+- `[00:44:42]` você for realmente trabalhar com zumbis,
+- `[00:44:44]` existem três tipos de zumbis, mas eu não
+- `[00:44:46]` vou entrar nesse detalhe aqui agora.
+- `[00:44:48]` Existe toda uma ciência dos zumbis, a
+- `[00:44:50]` origem deles, etc, etc.
+- `[00:44:53]` Mas enfim, eh, e aí o que que eu consigo
+- `[00:44:56]` fazer com isso? Se eu ponho eles no
+- `[00:44:58]` espaço, o que que eu fiz no TFDF que eu
+- `[00:45:01]` consigo fazer aqui?
+- `[00:45:05]` >> Oi?
+- `[00:45:06]` >> Normalizar seria uma etapa. Mas o que eu
+- `[00:45:09]` consigo em termos de resultado? Que que
+- `[00:45:12]` eu consigo fazer com isso? Hã? Comparar
+- `[00:45:15]` como? Comparar como? Hã? Mas eu uso o qu
+- `[00:45:19]` para comparar
+- `[00:45:21]` a distância,
+- `[00:45:24]` um ângulo, né? A distância dos cossenos.
+- `[00:45:29]` Hã,
+- `[00:45:32]` >> não, você pode usar euclidiana aí se
+- `[00:45:34]` você quiser, mas aí tem toda aquela
+- `[00:45:37]` história que a gente discutiu no TFDF,
+- `[00:45:39]` então você pode usar
+- `[00:45:41]` o cosseno, tá? Que aí você, entre aspas,
+- `[00:45:44]` normaliza. Você faz uma normalização da
+- `[00:45:47]` distância se você usar o cosseno, mas
+- `[00:45:49]` nem sempre o cosseno e resolve. Às vezes
+- `[00:45:53]` você vai querer medir a distância mesmo.
+- `[00:45:56]` Você pode fazer um negócio também que é
+- `[00:45:59]` muito usado, que é clasterizar, né?
+- `[00:46:03]` Então você vai ver trabalhos que, por
+- `[00:46:05]` exemplo, ah, eu consigo clasterizar os
+- `[00:46:07]` homens e as mulheres baseado na altura e
+- `[00:46:10]` o peso, certo? E aí você vai ver n
+- `[00:46:13]` outros trabalhos que colocam as coisas
+- `[00:46:16]` no espaço e usam esse espaço para tentar
+- `[00:46:21]` encontrar diferenças e classificações.
+- `[00:46:24]` Por exemplo, células cancerígenas,
+- `[00:46:28]` não é? Que que eu preciso para colocar
+- `[00:46:31]` células cancerígenas no espaço? Tá?
+- `[00:46:35]` Ficou interessante, né? Eu eu contrato a
+- `[00:46:38]` SpaceX, boto as células cancelinas lá
+- `[00:46:41]` dentro e mando pro espaço.
+- `[00:46:43]` Então, como é que eu faço isso?
+- `[00:46:45]` Primeiro, eu preciso criar um vetor
+- `[00:46:47]` representando cada célula. E esse vetor
+- `[00:46:52]` ele tem que ter eh colunas, certo?
+- `[00:46:56]` Então, eu posso imaginar que uma célula
+- `[00:46:58]` cancerígena tem várias características.
+- `[00:47:00]` Por exemplo, ah, qual é o tamanho? Se o
+- `[00:47:03]` formato é regular ou não é regular? eh
+- `[00:47:07]` se o se o a organização dela se ela tem
+- `[00:47:12]` uma organização ou não tem e assim por
+- `[00:47:14]` diante,
+- `[00:47:15]` tá? E ele tem dado sobre isso aqui. Tem
+- `[00:47:19]` um artigo que de 93 que criou algumas
+- `[00:47:23]` dessas métricas, tá certo? E aí eles
+- `[00:47:28]` fizeram o quê? Eles pegaram várias
+- `[00:47:29]` células e classificaram conforme essas
+- `[00:47:32]` dimensões. Vocês estão vendo que é um
+- `[00:47:34]` vetor para cada célula, tá certo? E aí o
+- `[00:47:38]` que que eles conseguiram ver? Eles
+- `[00:47:40]` conseguiram ver que fazendo um vetor de
+- `[00:47:42]` características dessas células, tá
+- `[00:47:44]` certo? Eles conseguiam colocar as
+- `[00:47:47]` células no espaço e definir aquelas que
+- `[00:47:49]` são cancerígenas e aquelas que não são.
+- `[00:47:52]` É claro que esse espaço é nidimensional.
+- `[00:47:54]` Eu tô mostrando um bidimensional, mas
+- `[00:47:56]` ele é nimensional. Tá todo mundo me
+- `[00:47:58]` acompanhando? Que mais dá para colocar
+- `[00:48:01]` no espaço? Falem aí. Quero exemplos,
+- `[00:48:04]` coisas que você pode botar no espaço.
+- `[00:48:08]` >> Áreas de estudo. Dá para colocar no
+- `[00:48:10]` espaço. Que mais?
+- `[00:48:16]` É qualquer coisa, mas eu quero exemplos.
+- `[00:48:19]` Se fosse áreas de estudo, quais seriam
+- `[00:48:21]` as dimensões?
+- `[00:48:29]` Oi, alguém falou ações?
+- `[00:48:32]` >> Quais as dimensões das ações?
+- `[00:48:40]` >> Tá ligado, hein? Você tá tá ligado, tá
+- `[00:48:43]` interessado em ações. [risadas]
+- `[00:48:45]` É isso mesmo. Boa.
+- `[00:48:48]` Que mais dá para botar no espaço?
+- `[00:48:53]` Flores. Boa. O que que você usaria como
+- `[00:48:56]` características?
+- `[00:49:00]` >> Exatamente. E assim por diante. Ninguém
+- `[00:49:03]` teve a ideia mais brilhante de todas.
+- `[00:49:06]` A aqui, ah, isso aqui é células no
+- `[00:49:08]` espaço, é um experimento prático. Quem
+- `[00:49:09]` quiser, eu tenho uma aula que eu faço
+- `[00:49:11]` isso com os alunos e tal, tá? Eu mostro
+- `[00:49:14]` que o espaço pode ser tridimensional,
+- `[00:49:16]` mas ninguém teve a ideia mais brilhante
+- `[00:49:19]` de todas, que é colocar os dinossauros
+- `[00:49:22]` no espaço. E é claro que alguém fez
+- `[00:49:25]` isso. Esse autor, Benton, inclusive eu
+- `[00:49:27]` li um livro dele muito bom e aí que ele,
+- `[00:49:29]` eu tava no meio do livro, livro de
+- `[00:49:31]` dinossauro, gente. E aí ele começou a
+- `[00:49:33]` falar: "Não, mas aí eu peguei as
+- `[00:49:35]` características dos dinossauros e
+- `[00:49:37]` coloquei elas no espaço." Eu falei:
+- `[00:49:39]` "Não, esse cara agora sou fã número um".
+- `[00:49:42]` inclusive fez redução de
+- `[00:49:43]` dimensionalidade,
+- `[00:49:45]` tá certo? Ó, principal component
+- `[00:49:48]` análises ali, ó, um PCA,
+- `[00:49:51]` tá certo? Então,
+- `[00:49:55]` dinossauro dá para botar no espaço. E aí
+- `[00:49:57]` com isso a gente consegue medir a
+- `[00:49:59]` distância, né, entre as células ou entre
+- `[00:50:01]` seja lá o que você quiser. Tudo bem?
+- `[00:50:06]` Então, se eu quisesse fazer responder a
+- `[00:50:08]` seguinte pergunta: uma rainha é mais
+- `[00:50:11]` similar a uma mulher ou a um homem? Tá
+- `[00:50:13]` certo? Eu poderia simplesmente, e eu
+- `[00:50:17]` posso colocar, se eu quiser, e existe
+- `[00:50:20]` isso, eu posso transformar
+- `[00:50:23]` eh valores categóricos em números. Isso
+- `[00:50:26]` é muito usado quando eu quero colocar as
+- `[00:50:29]` coisas no espaço, tá certo? E aí eu
+- `[00:50:33]` posso aqui no caso seria zer e um, não
+- `[00:50:36]` é? E aí eu vou saber que se eu medir as
+- `[00:50:39]` distâncias, eu vou ver que a rainha é
+- `[00:50:42]` muito mais próxima de uma mulher do que
+- `[00:50:44]` de um homem. Tá
+- `[00:50:48]` tudo bem?
+- `[00:50:51]` Tá. Só que até agora, até agora eu só tô
+- `[00:50:54]` girando em torno do problema. Só em
+- `[00:50:56]` torno. Problema central agora é o
+- `[00:50:59]` seguinte. Ah, não. Tá bom, André. Você
+- `[00:51:01]` chegou lá, pegou rei rainha, criou ali
+- `[00:51:04]` umas dimensões que você inventou. Essa
+- `[00:51:07]` parte foi fácil, mas quem é que cria as
+- `[00:51:09]` dimensões para eu colocar no espaço?
+- `[00:51:12]` Então, agora a gente vai pro centro do
+- `[00:51:13]` problema, que são as palavras no espaço.
+- `[00:51:17]` E é isso que todos os modelos
+- `[00:51:21]` modernos de linguagem elas fazem. Na
+- `[00:51:23]` verdade, eu tô dizendo que são as
+- `[00:51:24]` palavras, mas no fundo, no fundo é o
+- `[00:51:28]` conceito no espaço, porque a gente vai
+- `[00:51:30]` ver que a palavra vai tá dentro de um
+- `[00:51:31]` contexto e aí esse contexto a gente vai
+- `[00:51:34]` colocar no o conceito no espaço. Mas a
+- `[00:51:37]` gente já vai, a gente vai devagar
+- `[00:51:38]` chegando lá. Primeiro vamos falar das
+- `[00:51:41]` palavras no espaço, certo?
+- `[00:51:46]` Ah, ó, a camiseta vim de novo aqui, ó,
+- `[00:51:48]` para Certo. A gente vai começar agora a
+- `[00:51:53]` juntar duas teorias que resultaram nos
+- `[00:51:56]` embeds, tá certo? Quais são essas duas
+- `[00:51:59]` teorias? A primeira
+- `[00:52:02]` é e esse e esse
+- `[00:52:05]` eh Smilodon ou tigre dend sabre, ele
+- `[00:52:08]` está lá no livro, tá? É só para mostrar
+- `[00:52:11]` que só a galera que entende de
+- `[00:52:13]` pré-história é que de fato pode
+- `[00:52:16]` trabalhar nessa área, tá certo? Ele está
+- `[00:52:18]` lá no livro do eh
+- `[00:52:25]` Jurassic. Até o nome dele é meio
+- `[00:52:27]` jurássico, né? Eh, e aí ele, por que que
+- `[00:52:30]` ele usou essa essa essa imagem? É para
+- `[00:52:33]` falar, para falar sobre convergência
+- `[00:52:36]` evolutiva. Convergência evolutiva é um
+- `[00:52:38]` conceito que se usa na biologia. para
+- `[00:52:40]` dizer o seguinte, olha só, tem dois
+- `[00:52:43]` animais diferentes. Esse aqui é um
+- `[00:52:46]` mamífero, um tigre dente sabre e esse é
+- `[00:52:49]` um marupial
+- `[00:52:51]` que tem características muito
+- `[00:52:53]` semelhantes. Então, os dois têm esses
+- `[00:52:56]` dentes de sabre, né? E muitas vezes isso
+- `[00:53:00]` leva os biólogos na época prégenômica,
+- `[00:53:05]` toda a anatomia era comparada. A gente
+- `[00:53:08]` chamava de anatomia comparada. você
+- `[00:53:10]` classificava os animais comparando as
+- `[00:53:12]` anatomias, tá? Inclusive você vai
+- `[00:53:15]` encontrar aí na França tem um museu de
+- `[00:53:17]` anatomia comparada maravilhoso, tem
+- `[00:53:20]` vários esqueletos e a forma como eles
+- `[00:53:22]` comparavam as coisas.
+- `[00:53:24]` E se eu fizer anatomia comparada, eu sou
+- `[00:53:27]` levado a acreditar que esses dois tinham
+- `[00:53:30]` um parentesco muito próximo,
+- `[00:53:33]` mas não tinham. Porque se vocês lembram
+- `[00:53:37]` das aulas de biologia, existe uma
+- `[00:53:39]` divisão bem grande entre os marciupais
+- `[00:53:42]` e os mamíferos, tá? Os placentários, na
+- `[00:53:45]` verdade, são os os marsupiais e os
+- `[00:53:47]` placentários, tá certo? E isso aconteceu
+- `[00:53:51]` naqueles movimentos da terra lá da
+- `[00:53:53]` Pangé, ou seja lá que parte foi da terra
+- `[00:53:56]` que separou, tá? Tanto que você vai ver
+- `[00:53:59]` uma densidade muito grande de
+- `[00:54:01]` marçupiais. Aonde? Você sabe onde é que
+- `[00:54:03]` tem uma densidade enorme de marsupiais e
+- `[00:54:05]` não tem placentário? Hã?
+- `[00:54:10]` Oi.
+- `[00:54:11]` >> Oceania, né? Toda Austrália, Nova
+- `[00:54:14]` Zelândia, tudo aquilo ali tem uma
+- `[00:54:16]` incidência muito grande de massupiais.
+- `[00:54:18]` Na verdade, não tem nem placentários lá,
+- `[00:54:21]` porque ele se separou antes de os
+- `[00:54:24]` placentários chegarem lá.
+- `[00:54:28]` E aqui para cima tem poucos marsupiais.
+- `[00:54:30]` Até tem gambá marsupial, por exemplo,
+- `[00:54:33]` mas os placentários tomaram conta da
+- `[00:54:35]` maior parte das coisas. A gente, por
+- `[00:54:37]` exemplo, nós somos placentários dessa
+- `[00:54:39]` categoria. Então, mas por que que eles
+- `[00:54:41]` são parecidos se eles se desenvolveram
+- `[00:54:44]` em lugares diferentes
+- `[00:54:47]` e tem origens diferentes? É porque o
+- `[00:54:49]` contexto onde eles evoluíram é muito
+- `[00:54:53]` semelhante, o que levou ao que a gente
+- `[00:54:55]` chama de uma convergência evolutiva. E o
+- `[00:54:59]` que que isso tem a ver com as palavras?
+- `[00:55:04]` Entra uma coisa que começa a ser
+- `[00:55:07]` fundamental e vocês têm que gastar um
+- `[00:55:09]` tempo prestando atenção nisso, porque
+- `[00:55:11]` agora
+- `[00:55:13]` a gente vai começar a entrar no coração
+- `[00:55:16]` do PLN moderno e tem coisa que é difícil
+- `[00:55:21]` de a gente engolir. A gente tem que ter
+- `[00:55:22]` algum tempo para pensar sobre aquilo,
+- `[00:55:25]` passa a noite olhando pro céu e pensando
+- `[00:55:28]` o que que eu tô fazendo da minha vida e
+- `[00:55:30]` tentando entender. E uma delas se chama
+- `[00:55:33]` distributional
+- `[00:55:35]` hipóteses. Hipóteses.
+- `[00:55:37]` E o que que é a distributional hypotes?
+- `[00:55:41]` Isso foi revolucionário.
+- `[00:55:43]` Palavras que acontecem com textos
+- `[00:55:45]` similares
+- `[00:55:47]` tendem a ter significados similares.
+- `[00:55:53]` E aí vocês começam a ver comigo toda uma
+- `[00:55:56]` trajetória que nos levará
+- `[00:55:59]` à aprendizagem automatizada
+- `[00:56:02]` do significado das palavras baseado no
+- `[00:56:05]` contexto, certo? Então, a ideia é, será
+- `[00:56:10]` que olhando frases e palavras
+- `[00:56:14]` que estão dentro do mesmo contexto, eu
+- `[00:56:17]` sei que elas têm alguma similaridade?
+- `[00:56:20]` Então, agora tô deslocando todo o
+- `[00:56:22]` negócio em vez de ficar interpretando,
+- `[00:56:24]` etc. Mas a gente vai chegar nesse ponto
+- `[00:56:26]` devagar.
+- `[00:56:28]` Eh, então a gente vai começar a ver
+- `[00:56:32]` várias
+- `[00:56:33]` eh ah afirmações onde diz assim: "O
+- `[00:56:38]` significado de uma palavra
+- `[00:56:40]` eh é o seu uso na linguagem". Então, na
+- `[00:56:44]` verdade, segundo Witgenstein,
+- `[00:56:49]` eh, a
+- `[00:56:53]` forma como eu uso a palavra na
+- `[00:56:54]` linguagem, ou seja, o contexto onde eu
+- `[00:56:57]` uso ela, é que dá o significado dela,
+- `[00:57:01]` tá? Isso parece meio, aí você vai ver
+- `[00:57:05]` toda uma discussão filosófica,
+- `[00:57:08]` tá certo? Se existe dissociação entre
+- `[00:57:10]` pensamento e linguagem, tá? Ou seja,
+- `[00:57:13]` será que você pode pensar sem linguagem?
+- `[00:57:16]` Tá certo? E isso é uma discussão antiga
+- `[00:57:18]` que existe, não é? E talvez com a a as
+- `[00:57:23]` máquinas a gente esteja descobrindo que
+- `[00:57:26]` talvez não talvez não exista essa
+- `[00:57:29]` associação de pensamento e linguagem,
+- `[00:57:31]` tá?
+- `[00:57:33]` Eh,
+- `[00:57:35]` então, nesse caso, o contexto da palavra
+- `[00:57:40]` foi definido pelo seu uso,
+- `[00:57:43]` certo?
+- `[00:57:44]` E o uso pode ser definido
+- `[00:57:47]` eh por seu ah por seu contexto. Note, eu
+- `[00:57:52]` tô indo devagarinho, eu tô montando um
+- `[00:57:54]` pedaço por vez e daqui a pouco vai
+- `[00:57:57]` pelo seu contexto.
+- `[00:57:59]` Contexto nós vamos definir pelas
+- `[00:58:02]` palavras que acontecem em torno da
+- `[00:58:06]` palavra que eu tô usando.
+- `[00:58:08]` Acompanharam? Bom, então, eh, se A e B
+- `[00:58:15]` tem praticamente ambientes idênticos,
+- `[00:58:19]` [roncando] nós podemos dizer que elas
+- `[00:58:21]` são sinônimos. Note que agora o cara tá
+- `[00:58:24]` começando a dizer assim, não, olha só, o
+- `[00:58:27]` significado vai ser definido ou vai ser
+- `[00:58:31]` aprendido pelo contexto. Certo?
+- `[00:58:36]` Legal. Legal. Isso aqui. Tudo bem.
+- `[00:58:41]` Tão acompanhando? Todo mundo assustado?
+- `[00:58:45]` Então aqui tem um exemplo muito
+- `[00:58:47]` interessante. Suponha que eu tenho essas
+- `[00:58:48]` sentenças aqui, ó. Eu tenho uma palavra
+- `[00:58:51]` que eu não conheço, on choy, tá?
+- `[00:58:57]` Eh, aí tem assim, onoy é um tempero
+- `[00:59:01]` delicioso,
+- `[00:59:04]` tá certo? Com alho,
+- `[00:59:07]` certo?
+- `[00:59:09]` Eh, é ótimo com arroz,
+- `[00:59:13]` tá certo? As suas folhas,
+- `[00:59:16]` tá certo?
+- `[00:59:18]` Com a eh temper molhos, né? Salgados,
+- `[00:59:25]` salte.
+- `[00:59:26]` Tá? Então, eu ouvi, eu vi vários
+- `[00:59:28]` contextos onde a palavra ongy aparece.
+- `[00:59:32]` Aí agora eu vou ver contextos onde a
+- `[00:59:34]` palavra espinafre aparece, tá certo? E
+- `[00:59:38]` aí você vai ver que tem muita
+- `[00:59:39]` semelhança, né?
+- `[00:59:42]` Eh,
+- `[00:59:44]` é um tempero com eh alho sobre o arroz.
+- `[00:59:48]` Aí isso já tá parecido ali com algumas
+- `[00:59:50]` coisas que eu vi do do Choy, tá? São
+- `[00:59:54]` suas folhas são deliciosas,
+- `[00:59:57]` tá? Eh, e assim por diante. Então, qual
+- `[01:00:00]` quais são as conclusões?
+- `[01:00:03]` Se eu, é claro que aqui o autor
+- `[01:00:04]` simplificou com poucas frases, mas
+- `[01:00:07]` imagine que eu pudesse olhar um bilhão
+- `[01:00:09]` de frases, tá certo? Eu poderia concluir
+- `[01:00:14]` que existe uma aproximação muito grande
+- `[01:00:18]` do onoy com espinafre e outras folhas,
+- `[01:00:24]` tá certo?
+- `[01:00:26]` E aí está a imagem do Oncho Choy, tá? E
+- `[01:00:30]` de fato o Onoy
+- `[01:00:33]` ele tem uma similaridade muito grande,
+- `[01:00:35]` por exemplo, com o espinafre, tanto que
+- `[01:00:36]` ele é chamado espinafre eh
+- `[01:00:41]` de água, né? É water spinish.
+- `[01:00:44]` Então, eh, note, eh, tem uma coisa muito
+- `[01:00:49]` interessante que, a, por exemplo, uma
+- `[01:00:52]` uma dúvida que algumas pessoas tinham às
+- `[01:00:54]` vezes antes do dos modelos de linguagem
+- `[01:00:57]` se tornar multimodais
+- `[01:00:59]` é como é que o modelo de linguagem sabe
+- `[01:01:01]` o que é um castelo se ele nunca viu um
+- `[01:01:02]` castelo, tá? E aí está a resposta,
+- `[01:01:07]` certo? Bom, para chegar no vector semic
+- `[01:01:11]` combinar dois elementos. duas dimensões,
+- `[01:01:15]` uma linguistic distribution, que a gente
+- `[01:01:18]` vem discutindo aqui, e
+- `[01:01:22]` ponto no espaço multidimensional. Então,
+- `[01:01:25]` a gente vai pegar esses dois caras e vai
+- `[01:01:27]` fazer uma fusão deles para chegar no
+- `[01:01:30]` vector semantx.
+- `[01:01:32]` Então, word vector semantrix. Então,
+- `[01:01:34]` agora tem a primeira tarefa. Ah, demorou
+- `[01:01:36]` muito para chegar na primeira tarefa.
+- `[01:01:38]` que bom, vocês agora vão abrir, se
+- `[01:01:42]` possível, no computador ou no celular.
+- `[01:01:44]` Eu queria que todos participassem dessa
+- `[01:01:46]` atividade. Tanto a eh lá no no Classroom
+- `[01:01:51]` tem Ah, não, primeiro não, vocês não vão
+- `[01:01:53]` abrir nada ainda. Não vão abrir nada.
+- `[01:01:55]` Primeira atividade, eu quero que vocês
+- `[01:01:57]` tentem escrever. Se vocês fossem colocar
+- `[01:02:01]` as frutas no espaço, essas que vocês
+- `[01:02:04]` estão vendo aqui, vocês querem colocar
+- `[01:02:06]` as frutas no espaço para que frutas mais
+- `[01:02:08]` parecidas fiquem mais próximas e frutas
+- `[01:02:11]` mais diferentes fiquem mais distantes.
+- `[01:02:14]` Que três dimensões vocês criariam
+- `[01:02:19]` componentes para essas frutas? Eu quero
+- `[01:02:21]` que vocês anotem e escrevam aí no papel.
+- `[01:02:24]` Vou dar um minuto.
+- `[01:02:29]` Então, essa tarefa é para vocês verem o
+- `[01:02:32]` que que a gente tá falando em termos de
+- `[01:02:33]` criar dimensões e porque que esse é um
+- `[01:02:36]` problema difícil, tá certo? Agora eu
+- `[01:02:39]` quero que vocês entrem nesse formulário.
+- `[01:02:41]` Então, vocês podem entrar ou no
+- `[01:02:42]` computador ou no celular. Eu gostaria
+- `[01:02:43]` aqui, pode ser pelo celular, tá aqui e
+- `[01:02:46]` tá no Classroom. Se alguém quiser, tem
+- `[01:02:48]` um link lá no Classroom direto na na
+- `[01:02:50]` aula de hoje. Eu vou pedir para vocês
+- `[01:02:52]` entrarem nesse formulário. Vai ser legal
+- `[01:02:55]` se todo mundo participar. Eu queria que
+- `[01:02:57]` vocês classificassem
+- `[01:02:59]` eh cada fruta dessa
+- `[01:03:04]` uma escala de zero a quatro pela por
+- `[01:03:06]` essas três componentes. Então eu escolhi
+- `[01:03:08]` três componentes, tá? A por que que eu
+- `[01:03:10]` escolhi esses três? É porque eu eu faço
+- `[01:03:12]` uma pesquisa há 30 anos. Não é
+- `[01:03:14]` brincadeira. Eu só usei isso como
+- `[01:03:16]` exemplo didático para aula mesmo, tá
+- `[01:03:18]` certo? Eu eu chutei três componentes e
+- `[01:03:22]` eu quero que vocês classifiquem. Por
+- `[01:03:24]` favor, não percam muito tempo. Não
+- `[01:03:27]` percam. Vão na intuição assim: "Ah, mas
+- `[01:03:30]` é três ou é quatro?" Não, vai na
+- `[01:03:32]` intuição e vai respondendo. Eu quero que
+- `[01:03:33]` vocês sejam rápidos. A intenção não é,
+- `[01:03:36]` não existe resposta certa, tá, gente?
+- `[01:03:39]` Não existe resposta certa.
+- `[01:03:45]` Gente, respondeu. Que que eu vou fazer
+- `[01:03:46]` agora?
+- `[01:03:48]` Eu vou baixar isso aqui,
+- `[01:03:52]` certo?
+- `[01:03:56]` No arquivo CSV,
+- `[01:04:00]` tá?
+- `[01:04:14]` Vou pegar esse arquivo que eu baixei
+- `[01:04:17]` e
+- `[01:04:18]` eu pedi pro meu amigo chat EPT criar.
+- `[01:04:23]` Ué, não abriu.
+- `[01:04:27]` Criar um aplicativozinho.
+- `[01:04:32]` E o que que esse aplicativo faz?
+- `[01:04:37]` Deixa eu botar em 3D que eu acho que vai
+- `[01:04:39]` ficar mais interessante.
+- `[01:04:42]` Ele pega as respostas de vocês
+- `[01:04:45]` e coloca no espaço, certo? E se eu
+- `[01:04:48]` quiser, eu posso pedir para ele para
+- `[01:04:50]` tirar a média por fruta, porque nesse
+- `[01:04:52]` caso aí cada resposta é um ponto, mas eu
+- `[01:04:55]` posso pedir para tirar a média por
+- `[01:04:57]` fruta.
+- `[01:04:59]` E aí a gente vai ver o seguinte,
+- `[01:05:03]` eh, laranja e laranja lima, para vocês,
+- `[01:05:06]` em termos de características, elas estão
+- `[01:05:08]` muito próximas, tá certo? O limão ele tá
+- `[01:05:12]` distante aqui, mas ele tá na direção, no
+- `[01:05:14]` lado dessa galera aqui. E aí aqui tem
+- `[01:05:18]` muito próximas e maçã, é uva e banana do
+- `[01:05:22]` ponto de vista dessas características
+- `[01:05:24]` que elas são docinhas, pouco azedas,
+- `[01:05:27]` tará. Então elas estão muito prósperas.
+- `[01:05:29]` Então o que que eu consegui fazer aqui?
+- `[01:05:31]` Eu peguei as frutas, defini um conjunto
+- `[01:05:33]` de fatores e coloquei elas no espaço,
+- `[01:05:36]` tá? Historicamente, isso é muito
+- `[01:05:39]` importante. Por quê?
+- `[01:05:41]` Se eu quiser, então eu mostrei isso no
+- `[01:05:43]` espaço e se eu quiser fazer isso
+- `[01:05:47]` com as palavras, aí entra outra questão.
+- `[01:05:50]` Então,
+- `[01:05:52]` primeiro princípio,
+- `[01:05:54]` a gente vai tentar definir como eu vou
+- `[01:05:56]` representar uma palavra por dois
+- `[01:05:58]` conceitos. O primeiro é o conceito da
+- `[01:06:01]` distribuição que eu já meio que
+- `[01:06:03]` introduzi, tá certo? Eu quero definir o
+- `[01:06:07]` significado de uma palavra a partir da
+- `[01:06:09]` distribuição
+- `[01:06:12]` a partir do uso da linguagem. Então, eu
+- `[01:06:14]` vou pegar vários exemplos de uso da
+- `[01:06:16]` linguagem, eu vou olhar quais são as
+- `[01:06:18]` palavras próximas a ela e usando essas
+- `[01:06:22]` palavras próximas eu vou conseguir dizer
+- `[01:06:24]` qual é o significado da minha palavra.
+- `[01:06:27]` Tudo bem?
+- `[01:06:29]` Então, eu queria que vocês agora
+- `[01:06:32]` propusessem três eixos para representar
+- `[01:06:36]` essas quatro, essas seis palavras, tá
+- `[01:06:39]` certo? É a terceira tarefa. A primeira e
+- `[01:06:43]` a terceira é o que vocês vão entregar
+- `[01:06:45]` para mim, porque a segunda vocês só
+- `[01:06:47]` responderam lá no formulário, mas a
+- `[01:06:49]` primeira e a terceira vocês têm que
+- `[01:06:50]` submeter no Classroom, tá certo?
+- `[01:06:53]` Então, eu queria que vocês
+- `[01:06:56]` classificassem essas seis palavras para
+- `[01:06:59]` mim.
+- `[01:07:05]` Falem-me
+- `[01:07:06]` dimensões para as palavras.
+- `[01:07:11]` >> Contágio.
+- `[01:07:13]` Contágio é o quê para você? Ser
+- `[01:07:15]` contagiante.
+- `[01:07:16]` >> Ah, ser contagiante. Legal. Que mais?
+- `[01:07:18]` Fala.
+- `[01:07:20]` Intensidade.
+- `[01:07:21]` >> Intensidade. Boa. Que mais?
+- `[01:07:24]` Sentimento. Quem falou sentimento? Mais
+- `[01:07:27]` ou menos sentimento? Que mais?
+- `[01:07:31]` Positividade é positivo ou negativo. Que
+- `[01:07:33]` mais?
+- `[01:07:38]` >> Força.
+- `[01:07:39]` Isso que eu tô mostrando para vocês,
+- `[01:07:41]` lembra alguma coisa que a gente já viu
+- `[01:07:45]` antes?
+- `[01:07:49]` Boa. Lembra aquele careta que
+- `[01:07:54]` fez uma classificação
+- `[01:07:57]` usando a Rosal Dominus and Valence, tá?
+- `[01:08:01]` E um trabalho mais moderno. Então isso
+- `[01:08:03]` foi iniciado por Ozgut em 1957,
+- `[01:08:09]` certo? Só que Mohammed em 2018 fez um
+- `[01:08:13]` trabalho genial
+- `[01:08:16]` em que ele usou
+- `[01:08:18]` o que a gente chama de citizen science,
+- `[01:08:21]` não é? Que ia pedir para pras pessoas,
+- `[01:08:24]` não é contribuírem. E ele criou
+- `[01:08:27]` formulários. Eu não vou entrar em detalh
+- `[01:08:29]` de como eram esses formulários. É uma
+- `[01:08:31]` técnica muito interessante que ele ele
+- `[01:08:33]` colocava palavras e tentava e pedia pra
+- `[01:08:36]` pessoa falar quem é mais, quem é menos
+- `[01:08:37]` naquela palavra, que eles chamam de best
+- `[01:08:40]` and worst, melhor e pior. E usando essa
+- `[01:08:44]` técnica com milhares de pessoas,
+- `[01:08:47]` ele conseguiu classificar
+- `[01:08:51]` eh 20.000 palavras do inglês nesses
+- `[01:08:54]` eixos, dominância, valência e arroz, tá
+- `[01:08:58]` certo?
+- `[01:08:59]` Então, com isso, ele chegou a índices
+- `[01:09:03]` que eu já mostrei naquele slide
+- `[01:09:04]` anterior, ele chegou a valores. E, por
+- `[01:09:07]` exemplo, ele consegue dizer queen tem
+- `[01:09:11]` mais dominância do que delicate, nervos
+- `[01:09:15]` tem mais intensidade do que lay, tá?
+- `[01:09:19]` Então, note que
+- `[01:09:22]` essas essas classificações nos permitem
+- `[01:09:26]` comparar as palavras. Então, o que que
+- `[01:09:28]` ele fez? Qual foi a grande contribuição
+- `[01:09:30]` desse trabalho? Ele colocou as palavras
+- `[01:09:35]` no espaço,
+- `[01:09:37]` usando componentes que eles estudaram
+- `[01:09:41]` e que no final existe uma relação
+- `[01:09:44]` estatística com o que ele fez,
+- `[01:09:47]` eh, com o que a gente vai estudar na
+- `[01:09:49]` próxima aula, tá certo? ele usou, ele
+- `[01:09:53]` ele separou fatores. Esses fatores que
+- `[01:09:57]` vocês estão vendo aí, eles eh eles usam
+- `[01:10:02]` uma técnica estatística,
+- `[01:10:05]` porque a depender do fator que você
+- `[01:10:07]` escolhe, muitas vezes dois fatores eles
+- `[01:10:10]` têm muita correlação entre eles, eles
+- `[01:10:11]` não distinguem bem a palavra, tá certo?
+- `[01:10:14]` Esses três fatores que foram escolhidos
+- `[01:10:16]` aqui, eles são fatores
+- `[01:10:19]` altamente independentes entre si, tá
+- `[01:10:23]` certo? É quase como se eu fizesse a
+- `[01:10:25]` seguinte pergunta: se eu quisesse chegar
+- `[01:10:28]` o mínimo de fatores que existe para
+- `[01:10:31]` representar uma palavra, tá? Então eles
+- `[01:10:35]` usaram isso para construir
+- `[01:10:39]` esse tipo de estudo, tá? E aí a gente
+- `[01:10:43]` vai discutir aqui essa questão da
+- `[01:10:45]` dimensionalidade.
+- `[01:10:47]` A ideia de encontrar o número mínimo de
+- `[01:10:49]` fatores é uma tentativa de reduzir a
+- `[01:10:52]` dimensionalidade,
+- `[01:10:53]` reduzir o número de componentes que a
+- `[01:10:56]` gente quer usar para representar a
+- `[01:10:58]` palavra no espaço,
+- `[01:11:00]` tá? Então o que a gente vai construir a
+- `[01:11:04]` partir daqui é uma combinação desses
+- `[01:11:07]` dois conceitos. De um lado, eu tenho a
+- `[01:11:11]` distribuição linguística da palavra e do
+- `[01:11:14]` outro lado eu tenho que uma palavra é um
+- `[01:11:17]` ponto no espaço multidimensional. E a
+- `[01:11:20]` gente vai ver que os famosos embeds, que
+- `[01:11:22]` é um termo moderno, eles vão derivar
+- `[01:11:25]` daí, tá certo?
+- `[01:11:28]` Eh, então o que a gente vai começar a
+- `[01:11:32]` definir como significado
+- `[01:11:34]` é derivado de um ponto no espaço baseado
+- `[01:11:38]` na distribuição.
+- `[01:11:42]` Ou seja, a gente vai pegar os dois,
+- `[01:11:45]` tchubá, tchubá, juntar e construir um
+- `[01:11:49]` conceito, tá certo? a gente vai sair de
+- `[01:11:52]` uma coisa que é somente uma palavra, uma
+- `[01:11:55]` string,
+- `[01:11:57]` e a gente vai dizer que agora as
+- `[01:11:58]` palavras são próximas ou distantes nesse
+- `[01:12:01]` espaço semântico, tá certo? Eh, e isso
+- `[01:12:05]` vai ser muito eh baseado no fato das
+- `[01:12:08]` palavras serem próximas ou distintas no
+- `[01:12:12]` espaço vetorial, tá certo? E isso é o
+- `[01:12:17]` que vai dar origem ao que a gente vai
+- `[01:12:20]` passar a chamar de embedding. E a
+- `[01:12:23]` palavra embeding, que é uma palavra que
+- `[01:12:25]` a gente vai usar muito nesse curso, tá
+- `[01:12:29]` certo? Significa, ela vem da ideia de
+- `[01:12:34]` mapear alguma coisa de um espaço para
+- `[01:12:37]` outro espaço. Isso é a ideia do
+- `[01:12:39]` embedding. Eu tô fazendo um mapeamento e
+- `[01:12:42]` é isso que a gente vai fazer aqui de
+- `[01:12:44]` certa maneira.
+- `[01:12:45]` A gente vai mapear, vocês vão entender
+- `[01:12:47]` na próxima aula melhor isso, o que que é
+- `[01:12:50]` esse mapeamento de um espaço para outro
+- `[01:12:53]` espaço, tá certo? Que no nosso caso vai
+- `[01:12:57]` ser um espaço mais compacto, um espaço
+- `[01:13:00]` mais denso para representar as palavras,
+- `[01:13:04]` tá certo?
+- `[01:13:06]` Legal, gente.
+- `[01:13:09]` Então, eh,
+- `[01:13:16]` eh, na próxima aula eu vou continuar, tá
+- `[01:13:20]` certo? Então, hoje a gente vai terminar
+- `[01:13:22]` por aqui e na próxima aula
+- `[01:13:26]` a gente
+- `[01:13:28]` eh fala

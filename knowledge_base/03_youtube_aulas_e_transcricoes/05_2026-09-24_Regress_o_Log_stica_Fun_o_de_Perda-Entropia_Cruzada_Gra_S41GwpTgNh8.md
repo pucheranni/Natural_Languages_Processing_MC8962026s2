@@ -1,0 +1,1925 @@
+# Regressão Logística, Função de Perda-Entropia Cruzada, Gradiente Descendente Estocástico - NLP 2026
+
+- **YouTube URL:** https://www.youtube.com/watch?v=S41GwpTgNh8
+- **Video ID:** `S41GwpTgNh8`
+- **Data de Publicação:** `2026-09-24`
+- **Comando para baixar vídeo/áudio/legenda local via `yt-dlp`:**
+  ```powershell
+  yt-dlp --write-auto-sub --sub-lang pt,en --convert-subs srt -o "C:/Users/gusta/Desktop/Instituto de Computação/MC896 - NLP/knowledge_base/03_youtube_aulas_e_transcricoes/%(title)s.%(ext)s" https://www.youtube.com/watch?v=S41GwpTgNh8
+  ```
+
+---
+
+## Descrição Oficial e Links dos Slides/Notebooks
+
+```text
+Neste vídeo, apresento o funcionamento detalhado e a formulação matemática da Regressão Logística para classificação de textos em Processamento de Linguagem Natural (PLN), explorando desde a representação de atributos até o treinamento do modelo por meio de otimização por gradiente.
+
+Iniciamos formalizando o modelo matemático da regressão logística para uma observação individual, definindo os vetores de atributos x, o vetor de pesos w, o termo de viés (bias) b e a estimativa probabilística ŷ = P(y=1|x, θ). Em seguida, ilustramos o processo de classificação com exemplos práticos (Jurafsky e Martin, 2025):
+
+* Análise de sentimentos em resenhas de filmes, extraindo atributos léxicos e estruturais (ex.: contagem de palavras positivas/negativas, presença de negações, pronomes de primeira e segunda pessoa, exclamações e tamanho do texto em escala logarítmica)
+
+* Desambiguação de pontos finais (ex.: determinação de fim de sentença em oposição a abreviações como St. e Prof.)
+
+A aula aprofunda a definição da função objetivo, introduzindo a distribuição de Bernoulli, a representação de rótulos por meio de vetores one-hot e a derivação da função de perda de entropia cruzada (Cross-Entropy Loss / Negative Log-Likelihood Loss) a partir da estimativa de máxima verossimilhança condicional. Mostramos como essa métrica penaliza de forma rigorosa as predições incorretas ou incertas do modelo.
+
+A partir daí, exploramos o algoritmo de otimização por Gradiente Descendente. Discutimos a intuição geométrica da busca pelo mínimo em uma superfície de perda, destacando a propriedade de convexidade da função de perda da regressão logística, que garante a convergência para um mínimo global. Por fim, discutimos como as derivadas parciais compõem o vetor de gradiente, o funcionamento do Gradiente Descendente Estocástico (SGD) para atualização iterativa dos parâmetros e a importância do hiperparâmetro de taxa de aprendizado (η) no controle de convergência do algoritmo.
+
+Este vídeo é a gravação de uma aula ministrada no curso de Processamento de Linguagens Naturais no Instituto de Computação da UNICAMP.
+
+Veja mais detalhes sobre a disciplina em: https://www.ic.unicamp.br/~santanche/teaching/nlp/2026-2/
+```
+
+---
+
+## Transcrição Completa da Aula (1889 segmentos)
+
+- `[00:00:00]` entrar no segundo estágio
+- `[00:00:03]` da parte que a gente tá falando sobre
+- `[00:00:05]` alguns conceitos de machine learning,
+- `[00:00:08]` eh, voltado à classificação de texto.
+- `[00:00:12]` E, ah, a gente falou de que na aula
+- `[00:00:15]` passada? Vamos lá, quem é que me lembra
+- `[00:00:18]` que que nós falamos na aula passada?
+- `[00:00:21]` Anime-meme.
+- `[00:00:22]` Vai
+- `[00:00:28]` aquela coisa que é meio chata porque
+- `[00:00:29]` você já devem saber bastante, mas é
+- `[00:00:31]` isso, né? Os tipos de aprendizado. Que
+- `[00:00:33]` mais?
+- `[00:00:37]` Exato. Na verdade, eu foquei bastante em
+- `[00:00:39]` regressão logística e pedi para falei um
+- `[00:00:41]` pouquinho de regressão linear e pedi
+- `[00:00:44]` para vocês assistirem os vídeos. Eu
+- `[00:00:45]` espero que aqueles que não tenham feito
+- `[00:00:47]` machine learning tenham assistido os
+- `[00:00:49]` vídeos. Se não assistiram, gente,
+- `[00:00:51]` assiste, é importante, senão vocês podem
+- `[00:00:54]` se perder no caminho. E pode parecer que
+- `[00:00:57]` não, mas eu falei para vocês uma coisa
+- `[00:01:00]` importantíssima,
+- `[00:01:01]` é que nós estamos aprendendo isso
+- `[00:01:05]` por quê? Porque uma das coisas que vai
+- `[00:01:07]` ser muito importante é que a gente vai
+- `[00:01:09]` pegar o que a gente tá vendo aqui, vai
+- `[00:01:11]` carregar isso
+- `[00:01:13]` para eh redes neurais, tá? E vai ter
+- `[00:01:18]` todo um vocabulário que a gente tá
+- `[00:01:19]` trabalhando aqui. E a gente hoje vai
+- `[00:01:22]` introduzir dois conceitos muito
+- `[00:01:23]` importantes, tá? Que vocês vão ficar
+- `[00:01:27]` revendo lá na frente várias vezes.
+- `[00:01:30]` Dois ou três termos muito importantes
+- `[00:01:32]` que a gente se vai sempre rever. É quase
+- `[00:01:34]` como se fosse do vocabulário básico de
+- `[00:01:37]` machil que acabou afetando o NLP. Então
+- `[00:01:40]` vocês precisam prestar bastante atenção
+- `[00:01:42]` em seguir. Então primeiro eu falei do
+- `[00:01:44]` pipeline de knowledge discovery, falei o
+- `[00:01:47]` que que é um modelo
+- `[00:01:49]` driven versus data driven.
+- `[00:01:52]` Aí mostrei machine learning, né? As e
+- `[00:01:56]` pera aí que o negócio aqui andou. As os
+- `[00:01:58]` tipos de machine learning eu mostrei
+- `[00:01:59]` para vocês, falei um pouquinho, mostrei
+- `[00:02:02]` esse pipelinezinho, né? que que é como
+- `[00:02:05]` funciona o machine learning
+- `[00:02:07]` supervisionado.
+- `[00:02:09]` A gente deu foco nessa parte hoje, se
+- `[00:02:12]` der tempo, eu vou comentar depois da
+- `[00:02:14]` parte de eh desse dessa validação que a
+- `[00:02:17]` gente por enquanto não olhou essa parte
+- `[00:02:20]` da validação. A gente vai ver que eu a
+- `[00:02:22]` gente
+- `[00:02:23]` depois tem a parte teste e avaliação
+- `[00:02:25]` final, né?
+- `[00:02:28]` E a gente tá falando sobre classificação
+- `[00:02:30]` especificamente. Então é muito
+- `[00:02:31]` importante vocês entenderem que tudo que
+- `[00:02:33]` eu tô mostrando aqui a gente tá olhando
+- `[00:02:35]` classificação. Eu não tô olhando todos
+- `[00:02:37]` os problemas de machine learning, tá?
+- `[00:02:40]` Então tem coisa que eu tô usando aqui
+- `[00:02:41]` que não vai talvez se aplicar em outros
+- `[00:02:44]` contextos.
+- `[00:02:45]` A gente falou sobre classificação
+- `[00:02:46]` binária, multiclasse, vimos exemplos de
+- `[00:02:49]` features, como é que as features se
+- `[00:02:51]` comportam,
+- `[00:02:53]` vimos como é que isso poderia ser usado
+- `[00:02:55]` em NLP, né?
+- `[00:02:57]` Então, toda a parte de análise de
+- `[00:03:00]` sentimento,
+- `[00:03:01]` spam, várias outras coisas. Ea! é que
+- `[00:03:04]` minha tecla às vezes prende, tá ficando
+- `[00:03:07]` pior.
+- `[00:03:09]` Eh, falamos de classificação de texto,
+- `[00:03:13]` vários tipos de possíveis
+- `[00:03:15]` classificadores.
+- `[00:03:17]` A gente vai falar, tá falando, né, sobre
+- `[00:03:20]` eh regressão logística e regressão
+- `[00:03:23]` logística vai ser fundamental pra gente
+- `[00:03:26]` entender os LLMs, tá? a gente já fez
+- `[00:03:29]` essa tarefa dois.
+- `[00:03:32]` Aí a gente falou sobre classificadores
+- `[00:03:34]` probabilísticos,
+- `[00:03:36]` não é? Que eh atribuem uma probabilidade
+- `[00:03:39]` para cada elemento, tá? Aí a gente viu
+- `[00:03:42]` toda essa parte conceitual dos dos
+- `[00:03:44]` conceitos, dos termos, tá? Eu quero só
+- `[00:03:48]` repassar esses termos porque eles vão
+- `[00:03:50]` ser muito importantes. Hoje a gente vai
+- `[00:03:53]` retomar eles. Então eu quero lembrar
+- `[00:03:55]` para vocês o seguinte. Eh, eu tenho um
+- `[00:03:58]` conjunto fixo de classes, tá certo? Que
+- `[00:04:02]` eu vou chamar de Y1, Y2, YJ. São as
+- `[00:04:06]` minhas classes, tá bom?
+- `[00:04:09]` Eh, e eu tenho um conjunto de eh
+- `[00:04:15]` valores ou eh de entrada, um vetor, né,
+- `[00:04:19]` de features de entrada, em que eu tenho
+- `[00:04:23]` um vetor de atributo de features ali,
+- `[00:04:25]` que é o X, que é a minha entrada.
+- `[00:04:28]` E como eu tô considerando isso o
+- `[00:04:29]` conjunto de treinamento, eu tenho também
+- `[00:04:33]` o rótulo esperado ou a classe esperada,
+- `[00:04:36]` que é o y ali, para cada eh conjunto de
+- `[00:04:39]` elementos, tá certo? E a minha saída
+- `[00:04:44]` vai ser eh
+- `[00:04:47]` dado uma classe específica, tá? Qual a
+- `[00:04:52]` probabilidade,
+- `[00:04:54]` né? Então eu tenho um item lá, tá? Qual
+- `[00:04:57]` a probabilidade daquele item pertencer à
+- `[00:04:59]` aquela classe? Tudo bem? Então, tem, eu
+- `[00:05:02]` tenho um item lá X, eh, eu tenho as
+- `[00:05:05]` classes possíveis. Qual a probabilidade?
+- `[00:05:08]` Se for binária, é a probabilidade de
+- `[00:05:10]` pertencer e não pertencer à aquela
+- `[00:05:12]` classe. Por exemplo, vamos supor que
+- `[00:05:13]` seja spam. A probabilidade de ser spam e
+- `[00:05:17]` não ser spam é o inverso. É um menos a
+- `[00:05:19]` probabilidade de ser spam. Tudo bem? Tá.
+- `[00:05:24]` Então, a gente explodiu, na verdade, um
+- `[00:05:28]` ciclo que tá escondido aqui dentro, que
+- `[00:05:30]` é esse ciclo de treinamento com o
+- `[00:05:32]` modelo, tá? E nesse ciclo eu falei para
+- `[00:05:36]` vocês que tem os dados de treinamento
+- `[00:05:38]` que são transformados em features, né?
+- `[00:05:42]` Depois eu tenho uma função de
+- `[00:05:44]` classificação, que é o que a gente vai
+- `[00:05:46]` chamar de modelo propriamente dito.
+- `[00:05:49]` A gente tem uma função objetiva que a
+- `[00:05:52]` gente vai começar a falar dela hoje, tá?
+- `[00:05:55]` E um algoritmo de otimização. Então, se
+- `[00:05:57]` der tempo, na sala de ou na aula de
+- `[00:06:00]` hoje, a gente vai falar tanto da função
+- `[00:06:02]` objetiva quanto do algoritmo de
+- `[00:06:04]` otimização, que vai formar esse ciclo
+- `[00:06:06]` aqui que a gente tá vendo, tá bom?
+- `[00:06:09]` Tá? Então, vamos lá.
+- `[00:06:11]` Eh,
+- `[00:06:14]` essa parte, se der tempo, no final eu
+- `[00:06:17]` vou mencionar um pouco sobre essa parte
+- `[00:06:18]` da validação, porque aí entra os
+- `[00:06:20]` hiperparâmetros, mas talvez não dê tempo
+- `[00:06:23]` de falar hoje. Vamos ver.
+- `[00:06:25]` Então, a gente começou falando de
+- `[00:06:26]` classificação. Primeiro eu falei das
+- `[00:06:28]` features. Eu vou passar rápido porque já
+- `[00:06:31]` viu como é que a gente poderia
+- `[00:06:33]` representar as fiures, né, como uma
+- `[00:06:36]` tabela. A gente já viu isso, né? Então,
+- `[00:06:39]` a gente tem as features e a gente tem a
+- `[00:06:42]` classe, no nosso exemplo aqui do zumbi
+- `[00:06:44]` era a classe
+- `[00:06:48]` biológica, química ou ah tecnológica, tá
+- `[00:06:53]` certo?
+- `[00:06:55]` E aí a gente viu os tipos de coleta,
+- `[00:06:59]` tá? E a gente começou a falar da função
+- `[00:07:02]` de classificação. Então, para falar da
+- `[00:07:04]` função de classificação, eu falei de
+- `[00:07:07]` regressão linear primeiro. E por que que
+- `[00:07:10]` eu falei primeiro de regressão linear? A
+- `[00:07:12]` regressão linear não é usada para
+- `[00:07:14]` classificação, mas ela é a base pra
+- `[00:07:17]` gente entender a regressão logística.
+- `[00:07:20]` Alguém ficou com dúvida disso aí? Ficou
+- `[00:07:22]` bem claro? Então, só repassando uma
+- `[00:07:25]` regressão linear de uma forma intuitiva,
+- `[00:07:28]` a gente tem um conjunto de dados e a
+- `[00:07:29]` gente tenta achar uma reta que se
+- `[00:07:32]` encaixa nesse conjunto de dados. Tudo
+- `[00:07:34]` bem?
+- `[00:07:36]` E aí a gente viu, e isso é muito
+- `[00:07:38]` importante, vai voltar hoje de uma forma
+- `[00:07:40]` intensiva, então vocês têm que prestar
+- `[00:07:43]` atenção. A gente tem o o que a gente vai
+- `[00:07:47]` chamar de eh slope, né, que seria o
+- `[00:07:51]` nosso coeficiente angular.
+- `[00:07:54]` E existe o que a gente chama de
+- `[00:07:56]` intercept, tá certo? que é o nossa
+- `[00:08:00]` constante inicial ou o valor inicial da
+- `[00:08:03]` função, tá certo? Então, esses dois
+- `[00:08:06]` caras vão ser muito importantes na
+- `[00:08:09]` regressão linear. Se eu tiver uma
+- `[00:08:11]` regressão linear num espaço bidensional,
+- `[00:08:15]` eu só tenho que encontrar esses dois
+- `[00:08:17]` caras para definir qual é a minha reta.
+- `[00:08:20]` Tudo bem? Isso aí vocês viram no
+- `[00:08:21]` colégio, né?
+- `[00:08:23]` [roncando] Tá? Então, a gente chamou a a
+- `[00:08:27]` variável independente é são as entradas,
+- `[00:08:29]` pode ser uma ou mais. E a dependente é
+- `[00:08:31]` aquela que eu calculo que eu exclus
+- `[00:08:34]` inclusive tô usando aqui esse esse
+- `[00:08:36]` símbolo, né, que é a variável predita, é
+- `[00:08:39]` o valor predito, não é? Então aqui eu tô
+- `[00:08:44]` vendo que eu posso fazer isso com
+- `[00:08:45]` múltiplos
+- `[00:08:47]` eh múltiplas eh dimensões ou múltiplas
+- `[00:08:50]` entradas e isso ficaria no espaço
+- `[00:08:53]` unidimensional. Tudo bem? Eu tô indo
+- `[00:08:55]` rápido que eu tô repassando, mas se
+- `[00:08:56]` alguém tiver dúvida aí eu estudei com
+- `[00:08:59]` vocês que a importância do slope ou do
+- `[00:09:02]` coeficiente angular, que a gente vai
+- `[00:09:05]` chamar bastante de peso. Por que que a
+- `[00:09:07]` gente chama de peso? Porque quanto for
+- `[00:09:09]` maior esse coeficiente for, mais efeito
+- `[00:09:12]` ele tem sobre o resultado. Então a gente
+- `[00:09:15]` também chama de peso ele, certo?
+- `[00:09:18]` Então, se você tem um slope grande, ele
+- `[00:09:20]` pesa mais, ele indica o crescimento
+- `[00:09:24]` maior. Se eu tenho um slope pequeno, ele
+- `[00:09:25]` ele pesa menos, certo? Aí eu mostrei
+- `[00:09:28]` para vocês que inclusive quando eu faço
+- `[00:09:31]` uma análise
+- `[00:09:32]` de várias features de entrada, várias
+- `[00:09:35]` dimensões de entrada, o peso pode ser
+- `[00:09:39]` importante para me indicar a importância
+- `[00:09:42]` relativa daquele eh daquela entrada,
+- `[00:09:47]` daquela dimensão no resultado final.
+- `[00:09:49]` Então eu mostrei aí o exemplo rádio, TV
+- `[00:09:53]` e aí eu mostrei a regressão logística, a
+- `[00:09:56]` importância da regressão logística. Aí
+- `[00:09:58]` falei da curva sigmoide.
+- `[00:10:02]` Eh, alguém
+- `[00:10:05]` tem, todo mundo entendeu porque a curva
+- `[00:10:08]` é assim? Alguém tem dúvida porque a
+- `[00:10:10]` gente representa essa curva?
+- `[00:10:14]` Não. Então, note, é muito importante
+- `[00:10:17]` vocês ter essa curva muito clara na
+- `[00:10:18]` cabeça, porque hoje essa curva
+- `[00:10:22]` aqui eu tô considerando apenas um valor
+- `[00:10:25]` de entrada, apenas um, que é o GBC, tá
+- `[00:10:27]` vendo? Que é uma das leituras, por
+- `[00:10:30]` exemplo, apenas um valor de entrada, tá
+- `[00:10:32]` certo? E a curva está transformando o
+- `[00:10:35]` valor de entrada na probabilidade,
+- `[00:10:38]` certo?
+- `[00:10:40]` Então a probabilidade ela vai começar
+- `[00:10:44]` aqui e ela vai lá eh eh do zero ao
+- `[00:10:49]` sempre, né? Então ela não ela é um
+- `[00:10:52]` valor, tá certo? E a gente viu
+- `[00:10:57]` eh se der tempo, eu depois mostro isso
+- `[00:10:59]` no tá certo? que se eu imaginasse essa
+- `[00:11:03]` distribuição aqui, notem, eu quero só
+- `[00:11:06]` interpretar que eu tenho GBC na
+- `[00:11:08]` horizontal e eu tenho GS na vertical.
+- `[00:11:11]` Não, aí eu tô vendo a distribuição, mas
+- `[00:11:14]` olhando o GBC, eu tô vendo que ele
+- `[00:11:15]` influencia bastante na distinção, tá
+- `[00:11:18]` vendo? Quanto mais para maior o GBC,
+- `[00:11:22]` mais ele é tecnológico. Quanto menos,
+- `[00:11:25]` mais ele é químico, certo?
+- `[00:11:30]` Então, a nossa classificação desejada
+- `[00:11:32]` seria todos aqueles que são tecnológicos
+- `[00:11:34]` receberem probabilidade um e todos
+- `[00:11:37]` aqueles que são químicos receberem
+- `[00:11:39]` probabilidade zero. Só que não é tão
+- `[00:11:41]` fácil assim, porque se vocês olharem os
+- `[00:11:43]` dados, vocês vão ver que tem uma galera
+- `[00:11:45]` meio misturada aqui no meio, tá certo?
+- `[00:11:48]` Na verdade, a gente vai resolver isso
+- `[00:11:50]` aumentando o número de dimensões. Aí a
+- `[00:11:52]` gente poderia fazer isso melhor. Mas se
+- `[00:11:55]` eu só tenho uma dimensão, o que vai
+- `[00:11:58]` acontecer é que vocês estão vendo que
+- `[00:12:00]` tem uma galera aqui, ó, que tá ali no
+- `[00:12:02]` meio, ó. Tá vendo? Então, vai ser
+- `[00:12:06]` difícil classificar esses caras, tá?
+- `[00:12:10]` Eu mostrei que regressão linear não é
+- `[00:12:11]` adequada. a gente viu a função logit
+- `[00:12:15]` e a gente viu que a função logite ela
+- `[00:12:18]` expressa muito bem eh essa
+- `[00:12:21]` probabilidade, tá? E a função é
+- `[00:12:25]` representada, não é? A regressão
+- `[00:12:28]` logística é representada por essa
+- `[00:12:30]` equação.
+- `[00:12:31]` 1 sobre 1 + é esse é o o
+- `[00:12:38]` como é? Constante neperiano. É isso? é o
+- `[00:12:41]` valor n pereriano, o ezinho,
+- `[00:12:44]` eh, elevado a menos
+- `[00:12:49]` a mesma
+- `[00:12:51]` construção que eu uso para regressão
+- `[00:12:52]` linear como expoente ali, que é o
+- `[00:12:56]` coeficiente
+- `[00:12:58]` eh a agora, né, a gente vai mudar os
+- `[00:13:03]` nomes, na verdade. Quer dizer, o B0 vai
+- `[00:13:05]` continuar sendo chamado de intercept,
+- `[00:13:07]` mas o B1
+- `[00:13:10]` eh é estranho chamar ele de coeficiente
+- `[00:13:14]` angular, porque agora ele não é mais um
+- `[00:13:18]` ângulo, exatamente, mas ele é um peso. A
+- `[00:13:20]` gente vai chamar ele de peso.
+- `[00:13:22]` Eh, e aí,
+- `[00:13:26]` eh, uma das coisas que a gente vê é o
+- `[00:13:28]` seguinte. Uma vez que eu encontrei
+- `[00:13:30]` a regressão logística adequada pro meu
+- `[00:13:34]` conjunto de dados, o ponto de decisão
+- `[00:13:38]` se ele é de uma classe ou se ele é de
+- `[00:13:41]` outra é o 50%. Então, se for mais do que
+- `[00:13:45]` 50%, é uma classe. Se for menos 50%
+- `[00:13:49]` ou eh eh é, quer dizer, note aqui, eu
+- `[00:13:53]` vou mostrar para vocês. Quando eu falo
+- `[00:13:54]` 50%, é, se eu eu vou est sempre eu vou
+- `[00:13:59]` ter sempre um elemento que eu tô
+- `[00:14:00]` avaliando, certo?
+- `[00:14:03]` Por exemplo, um cara que tá aqui, se
+- `[00:14:05]` esse elemento que eu tô avaliando cair
+- `[00:14:08]` em mais de 50%, esse elemento vai ser
+- `[00:14:10]` classificado como tecnológico.
+- `[00:14:12]` Se o elemento que eu tô avaliando cair
+- `[00:14:14]` em menos do que 50%, ele vai ser
+- `[00:14:16]` avaliado como químico. Tudo bem? Tá
+- `[00:14:21]` fantástico. Isso é a fórmula da
+- `[00:14:23]` regressão linear. Por enquanto eu tô só
+- `[00:14:26]` repassando, mas eu tô repassando. Então
+- `[00:14:28]` aqui a gente tem, se a gente tivesse, é,
+- `[00:14:31]` eu tô repassando porque a gente vai
+- `[00:14:33]` precisar disso, tá?
+- `[00:14:36]` E se eu tivesse duas features, ao invés
+- `[00:14:38]` de uma só, tá? Se eu tivesse duas
+- `[00:14:41]` features, eu continuaria conseguindo
+- `[00:14:44]` fazer uma regressão linear, só que agora
+- `[00:14:46]` o meu espaço é tridimensional. Aí eu
+- `[00:14:48]` mostrei para vocês que eu vou ter uma
+- `[00:14:50]` feature aqui, outra ficture aqui e que
+- `[00:14:52]` isso seria é uma curva no espaço
+- `[00:14:55]` bidensional. E na verdade eu ainda vou
+- `[00:14:58]` ter a minha linha de corte no 50%, só
+- `[00:15:00]` que no espaço bidensional. E vocês já
+- `[00:15:03]` devem estar acostumados, porque eu falei
+- `[00:15:04]` isso na aula de representação vetorial,
+- `[00:15:07]` que um espaçoidimensional não dá para
+- `[00:15:10]` mostrar, mas o princípio vale, tá?
+- `[00:15:14]` Tá? Então
+- `[00:15:17]` vamos lá.
+- `[00:15:18]` a gente vai expandir aquilo que eu
+- `[00:15:20]` mostrei no começo. Então, a gente tem os
+- `[00:15:21]` X, que são, agora eu tô pensando em
+- `[00:15:26]` várias, presta atenção, eu tô migrando
+- `[00:15:28]` para uma representação vetorial disso
+- `[00:15:31]` que eu acabei de mostrar, tá? Então, eu
+- `[00:15:33]` tenho várias entradas.
+- `[00:15:36]` Então, cada x daquele,
+- `[00:15:39]` tá? Cada xquele,
+- `[00:15:43]` tá? É um vetor de entrada, tá?
+- `[00:15:48]` Cada W é um dos pesos
+- `[00:15:52]` da minha regressão,
+- `[00:15:55]` considerando
+- `[00:15:56]` n dimensões. Então, se a minha regressão
+- `[00:15:58]` tem cinco dimensões, eu vou ter que ter
+- `[00:16:01]` cinco pesos, tá certo? Tá?
+- `[00:16:06]` Eh, algumas vezes esses pesos também são
+- `[00:16:09]` representados dessa maneira, tá?
+- `[00:16:14]` Agora, e eu quero que vocês prestem
+- `[00:16:16]` atenção, eu vou usar um sistema de
+- `[00:16:19]` representação de predição
+- `[00:16:21]` que o o Jurafsk usa, tá? Porque tem
+- `[00:16:24]` muito slide que eu vou aproveitar do
+- `[00:16:26]` Jurfsk, a quem eu já agradeci desde o
+- `[00:16:29]` começo. Então eu vou usar uma
+- `[00:16:31]` representação bastante parecida com a
+- `[00:16:33]` que ele usa. O que ele usa é o seguinte,
+- `[00:16:35]` olha só. Toda vez que eu defino uma
+- `[00:16:38]` probabilidade numa classificação,
+- `[00:16:41]` eu preciso saber qual é a classe alvo.
+- `[00:16:44]` Presta atenção que a gente vai fazer um
+- `[00:16:45]` exercício sobre isso. Qual é a classe
+- `[00:16:47]` alvo que eu quero classificar, tá?
+- `[00:16:50]` Então,
+- `[00:16:52]` se eu tiver uma classificação binária,
+- `[00:16:55]` eu posso considerar que uma das classes
+- `[00:16:57]` é zero, a outra classe é um. E a gente
+- `[00:17:00]` vai ver que isso para mim vai ser
+- `[00:17:02]` bastante conveniente numa classificação
+- `[00:17:04]` binária, tá?
+- `[00:17:06]` Então, olha só, se a probabilidade do Y
+- `[00:17:10]` ser da classe zero, dado um X e um
+- `[00:17:14]` conjunto de pesos, que é esse conjunto
+- `[00:17:16]` de pesos aqui, vai ser igual a 1 menos a
+- `[00:17:19]` probabilidade dela ser um dado um x e um
+- `[00:17:22]` conjunto de peso. Essa é uma
+- `[00:17:23]` classificação binária, tá? Então, um vai
+- `[00:17:26]` ser um menos o outro, tudo bem? OK. Se
+- `[00:17:30]` eu tivesse uma classificação com várias
+- `[00:17:32]` classes, a regra é que a soma dos pesos
+- `[00:17:36]` tem que dar um, senão não é
+- `[00:17:38]` probabilidade, tá legal?
+- `[00:17:41]` Eh, e aí algumas vezes a gente vai
+- `[00:17:45]` intercambiar, a gente pode usar
+- `[00:17:48]` Y chapeuzinho, que é equivalente à
+- `[00:17:52]` predição da classe
+- `[00:17:55]` um, tá certo? Numa classificação
+- `[00:17:57]` binária, tá?
+- `[00:18:00]` Então é a probabilidade, se eu tiver
+- `[00:18:02]` falando spam e não spam e a classe um
+- `[00:18:05]` fori spam,
+- `[00:18:07]` eh, o Y chapeuzinho já vai estar
+- `[00:18:09]` representando o spam, tá certo?
+- `[00:18:14]` Eh, então o que que a gente tá falando
+- `[00:18:18]` aqui com Y Chapeuzinho?
+- `[00:18:21]` Eh, nossa estimativa da probabilidade de
+- `[00:18:23]` que X seja um exemplo positivo, ou seja,
+- `[00:18:27]` se for uma classificação binária, que
+- `[00:18:29]` ele atenda aquela classe. Tudo bem?
+- `[00:18:36]` Oh, [grito]
+- `[00:18:38]` agora vamos juntar nossa nomenclatura,
+- `[00:18:42]` certo? Então, olha só esse carinha aqui,
+- `[00:18:46]` que foi a fórmula que eu usei tanto para
+- `[00:18:51]` regressão linear quanto paraa regressão
+- `[00:18:53]` logística
+- `[00:18:55]` em posições diferentes da equação, eu
+- `[00:18:57]` vou chamar ela de Z, certo?
+- `[00:19:01]` Então, esse é um Z considerando
+- `[00:19:05]` uma classificação binária, tá certo?
+- `[00:19:08]` Agora presta atenção que o negócio vai
+- `[00:19:10]` ficando. Eu vou juntando um pedacinho
+- `[00:19:11]` aqui, um pedacinho ali. Tem gente até
+- `[00:19:13]` dormindo, achando muito fácil, mas o
+- `[00:19:15]` negócio vai ficando complicado.
+- `[00:19:18]` Olha só, agora eu tenho n elementos. N
+- `[00:19:22]` elementos. Se eu tenho n elementos, isso
+- `[00:19:25]` vai virar o quê? Um somatório de pesos.
+- `[00:19:29]` Concorda? Então, cada par desse aqui, eu
+- `[00:19:32]` tô chamando de weights a mesma coisa que
+- `[00:19:34]` eu tô chamando de beta aqui, tá?
+- `[00:19:37]` Como eu falei, eu também posso chamar de
+- `[00:19:39]` weight. E essa nomenclatura é que a
+- `[00:19:40]` Jurassic, o Jurassic usa. Então, eu tô
+- `[00:19:42]` fazendo uma migração de nomenclatura
+- `[00:19:43]` aqui. Então, cada pesozinho aqui, por
+- `[00:19:47]` exemplo, W1 seria a mesma coisa que
+- `[00:19:49]` beta1, W2 é a mesma coisa que beta2. E
+- `[00:19:52]` aqui o xizinho é o X que vai acompanhar
+- `[00:19:56]` o beta, tá certo? Porque note, se eu
+- `[00:20:00]` estou fazendo uma regressão
+- `[00:20:03]` multiparâmetro,
+- `[00:20:04]` cada peso é acompanhado de um dos
+- `[00:20:07]` valores de entrada. Tudo bem?
+- `[00:20:10]` Bom, então eh o Z aqui vai ser isso
+- `[00:20:16]` aqui, tá? Mais um valor B aqui, tá
+- `[00:20:21]` certo? Que na classificação a gente
+- `[00:20:24]` interpreta isso como bias ou viés, tá?
+- `[00:20:28]` que eh eh também pode ser chamado de
+- `[00:20:31]` intercept, mas é um valor fixo que
+- `[00:20:33]` sempre vai ter ali. Tudo bem?
+- `[00:20:36]` Também podemos,
+- `[00:20:38]` né, eh
+- `[00:20:41]` eh representar como um dot product, é um
+- `[00:20:46]` produto escalar em português, não é
+- `[00:20:49]` isso? Dot product. Vocês lembram que é a
+- `[00:20:51]` mesma coisa que isso aqui, não é? Eu vou
+- `[00:20:54]` multiplicar os pares e vou somar todo
+- `[00:20:56]` mundo, certo?
+- `[00:20:58]` mais B. Tá todo mundo confortável com
+- `[00:21:01]` essa essa nomenclatura, tá? Essa aula
+- `[00:21:05]` vai ficando assim, hein? Vamos lá.
+- `[00:21:10]` Na regressão logística,
+- `[00:21:12]` a nossa equação, o Z, ele fica lá em
+- `[00:21:15]` cima, é - ali em cima. O 1 sobre 1 + e
+- `[00:21:20]` elevado Z. Tudo bem?
+- `[00:21:24]` Então, eh, se eu tivesse uma regressão,
+- `[00:21:27]` uma classificação binária, seria assim,
+- `[00:21:29]` que eu já mostrei.
+- `[00:21:31]` Se eu tenho uma classificação de n
+- `[00:21:34]` elementos, eu vou pegar esse cara que é
+- `[00:21:36]` o meu Z e jogar aqui.
+- `[00:21:39]` Tá todo mundo OK?
+- `[00:21:42]` Tão acompanhando?
+- `[00:21:44]` Tã tã. Agora o negócio vai ficar mais.
+- `[00:21:50]` Eh,
+- `[00:21:53]` vamos lá.
+- `[00:21:55]` A minha pergunta agora é a seguinte.
+- `[00:21:57]` Vamos lá. Eu tenho um texto
+- `[00:22:02]` como esse, certo?
+- `[00:22:05]` E eu quero classificar
+- `[00:22:09]` eh se esse texto é um texto positivo ou
+- `[00:22:14]` não. É uma análise de sentimento.
+- `[00:22:17]` Então eu quero classificar. O y seria
+- `[00:22:20]` zero se ele não fosse positivo e o um se
+- `[00:22:23]` ele fosse positivo.
+- `[00:22:25]` Tá?
+- `[00:22:27]` Que isso é um texto, pô. Mandré, mas
+- `[00:22:29]` você me mostrou não foi um texto que
+- `[00:22:31]` você me mostrou. Você me mostrou os
+- `[00:22:32]` dinossauros, os zumbis. uns valores de
+- `[00:22:36]` leitura de sangue de zumbi. Mas e se for
+- `[00:22:39]` um texto, o que que vai ser meu input?
+- `[00:22:42]` Porque agora eu tenho um problema
+- `[00:22:44]` complicado, não tenho? Qual o meu
+- `[00:22:45]` problema complicado agora?
+- `[00:22:52]` Nossa, o pessoal não tá entendendo nada
+- `[00:22:54]` pelo [limpando a garganta] jeito.
+- `[00:22:57]` >> Transformar em vetor. Mas qual é o
+- `[00:22:59]` primeiro grande problema quando eu pego
+- `[00:23:01]` um texto que eu quer penso no vetor de
+- `[00:23:02]` features?
+- `[00:23:05]` não é estruturado, é um problema, mas o
+- `[00:23:06]` outro
+- `[00:23:09]` que tem a ver com o não ser estruturado,
+- `[00:23:11]` ó,
+- `[00:23:13]` tokenizar, você já tá entrando em LLP,
+- `[00:23:16]` mas antes da de a gente ver aquele
+- `[00:23:18]` processo de LLP, qual é o problema
+- `[00:23:21]` quando ele não é estruturado?
+- `[00:23:24]` Hã, padronização.
+- `[00:23:27]` Vamos pensar comigo o seguinte, quantas
+- `[00:23:29]` features eu tenho? Essa é a minha
+- `[00:23:31]` pergunta.
+- `[00:23:35]` Exato. Não tem um número fixo de
+- `[00:23:37]` features, certo? Isso foi sempre um
+- `[00:23:40]` problema em NLP. E é por isso que NLP a
+- `[00:23:42]` gente vai ver que teve que criar várias
+- `[00:23:44]` estratégias
+- `[00:23:46]` para resolver esse problema que depois
+- `[00:23:50]` todas as outras áreas invejaram NLP e
+- `[00:23:54]` roubaram todas as nossas técnicas e
+- `[00:23:56]` agora tudo virou NLP.
+- `[00:24:00]` Não, não é bem assim. Não é bem assim.
+- `[00:24:01]` Eu exagerei, tá certo? Mas é só para dar
+- `[00:24:03]` um tom de importância na disciplina. Mas
+- `[00:24:07]` vamos lá. Se eu não tenho número fixo de
+- `[00:24:11]` features,
+- `[00:24:12]` ele é não estruturado, beleza?
+- `[00:24:15]` Que que eu faço agora
+- `[00:24:19]` para eh
+- `[00:24:22]` fazer uma regressão logística desse
+- `[00:24:24]` texto? Aí agoraou não vale olhar o
+- `[00:24:27]` próximo slide que a gente vai
+- `[00:24:28]` acompanhando.
+- `[00:24:29]` Que que eu faço para fazer uma regressão
+- `[00:24:31]` logística disso aí? Se isso é um texto,
+- `[00:24:36]` >> conhecer
+- `[00:24:40]` >> o label,
+- `[00:24:42]` >> o cara o label. Saber qual é o label do
+- `[00:24:44]` texto. Se eu souber qual é o label, tudo
+- `[00:24:46]` bem, eu vou saber qual é a saída, que é
+- `[00:24:47]` o Y, né? Mas o meu X de entrada, qual é?
+- `[00:24:58]` métricas para extrair. Fala, hã, a mesma
+- `[00:25:03]` coisa das métricas. Então, agora dá um
+- `[00:25:05]` exemplo de métricas. Que que são
+- `[00:25:06]` métricas aqui?
+- `[00:25:09]` Métricas é uma palavra linda. Eu gosto
+- `[00:25:11]` dela também. Temos que definir as
+- `[00:25:13]` métricas. Mas quais?
+- `[00:25:18]` Você
+- `[00:25:23]` tem um dicionário de palavras, tudo bem.
+- `[00:25:26]` Com um dicionário de palavras, você
+- `[00:25:28]` começou bem. Eu posso ter um dicionário
+- `[00:25:29]` de palavras.
+- `[00:25:31]` Distância
+- `[00:25:35]` você tem que tomar cuidado, porque
+- `[00:25:39]` cuidado para para você pensar que eu tô
+- `[00:25:42]` falando de uma regressão logística aqui.
+- `[00:25:44]` Então, distância vai virar o quê?
+- `[00:25:48]` é
+- `[00:25:51]` o parâmetro, mas a distância em relação
+- `[00:25:53]` a quem?
+- `[00:26:04]` É, pode pegar aquela ideia de antes que
+- `[00:26:06]` a gente tinha, por exemplo, três, eh,
+- `[00:26:10]` era dominância, etc., para pegar esse
+- `[00:26:13]` tipo de feature e a dominância uma
+- `[00:26:15]` distância em relação a esses termos
+- `[00:26:17]` globais, dominância,
+- `[00:26:18]` >> colocar dentro dessa desse dessas
+- `[00:26:21]` dimensões, certo? Tá, isso funcionaria,
+- `[00:26:24]` mas quem eu coloco?
+- `[00:26:27]` Porque se vocês precisam entender
+- `[00:26:28]` comigo, e isso é muito importante, que
+- `[00:26:31]` se eu estou falando de uma regressão
+- `[00:26:33]` logística, e na verdade a gente vai
+- `[00:26:35]` começar esse problema aqui, mas a gente
+- `[00:26:37]` vai carregar esse problema até o fim do
+- `[00:26:38]` curso, tá? Se eu tenho uma regressão
+- `[00:26:40]` logística, eu preciso de uma tabelinha,
+- `[00:26:44]` de um número certinho de entradas para
+- `[00:26:47]` calcular os pesos para gerar saída. Eu
+- `[00:26:50]` preciso disso, gente. Fala.
+- `[00:26:53]` >> Ah, não sei. É uma boa resposta.
+- `[00:26:55]` [risadas]
+- `[00:26:56]` Não, fala.
+- `[00:26:58]` >> Uma ideia meio boa, mas sei lá, cada
+- `[00:27:00]` palavra forma uma coluna da tabela.
+- `[00:27:03]` >> Cada palavra forma uma coluna da tabela.
+- `[00:27:06]` Pode ser. E teve gente que já tentou
+- `[00:27:08]` isso. Sim,
+- `[00:27:11]` >> sim, a gente entra num outro problema,
+- `[00:27:18]` >> tá? Essa é uma segunda questão, é uma
+- `[00:27:19]` outra questão, porque eu posso usar isso
+- `[00:27:22]` na minha regressão para decidir, certo?
+- `[00:27:25]` Entendeu? por exemplo, fala.
+- `[00:27:31]` É o
+- `[00:27:35]` Tá, mas o que ele tá falando é usar a
+- `[00:27:37]` técnica de bag of words que a gente usou
+- `[00:27:39]` aqui quando a gente falou de
+- `[00:27:40]` tokenização, né? Aí a gente vai para
+- `[00:27:43]` aquele problema da tokenização, mas é
+- `[00:27:45]` isso que a galera fazia, tá? Note,
+- `[00:27:49]` gente, antigamente não tinha rede
+- `[00:27:51]` neural, tá certo? E não tinha outras
+- `[00:27:53]` coisas que a gente vai aprender como
+- `[00:27:54]` embedings que vai resolver um monte de
+- `[00:27:56]` coisa, vai ser uma palavra mágica. O
+- `[00:27:58]` cara fala: "Usa embedings". E aí é quase
+- `[00:28:00]` como uma varinha mágica assim que você
+- `[00:28:02]` bate,
+- `[00:28:03]` certo? Mas
+- `[00:28:06]` não tinha. Então o cara tinha que fazer
+- `[00:28:08]` um negócio fixo. E uma das das soluções
+- `[00:28:11]` é brutal force. Aí você dizer: "Ah, vou
+- `[00:28:13]` fazer um vetor". E aí a gente teve uma
+- `[00:28:15]` aula de tokenização que vocês viram
+- `[00:28:18]` todos os problemas de criar esse raio
+- `[00:28:21]` desse vetor, mas sim, essa é uma
+- `[00:28:23]` possibilidade, tá certo? Tudo bem, eu
+- `[00:28:26]` posso fazer isso, tá?
+- `[00:28:30]` Eh, tem alguém que tem outra ideia,
+- `[00:28:32]` porque tem outras coisas que se usa.
+- `[00:28:35]` Alguém tem mais alguma outra ideia do
+- `[00:28:37]` que que poderia ser usado além de
+- `[00:28:38]` escolher palavras?
+- `[00:28:41]` Pessoal falou em métricas. Pensa em
+- `[00:28:42]` métricas. Que métricas vocês pensariam?
+- `[00:28:44]` Vamos lá.
+- `[00:28:47]` [roncando]
+- `[00:28:48]` Sejam número de palavras parece
+- `[00:28:50]` ridículo, mas não é. Não é usado número
+- `[00:28:53]` de palavras. Em alguns contextos,
+- `[00:28:56]` o número de palavras pode ser um um
+- `[00:29:00]` treco que é é decisivo para decidir se o
+- `[00:29:03]` texto é positivo ou o texto é negativo,
+- `[00:29:05]` por exemplo. Tá certo? Ou às vezes eu tô
+- `[00:29:07]` classificando outra coisa, por exemplo,
+- `[00:29:09]` eu quero saber se a resposta foi
+- `[00:29:10]` impulsiva ou se a resposta foi pensada.
+- `[00:29:14]` Aí o número de palavras pode me dar essa
+- `[00:29:16]` dica, concorda? O cara que pensou mais
+- `[00:29:18]` vai escrever mais. O cara que é
+- `[00:29:19]` impossível escreve menos. Então note, eu
+- `[00:29:22]` não tô sentimento, é um exemplo, mas tem
+- `[00:29:24]` vários outros exemplos, tá? Mas às
+- `[00:29:26]` vezes, e a gente vai aprender isso aqui,
+- `[00:29:28]` as coisas mais inesperadas,
+- `[00:29:31]` tá certo? Elas podem decidir, entendeu?
+- `[00:29:35]` Às vezes o número de palavras é o que
+- `[00:29:36]` tem o maior peso, por exemplo, por
+- `[00:29:39]` exemplo, se é spam ou se não é spam,
+- `[00:29:41]` certo?
+- `[00:29:43]` Então, eh,
+- `[00:29:46]` se eu quisesse hoje, por exemplo, saber
+- `[00:29:48]` se um reply de um e-mail é feito por uma
+- `[00:29:51]` pessoa por um chat EPT, o número de
+- `[00:29:53]` palavras podia ser decisível, não
+- `[00:29:55]` poderia? poderia porque uma pessoa não
+- `[00:29:59]` tem muito tempo para ficar escrevendo.
+- `[00:30:00]` Geralmente você vai ser mais sucinto.
+- `[00:30:02]` Mas se você pedir pro chat e pt
+- `[00:30:04]` escrever, ele não consegue ser suscinto.
+- `[00:30:08]` Ele é sempre prolixo. Eu peço um
+- `[00:30:11]` negócio, ele tá, ele tá me escutando
+- `[00:30:13]` talvez ainda, mas eu peço um negócio pro
+- `[00:30:15]` cara, eu falo assim: "Eu quero saber
+- `[00:30:17]` isso". É, você quer saber isso? Então, a
+- `[00:30:19]` resposta assim: "Mas by the way, você
+- `[00:30:21]` sabia aqui, não sei o quê." É, é legal,
+- `[00:30:23]` vai. Eu tô reclamando, mas é legal, mas
+- `[00:30:24]` ele é pronxo, tá certo? Então,
+- `[00:30:28]` eh, a gente pode, então,
+- `[00:30:33]` ah, essa era a tarefa três, na verdade,
+- `[00:30:35]` então não vou colocar como tarefa, a
+- `[00:30:37]` gente já respondeu aqui na sala, mas eh
+- `[00:30:40]` então esse não é tarefa, vocês têm mais
+- `[00:30:42]` tarefas para fazer. Então, olha só, por
+- `[00:30:45]` exemplo, eu poderia
+- `[00:30:49]` eh escolher palavras dentro de um
+- `[00:30:52]` dicionário que eu tenho.
+- `[00:30:55]` E esse meu dicionário diz assim: "Eu
+- `[00:30:57]` tenho essas palavras que são positivas,
+- `[00:31:00]` essas palavras que são negativas, tá
+- `[00:31:03]` certo? E eu conto." Não é lindo isso?
+- `[00:31:07]` Então, quantas palavras positivas eu
+- `[00:31:10]` tenho? Quantas palavras negativas eu
+- `[00:31:13]` tenho e eu conto e isso vira uma
+- `[00:31:16]` feature. Gente, por que que é importante
+- `[00:31:19]` a gente estudar essas técnicas? Porque
+- `[00:31:23]` esse pessoal entrava na floresta só com
+- `[00:31:25]` um canivete, cara. Tá certo? Para
+- `[00:31:28]` desbravar. Fal, hoje em dia não tem
+- `[00:31:30]` graça. Hoje em dia a gente entra com um
+- `[00:31:32]` tanque de guerra na floresta. Mas aqui o
+- `[00:31:34]` cara entrava com canivete. Aí o cara
+- `[00:31:36]` tinha que ter, olha só, eh, eu posso ter
+- `[00:31:41]` uma feature que eu digo assim, eu vou
+- `[00:31:42]` botar valor um se for documento, se
+- `[00:31:45]` tiver um no documento e zero se não
+- `[00:31:47]` tiver.
+- `[00:31:49]` Ah, mas o no, aonde? Note aqui
+- `[00:31:53]` a gente tá usando que bag of words, tá
+- `[00:31:55]` certo? Então eu não eu não eu tô
+- `[00:31:57]` desconsiderando onde está o no,
+- `[00:32:00]` tá certo?
+- `[00:32:02]` Eh,
+- `[00:32:06]` aí ele pode contar o pronome em primeira
+- `[00:32:08]` e segunda pessoa, por exemplo, tá certo?
+- `[00:32:13]` Ele pode colocar um se tiver exclamação
+- `[00:32:15]` no documento e zero se não tiver,
+- `[00:32:18]` né? Porque exclamação, né? Eh, e eu
+- `[00:32:23]` posso ter o logaritmo da contagem de
+- `[00:32:26]` palavras do documento. Eu posso ter
+- `[00:32:28]` isso. Que que vai acontecer?
+- `[00:32:31]` Cada um desses caras vai virar uma
+- `[00:32:36]` feature do meu vetor n dimensional, vai
+- `[00:32:39]` virar um valor. O importante, nesse
+- `[00:32:42]` caso, se eu tô fazendo uma regressão
+- `[00:32:44]` logística, é que esse vetor tem que ter
+- `[00:32:46]` um tamanho fixo e sempre eu vou
+- `[00:32:48]` preencher todas as colunas, tá certo?
+- `[00:32:51]` Mesmo que às vezes a coluna seja zero,
+- `[00:32:54]` ah, não tem nenhuma palavra positiva,
+- `[00:32:56]` vai aparecer zero ali, mas eu vou contar
+- `[00:32:57]` quantas tem. Tudo bem?
+- `[00:33:01]` Legal. E aí, a partir daí
+- `[00:33:05]` eu faço o meu vetor. Ó lá, ele virou
+- `[00:33:09]` esse vetorzinho aqui, ó.
+- `[00:33:12]` Tá? E eu vou ter aqui um viés
+- `[00:33:16]` que eu vou chamar 01, tá certo? Que é um
+- `[00:33:21]` valor que depois eu também posso
+- `[00:33:24]` ajustar, mas é um valor para eh de base,
+- `[00:33:28]` não é?
+- `[00:33:29]` Por exemplo, o o B ele vai sempre ser
+- `[00:33:32]` somado independente da entrada, né?
+- `[00:33:35]` Então vocês têm que lembrar que o B, que
+- `[00:33:37]` eu tô chamando de viés, ele vai ele vai
+- `[00:33:40]` afetar de forma fixa o lado que você
+- `[00:33:44]` colocar ele. Se eu coloquei 01 e 01 é
+- `[00:33:46]` positivo, eu estou criando um viés para
+- `[00:33:51]` interpretar
+- `[00:33:52]` a rigor que o texto é levemente
+- `[00:33:56]` positivo. A rigor, tá certo?
+- `[00:33:59]` Se eu colocasse um B negativo, eu
+- `[00:34:02]` estaria partindo do pressuposto que nada
+- `[00:34:05]` sendo dito sobre aquele documento, ele é
+- `[00:34:08]` inicialmente negativo. Entenderam?
+- `[00:34:12]` Bom,
+- `[00:34:15]` eh,
+- `[00:34:20]` então, olha só, gente.
+- `[00:34:24]` Ah, hoje essa tecla tá querendo me
+- `[00:34:27]` provocar mesmo, né?
+- `[00:34:31]` Eh,
+- `[00:34:35]` aí, por exemplo, ele, eu eu posso querer
+- `[00:34:38]` criar
+- `[00:34:40]` um regressor logístico para fazer
+- `[00:34:44]` desambiguação,
+- `[00:34:45]` tá certo?
+- `[00:34:47]` De se um certo ponto que eu encontrei no
+- `[00:34:51]` texto
+- `[00:34:52]` é um ponto final da frase ou não. Certo?
+- `[00:34:57]` Note, nesse caso, eu tô mudando a
+- `[00:34:59]` tarefa, não tô pegando o documento
+- `[00:35:00]` inteiro para classificar. Eu vou pegar
+- `[00:35:02]` ponto por ponto, vou passar no meu
+- `[00:35:04]` classificador e vou dizer: "Esse é um
+- `[00:35:05]` ponto final, esse não é um ponto final.
+- `[00:35:07]` Esse é um ponto final". Então, quais são
+- `[00:35:09]` as features que ele tá usando?
+- `[00:35:12]` Se Ah, então, olha só o que que ele vai
+- `[00:35:15]` olhar.
+- `[00:35:18]` Se a palavra que antecede o ponto, tá?
+- `[00:35:22]` Eu tô considerando W que antecede o
+- `[00:35:24]` ponto, tudo bem? F lower case, tá? Então
+- `[00:35:30]` eu vou contar um
+- `[00:35:32]` para ser ponto final, certo? Ou seja, eu
+- `[00:35:36]` reforço porque é mais comum que um texto
+- `[00:35:40]` termine com uma palavra em lower case. É
+- `[00:35:42]` mais comum, mas não é decisivo. Olha só
+- `[00:35:44]` que linda a classificação, na linda. A
+- `[00:35:46]` gente podia passar a tarde inteira aqui,
+- `[00:35:48]` vocês abandonavam todos os compromissos
+- `[00:35:50]` para ficar comigo classificando as
+- `[00:35:52]` coisas. Zero se não for, tá certo?
+- `[00:35:57]` Eh, se aquilo ali for um acrônimo, tá
+- `[00:36:01]` certo?
+- `[00:36:03]` Eh,
+- `[00:36:06]` eh, eh, não, desculpa, gente, eu tô
+- `[00:36:08]` falando errado
+- `[00:36:10]` aqui. Aqui eu só tô contando se ele
+- `[00:36:13]` pertence ou se ele não pertence. Eu
+- `[00:36:14]` ainda não tô dando os valores positivos
+- `[00:36:16]` ou negativos, porque os valores
+- `[00:36:17]` positivos ou negativos vão ser dados
+- `[00:36:18]` pelos pesos, tá? Aqui eu só tô dizendo
+- `[00:36:21]` pertence ou não pertence. Então essa
+- `[00:36:24]` palavra é lower case, eu dei um se não
+- `[00:36:26]` for a palavra que antecede o ponto zero.
+- `[00:36:29]` Ela é um acrônimo, um se não for zero.
+- `[00:36:32]` Tudo bem? Ela é
+- `[00:36:39]` uma palavra que começa com ST e
+- `[00:36:45]` eh tenha um um
+- `[00:36:48]` case
+- `[00:36:50]` eh que seja iniciada por maiúscula, né?
+- `[00:36:54]` Tem a inicial maiúscula, que pode ser
+- `[00:36:57]` santa alguma coisa, né?
+- `[00:37:01]` Aí olha só.
+- `[00:37:05]` Aí, olha só, olha esse texto aí.
+- `[00:37:08]` E aí agora eu quero
+- `[00:37:12]` eh
+- `[00:37:14]` classificar se cada um desses pontos é
+- `[00:37:17]` um ponto final ou não é um ponto final,
+- `[00:37:19]` tá?
+- `[00:37:22]` Então, esses dois são o final da
+- `[00:37:23]` sentença
+- `[00:37:25]` e esse cara não é um final da sentença,
+- `[00:37:28]` tá certo?
+- `[00:37:30]` Então, o que que eu posso fazer?
+- `[00:37:33]` O que vai acontecer aqui é que isso vai
+- `[00:37:35]` gerar um vetor de uns e zeros para cada
+- `[00:37:37]` um deles, tá certo? Sempre de dimensão
+- `[00:37:40]` três nesse caso, porque são três regras.
+- `[00:37:43]` E eu vou definir os pesos. Os pesos vão
+- `[00:37:47]` ser dimensionados para dar mais peso ou
+- `[00:37:49]` menos peso para cada uma das features
+- `[00:37:50]` que eu escolhi. Então, o fato de
+- `[00:37:53]` terminar com lower
+- `[00:37:55]` é um peso maior ou é um peso menor? O
+- `[00:37:58]` que vai acontecer na prática é que não,
+- `[00:38:00]` nós não vamos sentar numa roda e vamos
+- `[00:38:02]` discutir entre a gente se o peso é maior
+- `[00:38:04]` ou se o peso é menor. Não é assim que
+- `[00:38:06]` funciona. O modelo vai aprender. Então o
+- `[00:38:08]` modelo tem que aprender se ah, se a
+- `[00:38:10]` última palavra antes do ponto é
+- `[00:38:11]` minúscula, qual é o peso que isso
+- `[00:38:13]` deveria ter para decidir que é um ponto
+- `[00:38:15]` final? O modelo aprende, tá? Ah, se
+- `[00:38:18]` tiver um
+- `[00:38:21]` um cent, né, e o case for capital, então
+- `[00:38:26]` qual é o peso disso? Qual é o peso de um
+- `[00:38:28]` acrônimo? Então, e aí eu vou aprendendo
+- `[00:38:31]` a classificar. Tudo bem?
+- `[00:38:34]` Alguma dúvida?
+- `[00:38:36]` OK.
+- `[00:38:39]` Então, deixa eu sumarizar porque agora
+- `[00:38:43]` a gente vai para um próximo estágio,
+- `[00:38:45]` certo? Sumarizar. Então, olha só.
+- `[00:38:48]` Se eu tivesse só uma feature, tá?
+- `[00:38:53]` Um a minha representação das feature
+- `[00:38:55]` seria somente ela e os pesos
+- `[00:39:00]` e eu teria só um peso para aquela
+- `[00:39:02]` feature, tá certo?
+- `[00:39:05]` Tá?
+- `[00:39:06]` Eh,
+- `[00:39:08]` e essa é a equação aqui. Eu quero chamar
+- `[00:39:11]` a atenção para vocês que essa é uma
+- `[00:39:13]` outra forma de representar a mesma
+- `[00:39:16]` equação da regressão, só dizendo que
+- `[00:39:19]` isso aqui é uma função,
+- `[00:39:21]` tá? Que recebe como entrada esse fator
+- `[00:39:26]` aqui. Então você pode entender que essa
+- `[00:39:28]` função é como se ela pegasse isso aqui e
+- `[00:39:30]` colocasse aqui para fazer o cálculo, tá?
+- `[00:39:33]` é uma outra representação.
+- `[00:39:37]` Se eu tiver
+- `[00:39:39]` eh várias features, então eu vou ter um
+- `[00:39:44]` peso para cada feature, tá certo? Por
+- `[00:39:47]` exemplo, aqui eu tenho dois fatores de
+- `[00:39:49]` sangue lá pro zumbi. Eu tenho dois, um
+- `[00:39:51]` vetor com dois caras, eu tenho dois
+- `[00:39:54]` pesos e a minha função vai ficar assim,
+- `[00:39:57]` ó. Tudo bem?
+- `[00:40:00]` Todo mundo acompanhando?
+- `[00:40:03]` E aí
+- `[00:40:05]` aqui a mesmo a mesma coisa que ele
+- `[00:40:07]` colocou para textos, né? Então eu posso
+- `[00:40:11]` pegar cada feature, contei o número,
+- `[00:40:13]` contei o número de vezes que aparece
+- `[00:40:16]` e log do número da de palavras da
+- `[00:40:18]` revisão. Isso cada um vai virar uma
+- `[00:40:20]` feature e vai entrar nessa conta aqui,
+- `[00:40:24]` certo? Tudo bem? Lembrando que aqui eu
+- `[00:40:28]` tenho essa representação que é a
+- `[00:40:30]` representação,
+- `[00:40:32]` né, do dot project entre o vetor
+- `[00:40:36]` eh de pesos e o vetor de entradas. Tudo
+- `[00:40:40]` bem?
+- `[00:40:42]` Então agora a gente vai fazer uma pausa.
+- `[00:40:45]` Essa pausa vai ser um pouco mais curta,
+- `[00:40:48]` mas vamos, né, trabalhar um pouco, que é
+- `[00:40:51]` o seguinte. A gente na aula passada
+- `[00:40:53]` discutiu como é que as técnicas de
+- `[00:40:56]` machine learning, não sei o que, não sei
+- `[00:40:58]` o quê, poderiam ser usadas na segunda
+- `[00:41:01]` etapa do trabalho, que vocês já viram
+- `[00:41:02]` que eu já publiquei as datas, já
+- `[00:41:04]` publiquei o enunciado, tudo. Certo? Bom,
+- `[00:41:07]` agora eu quero que vocês refinem
+- `[00:41:11]` essa eh
+- `[00:41:14]` essa discussão baseado no que a gente
+- `[00:41:17]` viu agora. Se vocês quiserem, vocês
+- `[00:41:18]` podem até pegar aquele exemplo daquele
+- `[00:41:19]` texto que eu mostrei. Eu queria que
+- `[00:41:20]` vocês sentassem nos grupos. Vai ser
+- `[00:41:22]` curto, tá gente? Vamos tentar gastar aí
+- `[00:41:24]` uns 10 minutos pra gente discutir como
+- `[00:41:29]` eh a
+- `[00:41:32]` como técnicas de regressão logística
+- `[00:41:34]` poderiam ser usadas nos textos. OK?
+- `[00:41:37]` Vamos lá.
+- `[00:41:39]` Uns 5 minutos ou mais. Um pouquinho
+- `[00:41:42]` mais.
+- `[00:41:45]` Eu
+- `[00:41:48]` quero ouvir ideias.
+- `[00:41:50]` Eu quero ouvir ideias. Que que vocês
+- `[00:41:52]` pensaram? Que que vocês pensaram? Vamos
+- `[00:41:54]` lá.
+- `[00:41:55]` [roncando]
+- `[00:41:58]` Me digam o que que vocês pensaram.
+- `[00:42:02]` Eu vi ideias interessantes.
+- `[00:42:05]` [roncando] Que que vocês fariam?
+- `[00:42:09]` Ah,
+- `[00:42:13]` vamos lá. Falem, falem. Falem, falem
+- `[00:42:18]` quem é que se candidata.
+- `[00:42:23]` Vocês falem aí, vocês estavam discutindo
+- `[00:42:24]` umas ideias boas. Que que vocês fariam?
+- `[00:42:31]` Ana, sobrou para você. É,
+- `[00:42:36]` >> o pessoal apontou para você.
+- `[00:42:40]` Uma
+- `[00:42:48]` classificação poderia dizer se uma
+- `[00:42:49]` palavra é uma doença ou não. E aí, como
+- `[00:42:52]` é que vocês fariam isso?
+- `[00:43:13]` É, lembrando que, na verdade, se a gente
+- `[00:43:16]` tiver falando de um classificador
+- `[00:43:19]` com regressão logística,
+- `[00:43:21]` a gente não vai fazer a consulta direto
+- `[00:43:23]` ao dicionário, tá? A gente vai usar o
+- `[00:43:26]` dicionário para treinar o classificador,
+- `[00:43:30]` tá certo?
+- `[00:43:31]` Eh,
+- `[00:43:46]` certo. Legal. Essa é uma boa estratégia,
+- `[00:43:49]` que é uma das coisas que o pessoal tava
+- `[00:43:51]` na dúvida no começo, né? Eu tô
+- `[00:43:53]` classificando o quê? Você pode pegar
+- `[00:43:56]` palavras ou enigramas. Qual é a vantagem
+- `[00:43:59]` ou a diferença de classificar enigramas
+- `[00:44:01]` e classificar palavras?
+- `[00:44:05]` Quem é que pode me dizer?
+- `[00:44:07]` Vocês estão
+- `[00:44:14]` contexto? Sim,
+- `[00:44:17]` é contextual. Você tem razão. E o que
+- `[00:44:18]` mais?
+- `[00:44:23]` Eu posso pegar expressões mais
+- `[00:44:24]` compostas, por exemplo, né? que se eu
+- `[00:44:26]` falasse só por palavra, não, né? Tá? Tem
+- `[00:44:31]` todas as coisas que a gente aprendeu lá
+- `[00:44:33]` atrás
+- `[00:44:35]` em eh tokenização, lematização, todas
+- `[00:44:39]` aquelas técnicas chamadas de clássicas,
+- `[00:44:42]` tá? Que foram longamente utilizadas com
+- `[00:44:45]` essas técnicas de classificação de
+- `[00:44:48]` machine learning clássicas, tá? Então,
+- `[00:44:51]` por exemplo, ah, na hora que eu for
+- `[00:44:52]` treinar o classificador,
+- `[00:44:55]` será que lematizar a palavra vai me
+- `[00:44:57]` ajudar, né?
+- `[00:45:00]` Sim, pode ser que sim. Pode ajudar, né?
+- `[00:45:03]` A o eu posso reduzir o universo de
+- `[00:45:06]` coisas que eu vou usar para treinar o
+- `[00:45:07]` classificador, por exemplo. Tá? Que
+- `[00:45:10]` mais? Que outras ideias? fala
+- `[00:45:17]` que a gente usar como
+- `[00:45:20]` para fazer a vetorização para dar de
+- `[00:45:22]` entrada. A gente pensou só na posição da
+- `[00:45:25]` daquele enigrama no texto. Isso tá mais
+- `[00:45:27]` no início, por exemplo, indica
+- `[00:45:32]` está mais pro meio talvez sintomas, mais
+- `[00:45:34]` pro final de tratamento. Só que fora
+- `[00:45:37]` isso, a gente pensou em outras ideias de
+- `[00:45:39]` comoar.
+- `[00:45:41]` É, você tem razão. Como a gente vetoriza
+- `[00:45:44]` as palavras, esse é um problema, tá
+- `[00:45:46]` certo? E esse problema que a gente
+- `[00:45:50]` depois vai chegar lá nos embedings nele,
+- `[00:45:52]` né? A palavra de alguma maneira tem que
+- `[00:45:55]` virar um número, tá certo? Tem que virar
+- `[00:45:58]` um número de algum jeito. E esse número
+- `[00:46:00]` e ele tem que
+- `[00:46:03]` ter alguma correlação com essa palavra
+- `[00:46:05]` de tal maneira que eu possa usar isso
+- `[00:46:07]` num classificador, tá certo?
+- `[00:46:10]` Eh, ah, mas como é que essa palavra vai
+- `[00:46:13]` virar um número? Se a gente usar as
+- `[00:46:15]` técnicas mais pré-históricas, se a gente
+- `[00:46:18]` lembrar das técnicas mais préhistóricas,
+- `[00:46:21]` né, isso pode virar um até um, se eu
+- `[00:46:23]` quiser, um vetor binário ou isso pode
+- `[00:46:26]` virar um vetor de alguma coisa que eu
+- `[00:46:27]` queira. E isso teoricamente poderia
+- `[00:46:30]` virar um número, né? Mas você tem razão
+- `[00:46:33]` que não dá para usar a palavra raw, né?
+- `[00:46:37]` Porque se você usar a palavra raw numa
+- `[00:46:39]` regressão logística, que que você vai
+- `[00:46:41]` fazer com ela, né? Ela vai virar que
+- `[00:46:43]` número. É por isso que inclusive eh
+- `[00:46:47]` quando a gente estuda outros
+- `[00:46:48]` classificadores,
+- `[00:46:50]` por exemplo, eh eh
+- `[00:46:53]` um uma das formas de classificação é
+- `[00:46:55]` você usar uma árvore de classificação,
+- `[00:46:57]` né? Aí, esse tipo de classificador é
+- `[00:47:00]` mais apropriado para esse tipo de coisa,
+- `[00:47:01]` porque aí você pode pegar a palavra e
+- `[00:47:03]` você vai andando na árvore de acordo com
+- `[00:47:07]` a palavra. Aí você pode usar alguma
+- `[00:47:09]` coisa nessa direção, tá certo? Mas sim,
+- `[00:47:13]` você tem razão. A gente vai resolver
+- `[00:47:15]` melhor isso quando a gente
+- `[00:47:18]` eh estudar mais sobre embedings, tá
+- `[00:47:20]` certo?
+- `[00:47:22]` Tá? Inclusive porque a gente vai ver que
+- `[00:47:26]` tem discussões sobre embedings pré redes
+- `[00:47:29]` neurais, tá? Que a gente poderia
+- `[00:47:33]` trabalhar. Que mais? Que outras ideias
+- `[00:47:35]` vocês tiveram?
+- `[00:47:54]` diferentes documentos e esse tipo de
+- `[00:47:57]` coisa. E aí a gente consegue determinar
+- `[00:48:00]` a
+- `[00:48:06]` palavra no
+- `[00:48:10]` palavra de uma coisa vai apresentas
+- `[00:48:12]` vezes valor maior.
+- `[00:48:16]` >> Legal. Sim, pode ser usado dessa
+- `[00:48:19]` maneira, tá? Então você pode usar
+- `[00:48:23]` eh
+- `[00:48:26]` para determinar a importância da
+- `[00:48:28]` palavra, né? Um classificador de
+- `[00:48:29]` importância da palavra, tá? A gente
+- `[00:48:32]` também pode criar eh classificadores de
+- `[00:48:35]` contexto. Eu posso querer saber o
+- `[00:48:36]` contexto do meu documento e o contexto
+- `[00:48:39]` do meu documento pode me ajudar no
+- `[00:48:41]` reconhecimento do que eu vou ter lá
+- `[00:48:42]` dentro do documento, tá certo? E vão ter
+- `[00:48:46]` outras coisas que a gente pode discutir
+- `[00:48:48]` sobre isso, tá?
+- `[00:48:51]` Mas isso foi só um exercício para vocês
+- `[00:48:52]` pensarem, tá? Agora eu quero falar sobre
+- `[00:48:55]` a função objetivo. O que que é a função
+- `[00:48:58]` objetivo? A função objetivo é uma função
+- `[00:49:01]` que vai me dizer se
+- `[00:49:05]` eh aquilo que eu estou
+- `[00:49:10]` aquele porque olha só, eh eu falei para
+- `[00:49:13]` vocês que os pesos eles são apreendidos,
+- `[00:49:17]` tá? os pesos, você não senta um grupo de
+- `[00:49:21]` pessoas diz: "Ah, vamos botar esses
+- `[00:49:23]` pesos". Não, você vai aprender os pesos,
+- `[00:49:25]` tá certo? Então, a grande questão é o
+- `[00:49:27]` seguinte: "Ah, linda, André, você
+- `[00:49:28]` mostrou lá a função, mas você mostrou
+- `[00:49:30]` ela pronta, mas como é que você descobre
+- `[00:49:33]` essa função?"
+- `[00:49:34]` Na verdade, o que eu vou mostrar para
+- `[00:49:35]` vocês é que você começa com um valor
+- `[00:49:38]` pode ser aleatório, X de pesos,
+- `[00:49:42]` e você vai testando e refinando. E é
+- `[00:49:45]` isso que se chama aprendizagem de
+- `[00:49:48]` máquina. A máquina começa de um ponto,
+- `[00:49:51]` testa. Ah, foi bom, não foi bom?
+- `[00:49:55]` Melhora, testa, melhora, testa, melhora.
+- `[00:49:57]` E esse é o ciclo. Pra testar, eu preciso
+- `[00:50:00]` de uma função objetivo. Ah, minha tela
+- `[00:50:02]` tá congelada, desculpa.
+- `[00:50:07]` Então, eu preciso dessa função objetivo.
+- `[00:50:10]` Essa função objetivo. Então,
+- `[00:50:13]` dado que eu tenho uma função de
+- `[00:50:15]` classificação, eu vou testar ela na
+- `[00:50:17]` função objetiva para dizer quão longe eu
+- `[00:50:20]` estou
+- `[00:50:22]` do que eu quero, tá?
+- `[00:50:25]` Então, na verdade, os dois próximos
+- `[00:50:28]` passos que a gente vai ver aqui são a
+- `[00:50:30]` função objetivo,
+- `[00:50:32]` não é? Ou a loss function, que é a
+- `[00:50:35]` função que calcula o que a gente chama
+- `[00:50:36]` de loss, que seria a perda. A palavra
+- `[00:50:39]` loss aqui, ela vai ser usada para dizer
+- `[00:50:42]` assim, é o tamanho da perda, quão longe
+- `[00:50:45]` eu estou do que eu quero. Quanto maior a
+- `[00:50:48]` perda, mais longe eu estou do que eu
+- `[00:50:51]` quero, tá?
+- `[00:50:53]` Então, grandes perdas significa a minha
+- `[00:50:55]` função tá muito longe. Pequenas perdas
+- `[00:50:57]` significa minha função tá chegando. E o
+- `[00:51:00]` algoritmo de otimização, que é um
+- `[00:51:03]` algoritmo de eh gradiente estocástico
+- `[00:51:09]` descendente, né, que vai que vai
+- `[00:51:11]` descendo.
+- `[00:51:14]` Então, vamos falar dessa cross entropia
+- `[00:51:17]` loss. Cross entropy loss, que é a
+- `[00:51:19]` técnica que a gente vai estudar agora. é
+- `[00:51:22]` uma das técnicas, é a técnica que a
+- `[00:51:24]` gente vai usar para avaliar quão longe a
+- `[00:51:26]` minha função de classificação está do
+- `[00:51:29]` que eu quero, tá? Então, o objetivo é
+- `[00:51:33]` que eu quero maximizar
+- `[00:51:36]` a probabilidade
+- `[00:51:38]` para o valor correto. Note, isso aqui é
+- `[00:51:41]` dada uma entrada X, o valor, qual é o a
+- `[00:51:44]` probabilidade de que Y aconteça? Eu
+- `[00:51:47]` quero maximizar essa probabilidade e eu
+- `[00:51:51]` preciso de uma função que me ajude a
+- `[00:51:52]` avaliar,
+- `[00:51:54]` tá? Então eu vou passo a passo mostrando
+- `[00:51:57]` para vocês algumas coisas que a gente
+- `[00:51:59]` vai precisar como se fossem componentes
+- `[00:52:01]` para ir construindo essa função, tá
+- `[00:52:03]` certo?
+- `[00:52:05]` Eh, uma das coisas
+- `[00:52:07]` é que eh a função objetivo,
+- `[00:52:13]` ela tem que mudar o valor dela a
+- `[00:52:16]` depender de para quem eu estou olhando,
+- `[00:52:18]` tá? Então, a questão é o seguinte,
+- `[00:52:22]` é
+- `[00:52:24]` considere que eh o o eu tenho
+- `[00:52:32]` um um cara, né? Eu tenho uma uma função
+- `[00:52:37]` ou eu tenho um um objeto que eu estou
+- `[00:52:39]` classificando, tá certo?
+- `[00:52:42]` E eu tenho uma probabilidade,
+- `[00:52:47]` esse Y chapeuzinho é a probabilidade que
+- `[00:52:50]` eu estou estimando para aquele cara.
+- `[00:52:53]` Tudo bem?
+- `[00:52:55]` Então, significa que o resultado dessa
+- `[00:52:58]` função P yx, ela vai ter que ser essa
+- `[00:53:02]` probabilidade que eu estimei. Se quem eu
+- `[00:53:05]` estiver olhando for o um alvo, certo?
+- `[00:53:13]` E a probabilidade de não ser o alvo aqui
+- `[00:53:16]` é binária, tá certo? Então o Y0
+- `[00:53:19]` é exatamente um menos a probabilidade de
+- `[00:53:22]` ser o alvo. Tudo bem?
+- `[00:53:25]` Até agora tudo bem. Só que eu não quero
+- `[00:53:28]` colocar na minha função de avaliação um
+- `[00:53:31]` if.
+- `[00:53:32]` Enfim, o que você está olhando for o que
+- `[00:53:37]` você quer, então calcule a
+- `[00:53:39]` probabilidade. Se não for, se for o
+- `[00:53:41]` oposto, eu quero resolver isso
+- `[00:53:44]` matematicamente.
+- `[00:53:46]` Eu quero uma única equação que se a
+- `[00:53:49]` minha entrada for, eu quero olhar o um,
+- `[00:53:52]` ele me retorna a probabilidade. Se a
+- `[00:53:54]` minha entrada for, eu quero entrar o
+- `[00:53:56]` zero, ele retorna a outra probabilidade.
+- `[00:53:59]` Consegue entender isso? Bom,
+- `[00:54:03]` então se a entrada for um, porque é o
+- `[00:54:05]` alvo que eu estou procurando, ele vai
+- `[00:54:08]` retornar a probabilidade. Se a entrada
+- `[00:54:10]` for zero, ele vai retornar o inverso,
+- `[00:54:12]` que é 1 menos o p, tá? Então isso vai
+- `[00:54:15]` virar uma conta matemática,
+- `[00:54:18]` tá? Eh, e essa função matemática, ela
+- `[00:54:22]` justamente vai me mostrar isso aí, ó. Se
+- `[00:54:25]` o que eu tô procurando aqui, seria mais
+- `[00:54:27]` correto eu dizer y = 1 para x meio.
+- `[00:54:32]` Então y = 0 para x seria, tá?
+- `[00:54:40]` Se y
+- `[00:54:43]` for 1, for 07,
+- `[00:54:45]` y para 0 seria 03 e assim por diante.
+- `[00:54:48]` Tudo bem?
+- `[00:54:50]` Bem simples isso.
+- `[00:54:52]` Então agora eu quero que vocês olhem
+- `[00:54:55]` essa equação e me expliquem por eu não
+- `[00:54:58]` preciso do condicional nessa equação.
+- `[00:55:00]` Por que que ela funciona. Quero que
+- `[00:55:02]` vocês olhem ela e me digam porque que
+- `[00:55:04]` ela funciona.
+- `[00:55:07]` Hã,
+- `[00:55:10]` 01 convenientemente, né?
+- `[00:55:16]` É como se fosse uma chave matemática.
+- `[00:55:20]` Tá certo? Por que que é como se fosse
+- `[00:55:21]` uma chave matemática?
+- `[00:55:23]` Sempre um dos dois lados vai receber
+- `[00:55:26]` zero, não é verdade? No na potência.
+- `[00:55:30]` Tudo bem? Um dos dois lados vai receber
+- `[00:55:32]` zero. O que receber zero, qualquer coisa
+- `[00:55:35]` elevada a zero é um. Como essa é uma
+- `[00:55:38]` multiplicação, você tá anulando aquele
+- `[00:55:40]` cara, você tá tirando aquele cara da
+- `[00:55:41]` jogada e tá deixando só o outro,
+- `[00:55:44]` certo? Então, se o y for zero,
+- `[00:55:48]` certo?
+- `[00:55:49]` O y for 1, que é o meu alvo, o Y for 1,
+- `[00:55:52]` esse cara fica um, esse cara fica zero,
+- `[00:55:55]` eu tenho a probabilidade de entrada, a
+- `[00:55:56]` probabilidade que eu quero esperada. Se
+- `[00:55:58]` ele for zero, eu tenho o contrário. Tudo
+- `[00:56:01]` bem?
+- `[00:56:03]` Vamos lá.
+- `[00:56:05]` Tem aí no papel de vocês essa tarefa.
+- `[00:56:08]` Eu quero que vocês façam ela. É, é bem
+- `[00:56:11]` simples. Deveria ser bem simples. Só
+- `[00:56:12]` para ver se vocês entenderam o que eu
+- `[00:56:13]` acabei de falar.
+- `[00:56:19]` self fulfilling prophecy, tá certo? Mas
+- `[00:56:23]` é só para vocês entenderem a mecânica,
+- `[00:56:26]` porque a gente vai fazendo essas coisas
+- `[00:56:27]` bem simplórias, mas vai ficando
+- `[00:56:29]` complicado, tá certo? Então vocês estão
+- `[00:56:32]` vendo que para o um isso deu 07, né? E
+- `[00:56:38]` para o zero isso deu 03. Tudo bem? E a
+- `[00:56:42]` gente usa essa nomenclatura mais
+- `[00:56:44]` correta. Às vezes eu boto só o aqui, mas
+- `[00:56:45]` o ideal é falar y = 1, né? Qual o valor
+- `[00:56:49]` de x? Tal que y = 1. Tudo bem?
+- `[00:56:54]` Bacana.
+- `[00:56:56]` Agora a gente vai transformar isso numa
+- `[00:56:58]` representação vetorial, certo? E agora
+- `[00:57:01]` vocês vão ter que fazer um exercício de
+- `[00:57:03]` dinossauros, tá? Então, eh, eu tenho um
+- `[00:57:08]` vetor que a gente pode chamar de one hot
+- `[00:57:10]` vector, tá? que é dada cada uma das
+- `[00:57:14]` imagens
+- `[00:57:16]` que eu quero, que eu tenho ali. Então
+- `[00:57:18]` você imagina que eu tô treinando. Olha,
+- `[00:57:20]` eu sou na fase de treinamento, certo?
+- `[00:57:22]` Então eu tenho ground truth que seria a
+- `[00:57:25]` verdade, tudo bem? Então eu vou ter a
+- `[00:57:27]` imagem e a classe, tudo bem? Eu vou
+- `[00:57:31]` representar com one hot vector.
+- `[00:57:34]` Se a imagem for de um de lafossauro ou a
+- `[00:57:37]` primeira casa vai tá um, a segunda vai
+- `[00:57:39]` tá zero. Beleza?
+- `[00:57:42]` Se aqui é uma classificação binária, for
+- `[00:57:45]` um alossauro, a segunda casa vai tá um e
+- `[00:57:48]` a primeira vai tá zero. Fechou?
+- `[00:57:51]` Tá?
+- `[00:57:54]` Então, olha só, gente. Eh, agora eu
+- `[00:57:56]` posso representar essa mesma conta que
+- `[00:57:59]` vocês fizeram, mas de forma na forma de
+- `[00:58:02]` um vetor, tá certo?
+- `[00:58:05]` Então, olha só, vocês imaginam que
+- `[00:58:12]` o o sistema verdade lá falou: "Ah, isso
+- `[00:58:16]` aqui é um dilafossauro".
+- `[00:58:20]` Tá certo?
+- `[00:58:22]` Mas o meu sistema e o meu sistema falou:
+- `[00:58:25]` "Olha, eu olhando a imagem, ele ainda
+- `[00:58:28]` não sabe a verdade, o valor verdade.
+- `[00:58:30]` Olhando a imagem eu acho que 70% de
+- `[00:58:33]` chance ser de lafossauro
+- `[00:58:35]` e 30% de chance de não ser, tá certo?
+- `[00:58:40]` Então, a probabilidade de ser de
+- `[00:58:44]` lafossauro, segundo essa essa métrica
+- `[00:58:48]` para essa predição é 07.
+- `[00:58:51]` Tudo bem?
+- `[00:58:55]` A probabilidade agora outra outro
+- `[00:58:58]` cenário. Esse aqui não é o mesmo, é um
+- `[00:59:00]` outro cenário, um outro sample, tá? Em
+- `[00:59:03]` que ele vai errar.
+- `[00:59:05]` Tudo bem?
+- `[00:59:08]` Ele recebeu essa imagem, tudo bem? E
+- `[00:59:11]` vamos dizer que ele tenha dado a mesma
+- `[00:59:13]` resposta.
+- `[00:59:15]` Ele falou: "Olha, eu acho que é 70% de
+- `[00:59:17]` ser de lafossauro e 30% de não ser de
+- `[00:59:20]` lafossauro."
+- `[00:59:22]` Tá tudo bem?
+- `[00:59:26]` Então, a probabilidade
+- `[00:59:28]` de não ser de lafossauro é 30%.
+- `[00:59:32]` É o que ele tá dizendo. Mas essa imagem
+- `[00:59:34]` era um de lafossauro. Tudo bem?
+- `[00:59:38]` Entenderam? Essa esse jogada? É, é, é, é
+- `[00:59:41]` muito simples a conta, mas o vetorzinho
+- `[00:59:43]` ele precisa ser, olha só, o vetor de
+- `[00:59:45]` cima é o que a gente chama de ground, é
+- `[00:59:48]` o vetor verdade. O vetor de baixo é o
+- `[00:59:51]` que a minha regressão logística está
+- `[00:59:53]` estimando. Então, no de cima, a
+- `[00:59:56]` regressão logística estimou
+- `[00:59:58]` corretamente, porque ele deu maior
+- `[00:59:59]` probabilidade para o dilafossauro e o
+- `[01:00:04]` sistema vai classificar corretamente,
+- `[01:00:05]` porque tá acima de 50%, ele vai dizer:
+- `[01:00:07]` "É um dilafossauro".
+- `[01:00:09]` No de baixo ele é um alossauro, mas ele
+- `[01:00:14]` classificou incorretamente como de
+- `[01:00:15]` lafossauro, porque ele jogou 70 pro lado
+- `[01:00:17]` de lafossauro e isso aqui, tudo bem,
+- `[01:00:21]` todo mundo entendeu?
+- `[01:00:22]` Então, a probabilidade dele aqui deu 30
+- `[01:00:26]` e ali deu 70. Isso é só um jogo
+- `[01:00:29]` matemático
+- `[01:00:32]` de uma chave. Para que que eu fiz essa
+- `[01:00:35]` conta? Porque agora eu quero chegar num
+- `[01:00:36]` negócio chamado cross entropy loss, que
+- `[01:00:41]` é a forma como eu calculo
+- `[01:00:44]` a perda, a loss, tá? Como é que eu
+- `[01:00:48]` calculo isso?
+- `[01:00:50]` A crossopil loss é menos o logaritmo
+- `[01:00:56]` neperiano dessa probabilidade que a
+- `[01:00:58]` gente acabou de aprender de a calcular,
+- `[01:01:01]` certo? Então, olha só, presta atenção o
+- `[01:01:04]` que eu vou fazer agora. Nada nessa
+- `[01:01:06]` manga, nada nessa outra. Agora vou pegar
+- `[01:01:09]` o negócio e
+- `[01:01:12]` vou só pegar o resultado. Então, o
+- `[01:01:15]` resultado daquele ali foi 07, não foi?
+- `[01:01:18]` 0 logaritmo de per 07
+- `[01:01:22]` 03
+- `[01:01:25]` é uma perda muito pequena, tá certo? Por
+- `[01:01:29]` que é uma perda muito pequena?
+- `[01:01:32]` Porque eu chutei pro lado certo. A minha
+- `[01:01:35]` probabilidade está pro lado certo.
+- `[01:01:37]` Concorda? Por que que ainda tem alguma
+- `[01:01:39]` perda? Vamos lá. Vamos ver quem é que
+- `[01:01:41]` sabe interpretar isso. Por que tem
+- `[01:01:42]` alguma perda ainda? fala
+- `[01:01:46]` exatamente, você não tem certeza. Você
+- `[01:01:49]` falou, ó, 70%.
+- `[01:01:51]` Então ainda tem alguma perda. O modelo
+- `[01:01:54]` seria melhor ainda se ele conseguisse
+- `[01:01:57]` estimar com mais certeza. Certo? Tudo
+- `[01:02:01]` bem? Aqui que ele fez errado, a perda é
+- `[01:02:06]` bem maior. Tá vendo, ó? Eu só peguei,
+- `[01:02:09]` apliquei o logaritmo neperiano e virou
+- `[01:02:11]` isso aqui. Então a perda ficou bem
+- `[01:02:13]` maior. Note, eu fui passinho pro
+- `[01:02:16]` passinho, mas na hora que junta tudo o
+- `[01:02:18]` cara pode ficar. Todo mundo entendeu
+- `[01:02:20]` aonde eu cheguei?
+- `[01:02:22]` Legal.
+- `[01:02:23]` Sucesso.
+- `[01:02:25]` Então,
+- `[01:02:28]` eh, tem uma forma de, eu não vou entrar
+- `[01:02:31]` nesse detalhe matemático, essa altura
+- `[01:02:33]` tem gente já tá girando olho, dormindo,
+- `[01:02:36]` mas basicamente se eu fizer o menos
+- `[01:02:38]` logaritmo neperiano da função, aquela
+- `[01:02:42]` função que é chaveada, né, que eu
+- `[01:02:45]` mostrei para vocês, vai virar isso aqui,
+- `[01:02:48]` tá? Na verdade, é uma matemática simples
+- `[01:02:50]` aqui. Por quê? Porque se isso aqui é um
+- `[01:02:54]` logaritmo, eu posso passar pro lado de
+- `[01:02:55]` cá multiplicando. É basicamente isso, tá
+- `[01:02:58]` certo? E como eu posso para cá e eh
+- `[01:03:02]` passar para cá multiplicando e eu tenho
+- `[01:03:04]` a multiplicação interna de dois
+- `[01:03:06]` elementos, isso pode virar soma de dois
+- `[01:03:08]` logaritmos, tá certo? Tudo bem?
+- `[01:03:11]` Matemática de colégio vocês tm que ter,
+- `[01:03:14]` tem que lembrar, tá?
+- `[01:03:17]` Essa essa forma de representar, ela vai
+- `[01:03:19]` ser conveniente para cálculos futuros,
+- `[01:03:21]` tá? Então, o que que nós queremos?
+- `[01:03:25]` Presta atenção, o que nós queremos? Nós
+- `[01:03:27]` queremos maximizar, maximizar
+- `[01:03:30]` a probabilidade
+- `[01:03:33]` do label, correto? Então, nós queremos
+- `[01:03:35]` maximizar o y1
+- `[01:03:38]` igual a 1. E nós queremos minimizar a
+- `[01:03:41]` perda,
+- `[01:03:43]` certo? O loss tem que ser o menor
+- `[01:03:45]` possível.
+- `[01:03:46]` Tá? Então vocês estão entendendo como é
+- `[01:03:48]` que esse cara consegue computar a perda?
+- `[01:03:51]` Tão entendendo? Vamos brincar um
+- `[01:03:53]` pouquinho mais. Então eu quero resumir
+- `[01:03:57]` porque depois de eu resumir vocês vão
+- `[01:03:58]` fazer para três, certo? Então presta
+- `[01:04:01]` atenção como é que eu vou resumir. Pam
+- `[01:04:03]` pam. Olha só. Resumo. Aquele lá era um
+- `[01:04:07]` zer. Aquelas foram as probabilidades
+- `[01:04:10]` estimadas pelo sistema, tá certo? Eu
+- `[01:04:14]` calculei e aqui era 0 1 e eu e essas
+- `[01:04:17]` probabilidades. Eu coloquei as mesmas
+- `[01:04:19]` por coincidência, mas é só para dizer
+- `[01:04:21]` que um ele acertou, o outro ele errou
+- `[01:04:23]` com as mesmas probabilidades.
+- `[01:04:25]` [roncando]
+- `[01:04:26]` Então aqui usando aquela aquele aquela
+- `[01:04:30]` chaveamento matemático, eu consegui
+- `[01:04:33]` dizer que o primeiro é 07, o segundo é
+- `[01:04:35]` 03 e multiplicando pelo logaritmo
+- `[01:04:38]` neperiano, eu cheguei à minha perda.
+- `[01:04:40]` Tudo bem? Legal. Então agora nessa folha
+- `[01:04:43]` aí vocês vão fazer esse exercício. Na
+- `[01:04:46]` verdade aqui tá descrito errado, no
+- `[01:04:48]` papel tá certo. Eu criei três predições
+- `[01:04:53]` para cada um dos vetores e eu quero que
+- `[01:04:55]` vocês calculem a perda para cada um
+- `[01:04:57]` deles. Aí para o logaritmo neperiano,
+- `[01:05:00]` vocês podem usar calculadora. Ou então
+- `[01:05:02]` se vocês quiserem, você só escreve se
+- `[01:05:03]` não tiver calculadora à mão. Todo mundo
+- `[01:05:05]` tem no celular, né? Então,
+- `[01:05:13]` olha só, aqui eu vou mostrar um que não
+- `[01:05:16]` é a resposta desse exercício, porque
+- `[01:05:18]` agora que eu me dei conta que eu fiz, é
+- `[01:05:21]` que eu mudei o exercício no papel, mas é
+- `[01:05:24]` só aqui dá para ver como vocês teriam
+- `[01:05:25]` que ter feito, não é? Que que é só a
+- `[01:05:30]` última, né? Tá diferente. É a última só.
+- `[01:05:33]` É, então, basicamente, o que que vocês
+- `[01:05:34]` tinham que ter feito? vocês tinham que
+- `[01:05:36]` ter que na verdade aquela equação que eu
+- `[01:05:39]` mostrei para vocês era agora eu tô
+- `[01:05:42]` generalizando no vetor. Então eu fiz uma
+- `[01:05:43]` representação de vetor só para vocês
+- `[01:05:45]` entenderem a generalização. Então o que
+- `[01:05:48]` que vocês vão fazer? O que vocês vão
+- `[01:05:49]` fazer é que vocês vão multiplicar ali,
+- `[01:05:53]` não é? Então o 1 pelo 05, o 0 pelo 03, o
+- `[01:05:58]` 0 pelo 02. Então quem ficou pra conta é
+- `[01:06:00]` o 05. E aí você calcula o logaritmo
+- `[01:06:03]` neperiano dele, tá certo?
+- `[01:06:07]` Então, notem, e isso é muito importante.
+- `[01:06:10]` Se eu der as mesmas probabilidades para
+- `[01:06:12]` duas respostas diferentes, e a gente já
+- `[01:06:13]` tinha visto isso, a perda de um é
+- `[01:06:15]` grande, a perda de outro, ou a perda de
+- `[01:06:18]` um não é tão grande, porque aquele ali
+- `[01:06:20]` eu botei a probabilidade na resposta
+- `[01:06:21]` certa, a outra é maior. E note que ali
+- `[01:06:25]` ainda assim tem uma perda razoável,
+- `[01:06:28]` porque ele só ficou com 50% de chance de
+- `[01:06:31]` certeza de que é aquele cara. Falação
+- `[01:06:40]` eu colocaria 05.
+- `[01:06:44]` >> Pera aí, vamos lá.
+- `[01:06:54]` >> Eh, LCE.
+- `[01:06:56]` Então, mas é eh olha só, eu tô
+- `[01:07:00]` calculando a loss, tá certo? Da
+- `[01:07:04]` probabilidade
+- `[01:07:06]` versus a predita versus a a
+- `[01:07:11]` real. Tudo bem? Só que aí o que que eu
+- `[01:07:14]` faço? Eu uso essa esse vetor para
+- `[01:07:18]` definir quem é que ele tá predizendo.
+- `[01:07:20]` Então, na verdade, eu vou olhar a
+- `[01:07:22]` probabilidade do cara que eu tô olhando.
+- `[01:07:24]` Então, o vetor, o Y ali para mim no
+- `[01:07:27]` primeiro é o 05, o Y no segundo é o 03 e
+- `[01:07:31]` o Y no terceiro é o 03. Ou por quê?
+- `[01:07:34]` Porque eu tô usando, note, não é o 03
+- `[01:07:37]` não. Esse aqui tá errado.
+- `[01:07:40]` Aqui é 02. Aqui tinha que ser 02.
+- `[01:07:43]` Eh, mas no no papel, inclusive, esse
+- `[01:07:46]` vetor tá diferente, né? Eh,
+- `[01:07:50]` aqui tá
+- `[01:07:52]` [roncando]
+- `[01:07:52]` >> 02,
+- `[01:07:54]` 04
+- `[01:07:56]` e 04. É isso aí. A loss aqui vai ser 04,
+- `[01:08:03]` certo? É logo de 04, não é isso? Hã,
+- `[01:08:08]` >> 092.
+- `[01:08:10]` Então o que eu quero que você entenda é
+- `[01:08:14]` o seguinte, é que aquela equação que eu
+- `[01:08:16]` montei é uma chave natural para você
+- `[01:08:18]` extrair essa probabilidade que você vai
+- `[01:08:21]` usar no cálculo da loss.
+- `[01:08:30]` Tá? A estrutura é o seguinte, é porque
+- `[01:08:32]` eu mostrei isso lá em cima, mas num eh Y
+- `[01:08:36]` chapeuzinho é o equivalente ao y igual
+- `[01:08:41]` ao cara que é a resposta certa, que
+- `[01:08:43]` quando é binário é o y = 1, tá certo?
+- `[01:08:47]` Então, o Y chapeuzinho é isso. Quando a
+- `[01:08:49]` gente tem um vetor de mais respostas, a
+- `[01:08:52]` gente não fica mais apontando número. A
+- `[01:08:54]` gente fala y chapeuzinho. Você já sabe.
+- `[01:08:56]` É a probabilidade do cara que é a
+- `[01:08:59]` resposta certa. É isso. É porque a gente
+- `[01:09:02]` usa o binário para mostrar
+- `[01:09:03]` matematicamente a equação. Depois que
+- `[01:09:05]` virou binário, saiu do binário, aí vai
+- `[01:09:08]` ficar ruim, porque a gente usou uma
+- `[01:09:10]` conveniência matemática de zero a um.
+- `[01:09:12]` quando tinham dois, quando passa a ser
+- `[01:09:14]` três, a conveniência matemática
+- `[01:09:15]` desaparece, tá certo? E aí eu ia ter que
+- `[01:09:18]` falar: "Ah, mas aí é 0 1 do, aí aquela
+- `[01:09:20]` conta que eu fiz não vai fechar". Enfim,
+- `[01:09:22]` é por isso que eu fiz a transformação
+- `[01:09:25]` numa representação de vetor, porque na
+- `[01:09:27]` hora que eu represento em vetor, eu
+- `[01:09:29]` substituo a conveniência matemática ali
+- `[01:09:32]` do do zer e 1 por essa multiplicação do
+- `[01:09:34]` vetor, que aí o vetor vai me dizer
+- `[01:09:35]` assim: "Não, o certo é esse cara aqui,
+- `[01:09:36]` eu vou pegar esse cara". Então, o Y
+- `[01:09:39]` chapeuzinho no primeiro é o 05, o Y
+- `[01:09:42]` chapeuzinho no segundo é o 03, o Y
+- `[01:09:43]` chapeuzinho no terceiro é 04. Entendeu?
+- `[01:09:47]` [roncando] Beleza, gente? Isso é muito
+- `[01:09:49]` importante vocês perguntarem essas
+- `[01:09:50]` coisas, tá gente? que você não, chega
+- `[01:09:52]` uma hora vocês se perdem numa sopa de
+- `[01:09:54]` letrinhas,
+- `[01:09:56]` porque agora a gente vai pegar tudo isso
+- `[01:10:00]` [roncando]
+- `[01:10:01]` e vai calcular a função de otimização, o
+- `[01:10:04]` algoritmo de otimização. Eu não sei se a
+- `[01:10:07]` gente vai conseguir concluir isso na
+- `[01:10:08]` aula de hoje. Vamos tentar. Se a gente
+- `[01:10:11]` não conseguir ainda, eu vou precisar
+- `[01:10:13]` disso quando eu falar de redes neurais,
+- `[01:10:14]` então eu volto para isso se for
+- `[01:10:16]` necessário, tudo bem?
+- `[01:10:18]` Então,
+- `[01:10:20]` eh, desculpa, os slides daqui para
+- `[01:10:22]` diante, eu peguei todos do Jurassic. O
+- `[01:10:24]` meu estilo é com menos texto, dele é com
+- `[01:10:26]` mais texto. Então, vão ter, vão ter
+- `[01:10:28]` slides. Apesar de ele ser a maior
+- `[01:10:31]` autoridade que eu conheço nessa área,
+- `[01:10:32]` ele escreve bastante nos slides. É que
+- `[01:10:35]` esses slides com mais texto, ele tem
+- `[01:10:36]` duas funções. Ele serve para ser
+- `[01:10:37]` estudado depois, né? Mas é na hora de
+- `[01:10:40]` apresentar, tá? Então, olha só, eh, o
+- `[01:10:44]` que que ele tá dizendo, tá certo? Eh,
+- `[01:10:51]` ele primeiro, eh, tá representando,
+- `[01:10:55]` certo, essa função,
+- `[01:10:59]` tá? E eh,
+- `[01:11:02]` que é uma função que ele tá chamando,
+- `[01:11:04]` que no nosso caso aqui é uma função de
+- `[01:11:08]` regressão logística. Só que o que eu vou
+- `[01:11:11]` mostrar aqui agora, que é o terceiro
+- `[01:11:12]` cara, que é o otimizador, ele poderia
+- `[01:11:14]` ser usado para e é usado para outras
+- `[01:11:18]` técnicas de regressão, tá? Então o que
+- `[01:11:21]` ele tá sugerindo aqui é, então vamos
+- `[01:11:23]` então generalizar. a gente vai dizer que
+- `[01:11:25]` a gente tem uma função, certo, que
+- `[01:11:28]` recebe um x, que é o meu vetor de
+- `[01:11:33]` entradas, são as minhas fe, o valor das
+- `[01:11:35]` minhas features,
+- `[01:11:37]` e recebe um teta, que é o meu vetor de
+- `[01:11:42]` pesos, tudo bem? E a função
+- `[01:11:46]` vai gerar a predição da probabilidade.
+- `[01:11:50]` Tudo bem?
+- `[01:11:52]` Então, nesse caso, a minha função aqui
+- `[01:11:56]` dentro ia jogar isso numa equação de
+- `[01:11:58]` regressão e ia calcular minha
+- `[01:12:00]` probabilidade. Tudo bem?
+- `[01:12:03]` Legal. Eh,
+- `[01:12:06]` então, como é que o que que é? E aí a
+- `[01:12:10]` gente viu que a gente tem a nossa loss,
+- `[01:12:12]` lembra? A nossa loss era do Y,
+- `[01:12:15]` chapeuzinho versus do Y. Lembra que era
+- `[01:12:18]` isso? Então agora eu peguei essa função
+- `[01:12:20]` genérica.
+- `[01:12:22]` vezes o y, tá? Por que que tem esse
+- `[01:12:25]` izinho aqui em cima? Porque ele tá
+- `[01:12:27]` dizendo que ele vai calcular loss para
+- `[01:12:30]` cada amostra, para cada entrada, tá?
+- `[01:12:33]` Então eu vou iterando as entradas, eu
+- `[01:12:36]` vou pegar o input e vou calcular o
+- `[01:12:39]` output. Calculo a loss. Input, output,
+- `[01:12:41]` loss, input, output, loss. Tudo bem? E
+- `[01:12:45]` eu vou fazer um somatório disso e
+- `[01:12:49]` dividir por n. Aí eu tenho uma média.
+- `[01:12:51]` da minha loss, tá certo? M é o número de
+- `[01:12:56]` amostras que eu computei. Vocês estão
+- `[01:12:58]` vendo ali que a o somatório inclusive
+- `[01:13:00]` vai de 1 a m, tá?
+- `[01:13:03]` O que eu quero, e é isso que a gente vai
+- `[01:13:05]` aprender agora,
+- `[01:13:07]` eu quero um algoritmo iterativo
+- `[01:13:11]` que vá na direção de encontrar a menor
+- `[01:13:16]` perda global. Então ele vai procurar o
+- `[01:13:20]` menor
+- `[01:13:22]` valor desse disso aqui, ou seja, a menor
+- `[01:13:26]` perda média para todo mundo. Tudo bem?
+- `[01:13:30]` Porque primeiro eu tinha mostrado para
+- `[01:13:31]` vocês como é que eu calculava a perda
+- `[01:13:32]` para uma amostra. Agora eu tô mostrando
+- `[01:13:35]` como é que eu calculo a perda para todo
+- `[01:13:37]` mundo, certo? E o que eu quero é chegar
+- `[01:13:41]` na menor perda. Viajaram comigo?
+- `[01:13:45]` Tá? Então vamos lá.
+- `[01:13:48]` Como é que eu chego na menor perda?
+- `[01:13:51]` Todo mundo usa esse essa metáfora. Eu
+- `[01:13:55]` não poderia ser diferente a melhor
+- `[01:13:57]` metáfora. A ideia básica é que você está
+- `[01:14:00]` O que vai acontecer é o seguinte.
+- `[01:14:03]` Vocês têm que pensar, eu vou usar a
+- `[01:14:04]` figura seguinte dele antes para, olha
+- `[01:14:08]` só, eu quero que vocês imaginem que esse
+- `[01:14:11]` gráfico, e aí vocês têm que tomar muito
+- `[01:14:13]` cuidado, esse gráfico é um gráfico da
+- `[01:14:15]` função de perda.
+- `[01:14:18]` Não é o gráfico nem da regressão, nem da
+- `[01:14:22]` função, não é nada disso, é o gráfico da
+- `[01:14:24]` função de perda. O que que é o gráfico
+- `[01:14:25]` da função de perda? Na horizontal,
+- `[01:14:29]` se eu considerar apenas um peso, vamos
+- `[01:14:32]` pensar aquela primeira regressão mais
+- `[01:14:33]` simpló, só tem um peso, tá? Na
+- `[01:14:36]` horizontal eu tenho os diferentes pesos,
+- `[01:14:41]` certo? E na vertical eu tenho o loss, a
+- `[01:14:46]` perda. O que significa que esse cara
+- `[01:14:49]` aqui é onde eu quero chegar, é o peso
+- `[01:14:51]` que vai me dar melhor menor perda. Se eu
+- `[01:14:53]` for para cá, ele aumenta a perda. Aqui
+- `[01:14:56]` ele aumenta, diminui. Tará. Tá certo?
+- `[01:15:00]` Tem uma coisa importante,
+- `[01:15:02]` tá? Eu sempre esqueço se é côncavo ou
+- `[01:15:05]` convexo. Convexo.
+- `[01:15:09]` [risadas]
+- `[01:15:10]` A função de regressão logística, ela é
+- `[01:15:13]` convexa. O que que quer dizer que é
+- `[01:15:15]` convexa? Tem toda uma discussão que eu
+- `[01:15:17]` não vou fazer hoje porque não vai dar
+- `[01:15:18]` tempo, que a gente chama mínimo local e
+- `[01:15:21]` máximo local, que é o seguinte, se ela
+- `[01:15:25]` não fosse convexa, isso aqui podia
+- `[01:15:27]` descer aqui, ó, tá? E eu tenho um ponto
+- `[01:15:32]` onde você acha que tá no mínimo, mas
+- `[01:15:34]` você não tá, porque se você fosse mais
+- `[01:15:36]` para cá, você chegaria no mínimo. Isso é
+- `[01:15:38]` o é é quando você tem mínimos locais e
+- `[01:15:42]` mínimos globais. Nesse caso, se a função
+- `[01:15:45]` é convexa, só existe um mínimo, tá?
+- `[01:15:48]` Então você tem certeza que se você for
+- `[01:15:52]` andando pra direita ou pra esquerda,
+- `[01:15:53]` você vai chegar uma hora que você chega
+- `[01:15:54]` no mínimo. Então aqui, por exemplo, ele
+- `[01:15:56]` não, ele não desce e sobe, ele vem, mas
+- `[01:15:59]` ele sempre vai descer. Tudo bem?
+- `[01:16:03]` O que que acontece? Vocês lembram que eu
+- `[01:16:05]` falei para vocês que o algoritmo vai
+- `[01:16:07]` estimar um peso de cara, tá? E depois
+- `[01:16:10]` ele vai tentar achar qual o peso melhor.
+- `[01:16:15]` Isso significa o seguinte, ele chutou um
+- `[01:16:17]` peso e esse peso tá aqui, ó. Esse foi o
+- `[01:16:20]` chute dele, tá? O que ele quer fazer é
+- `[01:16:23]` andar para achar o peso que vai me dar
+- `[01:16:27]` menor perda, tá? E esse é um exemplo de
+- `[01:16:32]` um mapa. Se você tá num certo lugar, tá
+- `[01:16:35]` certo? E você quer encontrar o rio, tá?
+- `[01:16:39]` Então o que você vai tender a fazer é
+- `[01:16:43]` procurar o maior declive para baixo e
+- `[01:16:48]` descer ali para em direção ao rio, tá
+- `[01:16:51]` certo? Então isso é é essa metáfora, né?
+- `[01:16:56]` Você vai olhar 360º,
+- `[01:16:59]` vai olhar o maior declívei o mais
+- `[01:17:01]` inclinado, se o você souber que o rio o
+- `[01:17:04]` rio está num canon e você vai descer,
+- `[01:17:07]` tudo bem?
+- `[01:17:09]` Tá?
+- `[01:17:11]` Eh, então ele fala aqui que a regressão
+- `[01:17:14]` logística é convexa. Então significa que
+- `[01:17:17]` você pode começar em qualquer lugar e
+- `[01:17:20]` você vai sempre se deslocar na na
+- `[01:17:22]` direção horizontal e você vai conseguir.
+- `[01:17:25]` Você tem certeza direção horizontal que
+- `[01:17:27]` eu tô chamando para um lado ou pro outro
+- `[01:17:28]` bidimensional e você vai ter certeza que
+- `[01:17:31]` você vai chegar no mínimo, tá?
+- `[01:17:35]` Então isso é a função que eu mostrei,
+- `[01:17:38]` tá? A grande questão é, dado um ponto,
+- `[01:17:43]` dado um ponto, eu preciso saber primeiro
+- `[01:17:47]` para que lado eu vou, não é? Nesse
+- `[01:17:50]` gráfico, para que lado você iria?
+- `[01:17:55]` Pra direita. Mas como é que você decide
+- `[01:17:56]` isso?
+- `[01:17:59]` Hã?
+- `[01:18:04]` Sim, mas por exemplo, você pegaria
+- `[01:18:08]` porque uma das questões que eu vou
+- `[01:18:10]` mostrar para vocês é o tamanho do passo
+- `[01:18:12]` que eu vou dar, tá? Isso vai definir o
+- `[01:18:14]` learning hate, que a gente chama o
+- `[01:18:16]` tamanho do passo. Então eu pego o ponto,
+- `[01:18:18]` um passo pra direita e o ponto um passo
+- `[01:18:20]` pra esquerda. É isso que eu faço?
+- `[01:18:25]` Ah, [grito]
+- `[01:18:27]` lembrando de cálculo, eu posso fazer a
+- `[01:18:31]` derivada.
+- `[01:18:34]` E o que que acontece se eu faço a
+- `[01:18:35]` derivada?
+- `[01:18:37]` Lembra de derivada? Ah, André, mas eu
+- `[01:18:39]` tenho que saber derivada. Tem que saber
+- `[01:18:42]` derivada. Mas derivada é fácil, né? Não,
+- `[01:18:44]` não é possível. Então, se eu calcular a
+- `[01:18:47]` derivada neste ponto, essa derivada, ah,
+- `[01:18:50]` já tá falando aí, né?
+- `[01:18:52]` Essa derivada é negativa. Por que que
+- `[01:18:55]` essa derivada é negativa?
+- `[01:18:58]` É decrescente. Então, uma derivada
+- `[01:19:00]` negativa, tá certo? Então, eu estou num
+- `[01:19:04]` ponto. Se a minha derivada é negativa,
+- `[01:19:08]` certo? A minha derivada é negativa, o
+- `[01:19:12]` meu incremento tem que ser positivo,
+- `[01:19:16]` porque eu tenho que ir na direção da
+- `[01:19:17]` descida.
+- `[01:19:20]` Vocês entenderam? Se a derivada fosse
+- `[01:19:23]` positiva, o meu incremento teria que ser
+- `[01:19:25]` negativo, que eu vou na direção
+- `[01:19:27]` contrária.
+- `[01:19:29]` Então eu vou sempre na direção contrária
+- `[01:19:33]` da derivada.
+- `[01:19:35]` Faz sentido para vocês isso aí? Vocês
+- `[01:19:39]` estão pensando onde é que eu tô me
+- `[01:19:40]` metendo. Eu achei que quando eu aprendi
+- `[01:19:42]` programação eu já sabia tudo. É por isso
+- `[01:19:45]` que eu digo que machine learning é mais
+- `[01:19:46]` estatística do que matemática ou do que
+- `[01:19:49]` computação.
+- `[01:19:51]` Mas vamos lá. Então, o que eu quero
+- `[01:19:54]` fazer é que eu quero me mover na direção
+- `[01:19:57]` oposta
+- `[01:19:59]` à derivada, tá certo? É isso que eu
+- `[01:20:02]` quero fazer. Tudo bem? E eu vou me
+- `[01:20:05]` mover, na verdade, vocês vão ver que
+- `[01:20:06]` esse algoritmo ele é interativo. Eu vou
+- `[01:20:08]` fazer isso várias vezes. Eu não vou de
+- `[01:20:10]` cara achar, eu vou andando até achar,
+- `[01:20:13]` tá?
+- `[01:20:15]` Eh, o que que é um gradiente? E a gente
+- `[01:20:19]` daqui a pouco vai entender melhor isso.
+- `[01:20:22]` A questão é que eu só mostrei num espaço
+- `[01:20:24]` subdimensional. Aí é fácil você ver você
+- `[01:20:27]` se mexendo assim. Mas no mundo real você
+- `[01:20:30]` vai ter um espaço, pode ter um espaço
+- `[01:20:32]` nimensional. Por exemplo, se fosse
+- `[01:20:34]` bidimensional, ele seria assim, ó. Tá
+- `[01:20:37]` vendo? E a grande questão, e é isso que
+- `[01:20:40]` a gente vai chamar de gradiente, é que
+- `[01:20:43]` no final
+- `[01:20:45]` o que eu vou ter é
+- `[01:20:49]` eh o gradiente vai de uma função vai ser
+- `[01:20:53]` a todas as variáveis do vetor, certo? Ou
+- `[01:20:56]` os pesos, que é o que eu tô tentando
+- `[01:20:58]` minimizar, né? apontando
+- `[01:21:01]` para uma certa direção, certo?
+- `[01:21:06]` Eh,
+- `[01:21:08]` apontando para um uma certa direção ali,
+- `[01:21:10]` tá certo? E a minha a minha intenção é
+- `[01:21:14]` minimizar, né? Eh, fazer com que a
+- `[01:21:18]` função de loss, que é o resultado disso,
+- `[01:21:21]` seja a mínima, tá certo? a mínima função
+- `[01:21:25]` de los o que é a descida do gradiente?
+- `[01:21:29]` Então, gradient descent é a descida do
+- `[01:21:32]` gradiente, certo? É esse processo de eu
+- `[01:21:35]` ir descendo nessa curva até chegar no
+- `[01:21:39]` mínimo. Isso é a descida do gradiente. É
+- `[01:21:42]` o que a gente quer fazer. A gente quer
+- `[01:21:44]` descer o gradiente. Tudo bem,
+- `[01:21:52]` gente? A gente vai precisar de um pouco
+- `[01:21:54]` mais de matemática.
+- `[01:21:56]` Foi mal, eu falei para vocês que a gente
+- `[01:21:58]` ia progressivamente.
+- `[01:22:00]` Vamos ver. Vocês conseguem interpretar
+- `[01:22:01]` isso aqui? Vamos lá. Isso aqui, vocês
+- `[01:22:04]` lembram?
+- `[01:22:06]` É a minha função, que nesse caso vai ser
+- `[01:22:09]` a minha regressão logística, que ela vai
+- `[01:22:10]` receber os x de entrada e os pesos. Tudo
+- `[01:22:13]` bem? É minha função. Esse aqui vai ser o
+- `[01:22:16]` y ground truth. Verdade. E essa aqui é a
+- `[01:22:20]` minha função de perda. Loss function.
+- `[01:22:22]` Tudo bem?
+- `[01:22:24]` O que eu vou fazer é que eu vou derivar
+- `[01:22:26]` ela. Eu vou derivar a função de P. Por
+- `[01:22:29]` que que eu vou derivar? Porque note, eu
+- `[01:22:31]` tô olhando a perda. Aquela curva é a
+- `[01:22:33]` curva da perda. Então, quem eu vou
+- `[01:22:34]` derivar não é a função regressão
+- `[01:22:36]` logística, é a função de perda que eu
+- `[01:22:38]` vou derivar para achar a inclinação, tá?
+- `[01:22:42]` Por que que eu vou fazer negativo?
+- `[01:22:44]` Porque eu vou me mover na direção oposta
+- `[01:22:46]` à derivada, certo?
+- `[01:22:49]` Por que que que é esse? É e eh eh isso
+- `[01:22:52]` aqui é o é é o hope, é o é o tamanho do
+- `[01:22:55]` deslocamento, tá certo? Então quanto
+- `[01:22:59]` mais quanto maior esse valor, o meu
+- `[01:23:02]` salto é maior. E aí depois tem toda uma
+- `[01:23:04]` discussão sobre isso, porque isso afeta
+- `[01:23:07]` o aprendizado.
+- `[01:23:08]` Porque ah, se eu saltar mais, eu vou
+- `[01:23:11]` aprender mais rápido. Pode ser que sim,
+- `[01:23:14]` pode ser que não, de repente, tá certo?
+- `[01:23:17]` Porque às vezes eu salto pro outro lado
+- `[01:23:19]` da da curva, certo? Então o tamanho do
+- `[01:23:22]` salto ele pode afetar a taxa de
+- `[01:23:25]` aprendizado. Por quê? Porque se eu tiver
+- `[01:23:26]` muito longe do mínimo, ele vai saltar
+- `[01:23:29]` mais rápido até chegar no mínimo, certo?
+- `[01:23:32]` Porém, ele pode, a minha precisão, né?
+- `[01:23:36]` Pode, isso aqui é o quê? Eu tinha um
+- `[01:23:39]` valor de peso antes, tá? E eu vou
+- `[01:23:43]` subtrair dele
+- `[01:23:45]` eh o valor da derivada da função
+- `[01:23:50]` multiplicado pelo meu meu ponto, meu
+- `[01:23:54]` saldo, certo?
+- `[01:23:57]` E isso vai dar o próximo, vai dar o
+- `[01:24:00]` novo,
+- `[01:24:02]` um novo peso. Então eu vou fazer o quê?
+- `[01:24:04]` O que que essa função faz, gente? Essa
+- `[01:24:07]` função, ela pega o valor que eu tenho,
+- `[01:24:10]` olho para um lado, pro outro, vejo a
+- `[01:24:12]` inclinação e ajusto ela para o próximo
+- `[01:24:18]` valor.
+- `[01:24:22]` Se eu tiver n dimensões, que que eu
+- `[01:24:25]` faço? Certo? Porque eu mostrei para
+- `[01:24:29]` vocês para uma dimensão, certo? Ah, mas
+- `[01:24:31]` eu tenho n dimensões. O que que eu faço
+- `[01:24:34]` se eu tiver uma nimensões? Eu posso
+- `[01:24:37]` tratar isso como um vetor e posso tratar
+- `[01:24:40]` cada dimensão separadamente, não tem
+- `[01:24:42]` problema, vai funcionar, tá certo?
+- `[01:24:45]` Então, por exemplo, se eu tivesse duas
+- `[01:24:46]` dimensões, tá? Se eu tivesse duas
+- `[01:24:49]` dimensões,
+- `[01:24:51]` eh, para cada dimensão, eu calculo o
+- `[01:24:55]` gradiente,
+- `[01:24:57]` certo? Eu vou calcular o gradiente para
+- `[01:25:00]` cada uma das dimensões, certo?
+- `[01:25:04]` Eh, e a minha pergunta vai ser quanto
+- `[01:25:08]` mover aquela dimensão em relação a todo
+- `[01:25:13]` o resto, tá certo? Vai
+- `[01:25:17]` eh prever, vai chegar no no na menor eh
+- `[01:25:22]` perda para o total. Por isso eu vou
+- `[01:25:25]` precisar fazer derivadas parciais,
+- `[01:25:28]` tá?
+- `[01:25:30]` Nossa, que eu não ajustei essa figura.
+- `[01:25:35]` Pera aí, deixa eu pegar essa figura do
+- `[01:25:36]` lugar certo. Eu vou pegar do PDF dele.
+- `[01:25:38]` Depois eu boto no slide a figura
+- `[01:25:40]` correta.
+- `[01:25:42]` Tá quase no final, gente. Eu sei que
+- `[01:25:44]` vocês estão já quase explodindo a cabeça
+- `[01:25:46]` aí.
+- `[01:25:47]` Depois, na próxima aula, eu dou uma
+- `[01:25:49]` retomada
+- `[01:25:51]` só pra gente
+- `[01:26:10]` aqui, ó.
+- `[01:26:14]` É, é aquele ali, né? É, esse aqui.
+- `[01:26:19]` Eh, eu ia melhorar essa figura, mas não
+- `[01:26:20]` deu tempo porque eu queria fazer ela
+- `[01:26:22]` mais simples. Mas basicamente o que ele
+- `[01:26:24]` tá fazendo é aquela mesma conta de
+- `[01:26:27]` derivada,
+- `[01:26:28]` ele tá fazendo a conta de derivada
+- `[01:26:32]` dimensão por dimensão, tá?
+- `[01:26:36]` Eh, e aí é muito importante você
+- `[01:26:39]` entender que essa conta de derivada
+- `[01:26:42]` dimensão por dimensão, ela é uma
+- `[01:26:44]` derivada parcial, tá? Por que é uma
+- `[01:26:47]` derivada parcial? Porque aquela outra
+- `[01:26:50]` derivada que eu considerei, ela só tinha
+- `[01:26:52]` uma variável de entrada, tá? E aí, eh,
+- `[01:26:56]` eu e derivava em relação a ela. Essas
+- `[01:26:58]` daqui
+- `[01:27:01]` derivava em relação a ela, não, mas eu
+- `[01:27:02]` fazia uma derivada com uma uma variável,
+- `[01:27:05]` um valor que varia. Essa daqui, na
+- `[01:27:07]` verdade, eu vou ter que pegar cada
+- `[01:27:12]` cada peso de entrada e vou derivar ele,
+- `[01:27:16]` considerando que o resto não muda.
+- `[01:27:19]` Então, isso é uma derivada parcial, tá?
+- `[01:27:21]` Então eu vou fazer uma derivada parcial
+- `[01:27:22]` de cada uma das dimensões,
+- `[01:27:25]` tá? E aí eu vou pegar o vetor de pesos e
+- `[01:27:31]` vou subtrair
+- `[01:27:32]` essas variáveis, essas derivadas
+- `[01:27:35]` parciais, tá?
+- `[01:27:39]` E isso vai me dar um novo gradiente, tá?
+- `[01:27:43]` Eh, a essa altura do basquete eu já tô
+- `[01:27:45]` vendo que tá todo mundo meio que para lá
+- `[01:27:48]` de Bagdá.
+- `[01:27:50]` Então eu não vou mais adiante aqui.
+- `[01:27:55]` Aqui tem como computar. Eu vou deixar
+- `[01:27:57]` paraa próxima aula a gente retomar isso
+- `[01:28:00]` e terminar. Mas aí eu vou pedir para
+- `[01:28:02]` vocês fazerem o seguinte, senão na
+- `[01:28:04]` próxima aula vocês eh vão ficar pra
+- `[01:28:08]` gente retomar desse ponto. Tem o
+- `[01:28:10]` terceiro exercício, a tarefa três, tá?
+- `[01:28:14]` E eu quero que vocês façam a tarefa três
+- `[01:28:17]` em casa e me entreguem antes da próxima
+- `[01:28:20]` aula. Então, a próxima aula é na
+- `[01:28:22]` segunda-feira. Então, vocês têm até
+- `[01:28:23]` segunda para fazer a tarefa três, que é
+- `[01:28:26]` em cima desse gradiente. Fala.
+- `[01:28:31]` >> Ah, eu não postei, né? Eu vou fazer isso
+- `[01:28:33]` agora. Eu faço isso agora. Bem lembrado,
+- `[01:28:36]` tá?
+- `[01:28:38]` Mas lembra que você tem que fazer a
+- `[01:28:39]` terceira antes de postar tarefa, tá? E
+- `[01:28:42]` aí vocês postam a fotografia, tudo bem?

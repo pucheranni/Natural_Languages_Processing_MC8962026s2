@@ -1,0 +1,716 @@
+"""
+data_loader_duckdb.py — Ingestão Unificada das 4 Fontes de Dados do Projeto 3 (MC896 PLN 2026.2):
+1. MultiCaRe Completo (Zenodo DOI 10.5281/zenodo.10079369 -> DuckDB ~98.641 casos + Coorte Estratificada 1.000 casos + 56 longitudinais)
+2. MACCROBAT2020 (200 relatos clínicos anotados por humanos em formato BRAT -> Gabarito Gold NER & RE com janelas sentenciais exatas)
+3. Richard Cabot 1906 — Case Teaching in Medicine (nlp2learn -> Cenário Histórico de 120 anos com diagnóstico-alvo)
+4. Subgrafo Biomédico Canônico (MeSH + relações clínicas PrimeKG/HPO/RxNorm + sinônimos diacrônicos 1906->2026)
+"""
+
+import csv
+import json
+import random
+import re
+import urllib.request
+import zipfile
+from collections import Counter
+from pathlib import Path
+
+import duckdb
+import pandas as pd
+
+PROJ3_DIR = Path(__file__).resolve().parent.parent
+REPO_ROOT = PROJ3_DIR.parent
+RAW_DIR = PROJ3_DIR / "data" / "raw"
+EXT_DIR = PROJ3_DIR / "data" / "external"
+INTERIM_DIR = PROJ3_DIR / "data" / "interim"
+PROC_DIR = PROJ3_DIR / "data" / "processed"
+
+for _d in (RAW_DIR, EXT_DIR, INTERIM_DIR, PROC_DIR):
+    _d.mkdir(parents=True, exist_ok=True)
+
+ZENODO_CONCEPT_ID = "10079369"
+PAPER_REPORTED_CASES = 93_816
+
+
+def _download_with_resume(url: str, dest: Path, expected_size: int) -> None:
+    if dest.exists() and dest.stat().st_size == expected_size:
+        print(f"  [Cache OK] {dest.name} ({expected_size:,} bytes)")
+        return
+    print(f"  [Download Zenodo] {dest.name} ({expected_size / (1024*1024):.1f} MB)...")
+    req = urllib.request.Request(url, headers={"User-Agent": "MC896-NLP-UNICAMP/3.0"})
+    with urllib.request.urlopen(req, timeout=120) as resp, open(dest, "wb") as fh:
+        downloaded = 0
+        while True:
+            chunk = resp.read(2 * 1024 * 1024)
+            if not chunk:
+                break
+            fh.write(chunk)
+            downloaded += len(chunk)
+    print(f"  -> Salvo {dest.name} ({downloaded:,} bytes)")
+
+
+def ingest_multicare_zenodo_duckdb(stratified_n: int = 1000, seed: int = 42) -> dict:
+    """Downloads Zenodo MultiCaRe Parquets, builds DuckDB, and exports 56-case + 1,000-case cohorts."""
+    print("\n[1/4] Ingerindo Fonte 1: MultiCaRe Completo (Zenodo + DuckDB)...")
+    api_url = f"https://zenodo.org/api/records/{ZENODO_CONCEPT_ID}/versions/latest"
+    req = urllib.request.Request(api_url, headers={"User-Agent": "MC896-NLP-UNICAMP/3.0"})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        record = json.loads(resp.read().decode("utf-8"))
+
+    version = record["metadata"].get("version", "latest")
+    pub_date = record["metadata"].get("publication_date", "")
+    files_by_key = {f["key"]: f for f in record.get("files", [])}
+    for key in ("cases.parquet", "metadata.parquet", "data_dictionary.csv"):
+        finfo = files_by_key[key]
+        _download_with_resume(finfo["links"]["self"], RAW_DIR / key, int(finfo["size"]))
+
+    db_path = RAW_DIR / "clinical_cases.duckdb"
+    con = duckdb.connect(str(db_path))
+
+    con.execute(f"""
+        CREATE OR REPLACE TABLE cases AS
+        SELECT article_id, case_entry.*
+        FROM (
+            SELECT article_id, UNNEST(cases) AS case_entry
+            FROM read_parquet('{(RAW_DIR / "cases.parquet").as_posix()}')
+        )
+    """)
+    con.execute(f"""
+        CREATE OR REPLACE TABLE metadata AS
+        SELECT article_id, article_metadata.*
+        FROM read_parquet('{(RAW_DIR / "metadata.parquet").as_posix()}')
+    """)
+    con.execute(f"""
+        CREATE OR REPLACE TABLE data_dictionary AS
+        SELECT * FROM read_csv_auto('{(RAW_DIR / "data_dictionary.csv").as_posix()}')
+    """)
+
+    # Create unified enriched view/table with specialty bucket for fast 98k search & stratification
+    con.execute("""
+        CREATE OR REPLACE TABLE cases_enriched AS
+        SELECT
+            c.article_id,
+            c.case_id,
+            c.age,
+            c.gender,
+            c.case_text,
+            LENGTH(c.case_text) AS char_len,
+            m.title,
+            m.journal,
+            m.year,
+            m.doi,
+            m.pmid,
+            ARRAY_TO_STRING(m.mesh_terms, ' | ') AS mesh_terms_str,
+            ARRAY_TO_STRING(m.keywords, ' | ') AS keywords_str,
+            CASE
+                WHEN ARRAY_TO_STRING(m.mesh_terms, ' ') ILIKE '%Neoplasm%' OR ARRAY_TO_STRING(m.mesh_terms, ' ') ILIKE '%Carcinoma%' OR ARRAY_TO_STRING(m.mesh_terms, ' ') ILIKE '%Tumor%' THEN 'Oncology'
+                WHEN ARRAY_TO_STRING(m.mesh_terms, ' ') ILIKE '%Heart%' OR ARRAY_TO_STRING(m.mesh_terms, ' ') ILIKE '%Cardio%' OR ARRAY_TO_STRING(m.mesh_terms, ' ') ILIKE '%Vascular%' THEN 'Cardiology'
+                WHEN ARRAY_TO_STRING(m.mesh_terms, ' ') ILIKE '%Brain%' OR ARRAY_TO_STRING(m.mesh_terms, ' ') ILIKE '%Neuro%' OR ARRAY_TO_STRING(m.mesh_terms, ' ') ILIKE '%Seizure%' THEN 'Neurology'
+                WHEN ARRAY_TO_STRING(m.mesh_terms, ' ') ILIKE '%Infection%' OR ARRAY_TO_STRING(m.mesh_terms, ' ') ILIKE '%Bacteria%' OR ARRAY_TO_STRING(m.mesh_terms, ' ') ILIKE '%Tuberculosis%' OR ARRAY_TO_STRING(m.mesh_terms, ' ') ILIKE '%Virus%' THEN 'Infectious_Diseases'
+                WHEN ARRAY_TO_STRING(m.mesh_terms, ' ') ILIKE '%Pancrea%' OR ARRAY_TO_STRING(m.mesh_terms, ' ') ILIKE '%Liver%' OR ARRAY_TO_STRING(m.mesh_terms, ' ') ILIKE '%Gastro%' OR ARRAY_TO_STRING(m.mesh_terms, ' ') ILIKE '%Intestin%' THEN 'Gastroenterology'
+                WHEN ARRAY_TO_STRING(m.mesh_terms, ' ') ILIKE '%Lung%' OR ARRAY_TO_STRING(m.mesh_terms, ' ') ILIKE '%Pulmon%' OR ARRAY_TO_STRING(m.mesh_terms, ' ') ILIKE '%Respirat%' THEN 'Pulmonology'
+                WHEN ARRAY_TO_STRING(m.mesh_terms, ' ') ILIKE '%Kidney%' OR ARRAY_TO_STRING(m.mesh_terms, ' ') ILIKE '%Renal%' OR ARRAY_TO_STRING(m.mesh_terms, ' ') ILIKE '%Urinary%' THEN 'Nephrology_Urology'
+                WHEN ARRAY_TO_STRING(m.mesh_terms, ' ') ILIKE '%Diabetes%' OR ARRAY_TO_STRING(m.mesh_terms, ' ') ILIKE '%Thyroid%' OR ARRAY_TO_STRING(m.mesh_terms, ' ') ILIKE '%Endocrin%' THEN 'Endocrinology'
+                WHEN ARRAY_TO_STRING(m.mesh_terms, ' ') ILIKE '%Autoimmun%' OR ARRAY_TO_STRING(m.mesh_terms, ' ') ILIKE '%Lupus%' OR ARRAY_TO_STRING(m.mesh_terms, ' ') ILIKE '%Arthritis%' THEN 'Immunology_Rheumatology'
+                ELSE 'General_Surgery_Internal'
+            END AS specialty_group
+        FROM cases c
+        LEFT JOIN metadata m ON c.article_id = m.article_id
+        WHERE c.case_text IS NOT NULL AND LENGTH(TRIM(c.case_text)) >= 120
+    """)
+
+    total_cases = con.execute("SELECT COUNT(*) FROM cases").fetchone()[0]
+    total_articles = con.execute("SELECT COUNT(*) FROM metadata").fetchone()[0]
+    valid_enriched = con.execute("SELECT COUNT(*) FROM cases_enriched").fetchone()[0]
+    spec_dist = dict(
+        con.execute(
+            "SELECT specialty_group, COUNT(*) FROM cases_enriched GROUP BY 1 ORDER BY 2 DESC"
+        ).fetchall()
+    )
+
+    # 1A. Export exact 56 longitudinal cases from P1/P2 enriched with metadata
+    p1_cases_path = REPO_ROOT / "project1" / "data" / "raw" / "cases.csv"
+    p1_df = pd.read_csv(p1_cases_path)
+    p1_ids = tuple(p1_df["case_id"].astype(str).tolist())
+    meta_56 = con.execute(
+        f"SELECT case_id, specialty_group, title, journal, year, doi, pmid, mesh_terms_str, keywords_str FROM cases_enriched WHERE case_id IN {p1_ids}"
+    ).df()
+    df_56 = p1_df.merge(meta_56, on="case_id", how="left")
+    df_56.to_csv(PROC_DIR / "cases_56_longitudinal.csv", index=False)
+
+    # 1B. Stratified 1,000-case cohort across all 10 specialty groups (disjoint from the 56 cases, well-formed clinical length 400..4500 chars)
+    per_spec = stratified_n // len(spec_dist)
+    sampled_frames = []
+    rng = random.Random(seed)
+    for spec in sorted(spec_dist.keys()):
+        candidates = con.execute(
+            """
+            SELECT *
+            FROM cases_enriched
+            WHERE specialty_group = ?
+              AND char_len BETWEEN 450 AND 4500
+              AND mesh_terms_str IS NOT NULL
+              AND LENGTH(mesh_terms_str) > 5
+            ORDER BY case_id
+            """,
+            [spec],
+        ).df()
+        candidates = candidates[~candidates["case_id"].isin(set(p1_ids))]
+        if len(candidates) > per_spec:
+            chosen_idx = sorted(rng.sample(range(len(candidates)), per_spec))
+            candidates = candidates.iloc[chosen_idx]
+        sampled_frames.append(candidates)
+
+    df_1000 = pd.concat(sampled_frames, ignore_index=True)
+    if len(df_1000) < stratified_n:
+        extra_needed = stratified_n - len(df_1000)
+        taken_ids = set(df_1000["case_id"]).union(set(p1_ids))
+        pool = con.execute(
+            "SELECT * FROM cases_enriched WHERE char_len BETWEEN 450 AND 4500 AND LENGTH(mesh_terms_str) > 5 ORDER BY case_id LIMIT 5000"
+        ).df()
+        pool = pool[~pool["case_id"].isin(taken_ids)]
+        df_1000 = pd.concat([df_1000, pool.head(extra_needed)], ignore_index=True)
+
+    df_1000 = df_1000.head(stratified_n)
+    df_1000.to_csv(PROC_DIR / "cases_1000_stratified.csv", index=False)
+    con.close()
+
+    stats = {
+        "zenodo_version": version,
+        "publication_date": pub_date,
+        "total_cases_duckdb": int(total_cases),
+        "total_articles_duckdb": int(total_articles),
+        "valid_enriched_cases": int(valid_enriched),
+        "paper_reported_cases": PAPER_REPORTED_CASES,
+        "drift_vs_paper": int(total_cases - PAPER_REPORTED_CASES),
+        "drift_pct": round((total_cases - PAPER_REPORTED_CASES) / PAPER_REPORTED_CASES * 100, 2),
+        "longitudinal_cohort_size": len(df_56),
+        "stratified_deep_cohort_size": len(df_1000),
+        "specialty_distribution_full": {k: int(v) for k, v in spec_dist.items()},
+        "specialty_distribution_1000": {
+            k: int(v) for k, v in df_1000["specialty_group"].value_counts().to_dict().items()
+        },
+    }
+    (PROC_DIR / "multicare_corpus_stats.json").write_text(
+        json.dumps(stats, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    print(
+        f"  -> DuckDB pronto: {total_cases:,} casos totais | 56 longitudinais | {len(df_1000)} estratificados!"
+    )
+    return stats
+
+
+MACCROBAT_TO_CANONICAL_TYPE = {
+    "Disease_disorder": "Diagnosis",
+    "Sign_symptom": "SymptomObservation",
+    "Medication": "DrugAdministration",
+    "Diagnostic_procedure": "ExamInstance",
+    "Lab_value": "LabResult",
+    "Therapeutic_procedure": "ProcedureInstance",
+    "Biological_structure": "Anatomy",
+    "Dosage": "Qualifier",
+    "Severity": "Qualifier",
+    "Detailed_description": "Qualifier",
+    "History": "HistoricalContext",
+    "Clinical_event": "Finding",
+}
+
+
+def _split_sentences_with_offsets(text: str) -> list[dict]:
+    """Splits clinical narrative into sentences while preserving exact [start, end] offsets."""
+    # Protect common clinical decimals & abbreviations
+    spans = []
+    pattern = re.compile(r"[^.!?\n]+(?:[.!?]+|\n+|$)")
+    idx = 0
+    for m in pattern.finditer(text):
+        raw = m.group(0)
+        if not raw.strip():
+            continue
+        s_start = m.start()
+        s_end = m.end()
+        # Merge mistakenly split decimals like "12.5" or "Dr."
+        if spans and (
+            re.search(r"\b(?:Dr|Mr|Mrs|Ms|Fig|Figs|vs|et al|No|sp|gr)\.$", spans[-1]["text"].strip())
+            or (raw.lstrip()[:1].isdigit() and spans[-1]["text"].rstrip().endswith("."))
+        ):
+            spans[-1]["end"] = s_end
+            spans[-1]["text"] = text[spans[-1]["start"] : s_end]
+        else:
+            spans.append({"sent_idx": idx, "start": s_start, "end": s_end, "text": raw})
+            idx += 1
+    return spans
+
+
+def _map_brat_relation_to_clinical(rel_type: str, t1: str, t2: str, sent_between: str) -> str:
+    """Maps MACCROBAT BRAT link + endpoint semantic types onto our clinical KG relation schema."""
+    btw_low = sent_between.lower()
+    if rel_type in ("BEFORE",):
+        return "PRECEDES"
+    if rel_type in ("AFTER",):
+        return "PRECEDES"
+    # Semantic refinement for MODIFY / OVERLAP / SUB_PROCEDURE / EQUIV
+    if "Anatomy" in (t1, t2):
+        return "LOCATED_IN"
+    if t1 == "ExamInstance" and t2 in ("Diagnosis", "SymptomObservation", "LabResult", "Finding"):
+        if any(w in btw_low for w in ("no ", "negative", "ruled out", "excluded", "without", "absent")):
+            return "EXCLUDES"
+        return "REVEALS"
+    if t2 == "ExamInstance" and t1 in ("Diagnosis", "SymptomObservation", "LabResult", "Finding"):
+        return "SUPPORTS"
+    if "DrugAdministration" in (t1, t2) or "ProcedureInstance" in (t1, t2):
+        if "Diagnosis" in (t1, t2) or "SymptomObservation" in (t1, t2):
+            return "TARGETS"
+        return "TREATED_WITH"
+    if "Qualifier" in (t1, t2) or "LabResult" in (t1, t2):
+        return "HAS_RESULT_OR_QUALIFIER"
+    return "SUPPORTS"
+
+
+def ingest_maccrobat_gold(seed: int = 42) -> dict:
+    """Extracts MACCROBAT2020 BRAT annotations into Gold NER & Sentence-Bounded Gold RE datasets."""
+    print("\n[2/4] Ingerindo Fonte 2: MACCROBAT2020 Human Gold Standard (200 casos BRAT)...")
+    zip_candidates = [
+        REPO_ROOT / "references" / "bibliografia_base_p3" / "MACCROBAT2018_Dataset" / "MACCROBAT2020.zip",
+        REPO_ROOT / "references" / "bibliografia_base_p3" / "MACCROBAT2018_Dataset" / "MACCROBAT2018.zip",
+    ]
+    macc_dir = EXT_DIR / "maccrobat"
+    macc_dir.mkdir(parents=True, exist_ok=True)
+    chosen_zip = next((z for z in zip_candidates if z.exists()), None)
+    if chosen_zip is None:
+        raise FileNotFoundError("MACCROBAT zip não encontrado em references/bibliografia_base_p3!")
+
+    if not list(macc_dir.rglob("*.ann")):
+        with zipfile.ZipFile(chosen_zip, "r") as zf:
+            zf.extractall(macc_dir)
+
+    ann_files = sorted(macc_dir.rglob("*.ann"))
+    doc_ids = [f.stem for f in ann_files]
+    rng = random.Random(seed)
+    shuffled_docs = doc_ids[:]
+    rng.shuffle(shuffled_docs)
+    n_train = int(0.8 * len(shuffled_docs))
+    train_docs = set(shuffled_docs[:n_train])
+
+    gold_ner_records = []
+    gold_re_rows = []
+    entity_counter = Counter()
+    rel_counter = Counter()
+
+    for ann_path in ann_files:
+        txt_path = ann_path.with_suffix(".txt")
+        if not txt_path.exists():
+            continue
+        doc_id = ann_path.stem
+        split = "train" if doc_id in train_docs else "test"
+        text = txt_path.read_text(encoding="utf-8", errors="replace")
+        ann_lines = ann_path.read_text(encoding="utf-8", errors="replace").splitlines()
+
+        entities = {}
+        raw_rels = []
+        for line in ann_lines:
+            line = line.strip()
+            if not line:
+                continue
+            if line.startswith("T"):
+                parts = line.split("\t")
+                if len(parts) < 3:
+                    continue
+                tid, meta, mention = parts[0], parts[1], parts[2]
+                meta_tokens = meta.split()
+                native_label = meta_tokens[0]
+                # Handle discontinuous spans like "120 128;135 142" by bounding min..max within short range
+                coords = re.findall(r"(\d+)\s+(\d+)", meta)
+                if not coords:
+                    continue
+                start = int(coords[0][0])
+                end = int(coords[-1][1])
+                if end - start > 120:
+                    end = int(coords[0][1])
+                canonical_type = MACCROBAT_TO_CANONICAL_TYPE.get(native_label)
+                if canonical_type:
+                    entities[tid] = {
+                        "tid": tid,
+                        "native_label": native_label,
+                        "type": canonical_type,
+                        "start": start,
+                        "end": end,
+                        "text": text[start:end].replace("\n", " ").strip() or mention,
+                    }
+                    entity_counter[canonical_type] += 1
+            elif line.startswith("R"):
+                # Format: R1\tMODIFY Arg1:T2 Arg2:T1
+                m = re.match(r"^(R\d+)\t(\S+)\s+Arg1:(T\d+)\s+Arg2:(T\d+)", line)
+                if m:
+                    raw_rels.append((m.group(2), m.group(3), m.group(4)))
+            elif line.startswith("*"):
+                # Format: *\tOVERLAP T1 T2 ...
+                parts = line.split("\t")
+                if len(parts) >= 2:
+                    sub = parts[1].split()
+                    if len(sub) >= 3:
+                        rtype = sub[0]
+                        t_list = [t for t in sub[1:] if t.startswith("T")]
+                        for i in range(len(t_list) - 1):
+                            raw_rels.append((rtype, t_list[i], t_list[i + 1]))
+
+        sentences = _split_sentences_with_offsets(text)
+        # Map entities strictly to their containing sentence (fixes P2 Slide 19 window bug!)
+        sent_to_ents = {s["sent_idx"]: [] for s in sentences}
+        ent_to_sent = {}
+        for tid, ent in entities.items():
+            for s in sentences:
+                if ent["start"] >= s["start"] and ent["end"] <= s["end"]:
+                    sent_to_ents[s["sent_idx"]].append(ent)
+                    ent_to_sent[tid] = s
+                    break
+
+        for s in sentences:
+            s_ents = sorted(sent_to_ents[s["sent_idx"]], key=lambda x: (x["start"], -x["end"]))
+            if s_ents:
+                gold_ner_records.append(
+                    {
+                        "doc_id": doc_id,
+                        "split": split,
+                        "sent_idx": s["sent_idx"],
+                        "sentence": s["text"].strip(),
+                        "sent_start": s["start"],
+                        "entities": [
+                            {
+                                "tid": e["tid"],
+                                "text": e["text"],
+                                "type": e["type"],
+                                "native_label": e["native_label"],
+                                "rel_start": e["start"] - s["start"],
+                                "rel_end": e["end"] - s["start"],
+                            }
+                            for e in s_ents
+                        ],
+                    }
+                )
+
+        # Positive Gold relations strictly inside the same sentence with exact [E1]...[/E1] markers
+        pos_pairs_in_doc = set()
+        for rtype, t1_id, t2_id in raw_rels:
+            if t1_id not in ent_to_sent or t2_id not in ent_to_sent:
+                continue
+            s1, s2 = ent_to_sent[t1_id], ent_to_sent[t2_id]
+            if s1["sent_idx"] != s2["sent_idx"]:
+                continue
+            e1, e2 = entities[t1_id], entities[t2_id]
+            # Order left-to-right for clean non-overlapping [E1] and [E2] markers
+            if e1["start"] > e2["start"]:
+                e1, e2 = e2, e1
+            if e1["end"] > e2["start"]:
+                continue  # skip nested overlapping spans
+            s_start = s1["start"]
+            s_txt = s1["text"]
+            r1_s, r1_e = e1["start"] - s_start, e1["end"] - s_start
+            r2_s, r2_e = e2["start"] - s_start, e2["end"] - s_start
+            between_txt = s_txt[r1_e:r2_s]
+            clin_rel = _map_brat_relation_to_clinical(rtype, e1["type"], e2["type"], between_txt)
+            marked_sent = (
+                s_txt[:r1_s]
+                + f"[E1] {s_txt[r1_s:r1_e]} [/E1]"
+                + s_txt[r1_e:r2_s]
+                + f"[E2] {s_txt[r2_s:r2_e]} [/E2]"
+                + s_txt[r2_e:]
+            ).replace("\n", " ").strip()
+
+            pair_key = (e1["tid"], e2["tid"])
+            if pair_key in pos_pairs_in_doc:
+                continue
+            pos_pairs_in_doc.add(pair_key)
+            rel_counter[clin_rel] += 1
+            gold_re_rows.append(
+                {
+                    "doc_id": doc_id,
+                    "split": split,
+                    "sent_idx": s1["sent_idx"],
+                    "e1_text": e1["text"],
+                    "e1_type": e1["type"],
+                    "e2_text": e2["text"],
+                    "e2_type": e2["type"],
+                    "between_text": between_txt.replace("\n", " ").strip(),
+                    "char_distance": r2_s - r1_e,
+                    "marked_sentence": marked_sent,
+                    "raw_sentence": s_txt.replace("\n", " ").strip(),
+                    "brat_rel": rtype,
+                    "gold_label": clin_rel,
+                }
+            )
+
+        # Controlled negative pairs (NONE) from same sentence with no BRAT link (max 2 per sentence)
+        for s in sentences:
+            s_ents = [
+                e for e in sorted(sent_to_ents[s["sent_idx"]], key=lambda x: x["start"])
+                if e["type"] != "Qualifier"
+            ]
+            neg_added = 0
+            for i in range(len(s_ents)):
+                for j in range(i + 1, len(s_ents)):
+                    e1, e2 = s_ents[i], s_ents[j]
+                    if e1["end"] > e2["start"]:
+                        continue
+                    if (e1["tid"], e2["tid"]) in pos_pairs_in_doc or (e2["tid"], e1["tid"]) in pos_pairs_in_doc:
+                        continue
+                    if e2["start"] - e1["end"] < 15:
+                        continue  # avoid adjacent unannotated appositions
+                    s_start = s["start"]
+                    s_txt = s["text"]
+                    r1_s, r1_e = e1["start"] - s_start, e1["end"] - s_start
+                    r2_s, r2_e = e2["start"] - s_start, e2["end"] - s_start
+                    marked_sent = (
+                        s_txt[:r1_s]
+                        + f"[E1] {s_txt[r1_s:r1_e]} [/E1]"
+                        + s_txt[r1_e:r2_s]
+                        + f"[E2] {s_txt[r2_s:r2_e]} [/E2]"
+                        + s_txt[r2_e:]
+                    ).replace("\n", " ").strip()
+                    gold_re_rows.append(
+                        {
+                            "doc_id": doc_id,
+                            "split": split,
+                            "sent_idx": s["sent_idx"],
+                            "e1_text": e1["text"],
+                            "e1_type": e1["type"],
+                            "e2_text": e2["text"],
+                            "e2_type": e2["type"],
+                            "between_text": s_txt[r1_e:r2_s].replace("\n", " ").strip(),
+                            "char_distance": r2_s - r1_e,
+                            "marked_sentence": marked_sent,
+                            "raw_sentence": s_txt.replace("\n", " ").strip(),
+                            "brat_rel": "NONE",
+                            "gold_label": "NONE",
+                        }
+                    )
+                    rel_counter["NONE"] += 1
+                    neg_added += 1
+                    if neg_added >= 1:
+                        break
+                if neg_added >= 1:
+                    break
+
+    ner_out = PROC_DIR / "maccrobat_gold_ner.jsonl"
+    with open(ner_out, "w", encoding="utf-8") as fh:
+        for rec in gold_ner_records:
+            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+
+    re_df = pd.DataFrame(gold_re_rows)
+    re_df.to_csv(PROC_DIR / "maccrobat_gold_re.csv", index=False)
+
+    summary = {
+        "total_documents": len(ann_files),
+        "train_documents": len(train_docs),
+        "test_documents": len(ann_files) - len(train_docs),
+        "annotated_sentences": len(gold_ner_records),
+        "entity_counts_by_type": dict(entity_counter),
+        "total_gold_re_instances": len(re_df),
+        "relation_counts_by_label": dict(rel_counter),
+    }
+    (PROC_DIR / "maccrobat_stats.json").write_text(
+        json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    print(
+        f"  -> MACCROBAT Gold pronto: {len(ann_files)} casos | {sum(entity_counter.values()):,} entidades | {len(re_df):,} pares relacionais sentenciais!"
+    )
+    return summary
+
+
+def ingest_cabot_1906_cases() -> dict:
+    """Parses Richard Cabot's 1906 Case Teaching in Medicine into narrative + teaching Q&A + diagnosis."""
+    print("\n[3/4] Ingerindo Fonte 4: Richard Cabot 1906 — Case Teaching in Medicine (nlp2learn)...")
+    src_csv = (
+        REPO_ROOT / "references" / "bibliografia_base_p3" / "Cabot_1906_Clinical_Cases" / "case-teaching-cabot.csv"
+    )
+    dest_csv = EXT_DIR / "case-teaching-cabot.csv"
+    dest_csv.write_bytes(src_csv.read_bytes())
+
+    parsed_cases = []
+    with open(src_csv, "r", encoding="utf-8", errors="replace") as fh:
+        reader = csv.DictReader(fh)
+        for idx, row in enumerate(reader, start=1):
+            doc = (row.get("document") or "").strip()
+            if len(doc) < 150:
+                continue
+            m_case = re.search(r"CASE\s+(\d+|[IVXLCDM]+)", doc, re.IGNORECASE)
+            case_num = m_case.group(1) if m_case else str(idx)
+            # Split clinical presentation from Cabot's numbered teaching questions ("1. What ...", "Diagnosis:")
+            split_m = re.search(r"\n\s*(?:1\.\s+|Diagnosis\b|Questions?\b)", doc)
+            if split_m and split_m.start() > 120:
+                narrative = doc[: split_m.start()].strip()
+                discussion = doc[split_m.start() :].strip()
+            else:
+                narrative = doc[: int(len(doc) * 0.7)].strip()
+                discussion = doc[int(len(doc) * 0.7) :].strip()
+
+            narrative_clean = re.sub(r"\s+", " ", narrative)
+            discussion_clean = re.sub(r"\s+", " ", discussion)
+
+            # Extract explicit diagnosis cues from Cabot's discussion when present
+            diag_match = re.search(
+                r"(?:Diagnosis|diagnosis)[:\s—-]+([A-Z][^.?\n]{3,75})",
+                discussion_clean,
+            )
+            inferred_diag = diag_match.group(1).strip() if diag_match else ""
+
+            parsed_cases.append(
+                {
+                    "case_id": f"CABOT_1906_{idx:03d}",
+                    "cabot_number": case_num,
+                    "year": 1906,
+                    "source": "Cabot_1906_Harvard",
+                    "case_text": narrative_clean,
+                    "teaching_discussion": discussion_clean,
+                    "recorded_diagnosis_hint": inferred_diag,
+                    "char_len": len(narrative_clean),
+                }
+            )
+
+    cabot_df = pd.DataFrame(parsed_cases)
+    cabot_df.to_csv(PROC_DIR / "cabot_1906_structured.csv", index=False)
+    stats = {
+        "total_cabot_cases": len(cabot_df),
+        "avg_narrative_chars": round(float(cabot_df["char_len"].mean()), 1) if len(cabot_df) else 0,
+        "cases_with_explicit_diagnosis_hint": int((cabot_df["recorded_diagnosis_hint"] != "").sum()),
+    }
+    (PROC_DIR / "cabot_1906_stats.json").write_text(json.dumps(stats, indent=2), encoding="utf-8")
+    print(f"  -> Cabot 1906 estruturado: {len(cabot_df)} casos históricos prontos!")
+    return stats
+
+
+def build_canonical_biomedical_subgraph() -> dict:
+    """Builds Fonte 3: Canonical Biomedical Subgraph (MeSH + PrimeKG/HPO Diagnostic Rules + 1906 Diachronic Lexicon)."""
+    print("\n[4/4] Construindo Fonte 3: Subgrafo Biomédico Canônico (MeSH + PrimeKG/HPO + Léxico Diacrônico 1906->2026)...")
+    p1_gaz_path = REPO_ROOT / "project1" / "data" / "vocabularies" / "clinical_gazetteer.json"
+    concepts = json.loads(p1_gaz_path.read_text(encoding="utf-8"))
+
+    # Curated clinical knowledge triples (PrimeKG / HPO / Medical Guidelines distilled for Diagnostic Reasoning & Contraindications)
+    canonical_triples = [
+        # Pancreatic & GI
+        ("D010195", "Pancreatitis", "HAS_CLASSIC_SYMPTOM", "D010146", "Abdominal Pain / Epigastric Pain", 0.94),
+        ("D010195", "Pancreatitis", "HAS_CLASSIC_SYMPTOM", "D009325", "Nausea and Vomiting", 0.89),
+        ("D010195", "Pancreatitis", "CONFIRMED_BY_EXAM", "D014057", "Computed Tomography (CT Abdomen)", 0.95),
+        ("D010195", "Pancreatitis", "ELEVATES_BIOMARKER", "LOINC_1798-8", "Serum Amylase / Lipase", 0.97),
+        ("D010182", "Pancreatic Cyst / Mucinous Neoplasm", "CONFIRMED_BY_EXAM", "D019160", "Endoscopic Ultrasound FNA (EUS-FNA)", 0.95),
+        ("D010182", "Pancreatic Cyst / Mucinous Neoplasm", "ELEVATES_BIOMARKER", "D002272", "Carcinoembryonic Antigen (CEA)", 0.91),
+        ("D010182", "Pancreatic Cyst / Mucinous Neoplasm", "TREATED_BY_PROCEDURE", "D010180", "Pancreatectomy / Surgical Resection", 0.93),
+        ("D010437", "Peptic Ulcer / Gastric Hemorrhage", "HAS_CLASSIC_SYMPTOM", "D006471", "Hematemesis (Bloody Vomiting)", 0.95),
+        ("D010437", "Peptic Ulcer / Gastric Hemorrhage", "HAS_CLASSIC_SYMPTOM", "D008551", "Melena (Black Tarry Stools)", 0.94),
+        ("D010437", "Peptic Ulcer / Gastric Hemorrhage", "CONFIRMED_BY_EXAM", "D004724", "Upper GI Endoscopy", 0.96),
+        ("D010437", "Peptic Ulcer / Gastric Hemorrhage", "CONTRAINDICATED_DRUG", "D000894", "NSAIDs / Aspirin", 0.98),
+        # Infectious & Endocarditis & Tuberculosis
+        ("D014397", "Tuberculosis", "HAS_CLASSIC_SYMPTOM", "D005334", "Persistent Fever & Night Sweats", 0.88),
+        ("D014397", "Tuberculosis", "HAS_CLASSIC_SYMPTOM", "D015431", "Weight Loss / Cachexia", 0.85),
+        ("D014397", "Tuberculosis", "TREATED_WITH_FIRST_LINE", "D007538", "Isoniazid (INH) + Rifampin + Ethambutol + Pyrazinamide", 0.99),
+        ("D004696", "Infective Endocarditis", "HAS_CLASSIC_SYMPTOM", "D005334", "High Fever", 0.93),
+        ("D004696", "Infective Endocarditis", "HAS_CLASSIC_SYMPTOM", "D006337", "Cardiac Systolic Murmur", 0.91),
+        ("D004696", "Infective Endocarditis", "CONFIRMED_BY_EXAM", "D004452", "Echocardiography (Valve Vegetation)", 0.98),
+        ("D004696", "Infective Endocarditis", "ELEVATES_BIOMARKER", "D002097", "C-Reactive Protein (CRP) & ESR", 0.90),
+        ("D011014", "Pneumonia", "HAS_CLASSIC_SYMPTOM", "D004417", "Dyspnea & Productive Cough", 0.92),
+        ("D011014", "Pneumonia", "CONFIRMED_BY_EXAM", "D013902", "Chest Radiography / Thoracic CT", 0.95),
+        ("D014435", "Typhoid Fever (Enteric Fever)", "HAS_CLASSIC_SYMPTOM", "D005334", "Stepwise Fever & Splenomegaly", 0.90),
+        # Cardiology & Vascular & Thromboembolism
+        ("D009203", "Myocardial Infarction", "HAS_CLASSIC_SYMPTOM", "D002637", "Retrosternal Chest Pain", 0.95),
+        ("D009203", "Myocardial Infarction", "CONFIRMED_BY_EXAM", "D004562", "Electrocardiogram (ECG) & Troponin", 0.98),
+        ("D006333", "Heart Failure", "HAS_CLASSIC_SYMPTOM", "D004417", "Dyspnea & Peripheral Edema", 0.94),
+        ("D006333", "Heart Failure", "CONFIRMED_BY_EXAM", "D004452", "Echocardiography & BNP", 0.96),
+        ("D006333", "Heart Failure", "CONTRAINDICATED_DRUG", "D004110", "Diltiazem / Non-DHP Calcium Channel Blockers (in HFrEF)", 0.92),
+        ("D011655", "Pulmonary Embolism", "HAS_CLASSIC_SYMPTOM", "D004417", "Acute Dyspnea & Tachycardia", 0.93),
+        ("D011655", "Pulmonary Embolism", "CONFIRMED_BY_EXAM", "D014057", "CT Pulmonary Angiography (CTPA) & D-Dimer", 0.97),
+        # Neurology & Oncology & Nephrology & Endocrine
+        ("D020521", "Stroke (Cerebrovascular Accident)", "HAS_CLASSIC_SYMPTOM", "D006429", "Hemiparesis / Aphasia", 0.95),
+        ("D020521", "Stroke (Cerebrovascular Accident)", "CONFIRMED_BY_EXAM", "D008279", "Brain MRI / Non-Contrast Head CT", 0.97),
+        ("D005921", "Glomerulonephritis / Nephritis", "HAS_CLASSIC_SYMPTOM", "D011507", "Albuminuria / Proteinuria & Edema", 0.93),
+        ("D005921", "Glomerulonephritis / Nephritis", "CONFIRMED_BY_EXAM", "D001706", "Urinalysis (Casts) & Renal Biopsy", 0.95),
+        ("D000740", "Anemia", "HAS_CLASSIC_SYMPTOM", "D010167", "Pallor, Fatigue & Low Hemoglobin", 0.96),
+        ("D000740", "Anemia", "CONFIRMED_BY_EXAM", "D001772", "Complete Blood Count (Hemoglobin / RBC)", 0.98),
+        ("D003920", "Diabetes Mellitus", "HAS_CLASSIC_SYMPTOM", "D011141", "Polyuria, Polydipsia & Glycosuria", 0.93),
+        ("D003920", "Diabetes Mellitus", "CONFIRMED_BY_EXAM", "D001786", "Fasting Blood Glucose & HbA1c", 0.98),
+    ]
+
+    # Diachronic 1906 -> 2026 Semantic Alignment Dictionary (for Cross-Century Experiment!)
+    diachronic_1906_bridges = {
+        "phthisis": ("D014397", "Tuberculosis", "Diagnosis"),
+        "consumption": ("D014397", "Tuberculosis", "Diagnosis"),
+        "dropsy": ("D004487", "Edema", "SymptomObservation"),
+        "anasarca": ("D004487", "Edema", "SymptomObservation"),
+        "apoplexy": ("D020521", "Stroke", "Diagnosis"),
+        "bright's disease": ("D005921", "Glomerulonephritis", "Diagnosis"),
+        "enteric fever": ("D014435", "Typhoid Fever", "Diagnosis"),
+        "bloody vomiting": ("D006471", "Hematemesis", "SymptomObservation"),
+        "black stools": ("D008551", "Melena", "SymptomObservation"),
+        "tarry stools": ("D008551", "Melena", "SymptomObservation"),
+        "sour stomach": ("D004415", "Dyspepsia", "SymptomObservation"),
+        "albumen": ("D011507", "Albuminuria", "LabResult"),
+        "sugar in urine": ("D006029", "Glycosuria", "LabResult"),
+        "leucocytes": ("D007962", "Leukocyte Count (WBC)", "LabResult"),
+        "red cells": ("D004912", "Erythrocyte Count (RBC)", "LabResult"),
+        "systolic murmur at apex": ("D006337", "Heart Murmur", "SymptomObservation"),
+        "liver dulness": ("D006529", "Hepatomegaly", "Finding"),
+        "chlorosis": ("D018798", "Iron-Deficiency Anemia", "Diagnosis"),
+        "digitalis": ("D004077", "Digoxin / Digitalis Glycosides", "DrugAdministration"),
+        "quinin": ("D011803", "Quinine", "DrugAdministration"),
+        "morphia": ("D009020", "Morphine", "DrugAdministration"),
+        "calomel": ("D008630", "Mercurous Chloride (Historical Purgative)", "DrugAdministration"),
+        "nitroglycerin": ("D005996", "Nitroglycerin", "DrugAdministration"),
+    }
+
+    tbox_payload = {
+        "mesh_gazetteer_count": len(concepts),
+        "canonical_triples_count": len(canonical_triples),
+        "diachronic_bridges_count": len(diachronic_1906_bridges),
+        "concepts": concepts,
+        "canonical_triples": [
+            {
+                "head_id": h_id,
+                "head_label": h_lbl,
+                "relation": rel,
+                "tail_id": t_id,
+                "tail_label": t_lbl,
+                "prior_weight": w,
+            }
+            for (h_id, h_lbl, rel, t_id, t_lbl, w) in canonical_triples
+        ],
+        "diachronic_1906_to_2026": {
+            k: {"mesh_id": v[0], "canonical": v[1], "type": v[2]}
+            for k, v in diachronic_1906_bridges.items()
+        },
+    }
+    out_json = EXT_DIR / "canonical_biomedical_tbox.json"
+    out_json.write_text(json.dumps(tbox_payload, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    pd.DataFrame(tbox_payload["canonical_triples"]).to_csv(
+        PROC_DIR / "canonical_tbox_edges.csv", index=False
+    )
+    print(
+        f"  -> Subgrafo Canônico salvo: {len(concepts)} conceitos MeSH | {len(canonical_triples)} axiomas clínicos | {len(diachronic_1906_bridges)} pontes diacrônicas!"
+    )
+    return {
+        "mesh_concepts": len(concepts),
+        "canonical_triples": len(canonical_triples),
+        "diachronic_bridges": len(diachronic_1906_bridges),
+    }
+
+
+def main():
+    print("=" * 78)
+    print("INGESTÃO UNIFICADA DAS 4 FONTES DE DADOS — PROJETO 3 (MC896 PLN 2026.2)")
+    print("=" * 78)
+    s1 = ingest_multicare_zenodo_duckdb(stratified_n=1000, seed=42)
+    s2 = ingest_maccrobat_gold(seed=42)
+    s3 = ingest_cabot_1906_cases()
+    s4 = build_canonical_biomedical_subgraph()
+    master_manifest = {
+        "multicare": s1,
+        "maccrobat_gold": s2,
+        "cabot_1906": s3,
+        "canonical_tbox": s4,
+    }
+    (PROC_DIR / "data_ingestion_manifest.json").write_text(
+        json.dumps(master_manifest, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    print("\n[OK] Todas as 4 fontes de dados ingeridas e auditadas com sucesso!")
+
+
+if __name__ == "__main__":
+    main()

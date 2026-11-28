@@ -1,0 +1,1880 @@
+# Agents, Small Language Models, Health and Omics - Science|Visualization|Data|Health 2026
+
+- **YouTube URL:** https://www.youtube.com/watch?v=9sjycB0Y5FM
+- **Video ID:** `9sjycB0Y5FM`
+- **Data de Publicação:** `2026-06-20`
+
+---
+
+## Descrição Oficial e Links dos Slides/Notebooks
+
+```text
+Neste vídeo, retomamos o tema de modelos de linguagem, sumarizando os tópicos de embeddings, decodificadores, modelos generativos.
+
+É introduzido o conceito interagindo com LLMs, baseado em uma demonstração prática no Antigravity.
+
+A aula relembra o processo de geração autorregressiva de sentenças longas por meio de decodificadores. A partir daí, exploramos o ecossistema de modelos de linguagem, avaliando a árvore evolutiva de famílias tecnológicas e o impacto da escala de parâmetros (variando de grandes modelos a estruturas compactas). Introdução aos modelos de linguagem de pequeno porte (SLMs). O conteúdo mapeia detalhadamente o panorama de modelos de linguagem de pequeno porte (com menos de 4 bilhões de parâmetros), classificando as principais alternativas do mercado de acordo com suas especializações:
+
+* Modelos de texto de uso geral (como LLaMA 3.2, Qwen 2.5, TinyLLaMA, StableLM e Gemma 2)
+
+* Modelos otimizados para raciocínio lógico e matemática (como as famílias Phi-3.5, Phi-4 e Qwen)
+
+* Modelos especializados em programação (como DeepSeek Coder e Qwen-Coder)
+
+* Modelos multimodais e eficientes para dispositivos locais (como Moondream2, PaliGemma e Gemma 3) 
+
+Mostramos como aplicar esses modelos na estruturação de fluxos de trabalho usando ferramentas interativas (como tldraw e Flowise). Adicionalmente, introduzimos uma abordagem baseada em publicação e assinatura (Publish/Subscribe) para coordenar sistemas multiagentes automatizados. Exemplo prático de uma plataforma de agentes e LLM via publish/subscribe no HuggingFace.
+
+Por fim, discutimos como implementar tarefas práticas voltadas à área da saúde (utilizando MedGemma via Ollama), exemplificando a extração automatizada de exames médicos para formatos estruturados (como JSON) e a coordenação de múltiplos agentes para auditoria e comparação de resultados.
+
+Outro exemplo prático de agentes/slm para nomear unidades funcionais (functional units) no MapK pathway integrada com micro RNA. Como configurar agentes SLM para analisar grupos de proteínas e deduzir o nome de uma unidade funcional. Analisando a expressão da rede e o GAT a partir das unidades funcionais nomeadas.
+
+Agente com SLM no Orange e o projeto Orange LMSci (https://pypi.org/project/orange-lmsci/). Usando o Orange LMSci para gerar nomes de unidades funcionais.
+
+Ferramentas e Links Citados:
+
+* tldraw: https://computer.tldraw.com/
+* Flowise: https://flowiseai.com/
+* Repositório de Modelos e Espaços do Autor: https://huggingface.co/santanche/
+* Sistema Multiagentes Pub/Sub: https://huggingface.co/spaces/santanche/sml-agents-publish-subscribe
+* MedGemma: https://deepmind.google/models/gemma/medgemma/
+* Ollama: https://ollama.com/
+* DeepSeek Coder: https://deepseekcoder.github.io/ 
+
+Referências Acadêmicas:
+
+* Bengio, Y., Ducharme, R., Vincent, P., Jauvin, C., Ca, J. U., Kandola, J., Hofmann, T., Poggio, T., & Shawe-Taylor, J. (2003). A Neural Probabilistic Language Model. Journal of Machine Learning Research, 3, 1137–1155.
+
+* Jurafsky, D. & Martin, J. H. (2025). Speech and Language Processing: An Introduction to Natural Language Processing, Computational Linguistics, and Speech Recognition with Language Models. 3rd edition.
+
+* He, K., Mao, R., Lin, Q., Ruan, Y., Lan, X., Feng, M., & Cambria, E. (2025). A survey of large language models for healthcare: from data, technology, and applications to accountability and ethics. Information Fusion, 118, 102963. 
+
+Esta é uma aula da disciplina de Ciência e Visualização de Dados em Saúde. Veja detalhes na página: https://datasci4health.github.io
+```
+
+---
+
+## Transcrição Completa da Aula (1822 segmentos)
+
+- `[00:00:00]` Hoje eu vou mostrar um pouco mais
+- `[00:00:04]` do lado dos decoders, né, que eu falei
+- `[00:00:08]` já em aulas passadas.
+- `[00:00:12]` Então, lembrando, a gente tava falando
+- `[00:00:14]` sobre
+- `[00:00:16]` modelos de linguagem,
+- `[00:00:20]` falamos sobre encoders, decoders,
+- `[00:00:22]` Transformers.
+- `[00:00:24]` E aí eu mostrei um pouquinho mais de
+- `[00:00:26]` encoder,
+- `[00:00:28]` falei um pouco de decoder, só mostrei o
+- `[00:00:31]` exemplo lá do carbon, talvez.
+- `[00:00:34]` E aí, hoje eu acho resolvi mostrar uma
+- `[00:00:37]` coisa para vocês que eu acho que também
+- `[00:00:39]` vai ser muito importante. É uma coisa
+- `[00:00:42]` que tá na computação já já tem uma boa
+- `[00:00:46]` eh jornada, mas
+- `[00:00:49]` eh
+- `[00:00:53]` na biologia é um negócio que ainda tá
+- `[00:00:55]` começando, que é o uso de agentes, tá?
+- `[00:01:01]` Eh, bom, então, só repassando, a gente
+- `[00:01:05]` já viu o que que é um language model,
+- `[00:01:07]` né? A gente falou daquele modelo
+- `[00:01:10]` probabilístico,
+- `[00:01:12]` a gente também já viu o que que é um
+- `[00:01:14]` encoder decoder architecture, né? Aquela
+- `[00:01:17]` ideia de que ele gera os embeddens e dos
+- `[00:01:20]` embedens ele pode gerar alguma coisa.
+- `[00:01:25]` E a gente também falou que tem
+- `[00:01:27]` arquitetura são encoder only e são
+- `[00:01:29]` decoder only, tá?
+- `[00:01:33]` Eh, é muito comum
+- `[00:01:36]` a gente eh associar a ideia de decoder
+- `[00:01:40]` ao que a gente chama de generative
+- `[00:01:42]` model, certo? Por que generative model?
+- `[00:01:46]` Porque ele é um modelo que aprendeu uma
+- `[00:01:49]` certa distribuição e ele vai gerar
+- `[00:01:51]` coisas, não é? Na verdade, generative
+- `[00:01:56]` models, eles já existem antes de
+- `[00:01:58]` existirem os modelos de linguagem, tá?
+- `[00:02:02]` Mas a gente pode usar o modelo de
+- `[00:02:04]` linguagem para ser um modelo generativo.
+- `[00:02:08]` Então, a gente viu como é que ele gera
+- `[00:02:09]` uma sentença longa. Isso aqui eu
+- `[00:02:11]` mostrei, tô só repassando
+- `[00:02:13]` também. Mostrei as famílias, né, como as
+- `[00:02:16]` coisas se desenvolveram.
+- `[00:02:19]` É, em coderonle, decolderonly, etc.
+- `[00:02:24]` E os tamanhos, eu falei dos tamanhos, tá
+- `[00:02:27]` certo?
+- `[00:02:30]` Os tamanhos dos encoders.
+- `[00:02:33]` E hoje eu quero introduzir
+- `[00:02:37]` eh uma outra dimensão para vocês, certo?
+- `[00:02:42]` que são,
+- `[00:02:44]` é, parece que é contraditório, mas são
+- `[00:02:47]` os small
+- `[00:02:49]` lar, small language modas, só que na
+- `[00:02:52]` verdade são small large language modas.
+- `[00:02:54]` O que que é essas small largo de modas?
+- `[00:02:58]` é que
+- `[00:02:59]` eh quando surgiram os modelos de esses
+- `[00:03:02]` modelos de linguagens baseados em redes
+- `[00:03:04]` neurais, surgiram os lá de língua de
+- `[00:03:07]` models porque todos eles o consomem uma
+- `[00:03:10]` porção de memória de CPU, certo?
+- `[00:03:15]` E os primeiros L de Lua Modas não eram
+- `[00:03:17]` tão grandes, só que os L de Lage Mods de
+- `[00:03:20]` hoje eles são imensos, o que faz com que
+- `[00:03:24]` você não consiga rodar no seu computador
+- `[00:03:26]` pessoal, por exemplo, tá?
+- `[00:03:29]` Eh, a menos que você tenha um computador
+- `[00:03:31]` muito bom, né? Talvez tenha, mas fora
+- `[00:03:33]` isso não dá, né?
+- `[00:03:35]` Eh, e pouca gente tem acesso a uma
+- `[00:03:40]` infraestrutura que consiga rodar um
+- `[00:03:42]` modelo desse. Você sempre, geralmente
+- `[00:03:44]` você é cliente de alguém que vende o
+- `[00:03:46]` serviço do modelo, né?
+- `[00:03:49]` Eh, só que o pessoal começou a
+- `[00:03:52]` questionar uma coisa que eu quero
+- `[00:03:54]` discutir hoje com vocês, que é o
+- `[00:03:55]` seguinte:
+- `[00:03:57]` tem muitas tarefas
+- `[00:03:59]` que eu não preciso de um modelo tão
+- `[00:04:02]` grande, certo?
+- `[00:04:05]` E essa é uma área que tá crescendo
+- `[00:04:07]` muito, só que eh
+- `[00:04:12]` tem um grande debate aí em cima, tá
+- `[00:04:14]` certo? Por quê? Porque muita gente diz
+- `[00:04:17]` assim: "Quer saber que se dane, eu vou
+- `[00:04:20]` usar, eu vou pagar token
+- `[00:04:24]` de alguém e tá tudo bem. Eu tenho
+- `[00:04:27]` dinheiro, né? Eu vou pagar um monte de
+- `[00:04:30]` token de um modelo grande e se tiver que
+- `[00:04:33]` tocar fogo na acabar com todas as
+- `[00:04:36]` iguanas do mundo para eu processar meu
+- `[00:04:38]` negócio, eu vamos nessa, tá certo?
+- `[00:04:41]` Então, eh, essa é uma linha muito forte.
+- `[00:04:45]` Na verdade, tem gente que tá avançando
+- `[00:04:46]` na ciência só usando os grandes modelos.
+- `[00:04:50]` Eh, os grandes modelos eles têm um
+- `[00:04:52]` problema que é o fato de que gera uma, a
+- `[00:04:57]` depender do modelo que você usa, gera
+- `[00:05:00]` uma dependência tecnológica, porque
+- `[00:05:02]` muitos deles, principalmente os mais
+- `[00:05:04]` usados, eles não são open source, tá?
+- `[00:05:08]` Eles são proprietários e você não sabe o
+- `[00:05:11]` que tem ali dentro. Do ponto de vista da
+- `[00:05:13]` ciência
+- `[00:05:15]` é complexo porque você não consegue
+- `[00:05:18]` reproduzir quando você usa o modelo
+- `[00:05:21]` fechado, tá? Você não consegue
+- `[00:05:24]` reproduzir. Por que não consegue? Porque
+- `[00:05:27]` primeiro que você
+- `[00:05:30]` não tem como saber exatamente o que tem
+- `[00:05:32]` naquele modelo, porque ele é fechado,
+- `[00:05:34]` certo? Então, esses modelos hoje em dia
+- `[00:05:37]` tem muito pré-processamento,
+- `[00:05:39]` pós-processamento,
+- `[00:05:40]` muita coisa que você não sabe com o que
+- `[00:05:42]` ele foi treinado. Então, é difícil você
+- `[00:05:45]` garantir reprodutibilidade. Isso é um
+- `[00:05:47]` problema hoje, tá?
+- `[00:05:50]` Eh, e se você submeter uma consulta de
+- `[00:05:55]` um mês pro outro, o mesmo modelo vai se
+- `[00:05:57]` comportar completamente diferente. E não
+- `[00:06:00]` é só porque ele tem um componente
+- `[00:06:01]` aleatório, é porque eles vão melhorando
+- `[00:06:03]` muito ao longo do tempo e muito rápido.
+- `[00:06:06]` Eles estão melhorando muito rápido, tá?
+- `[00:06:08]` Então, na verdade, eu publico um artigo
+- `[00:06:10]` hoje, mas se alguém tentar rodar o que
+- `[00:06:13]` eu fiz no modelo desses grandes e
+- `[00:06:15]` fechados, ele não vai conseguir
+- `[00:06:16]` reproduzir. E aí a gente fica pensando
+- `[00:06:19]` se vale a pena fazer ciência assim, não
+- `[00:06:21]` é?
+- `[00:06:23]` Bom, dito tudo isso,
+- `[00:06:25]` existem uns modelos pequenos, certo? E
+- `[00:06:29]` os modelos pequenos, eles primeiro
+- `[00:06:32]` surgiram como sendo uma alternativa
+- `[00:06:34]` sofrida.
+- `[00:06:36]` Hoje em dia, eh, se desenvolveram várias
+- `[00:06:39]` técnicas que o pessoal foi descobrindo.
+- `[00:06:41]` Uma delas chama prunning, que você vai
+- `[00:06:43]` pega uma rede e vai, eh, cortando, né,
+- `[00:06:47]` coisas. Ou então existe uma outra
+- `[00:06:50]` técnica que o modelo grande treina um
+- `[00:06:52]` modelo pequeno. Então, você faz uma
+- `[00:06:53]` espécie de downsizing
+- `[00:06:56]` e esses modelos pequenos eles estão
+- `[00:06:58]` ficando muito bons, tá certo? O que que
+- `[00:07:01]` eu categorizo aqui como pequeno? Eu
+- `[00:07:04]` diria que até uns 4 bilhões de
+- `[00:07:07]` parâmetros daria. Na verdade, 4 bilhões
+- `[00:07:11]` não vai rodar em qualquer máquina, tá
+- `[00:07:13]` certo? Mesmo a minha máquina que tem 16
+- `[00:07:16]` GB e é um i7, tá? E tem um
+- `[00:07:19]` coprocessador, mas na verdade eu tive
+- `[00:07:21]` uma certa dificuldade de configurar o
+- `[00:07:23]` coprocessador para mostrar hoje para
+- `[00:07:25]` vocês, mas ele sofre com modelo de 4
+- `[00:07:29]` bilhões de parâmetros. Tem um mé gema
+- `[00:07:31]` que eu vou mostrar para vocês que por
+- `[00:07:32]` alguma razão que eu não sei oculta, ele
+- `[00:07:35]` tava rodando na minha máquina e resolveu
+- `[00:07:37]` parar de rodar. Mas então esses modelos
+- `[00:07:39]` eles são bem puxados mesmo, tá certo?
+- `[00:07:42]` Para os computadores, mas tem muitos,
+- `[00:07:46]` como a gente vai ver esse fi 3,5 que
+- `[00:07:48]` agora já tem o fi4 que a gente vai
+- `[00:07:50]` trabalhar, eles rodam OK na máquina,
+- `[00:07:52]` numa máquina ele ele vai puxar o
+- `[00:07:54]` processamento, mas eles rodam OK. Aí
+- `[00:07:57]` você pode dizer, mas e daí? Daí é que eu
+- `[00:08:01]` vou mostrar para vocês que na hora que
+- `[00:08:02]` vocês aprendem a usar esses modelos
+- `[00:08:04]` menores, vocês podem usar eles como
+- `[00:08:07]` componentes de automação de tarefas. Tem
+- `[00:08:10]` certas etapas do processo que você quer
+- `[00:08:14]` automatizar,
+- `[00:08:17]` mas você não quer, você não tem milhões
+- `[00:08:19]` de tokens. Você poderia usar os modelos
+- `[00:08:23]` grandes, né? Quem tá acostumado a usar
+- `[00:08:25]` agentes
+- `[00:08:27]` já viu como é que funciona isso, não é?
+- `[00:08:30]` Quem nunca usou um agente aqui? Levanta
+- `[00:08:34]` a mão. Quem nunca usou um agente? Nunca
+- `[00:08:36]` usaram agentes?
+- `[00:08:38]` Agentes? Tem ideia do que que é ação
+- `[00:08:40]` agentes?
+- `[00:08:41]` Não. Não tem ideia?
+- `[00:08:45]` O máximo que vocês usaram foi um modelo
+- `[00:08:47]` de linguagem. É isso? Já ouviram um
+- `[00:08:50]` ambiente chamado antigravity?
+- `[00:08:53]` Não.
+- `[00:08:55]` OK. Então vamos, eu vou fazer uma
+- `[00:08:58]` primeira introdução só ilustrativa, tá
+- `[00:09:01]` certo?
+- `[00:09:03]` É claro que esse que eu vou mostrar para
+- `[00:09:04]` vocês, para impressionar todo mundo, ele
+- `[00:09:07]` vai usar um modelo grande, tá certo?
+- `[00:09:13]` Esse aqui se chama antigravity,
+- `[00:09:16]` tá? Ele, na verdade, é baseado num outro
+- `[00:09:19]` código.
+- `[00:09:21]` Eu vou criar aqui um diretório vazio na
+- `[00:09:23]` minha máquina,
+- `[00:09:26]` tá?
+- `[00:09:34]` E
+- `[00:09:38]` vou pedir para abrir aqui
+- `[00:09:42]` esse diretório vazio.
+- `[00:09:45]` Então esse diretório não tem nada, tá
+- `[00:09:48]` vendo? Não tem nada, tá?
+- `[00:09:52]` Aí o que a gente tá acostumado a fazer é
+- `[00:09:56]` que a gente tá acostumado a pedir pro
+- `[00:09:59]` modelo de linguagem cada coisa, vai
+- `[00:10:01]` copiando, vai colando, tá certo?
+- `[00:10:04]` Esse ambiente, mas também quem usa um
+- `[00:10:07]` outro chamado VS Code, que é muito
+- `[00:10:09]` conhecido, também tem isso, tá certo?
+- `[00:10:12]` Eh, dá para fazer também, o que eu vou
+- `[00:10:14]` fazer aqui, dá para fazer também no VS
+- `[00:10:15]` Code, tá? Usando, por exemplo, o Codex,
+- `[00:10:19]` que se liga com o eh tem o Codex que se
+- `[00:10:22]` liga com o chat GPT, esse antigravity se
+- `[00:10:27]` liga com o Gemini e tem o da
+- `[00:10:33]` >> o cloud code que é da que é da Antropic.
+- `[00:10:36]` Então, basicamente o que que eles fazem?
+- `[00:10:40]` Eh, eles são agentes, significa o
+- `[00:10:45]` seguinte, eh, eles conseguem,
+- `[00:10:50]` eh, atuar na minha máquina. É claro que
+- `[00:10:52]` tem certos direitos que eu tenho que dar
+- `[00:10:54]` para eles e eu vou ter vários agentes
+- `[00:10:56]` que conversam entre si para resolver
+- `[00:10:58]` minha tarefa e eles podem ser
+- `[00:11:00]` especializados. Por exemplo, aqui eu
+- `[00:11:02]` posso ter um agente que é de que faz o
+- `[00:11:06]` código, eu posso ter um outro agente que
+- `[00:11:09]` testa o meu código, eu posso ter um
+- `[00:11:11]` outro agente que eh, então vamos
+- `[00:11:14]` imaginar que eu quero um problema e eu
+- `[00:11:18]` criei esse problema do zero porque eu
+- `[00:11:20]` quero ver vocês ver vendo ele funcionar
+- `[00:11:22]` do zero, tá certo? Então vamos dizer que
+- `[00:11:26]` eu quisesse criar um site,
+- `[00:11:29]` tá?
+- `[00:11:31]` E esse site ele é ele vai, vamos tentar
+- `[00:11:35]` imaginar um propósito para esse site.
+- `[00:11:37]` Que que seria o propósito? Vai lá,
+- `[00:11:38]` Murilo, inventa um propósito qualquer
+- `[00:11:40]` para um site.
+- `[00:11:42]` Eh,
+- `[00:11:44]` >> pode falar esse horário.
+- `[00:11:50]` >> Hã,
+- `[00:11:52]` >> trabalho
+- `[00:11:53]` >> trabalho dessa disciplina.
+- `[00:11:56]` Eh, tá bom. Então, vamos lá. Eh, eu vou
+- `[00:11:59]` escrever assim: "Olha, eu quero criar um
+- `[00:12:04]` site, certo?" Aí você tá dizendo, "Isso
+- `[00:12:07]` tá parecido com o que eu faço no chat
+- `[00:12:10]` GPT ou no Gemini". É, é a mesma forma.
+- `[00:12:13]` Você conversa com ele, tá certo? A
+- `[00:12:16]` diferença é como ele vai responder isso,
+- `[00:12:19]` certo? Eu quero criar um site
+- `[00:12:22]` ah que use eh um servidor
+- `[00:12:30]` em Python
+- `[00:12:33]` e um cliente HTML
+- `[00:12:38]` CSS,
+- `[00:12:39]` certo?
+- `[00:12:41]` Eh,
+- `[00:12:44]` que que esse site vai fazer? Vamos
+- `[00:12:46]` pensar numa num objetivo muito simples.
+- `[00:12:48]` Eu quero um negócio simples para ele não
+- `[00:12:49]` demorar muito. Eh,
+- `[00:13:00]` deixa eu ver
+- `[00:13:03]` para
+- `[00:13:06]` demonstração.
+- `[00:13:11]` É,
+- `[00:13:14]` >> hã,
+- `[00:13:16]` demonstração
+- `[00:13:19]` >> para mostrar resultados.
+- `[00:13:23]` >> Boa.
+- `[00:13:24]` Demonstração de resultados. Eu vou fazer
+- `[00:13:26]` o seguinte, então. Eu vou trazer aqui
+- `[00:13:29]` para esse ambiente um arquivo
+- `[00:13:32]` que tem dados da rede, tá certo? Como
+- `[00:13:36]` aqueles que a gente usou. Eu vou trazer
+- `[00:13:37]` esse arquivo porque senão eu vou ter que
+- `[00:13:39]` fazer ele agora. Então vou pegar um
+- `[00:13:41]` arquivo qualquer aqui dos nossos, tá
+- `[00:13:44]` certo?
+- `[00:13:51]` Eu vou pegar aqui o arquivo.
+- `[00:13:57]` Ah!
+- `[00:14:03]` Eu
+- `[00:14:11]` vou pegar esses dois arquivos e vou
+- `[00:14:13]` arrastar para cá. São dois arquivos, tá
+- `[00:14:15]` certo?
+- `[00:14:18]` Eu quero um site que usa um servidor
+- `[00:14:20]` Python e um cliente HTMLCS para
+- `[00:14:22]` demonstração. Aliás, eu não vou botar o
+- `[00:14:24]` servidor Python para ficar mais fácil,
+- `[00:14:26]` tá certo? criar um site que use um
+- `[00:14:31]` cliente
+- `[00:14:33]` HTML
+- `[00:14:37]` e uma página
+- `[00:14:40]` de estilos
+- `[00:14:43]` CSS. Vou botar aqui arquivos separados
+- `[00:14:50]` para a
+- `[00:14:53]` visualização
+- `[00:14:56]` de um grafo.
+- `[00:14:59]` Certo?
+- `[00:15:01]` Deixa eu ver como é que tá aqui. Source
+- `[00:15:03]` target.
+- `[00:15:05]` E ah, eu vou tirar o nodes, eu vou
+- `[00:15:08]` deixar só o ads,
+- `[00:15:14]` este arquivo,
+- `[00:15:17]` esses,
+- `[00:15:19]` esta página
+- `[00:15:22]` recebe
+- `[00:15:24]` um arquivo
+- `[00:15:27]` CSV.
+- `[00:15:33]` Vou botar aqui via upload
+- `[00:15:38]` e mostra
+- `[00:15:41]` eh um
+- `[00:15:45]` que contém
+- `[00:15:48]` eh arestas
+- `[00:15:50]` de um grafo. É complicado. Eu tô eu tô
+- `[00:15:54]` explicando em detalhe. Eu poderia ser
+- `[00:15:56]` mais genérico. É que eu quero que ele
+- `[00:15:57]` acerte de primeira, né?
+- `[00:16:01]` Sor, botar aqui colunas
+- `[00:16:05]` source
+- `[00:16:06]` e target
+- `[00:16:09]` e plot o grafo.
+- `[00:16:14]` OK? Então eu pedi um negócio para ele,
+- `[00:16:16]` certo? Aí vocês, ah, o chat GPT faz isso
+- `[00:16:19]` para mim também. Vamos ver.
+- `[00:16:22]` Na verdade, quem tá fazendo isso para
+- `[00:16:24]` você é um modelo de linguagem. O modelo
+- `[00:16:27]` que tá aqui por trás é o Gemini, que é o
+- `[00:16:30]` Gemini, que é um grande modelo de
+- `[00:16:32]` linguagem, não é um modelo pequeno, tá
+- `[00:16:34]` certo? Que que ele vai fazer agora? Ele
+- `[00:16:38]` vai eh fazer um planejamento.
+- `[00:16:41]` Então você inclusive pode ter agentes
+- `[00:16:44]` diferentes que tarefas diferentes. Você
+- `[00:16:46]` pode ter um agente que ele é
+- `[00:16:47]` especializado em fazer planejamento. Ele
+- `[00:16:50]` planeja: "Ah, mas quais são as etapas
+- `[00:16:52]` que eu tenho que resolver para fazer
+- `[00:16:55]` isso? que o André tá me pedindo, tá
+- `[00:16:58]` certo? Aí depois disso, você tá vendo
+- `[00:17:01]` que ele tá, eles estão, ó, ele já A
+- `[00:17:04]` outra diferença
+- `[00:17:06]` é que ele vai colocando os arquivos aí
+- `[00:17:08]` para mim. Eu não, eu eh aqui ele no
+- `[00:17:11]` final colocou numa página só, não sei se
+- `[00:17:13]` ele vai colocar em duas. Deixa eu ver se
+- `[00:17:16]` ele vai colocar em duas
+- `[00:17:18]` que eu pedi em páginas separadas.
+- `[00:17:21]` Vamos ver
+- `[00:17:23]` aqui o o sistema de segurança que eu
+- `[00:17:25]` coloquei, eu tenho que ir aceitando as
+- `[00:17:27]` mudanças, tá certo? Mas eu posso fazer
+- `[00:17:29]` com que eu não precise dar ac em nada.
+- `[00:17:31]` Ele faz tudo para mim e ele tá criando a
+- `[00:17:34]` página CSS agora que é ligada e tá
+- `[00:17:36]` criando um arquivo JavaScript. Então,
+- `[00:17:38]` qual a ideia? A ideia é que ele crie a
+- `[00:17:40]` estrutura toda. Se o projeto tiver
+- `[00:17:42]` subdiretório, você não precisa saber
+- `[00:17:44]` nada, ele vai fazer tudo para você, tá
+- `[00:17:46]` certo? Eu vou dar um accept all aqui na
+- `[00:17:50]` boa, certo? E aí vai chegar uma hora que
+- `[00:17:53]` ele vai dizer assim: "Bom, esses
+- `[00:17:56]` sistemas inclusive tem agentes que
+- `[00:17:59]` testam. Então, note, tem um modelo de
+- `[00:18:02]` linguagem que construiu o negócio,
+- `[00:18:04]` depois ele entrega para um outro que vai
+- `[00:18:07]` testar o negócio, tá certo?
+- `[00:18:12]` E finalmente ele
+- `[00:18:16]` me dá as instruções de como usar. Então
+- `[00:18:18]` ele terminou
+- `[00:18:21]` e
+- `[00:18:25]` ele tá dizendo que tá pronto. Certo?
+- `[00:18:28]` Agora eu posso chegar para ele e dizer
+- `[00:18:30]` assim: "Você pode testar para mim
+- `[00:18:38]` em um navegador?
+- `[00:18:45]` Que que ele vai fazer agora? Vamos ver
+- `[00:18:47]` se ele ainda tá fazendo isso, que já tem
+- `[00:18:48]` um tempo que eu não uso isso. Ele vai
+- `[00:18:49]` abrir um navegador especial,
+- `[00:18:53]` eh, que é um uma versão do antigravity
+- `[00:18:57]` que roda. Ah, mas ele tá fazendo com o
+- `[00:18:59]` Python 3. Deixa eu ver. Antes ele tinha,
+- `[00:19:07]` Deixa eu ver se ele vai fazer isso.
+- `[00:19:14]` É isse aqui. Olha
+- `[00:19:16]` que que ele tá fazendo. Eu não tô
+- `[00:19:18]` clicando em nada. ele mesmo
+- `[00:19:21]` eh
+- `[00:19:23]` abriu o navegador
+- `[00:19:27]` na nesse nesse visualizador. Esse aqui
+- `[00:19:29]` eu acho que ele não consegue fazer tudo
+- `[00:19:31]` sozinho. Deixa eu ver se ele vai fazer
+- `[00:19:33]` tudo sozinho, porque tem que fazer um
+- `[00:19:34]` upload de um arquivo. Ah, não. Ele vai
+- `[00:19:37]` fazer sim, ó. É ele que tá fazendo, tá
+- `[00:19:39]` vendo, ó? Ele vai lá e ele vai escolher
+- `[00:19:41]` um arquivo CSV, tá certo?
+- `[00:19:45]` Deixa eu ver se o que que ele vai
+- `[00:19:46]` escolher. Ele não sabe nem o que
+- `[00:19:48]` escolher, na verdade, né? Vamos ver se
+- `[00:19:49]` ele vai conseguir.
+- `[00:19:53]` É, eu acho que escolher, ele tá
+- `[00:19:54]` esperando que eu escolha. Vamos lá. Ele
+- `[00:19:56]` foi, ele que clicou para escolher, tá?
+- `[00:19:59]` Só que ele não foi até o fim. Eu vou
+- `[00:20:01]` escolher o arquivo. Pronto. Ué, abriu de
+- `[00:20:05]` novo.
+- `[00:20:08]` Deixa eu fazer o seguinte, deixa eu ver
+- `[00:20:09]` se ele
+- `[00:20:15]` acho que ele se atrapalhou ou ele tá
+- `[00:20:18]` indo muito devagar. Deixa eu ver. É
+- `[00:20:20]` porque ele,
+- `[00:20:22]` nesse caso, eu acho que é um é um caso
+- `[00:20:24]` mais complexo que ele tem que escolher
+- `[00:20:25]` um arquivo. Eu não sei se ele sabe que
+- `[00:20:27]` arquivo ele vai escolher, mas quando não
+- `[00:20:29]` tem um caso tão complexo assim, ele
+- `[00:20:31]` mesmo testa a interface, grava um vídeo,
+- `[00:20:34]` ele tá gravando o vídeo e depois ele me
+- `[00:20:36]` mostra o vídeo dizendo: "Olha, testei,
+- `[00:20:38]` tá tudo funcionando, tá entregue aí para
+- `[00:20:40]` você o programa". Tá vendo que ele tá
+- `[00:20:42]` gravando aqui, ó? Se eu quiser, eu dou
+- `[00:20:44]` um stop agent, tá certo? E aí eu posso
+- `[00:20:47]` abrir por minha conta também. Tá?
+- `[00:20:52]` E aí ele montou o software para mim, tá
+- `[00:20:55]` vendo? Inteiro funcionando. E ele rodou
+- `[00:20:58]` no navegador direto. Eu não fiz nada,
+- `[00:21:00]` tá? E eu acho que ele só não testou tudo
+- `[00:21:03]` porque eh tinha que subir um arquivo,
+- `[00:21:06]` mas se não tivesse subindo, ele ia
+- `[00:21:07]` testar tudo, ia gravar um vídeo aí
+- `[00:21:09]` depois ele entrega para mim dizendo: "Tá
+- `[00:21:10]` aqui o vídeo, tá tudo funcionando, tá
+- `[00:21:12]` certo?"
+- `[00:21:14]` Então, essa é uma tecnologia
+- `[00:21:17]` conhecida como tecnologia de agentes.
+- `[00:21:21]` Qual é a ideia do agente? O agente ele é
+- `[00:21:23]` uma visão diferente,
+- `[00:21:26]` não é diferente, mas é uma, digamos
+- `[00:21:29]` assim, é uma visão que é construída em
+- `[00:21:31]` cima dos modelos de linguagem, tá? Que é
+- `[00:21:34]` o que eu quero mostrar para vocês hoje,
+- `[00:21:37]` tá? Ah,
+- `[00:21:42]` bom. Mas antes de chegar nos agentes, a
+- `[00:21:45]` gente não vai, a ideia hoje não é usar
+- `[00:21:47]` um modelo grandalhão que nem esse, não.
+- `[00:21:49]` A gente vai usar a modelos pequenos. E
+- `[00:21:52]` aí tem uma coisa que é legal, que foram
+- `[00:21:56]` sendo criados agentes que são
+- `[00:21:59]` especializados em várias áreas. Por
+- `[00:22:01]` exemplo, tem agentes especializados e
+- `[00:22:03]` agentes não, desculpa, modelos de
+- `[00:22:04]` linguagem especializados em fazer
+- `[00:22:06]` código, modelos de linguagem de
+- `[00:22:08]` propósito geral. Tem coisa na área de
+- `[00:22:11]` medicina, de biologia, tem vários
+- `[00:22:13]` modelos especializados, tá?
+- `[00:22:18]` E aí você vai vendo as famílias, tá
+- `[00:22:20]` certo? Eh, tem inclusive pequenos
+- `[00:22:24]` modelos que são multimodais, quer dizer,
+- `[00:22:26]` que conseguem transformar texto em
+- `[00:22:28]` imagem, imagem em texto e assim por
+- `[00:22:29]` diante, tá
+- `[00:22:33]` legal? Então agora
+- `[00:22:37]` eu vou mostrar para vocês uma forma de
+- `[00:22:41]` usar um agente desse
+- `[00:22:43]` e eu vou integrar essa ideia com a ideia
+- `[00:22:46]` de workflow, tá certo? Então aquilo que
+- `[00:22:49]` vocês viram sendo feito fantasticamente
+- `[00:22:52]` no antigravity, a gente vai tentar
+- `[00:22:54]` ensaiar como se eu quisesse eu coordenar
+- `[00:22:57]` agentes usando modelos de linguagem para
+- `[00:23:01]` fazer o que eu quero. Como eu faria?
+- `[00:23:04]` Então vou introduzir essa ideia
+- `[00:23:05]` mostrando o warrant. Eu criei um plugin
+- `[00:23:09]` para isso, só que vocês não vão
+- `[00:23:10]` conseguir rodar na máquina de vocês aí
+- `[00:23:12]` porque teria que ter nessas máquinas do
+- `[00:23:14]` Olhama. Eu não sei se nessas máquinas
+- `[00:23:16]` aqui do laboratório o olhama vai rodar,
+- `[00:23:18]` tá certo? E eu também só tive essa ideia
+- `[00:23:21]` hoje de manhã, então não deu tempo de eu
+- `[00:23:22]` pedir para eles instalarem. Então eu vou
+- `[00:23:24]` rodar na minha máquina, mas tá
+- `[00:23:26]` disponível se alguém depois quiser
+- `[00:23:28]` baixar e rodar. Mas aí tem que rodar
+- `[00:23:31]` olhama. Eu vou depois colocar as
+- `[00:23:33]` instruções. O que que é o olhama? Então,
+- `[00:23:36]` antes do disso aqui, deixa eu pular pro
+- `[00:23:38]` olhama.
+- `[00:23:40]` Que que é esse olhama aqui?
+- `[00:23:43]` Olha, talvez fosse o certo, né? Eh, esse
+- `[00:23:47]` projeto ele surgiu porque, eh, foi
+- `[00:23:50]` criado um modelo, o lhama, sem o o, né?
+- `[00:23:54]` Lhama, pela meta, que é a empresa
+- `[00:23:58]` proprietária do Facebook e todo mundo
+- `[00:24:00]` mais.
+- `[00:24:02]` que é um modelo de linguagem
+- `[00:24:05]` open source. Open source no sentido de
+- `[00:24:08]` que eles publicam o modelo, tem tudo
+- `[00:24:12]` documentado, como o modelo foi treinado,
+- `[00:24:14]` não sei o quê. Tá, tá, tá, tá. Então, é
+- `[00:24:16]` um modelo que você pode baixar e usar.
+- `[00:24:20]` O lhama grande, ele é muito grande, você
+- `[00:24:23]` não vai conseguir rodar no seu
+- `[00:24:24]` computador, tá certo? Só que eles
+- `[00:24:27]` lançaram modelos menores, eles começaram
+- `[00:24:31]` a criar os SLMs, só que faltava alguma
+- `[00:24:35]` algum software que permitisse que você
+- `[00:24:37]` pegasse esse modelo pequeno e rodasse na
+- `[00:24:40]` sua máquina. E o olhama faz exatamente
+- `[00:24:43]` isso. Ele começou fazendo isso com uma
+- `[00:24:47]` versão compacta do lhama e hoje em dia
+- `[00:24:50]` ele pega vários modelos pequenos que
+- `[00:24:52]` você queira e pode rodar no seu
+- `[00:24:54]` computador. Na verdade, eu acho que ele
+- `[00:24:55]` roda até modelo grande, mas aí o seu
+- `[00:24:56]` computador tem que ter capacidade.
+- `[00:24:59]` Então ele é um carinha que permite que
+- `[00:25:02]` eu rode um modelozinho na minha máquina,
+- `[00:25:05]` certo? Então vamos ver.
+- `[00:25:09]` Essa é a parte chatinha, porque eu vou
+- `[00:25:11]` ter que entrar num terminal, apesar de
+- `[00:25:14]` que deve ter algum jeito de automatizar
+- `[00:25:16]` isso, né?
+- `[00:25:18]` Eu vou ter que entrar num terminal. Eu
+- `[00:25:21]` não sei se existe interface gráfica para
+- `[00:25:23]` olha, tá?
+- `[00:25:26]` E eu vou rodar,
+- `[00:25:35]` eu vou rodar o meu olhama. O meu olhama,
+- `[00:25:36]` ele vai ser executado como,
+- `[00:25:39]` mas nada impede que eu acho que em
+- `[00:25:43]` algumas plataformas talvez até ten uma
+- `[00:25:45]` interfacezinha gráfica. Basicamente eu
+- `[00:25:46]` só tô rodando. Ele
+- `[00:25:49]` tem uns comandozinhos para eu instalar
+- `[00:25:51]` nele os modelos que eu quero. Ah, eu
+- `[00:25:54]` quero usar o FI4, que é um modelo. Aí eu
+- `[00:25:57]` preciso rodar nele. Eu quero rodar o Mé
+- `[00:26:00]` Gema, aí eu preciso rodar nele. Certo?
+- `[00:26:04]` Então é assim que funciona o olhamo, tá
+- `[00:26:08]` bom?
+- `[00:26:10]` Eh, eu vou mostrar a versão do workflow,
+- `[00:26:13]` mas antes disso eu vou mostrar uma
+- `[00:26:14]` versão que vocês vão ter acesso no
+- `[00:26:17]` Hanging Face. A gente já rodou coisas no
+- `[00:26:20]` Huging Face, certo?
+- `[00:26:22]` Eu não sei se alguém chegou a criar
+- `[00:26:24]` conta própria no Hugin Face.
+- `[00:26:30]` Lembrem, Huginface/santanqu.
+- `[00:26:33]` a gente vai ver uma versão que roda na
+- `[00:26:35]` web. Ela, eu não sei se ela é tão fácil
+- `[00:26:38]` de entender quanto a do workflow que eu
+- `[00:26:40]` vou mostrar, mas essa vocês vão
+- `[00:26:41]` conseguir rodar na máquina de vocês. Mas
+- `[00:26:43]` a minha sugestão é que vocês criem uma
+- `[00:26:47]` conta no Huging Face e façam um clone.
+- `[00:26:51]` Eu já tinha pedido isso no outro da
+- `[00:26:52]` outra vez. Faça um clone do meu projeto,
+- `[00:26:56]` porque se vocês tentarem rodar no meu,
+- `[00:26:58]` esse aqui especificamente, ele consome
+- `[00:27:00]` bastante máquina. Aí o certamente o
+- `[00:27:05]` pessoal vai acender uma luz vermelha lá
+- `[00:27:07]` no Huging Face e o pessoal vai mandar
+- `[00:27:09]` bombardear estudo de computação porque
+- `[00:27:11]` tá super consumindo.
+- `[00:27:14]` O
+- `[00:27:19]` que que é
+- `[00:27:21]` o que que é esse ambiente aqui que eu
+- `[00:27:23]` criei? Esse foi um ambiente que eu criei
+- `[00:27:26]` para mostrar como é que a gente usa
+- `[00:27:29]` modelos pequenos, certo?
+- `[00:27:33]` Então, eh, ele tem várias caixinhas.
+- `[00:27:38]` Eh,
+- `[00:27:39]` cada caixinha
+- `[00:27:41]` vai ter uma função diferente no trabalho
+- `[00:27:45]` e a gente consegue coordenar essas
+- `[00:27:49]` caixinhas
+- `[00:27:51]` para fazer um alguma ação pra gente,
+- `[00:27:54]` alguma alguma tarefa pra gente, tá
+- `[00:27:57]` certo? a gente consegue fazer uma,
+- `[00:28:01]` né, uma atuação dessas caixinhas.
+- `[00:28:04]` Eh,
+- `[00:28:06]` eu tenho alguns exemplos.
+- `[00:28:10]` Deixa eu ver se eu consigo pegar se eu
+- `[00:28:12]` não sei se os exemplos antigos vão
+- `[00:28:14]` funcionar.
+- `[00:28:18]` É porque eu criei uns exemplos novos
+- `[00:28:20]` para hoje, mas eu queria antes
+- `[00:28:23]` rodar os antigos. Deixa eu ver.
+- `[00:28:30]` Ah, já sei.
+- `[00:28:53]` Deixa eu ver se ele consegue ler.
+- `[00:28:59]` Ah, eu acho que ele consegue ler, sim.
+- `[00:29:02]` E aí aqui dá pra gente aprender a usar
+- `[00:29:06]` as coisas. Eu vou fazer o seguinte,
+- `[00:29:08]` gente. Eu vou disponibilizar no cler um
+- `[00:29:11]` conjunto de exemplos que vocês vão poder
+- `[00:29:14]` baixar para estudar comigo, tá certo?
+- `[00:29:17]` Deixa eu fazer isso agora.
+- `[00:29:20]` Bom, eh, eu vou mostrar para vocês
+- `[00:29:22]` exemplos meio pré-prontos, tá certo? Eh,
+- `[00:29:25]` depois quem quiser, eu tenho aulas muito
+- `[00:29:27]` detalhadas para os alunos disso aí,
+- `[00:29:30]` certo? Então, o que vocês vão fazer é
+- `[00:29:33]` entrar nesse load config aqui, tá? Vão
+- `[00:29:38]` abrir a pastinha que eu mandei para
+- `[00:29:40]` vocês e vai pegar esse laboratório um
+- `[00:29:42]` config,
+- `[00:29:44]` pega com results para você não ter que
+- `[00:29:46]` rodar o modelo agora, tá?
+- `[00:29:52]` Então, eh,
+- `[00:29:54]` nesse sistema,
+- `[00:29:56]` eh, a gente vai imaginar que eu tenho na
+- `[00:30:01]` frente um sistema para coordenar agentes
+- `[00:30:06]` e atrás eu tenho um camarada que são os
+- `[00:30:10]` modelos de linguagem. Então, vamos ver
+- `[00:30:12]` como é que funciona isso aqui. Olha
+- `[00:30:16]` aqui, onde tem data source, tá vendo?
+- `[00:30:19]` é um lugar que eu posso botar fontes de
+- `[00:30:21]` dados, certo?
+- `[00:30:24]` Nesse caso aqui, eu peguei um texto de
+- `[00:30:29]` um livro que foi escrito na década de
+- `[00:30:31]` 20,
+- `[00:30:33]` eh
+- `[00:30:34]` eh Clinical Case Teaching, eu acho que é
+- `[00:30:38]` do Richard Cabô, era um médico que
+- `[00:30:40]` escreveu um livro em que ele analisava
+- `[00:30:42]` casos clínicos. Como isso já é domínio
+- `[00:30:44]` público, eu posso botar aí sem sem
+- `[00:30:46]` preocupação.
+- `[00:30:48]` Então ele descreve um caso clínico, tá
+- `[00:30:51]` certo?
+- `[00:30:53]` Aí eu quero que o meu agente, aí eu vou
+- `[00:30:57]` criar aqui um agente. O que que é um
+- `[00:30:59]` agente? Eu vou criar um camarada
+- `[00:31:02]` que ele eh ele vai se comportar como um
+- `[00:31:05]` software, só que ele vai usar por trás
+- `[00:31:07]` dele um modelo de linguagem, certo?
+- `[00:31:11]` Aqui eu posso dizer o modelo que eu
+- `[00:31:13]` quero, tá? Então eu tenho vários modelos
+- `[00:31:16]` pequenos aqui que eu uso. Isso tá
+- `[00:31:19]` rodando numa máquina que a o Hugin Face
+- `[00:31:21]` tá me dando, mas eu poderia rodar
+- `[00:31:22]` localmente, tá certo? Então tem esse F4
+- `[00:31:26]` mini, tem esse Medbase de PSIC, são
+- `[00:31:29]` vários pequenos modelos. Inclusive
+- `[00:31:33]` tem esse modelo aqui, por exemplo, que
+- `[00:31:34]` ele é especializado na área médica. Ele
+- `[00:31:37]` é treinado para trabalhar com só com a
+- `[00:31:39]` coisa de saúde, tá? Esse aqui é um
+- `[00:31:41]` modelo genérico, esse FI4, mas ele manda
+- `[00:31:44]` muito bem. Esse de psique também é
+- `[00:31:45]` genérico,
+- `[00:31:47]` tá? Mas eu posso ter modelos
+- `[00:31:50]` especializados se eu quiser, tá? Aí,
+- `[00:31:53]` olha só o que que eu fiz aqui para vocês
+- `[00:31:55]` terem uma ideia, tá? Vocês vão se
+- `[00:31:56]` acostumar com a ideia.
+- `[00:31:59]` Aqui eu tenho um data source e eu dei um
+- `[00:32:02]` nome para esse data source. Esse chama
+- `[00:32:04]` case. Dei um nome para ele, tá certo?
+- `[00:32:09]` Aqui em cima tem um espaço que é como se
+- `[00:32:12]` fosse a requisição do usuário, mas isso
+- `[00:32:15]` é um campo que não seria obrigatório.
+- `[00:32:18]` Eh, aqui tá escrito assim: "Você pode
+- `[00:32:21]` listar os exames de laboratório, os seus
+- `[00:32:24]` valores do caso, certo?"
+- `[00:32:28]` Bom, que que eu fiz?
+- `[00:32:31]` Eh, um agente, ele
+- `[00:32:35]` existe um sistema que se chama sistema
+- `[00:32:37]` de assinatura.
+- `[00:32:39]` Funciona o seguinte, cada agente para
+- `[00:32:41]` saber que ele tem que entrar em ação,
+- `[00:32:43]` ele assina um canal e toda vez que ele
+- `[00:32:45]` receber uma mensagem daquele canal, ele
+- `[00:32:48]` entra em ação. Então, esse agente aqui,
+- `[00:32:51]` ele assinou o start. Quer dizer que
+- `[00:32:53]` quando eu der o execute aqui, ele vai
+- `[00:32:56]` entrar em ação, certo?
+- `[00:32:59]` E eh na hora que ele entrar em ação, que
+- `[00:33:03]` que ele vai fazer?
+- `[00:33:05]` Ele vai pegar esse texto. Você tá vendo
+- `[00:33:08]` que aqui tem escrito case? Toda vez que
+- `[00:33:11]` tem entre chaves, ele vai ver se existe
+- `[00:33:13]` um data source case. Ah, tem sim.
+- `[00:33:18]` é esse case aqui. Então ele vai pegar
+- `[00:33:21]` esse espaço e vai substituir pelo caso
+- `[00:33:23]` que foi mencionado, tá certo?
+- `[00:33:28]` Aí depois tem eh briefly answer the
+- `[00:33:32]` question. E question é aquilo que o o
+- `[00:33:34]` cara colocou lá em cima, que é a
+- `[00:33:35]` questão, tá certo? E aqui tem answer,
+- `[00:33:38]` tá? Então o que que vai acontecer aqui?
+- `[00:33:42]` Bom, eh, para não, eu não sei, vocês
+- `[00:33:45]` clonaram ou vocês estão usando o meu
+- `[00:33:48]` hog face.
+- `[00:33:51]` >> Para clonar, você tem que entrar em aqui
+- `[00:33:53]` nessas reticências e colocar clone
+- `[00:33:55]` repository.
+- `[00:33:59]` Dá para clonar o quê?
+- `[00:34:02]` Ah, o space. Ah, o space, né? Melhor,
+- `[00:34:05]` né? Como é que clona no space? Deixa eu
+- `[00:34:07]` ver.
+- `[00:34:14]` Ah, duplicate dispace. Exato. Aí você
+- `[00:34:16]` clona o espaço para você, porque a
+- `[00:34:18]` diferença é que ele vai gastar crédito
+- `[00:34:21]` na sua conta e não na minha, tá certo? É
+- `[00:34:24]` tudo de graça, mas se todo mundo entrar
+- `[00:34:27]` aqui, o pessoal do Hugin Face vai me
+- `[00:34:29]` banir por um ano, né? Tá certo? Tudo
+- `[00:34:33]` bem.
+- `[00:34:35]` Que que vai acontecer?
+- `[00:34:37]` É,
+- `[00:34:39]` eu esse, como esse é um exemplo muito
+- `[00:34:40]` simples, eu não vou mostrar ele rodando,
+- `[00:34:42]` porque ele já tá mostrando o resultado
+- `[00:34:44]` da última execução. Depois, quando eu
+- `[00:34:46]` fizer um exemplo mais complicado, aí eu
+- `[00:34:47]` mostro, tá certo? Então, vamos lá. O que
+- `[00:34:49]` que ele fez? Ele pegou, na hora que eu
+- `[00:34:51]` dei executar, ele pegou isso aqui,
+- `[00:34:53]` mandou pro modelo, pro MED, e aqui está
+- `[00:34:56]` a saída, ó, here the lab exams. E aí ele
+- `[00:34:59]` fez a análise, tá certo? Tudo bem? E aí
+- `[00:35:03]` me mostrou,
+- `[00:35:06]` não é, a análise. Bom, aí você diz, mas
+- `[00:35:09]` isso eu também faço no chat GPT, no
+- `[00:35:11]` Gemin e tal. É verdade. E eles vão dar
+- `[00:35:14]` um resultado de melhor qualidade, porque
+- `[00:35:15]` esse modelo é pequeno. Quer dizer, não
+- `[00:35:17]` necessariamente. Esse modelo é pequeno,
+- `[00:35:19]` mas ele é especializado em saúde. Em
+- `[00:35:21]` alguns casos, ele até pode mandar melhor
+- `[00:35:23]` em alguns casos.
+- `[00:35:25]` Eh, mas tá difícil porque esses modelos
+- `[00:35:27]` grandes. Agora, quais são as vantagens?
+- `[00:35:29]` Primeiro, eu consigo rodar isso na minha
+- `[00:35:30]` máquina. Eu não tô rodando aqui agora.
+- `[00:35:32]` Eu acho que eu vou rodar o meu na minha
+- `[00:35:33]` máquina para vocês verem. Eu consigo
+- `[00:35:35]` rodar na minha máquina isso aqui, tá
+- `[00:35:38]` certo?
+- `[00:35:39]` E aí ele vai funcionar tudo localmente.
+- `[00:35:42]` Isso é uma das coisas, certo? Então, por
+- `[00:35:44]` exemplo, eu já tô com uma funcionando
+- `[00:35:46]` aqui, ó. Tá vendo? Tô com lhe
+- `[00:35:48]` funcionando aqui. Então, eu consigo
+- `[00:35:51]` eh
+- `[00:35:53]` fazer ele funcionar na minha máquina.
+- `[00:35:56]` Deixa eu abrir aqui. Ele
+- `[00:35:58]` é bom porque eu não gasto meus créditos
+- `[00:36:00]` do
+- `[00:36:02]` Huging Face, tá certo?
+- `[00:36:05]` Então eu vou fazer ele rodar aqui na
+- `[00:36:06]` minha máquina.
+- `[00:36:09]` Se eu achar a pasta aqui. Ah, tá aqui.
+- `[00:36:14]` Isso aqui tá meio caótico, mas no final
+- `[00:36:16]` funciona tudo bonitinho, viu?
+- `[00:36:19]` Deixa ele entrar no
+- `[00:36:23]` Não vai entrar. Ah, entrou. Pronto.
+- `[00:36:27]` Aí, agora vamos ver.
+- `[00:36:32]` Bom, aqui eu tenho uma colazinha. Isso
+- `[00:36:37]` aí tá lá no servidor também, tá? Se
+- `[00:36:39]` alguém quiser,
+- `[00:36:51]` tá? Por enquanto tá parecendo um pouco
+- `[00:36:53]` estranho mesmo, né? Depois eu vou
+- `[00:36:54]` mostrar no orange esse negócio
+- `[00:36:56]` funcionando, tá certo? Mas é que eu acho
+- `[00:36:57]` que é mais fácil primeiro entender por
+- `[00:36:59]` aqui que esse exemplo tá mais bem
+- `[00:37:00]` preparado
+- `[00:37:02]` e depois vai no orang. Ele tá
+- `[00:37:04]` inicializando o meu servidor, tá?
+- `[00:37:11]` E deixa eu pedir para ele entrar nesse
+- `[00:37:14]` link aqui.
+- `[00:37:17]` Pera aí.
+- `[00:37:21]` Porque esse negócio do follow link nunca
+- `[00:37:23]` faz do jeito que você quer, né?
+- `[00:37:29]` Vamos ver se ele vai colar aqui.
+- `[00:37:33]` Pronto. Então, esse aqui tá rodando na
+- `[00:37:36]` minha máquina, tá certo? Localmente.
+- `[00:37:39]` Legal. Aí eu vou ler aquele que eu vi
+- `[00:37:42]` com vocês,
+- `[00:37:44]` só que sem as respostas. Aqui tem uma
+- `[00:37:47]` versão que tem config e tem uma versão
+- `[00:37:49]` results de cada arquivo. O config ele
+- `[00:37:53]` mostra todo o processo sem as respostas,
+- `[00:37:55]` tá vendo? Então eu vou dar um execute.
+- `[00:38:00]` Aí você vai ver aqui é um log do que tá
+- `[00:38:03]` acontecendo. Ele vai fazer o processo.
+- `[00:38:06]` Eh,
+- `[00:38:08]` a primeira vez demora, tá? demora
+- `[00:38:12]` bastante, inclusive porque essa minha
+- `[00:38:14]` máquina ela não tá apropriadamente
+- `[00:38:16]` configurada. Eu tive essa ideia só hoje
+- `[00:38:18]` de manhã, aí eu não consegui. Mas, por
+- `[00:38:20]` exemplo, a minha máquina tem GPU. Se eu
+- `[00:38:23]` configurasse ele para GPU, ele ia ficar
+- `[00:38:25]` muito mais rápido. Mas deu umas
+- `[00:38:28]` capotadas, deu uns problemas, eu disse,
+- `[00:38:30]` eu não vou não vou resolver isso agora.
+- `[00:38:31]` Então, ele só tá usando a CPU. Aí ele
+- `[00:38:34]` fica bem mais lento, tá certo? Mas tem
+- `[00:38:37]` uma coisa interessante que depois eu vou
+- `[00:38:38]` mostrar para vocês que depois que ele
+- `[00:38:40]` carrega a primeira vez, as próximas
+- `[00:38:42]` execuções ele vai mais rápido. No
+- `[00:38:44]` hanging face ele ainda vai mais devagar
+- `[00:38:46]` do que isso aqui, tá certo?
+- `[00:38:49]` Tudo bem? Então, mas até agora o que que
+- `[00:38:53]` eu tô vendo? Eu tô vendo que ele roda na
+- `[00:38:54]` minha máquina e eu vou mostrar um
+- `[00:38:57]` trabalho para vocês hoje que eu rodei,
+- `[00:39:00]` acho que
+- `[00:39:02]` dezenas ou centenas de registros num
+- `[00:39:05]` modelo desse para fazer um trabalho. Eu
+- `[00:39:07]` vou deixando ele rodando e ele vai
+- `[00:39:09]` fazendo, tá certo?
+- `[00:39:12]` Bom,
+- `[00:39:14]` agora eu quero mostrar para vocês o que
+- `[00:39:16]` que é diferente de agentes para
+- `[00:39:20]` simplesmente entrar no prompt do chat
+- `[00:39:22]` EPT e pedir uma coisa para ele, certo?
+- `[00:39:26]` Os agentes eles podem ser coordenados.
+- `[00:39:29]` Você pode fazer um agente, conversar com
+- `[00:39:32]` outro agente e entregar a resposta. Por
+- `[00:39:35]` exemplo, aqui eu tenho uma resposta, mas
+- `[00:39:39]` eu queria ter um outro cara que olhasse
+- `[00:39:41]` e verificasse se a resposta tá legal, tá
+- `[00:39:44]` OK? Então eu posso chamar um segundo
+- `[00:39:46]` agente que vai receber o resultado do
+- `[00:39:49]` primeiro e vai verificar se tá tudo
+- `[00:39:51]` certo, tá? Então vamos ver isso aqui
+- `[00:39:54]` funcionando.
+- `[00:39:56]` Eh, eu vou abrir aqui com vocês
+- `[00:39:59]` o segundo. Vocês estão acompanhando,
+- `[00:40:02]` gente? Tá todo mundo acompanhando até
+- `[00:40:03]` agora? Tá,
+- `[00:40:07]` agora vamos abrir o segundo agente, tá
+- `[00:40:09]` certo? Abre com resultos mesmo.
+- `[00:40:20]` Então aqui eu fiz o seguinte, olha só.
+- `[00:40:23]` Aqui eu tenho, eu já criei dois agentes.
+- `[00:40:27]` O primeiro eu vou chamar de house
+- `[00:40:29]` extractor. Que que o health extractor
+- `[00:40:31]` faz? Ele faz o que o primeiro fez. ele
+- `[00:40:33]` vai extrair os dados do caso. E o que
+- `[00:40:37]` que o segundo vai fazer? Então, note que
+- `[00:40:40]` ele assina o start, só que ele publica
+- `[00:40:47]` exam list. O que que quer dizer publica
+- `[00:40:49]` exam list? Quer dizer que quando ele
+- `[00:40:50]` terminar o trabalho dele, ele vai
+- `[00:40:52]` disparar uma mensagem, tá aqui minha meu
+- `[00:40:54]` trabalho e passa pra frente, tá certo?
+- `[00:40:58]` Aí vai ter um outro cara que é assine
+- `[00:41:00]` exam list
+- `[00:41:02]` e que vai pegar o que ele recebeu do
+- `[00:41:05]` outro, que é esse input. Giving the
+- `[00:41:08]` previous list, transform it inon format.
+- `[00:41:11]` Então o que que tá acontecendo aqui? Eu
+- `[00:41:13]` tenho dois caras, tá, trabalhando de
+- `[00:41:17]` forma coordenada, tá? Eu mandei o
+- `[00:41:21]` trabalho pro primeiro, o primeiro foi
+- `[00:41:23]` lá, extraiu os termos de laboratório de
+- `[00:41:26]` exame, mandei pro segundo agente. O
+- `[00:41:29]` segundo agente foi lá e transformou em
+- `[00:41:31]` Jason. Por que que eu faria isso? Bom,
+- `[00:41:34]` tem várias razões. Uma delas
+- `[00:41:38]` é que, por exemplo, para extrair os
+- `[00:41:40]` dados, eu usei um mé gema, que é
+- `[00:41:44]` especializado na área de saúde, mas se
+- `[00:41:47]` ele tem habilidade na área de saúde, às
+- `[00:41:48]` vezes quando é coisa que não é da área
+- `[00:41:51]` de saúde, ele não é tão bom, tá certo?
+- `[00:41:55]` Por outro lado, a segunda tarefa eu
+- `[00:41:58]` atribuí para o Deepsic, por exemplo,
+- `[00:42:01]` Coder, que é um cara que é especializado
+- `[00:42:03]` em código, o que significa que ele é
+- `[00:42:06]` muito bom para montar código, tá? E
+- `[00:42:08]` Jason é uma coisa que se usa para
+- `[00:42:10]` código, então ele vai receber o
+- `[00:42:12]` resultado do outro e vai montar uma
+- `[00:42:15]` saída,
+- `[00:42:17]` certo? Não sei se vocês acompanharam aí.
+- `[00:42:20]` Vamos ver aqui o, ó, aqui ele funcionou,
+- `[00:42:22]` ó. Tá vendo na minha máquina? Ele fez o
+- `[00:42:25]` trabalho aqui, ó. Tudo bem? Resolveu.
+- `[00:42:28]` Se vocês quiserem rodar aí, vocês podem
+- `[00:42:31]` rodar, tá, gente?
+- `[00:42:35]` Para ver o negócio funcionando.
+- `[00:42:41]` Ó, aqui eu peguei esse que tem dois
+- `[00:42:43]` agentes e vou rodar na minha máquina.
+- `[00:42:46]` Execute pipeline.
+- `[00:42:51]` Aí é isso que vai funcionar.
+- `[00:42:53]` Um vai pegar e vai assinar o que o outro
+- `[00:42:57]` fez. Certo? Tudo bem até aí? Vamos
+- `[00:43:01]` entender um pouquinho mais desses
+- `[00:43:03]` modelos que a gente tá analisando aqui.
+- `[00:43:06]` Então, na verdade, eu não ia começar
+- `[00:43:08]` pelo Pub Subscribe, mas eu vou começar
+- `[00:43:10]` pelo Pub Subscribe. Então, a ideia
+- `[00:43:15]` é, bom, aqui tá são telas. Bom,
+- `[00:43:19]` primeiro, quem são os caras que estão aí
+- `[00:43:21]` nesse negócio?
+- `[00:43:23]` Um deles é o Med Gema. É um modelo que
+- `[00:43:27]` foi criado pela Google,
+- `[00:43:30]` tá certo? Google Deep Mind, tá? E ele é
+- `[00:43:34]` um é um modelo impressionante. Se vocês
+- `[00:43:36]` entrarem na página dele depois, vocês
+- `[00:43:37]` vão ficar impressionados com o que ele
+- `[00:43:40]` faz. Vocês vão ver coisas do tipo,
+- `[00:43:43]` eh, ele tem uma versão que se chama que
+- `[00:43:46]` é multimodal, tá? multimodal quer dizer
+- `[00:43:50]` que ele trabalha com imagem e texto
+- `[00:43:53]` também, mas esse não é o pequenininho
+- `[00:43:55]` que eu tô usando aqui, é um pouco maior.
+- `[00:43:57]` Ele não é gigante, mas é um pouco maior,
+- `[00:43:59]` tá certo? Então ele consegue trabalhar,
+- `[00:44:02]` ó, isso aqui é tudo coisa dele na área
+- `[00:44:05]` de pacientes virtuais, etc. Tá certo?
+- `[00:44:10]` Eh, o outro, então, o olhama que eu
+- `[00:44:12]` falei e aí tem o med gema para o olhama,
+- `[00:44:16]` né, que é o que eu rodei aqui.
+- `[00:44:19]` Então, eu mostrei esse exemplo do
+- `[00:44:21]` extrator, né? Como é que funcionou esse
+- `[00:44:24]` extrator? Então, eu construí um script,
+- `[00:44:27]` quando eu dei start, ele chamou esse
+- `[00:44:30]` agente do MED Gema que extraiu os dados,
+- `[00:44:34]` certo?
+- `[00:44:36]` Depois
+- `[00:44:38]` essas tas que pode pular.
+- `[00:44:40]` Agora coordenando com public subscribe.
+- `[00:44:43]` Aí eu trouxe um outro agente que é um
+- `[00:44:45]` outro modelo de linguagem do Deepsic,
+- `[00:44:48]` que é um modelo menor ainda, ele é bem
+- `[00:44:50]` pequeno, tá? Ele tem 1.3 bilhões, certo?
+- `[00:44:54]` E aí o Deepsic, eu dei uma tarefa para
+- `[00:44:56]` ele, baixei ele no olhama. E aí o que
+- `[00:45:00]` que eu fiz? Olha só, esse cara recebeu
+- `[00:45:03]` um subscribe, fez a tarefa dele e
+- `[00:45:06]` publicou um tópico chamado exams list.
+- `[00:45:08]` Então isso vai ser publicado, vai o
+- `[00:45:10]` tópico e os valores.
+- `[00:45:13]` Esse cara assinou exams list, recebeu e
+- `[00:45:16]` transformou em Jason. Então é assim que
+- `[00:45:18]` a gente vai fazendo, tá? Vai coordenando
+- `[00:45:20]` os agentes, tudo bem? Vai fazendo assim,
+- `[00:45:24]` tá vendo? Então, esse cara
+- `[00:45:27]` eh assinou o start, recebeu mensagem,
+- `[00:45:30]` publicou exams list, esse cara publicou
+- `[00:45:33]` exams list, esse cara recebeu exam list
+- `[00:45:35]` e fez o trabalho. Então, essa abordagem
+- `[00:45:38]` de publicar
+- `[00:45:41]` ela para ir construindo as coisas. E aí
+- `[00:45:44]` tem o FI4, por exemplo. O FI4 é um outro
+- `[00:45:47]` modelo que é da Microsoft, é um modelo
+- `[00:45:50]` muito bom também, tá?
+- `[00:45:52]` Eh, ele tem toda uma família. Então, na
+- `[00:45:54]` verdade, o que vocês percebem é que
+- `[00:45:58]` esses modelos todos
+- `[00:46:00]` eles têm toda essa
+- `[00:46:03]` eh tá tendo todo um trabalho aí de eh
+- `[00:46:07]` coordenar e construir esses modelos aí,
+- `[00:46:10]` tá certo?
+- `[00:46:12]` Então agora eu vou mostrar para vocês
+- `[00:46:14]` como isso faz sentido e poderia ser
+- `[00:46:17]` usado numa tarefa
+- `[00:46:19]` em na nossa no nosso contexto, tá certo?
+- `[00:46:24]` Isso na verdade foi um desafio que o
+- `[00:46:26]` Murilo trouxe para mim. Vamos lá.
+- `[00:46:29]` O desafio é o seguinte. Vocês lembram
+- `[00:46:32]` daquela quando a gente fez a importação?
+- `[00:46:35]` Eu vou trazer aqui para vocês o gráfico
+- `[00:46:38]` só para vocês lembrarem.
+- `[00:46:40]` Vocês
+- `[00:46:47]` lembram
+- `[00:46:48]` que a gente construiu aquele grafo de
+- `[00:46:50]` conhecimento,
+- `[00:46:53]` tá?
+- `[00:46:58]` Deixa eu ver qual é que eu vou pegar.
+- `[00:47:02]` Não é dois não.
+- `[00:47:11]` Eu não sei se vocês lembram desse grafo.
+- `[00:47:15]` Ah,
+- `[00:47:23]` mas esse era um grafo que a gente tinha
+- `[00:47:26]` o seguinte. Olha só, gente,
+- `[00:47:29]` em
+- `[00:47:32]` oval aqui a gente tem os genes, não é
+- `[00:47:35]` isso? Em oval a gente tem os genes, tá?
+- `[00:47:39]` Eh, em retângulos a gente tem as
+- `[00:47:41]` funcional units que agregam vários
+- `[00:47:44]` genes, certo?
+- `[00:47:46]` E
+- `[00:47:49]` em losango a gente tem os micro RNAs,
+- `[00:47:52]` certo?
+- `[00:47:54]` Esses losangos aqui são os micro RNA
+- `[00:47:56]` atuando, tá?
+- `[00:47:57]` Aí quando a gente viu isso aqui que o
+- `[00:47:59]` Murilo começou a olhar, ele disse assim:
+- `[00:48:00]` "Poxa, mas seria legal que ao invés de
+- `[00:48:03]` aparecer esse código estrombólico da
+- `[00:48:05]` funcional unit, que aparecesse o nome
+- `[00:48:08]` dela. Como assim o nome dela? Bom, se
+- `[00:48:11]` você entrar no Keg, tá? Deixa eu pegar
+- `[00:48:14]` aqui uma página no Keg, essa daqui que é
+- `[00:48:18]` exatamente,
+- `[00:48:19]` eu não sei se vocês lembram, esse é o
+- `[00:48:21]` map K sign Pathway. Tá vendo?
+- `[00:48:25]` Vocês
+- `[00:48:26]` estão vendo aqui? Então, o que que
+- `[00:48:28]` acontece? Ele tem um nome RTK ali, tá
+- `[00:48:31]` vendo? Tudo bem? Legal. Então, tem um
+- `[00:48:35]` nome RTK aqui, ó. RTK. Só que esse RTK
+- `[00:48:39]` tem vários genes, tão vendo ali? Vários
+- `[00:48:43]` genes que compõe ele. Legal.
+- `[00:48:47]` Então,
+- `[00:48:49]` a minha pergunta é, será que eu poderia
+- `[00:48:51]` pegar os genes, entregar por um SLM e
+- `[00:48:56]` ele deduzir para mim o nome?
+- `[00:48:59]` Certo? Então, vou entregar para ele, ele
+- `[00:49:01]` vai deduzir para mim o nome. Então,
+- `[00:49:03]` vamos lá, vamos testar isso aqui. Vocês
+- `[00:49:06]` vão entrar aqui, certo? Ó, aqui é o
+- `[00:49:09]` último que eu falei aqui, ó. Vocês vão
+- `[00:49:11]` entrar aqui, vão abrir lá.
+- `[00:49:20]` Esse RTK aqui, ó,
+- `[00:49:24]` GNA mapk RTK.
+- `[00:49:28]` Então, o que que eu fiz aqui? Bom, vamos
+- `[00:49:30]` ver.
+- `[00:49:32]` Eu
+- `[00:49:34]` dei pro modelo a lista de todos os
+- `[00:49:36]` genes, tá certo? Ele disse: "Olha, esse
+- `[00:49:40]` aqui são todos os genes aqui, ó". Tá
+- `[00:49:43]` legal?
+- `[00:49:45]` E aí tem um prompt
+- `[00:49:49]` dizendo assim:
+- `[00:49:52]` "I havect from the entry represent a
+- `[00:49:56]` group of genes with the following
+- `[00:49:58]` symbols." E aí oss.
+- `[00:50:01]` All the genes encod pr. Aí eu expliquei
+- `[00:50:03]` o problema para ele, vocês podem ler aí,
+- `[00:50:05]` tá certo? Então eu expliquei que todas
+- `[00:50:07]` essas proteínas juntas representam uma
+- `[00:50:10]` entrada, tá certo? Na verdade, na
+- `[00:50:13]` verdade ele talvez se desempenhasse
+- `[00:50:15]` melhor, eu esqueci, mas eu tinha que
+- `[00:50:16]` colocar esse
+- `[00:50:18]` essa question aqui, ó. O ideal o ideal
+- `[00:50:21]` para ele rodar bem seria que eu
+- `[00:50:23]` acrescentasse essa question aqui em
+- `[00:50:25]` cima, ó.
+- `[00:50:29]` Tá? Porque aí ele tinha o contexto aqui
+- `[00:50:32]` que eu esqueci, ó. Tá aqui em cima o
+- `[00:50:33]` contexto, certo? Bom,
+- `[00:50:36]` aí eu tô dizendo, pegue esses símbolos
+- `[00:50:38]` aqui e proponha para mim um nome se
+- `[00:50:43]` vocês quiserem, vocês podem rodar aí.
+- `[00:50:45]` Mas vamos ver o que ele fez aqui, ó. Ele
+- `[00:50:48]` fez todo um raciocínio
+- `[00:50:50]` e no final ele propõe: "Use RTK".
+- `[00:50:59]` E tem um raciocínio aqui que depois o
+- `[00:51:01]` Murilo vai dar uma olhada, vai ver se
+- `[00:51:02]` faz sentido, tá certo? Mas ele explica
+- `[00:51:05]` porque que ele acha que isso aqui devia
+- `[00:51:07]` ser RTK. E note, esse Mé Gema, ele foi
+- `[00:51:10]` treinado na área de saúde, então ele ele
+- `[00:51:14]` tem conhecimento do contexto, ele não é
+- `[00:51:17]` um modelo genérico, tá certo? Bom, aí
+- `[00:51:21]` você tá, André, mas
+- `[00:51:24]` se eu fosse fazer isso, eu poderia fazer
+- `[00:51:26]` isso no chat GPT, né, ou no qualquer um
+- `[00:51:30]` deles. Eu botava essa mesma coisa que
+- `[00:51:31]` você botou aí, ele ia me dá o problema.
+- `[00:51:34]` é que a gente tem
+- `[00:51:36]` dezenas ou centenas de entradas para
+- `[00:51:39]` testar e a gente precisa automatizar.
+- `[00:51:42]` Não funciona você mandar direto. Será
+- `[00:51:44]` que eu posso usar os agentes para fazer
+- `[00:51:46]` isso? Posso. E eu vou mostrar isso de
+- `[00:51:48]` duas maneiras para vocês. A primeira é
+- `[00:51:50]` nesse ambiente, tá? Que que eu vou
+- `[00:51:53]` fazer? Olha só,
+- `[00:51:56]` se vocês lerem aqui, ó, todo mundo
+- `[00:51:58]` entendeu até aí o que que ele fez? Bom,
+- `[00:52:02]` agora vamos download config aqui
+- `[00:52:05]` e vamos pedir para ele pegar esse two
+- `[00:52:10]` jeans aqui, ó. Two jeans, tá? Esse aqui
+- `[00:52:13]` já é um salto
+- `[00:52:16]` que eu vou dar dois genes para eles. E
+- `[00:52:19]` aqui já tem um negócio um pouco mais
+- `[00:52:21]` sofisticado que é o seguinte. Eu trouxe
+- `[00:52:23]` para ele um arquivo CSV. Isso aqui é um
+- `[00:52:25]` arquivo CSV que eu subi, que tem duas
+- `[00:52:27]` colunas, funcional unit gen symbols e aí
+- `[00:52:30]` tem na primeira coluna o a funcional
+- `[00:52:33]` unit, na segunda coluna a lista dos
+- `[00:52:35]` genes. Eu tava preparando ele para poder
+- `[00:52:37]` pegar todo o arquivo do passway e
+- `[00:52:40]` entregar para ele, tá certo? Para ele ir
+- `[00:52:42]` fazendo um por um. Aqui eu só testei com
+- `[00:52:45]` dois porque eu tava rodando no Huging
+- `[00:52:46]` Face, tá? E eu não quero que o Huging
+- `[00:52:48]` Face me possa me banir para os próximos
+- `[00:52:51]` 100 anos. Então aí o que que eu fiz
+- `[00:52:53]` aqui, ó? Ele assina o, isso aqui é um
+- `[00:52:56]` data source que ele é chamado ativo. O
+- `[00:52:58]` que que é um data source ativo? Ele vai
+- `[00:53:00]` fazer o seguinte, ele assina o start,
+- `[00:53:02]` certo? Quando ele assina o start, ô, ele
+- `[00:53:06]` ele tem uma assinatura que é o first
+- `[00:53:07]` topic, que é o que que é? Quando ele
+- `[00:53:10]` recebe o start, ele vai pegar a primeira
+- `[00:53:12]` tupla e vai publicar ela com jeans. Ele
+- `[00:53:15]` publica pá, certo? E quem assinar vai
+- `[00:53:18]` tratar ela.
+- `[00:53:20]` Quando ele receber next row, ele vai
+- `[00:53:23]` pegar a próxima e publica. E aí ele vai
+- `[00:53:26]` fazendo assim.
+- `[00:53:27]` Esse cara aqui de baixo, que eu tô
+- `[00:53:29]` chamando de especialista,
+- `[00:53:33]` ele assina o jeans, que é o que o cara
+- `[00:53:34]` de cima publicou.
+- `[00:53:37]` Ele vai processar tudo e quando ele
+- `[00:53:39]` terminar de processar, de encontrar, ele
+- `[00:53:41]` vai publicar next row. Aí vai provocar o
+- `[00:53:43]` cara de cima a gerar o próximo linha. E
+- `[00:53:46]` aí ele vai mandar a linha, o cara de
+- `[00:53:47]` baixo recebe e aí eles vão ficar
+- `[00:53:50]` interagindo assim até terminar. Então um
+- `[00:53:53]` publica, o outro recebe. Quando ele
+- `[00:53:55]` termina ele publica, o outro recebe. Aí
+- `[00:53:57]` eles ficam girando assim até terminar,
+- `[00:53:59]` tá certo? E aí com isso, gente, aqui eu
+- `[00:54:03]` não botei o o mé gema na época. Eu acho
+- `[00:54:07]` que eu tava correndo, não sei. E
+- `[00:54:10]` tem o resultado de desse cara aqui que
+- `[00:54:15]` ele deu duas respostas aqui, tá vendo?
+- `[00:54:18]` Para esses genes aqui. Bom,
+- `[00:54:21]` todo mundo entendeu esse contexto aí?
+- `[00:54:26]` Agora vamos ver isso funcionando no
+- `[00:54:28]` orange, certo?
+- `[00:54:32]` Esse é o desafio, né? Tudo isso para
+- `[00:54:34]` voltar pro orang.
+- `[00:54:35]` >> Tudo isso para voltar pro orange a água
+- `[00:54:37]` passada.
+- `[00:54:38]` >> Não é que o Orange não vai rodar na
+- `[00:54:40]` máquina de vocês. Aí eu queria mandar
+- `[00:54:42]` usar e isso aí se vocês quiserem vocês
+- `[00:54:43]` podem usar, tá? Aliás tem um mais
+- `[00:54:46]` sofisticado.
+- `[00:54:48]` Aliás, esse aqui é o mais sofisticado.
+- `[00:54:49]` Deixa eu ver. Ah, é. É porque esse cara
+- `[00:54:52]` aqui, ó, olha só o que que ele faz. Ele
+- `[00:54:54]` ainda pega o conteúdo e se você botar
+- `[00:54:58]` split last line, que eu pedi para ele
+- `[00:55:00]` botar na última linha o nome do gene,
+- `[00:55:03]` ele vai pegar só a última linha. Aí você
+- `[00:55:05]` tá vendo que ele só pega o nome do gen,
+- `[00:55:07]` então ele consegue extrair só a
+- `[00:55:10]` funcional unit o nome do gene.
+- `[00:55:14]` Mas agora
+- `[00:55:33]` eu vou mostrar. um componente novo.
+- `[00:55:37]` Se alguém tiver na no seu notebook o
+- `[00:55:41]` lhama ou lhama e quiser instalar, é, ele
+- `[00:55:44]` se chama LM Orange LM SI, tá? O plugin
+- `[00:55:49]` se chama orange
+- `[00:55:51]` LM de language model SI. Aí ele vai
+- `[00:55:55]` instalar, tá? E aí vai vir esse
+- `[00:55:58]` robozinho que é o único cara que tem
+- `[00:56:00]` aqui, tá certo? Que que esse robozinho
+- `[00:56:03]` faz? Olha só o que o robozinho faz.
+- `[00:56:06]` Ele recebe uma tabela como entrada, né?
+- `[00:56:10]` Na verdade, eu poderia usar o robozinho
+- `[00:56:12]` sem a tabela, se eu quisesse. Deixa eu
+- `[00:56:14]` fazer o robozinho sem a tabela, tá
+- `[00:56:17]` certo?
+- `[00:56:19]` Então, eu vou só puxar o robozinho aqui,
+- `[00:56:22]` certo?
+- `[00:56:24]` Cadê você, robozinho? LM sai aqui, ó.
+- `[00:56:28]` Tá? Eu vou puxar só o carinha aqui.
+- `[00:56:33]` Eu vou escolher o modelo aqui, ó. Tá
+- `[00:56:34]` vendo? Ele sabe quais são os modelos que
+- `[00:56:36]` tem na minha máquina, ó. F4 lhama. Eu
+- `[00:56:39]` vou pegar o F4 mini, certo? E aqui eu
+- `[00:56:43]` vou escrever um prompt, tá?
+- `[00:56:47]` Eh,
+- `[00:56:50]` então eu vou escrever um prompt bem
+- `[00:56:52]` estranho assim, tipo are you?
+- `[00:56:56]` Who are you?
+- `[00:57:00]` Esse cara ele, a saída dele vai ser um
+- `[00:57:03]` texto, não vai ser uma tabela, tá? E aí
+- `[00:57:06]` esse split line não interessa,
+- `[00:57:09]` tá? Então essa é uma pergunta que ele
+- `[00:57:11]` vai fazer pro modelo dentro do orang.
+- `[00:57:14]` Ele vai conversar com o modelo e vai
+- `[00:57:16]` perguntar: "Who are you?" Por exemplo,
+- `[00:57:19]` tá? E aí
+- `[00:57:22]` ele vai chamar o servidor do Olhama, vai
+- `[00:57:25]` fazer a consulta, tá?
+- `[00:57:29]` e vai mostrar a resposta aqui. Então, a
+- `[00:57:32]` MF NAI developed my Microsoft, how can I
+- `[00:57:36]` you today? Então, ele responde. Então, o
+- `[00:57:39]` Orange tá conversando diretamente com o
+- `[00:57:42]` FI4, tá certo? Eu poderia mudar pro
+- `[00:57:45]` Medgema. O Medgema tá, não sei por ele
+- `[00:57:48]` tava funcionando, tá dando umas
+- `[00:57:49]` capotadas aí, talvez não funcione agora,
+- `[00:57:53]` tá? Mas eu posso interagir desse jeito.
+- `[00:57:57]` Só que interagir desse jeito é a mesma
+- `[00:57:59]` coisa que interagir a lá chatt. Isso
+- `[00:58:01]` aqui é só para fazer demonstração, tá
+- `[00:58:03]` certo? Agora não, eu queria realmente
+- `[00:58:07]` que ele pegasse uma tabela e ele
+- `[00:58:09]` processasse essa tabela. Então vamos ver
+- `[00:58:12]` uma tabela aqui, ó. Que que essa tabela
+- `[00:58:14]` tem?
+- `[00:58:15]` Essa tabela tem duas funcional units
+- `[00:58:20]` e a lista dos genes dessas funcional
+- `[00:58:23]` units, certo? Duas funcional units.
+- `[00:58:27]` Então o
+- `[00:58:30]` o
+- `[00:58:34]` eu eu dei um aqui no orange, joguei no
+- `[00:58:37]` agente e aqui eu escrevi o prompt e esse
+- `[00:58:40]` prompt ele tem umas coisas legais.
+- `[00:58:42]` Primeiro, eu tô dizendo,
+- `[00:58:45]` a entrada vai ser uma tabela, ele já
+- `[00:58:47]` sabe. E a saída também vai ser uma
+- `[00:58:49]` tabela. Por quê? Porque ele vai fazer o
+- `[00:58:51]` seguinte, ele vai pegar a primeira
+- `[00:58:53]` linha, vai processar e vai entregar na
+- `[00:58:56]` primeira linha da saída. Vai pegar a
+- `[00:58:59]` segunda linha, vai processar e vai
+- `[00:59:01]` entregar na segunda linha da tabela.
+- `[00:59:03]` Então ele, eu vou dizer assim, qual é,
+- `[00:59:05]` quais são os nomes das colunas nas
+- `[00:59:08]` tabelas de saída, certo?
+- `[00:59:11]` eh acronim análisis e no meu prompt
+- `[00:59:16]` aqui, se você ler o meu prompt, que nem
+- `[00:59:19]` eu fiz lá no
+- `[00:59:22]` que nem eu fiz lá no
+- `[00:59:24]` no outro, eu
+- `[00:59:27]` usei,
+- `[00:59:29]` eu disse para ele colocar o nome do gene
+- `[00:59:32]` sozinho na última linha, só ponho o nome
+- `[00:59:34]` do gênio e mais nada, tá certo? E aí eu
+- `[00:59:38]` tenho um recurso que ele corta a última
+- `[00:59:40]` linha e cria uma coluna só com que tava
+- `[00:59:42]` na última linha, tá? Beleza?
+- `[00:59:47]` Bom, então vamos lá. Todo mundo entendeu
+- `[00:59:52]` o que que ele tá fazendo? Então ele vai
+- `[00:59:54]` fazer a mesma história do prompt, só que
+- `[00:59:56]` ele vai girar. Aí que que acontece? Essa
+- `[00:59:59]` tabela, ela tem duas colunas, concorda?
+- `[01:00:02]` Eu vou colocar aqui, ó, Jenny Symbols.
+- `[01:00:06]` Eu vou colocar ali, ó. Tá vendo? Tá
+- `[01:00:08]` entre chaves. Ele vai pegar o que tem na
+- `[01:00:11]` coluna J symbols naquela linha lá, e vai
+- `[01:00:14]` substituir e vai mandar pro modelo. O
+- `[01:00:16]` modelo vai processar e ele vai colocar o
+- `[01:00:19]` resultado nessas colunas. Aí vai pegar a
+- `[01:00:22]` próxima, vai pegar o que tem na coluna.
+- `[01:00:25]` Muito complicado.
+- `[01:00:27]` Tão entendendo? Não, já se perdeu aí já.
+- `[01:00:32]` Mas até antes você tá já tinha se
+- `[01:00:33]` perdido já. Hã,
+- `[01:00:36]` >> tava acompanhando, agora já se perdeu.
+- `[01:00:39]` Mas você entendeu?
+- `[01:00:42]` Ele vai, ele vai andando pela tabela
+- `[01:00:44]` porque olha só, essa tabela, ela tem uma
+- `[01:00:46]` coluna aqui, ó.
+- `[01:00:50]` Essa coluna aqui, ó,
+- `[01:00:53]` de n symbols. Tá vendo? Essa coluna de n
+- `[01:00:56]` symbols aqui
+- `[01:00:58]` que tem os símbolos que eu quero que ele
+- `[01:01:00]` gere. Tá vendo? tem uma coluna de n
+- `[01:01:02]` symbols. Que que ele vai fazer? Ele vai
+- `[01:01:04]` andar por cada linha, vai pegar os
+- `[01:01:06]` símbolos, vai colocar no prompt, vai
+- `[01:01:08]` mandar para o modelo. O modelo vai
+- `[01:01:10]` entregar a resposta, ele corta o que ele
+- `[01:01:12]` quer e coloca na tabela. Aí manda a
+- `[01:01:15]` próxima linha, manda pro modelo. Modelo
+- `[01:01:17]` processa, entrega a resposta, ele corta
+- `[01:01:20]` a resposta e vai colocando, certo?
+- `[01:01:24]` Então agora
+- `[01:01:26]` se eu der um query aqui,
+- `[01:01:29]` que que ele vai fazer? Na verdade, seria
+- `[01:01:31]` melhor o méa, mas como o mé gema tava
+- `[01:01:34]` capotando aí na minha máquina, eu vou
+- `[01:01:36]` usar o o fi4 mesmo. Ele é mais ou menos,
+- `[01:01:39]` mas tudo bem,
+- `[01:01:41]` mas eu ainda vou ajustar ele para fazer.
+- `[01:01:44]` Bom, aí olha só o que que ele fez aqui
+- `[01:01:46]` para mim, ó.
+- `[01:01:48]` Ele tá falando assim, ó.
+- `[01:01:51]` row zero, ele recebeu esses símbolos e
+- `[01:01:54]` sugere que use ds
+- `[01:01:57]` e o outro ele sugere que usar. Então
+- `[01:02:00]` aqui ele gerou uma tabela de saída, tá
+- `[01:02:03]` vendo? E na tabela de saída
+- `[01:02:08]` ele coloca,
+- `[01:02:10]` eu tenho uma uma coluna que se chama
+- `[01:02:14]` acronym análisis, que é o texto inteiro,
+- `[01:02:17]` e eu tenho uma outra coluna que se chama
+- `[01:02:19]` acronym. que é somente o acrônimo que
+- `[01:02:22]` ele gerou, tá certo?
+- `[01:02:26]` Então, ele gerou os meus acrônimos e foi
+- `[01:02:29]` colocando numa tabela, tá?
+- `[01:02:33]` Agora eu tô ligando esse agente num
+- `[01:02:35]` segundo agente.
+- `[01:02:37]` O que que esse segundo agente vai fazer?
+- `[01:02:41]` Ele vai pegar
+- `[01:02:43]` o acrônimo que o cara gerou
+- `[01:02:47]` e eu peço para ele verificar isso é só o
+- `[01:02:49]` acrônimo ou tem mais alguma coisa no
+- `[01:02:52]` texto? Verifica para mim, tá certo?
+- `[01:02:56]` Se tiver mais alguma coisa no texto, ele
+- `[01:02:59]` vai extrair só o acrônimo e vai criar
+- `[01:03:02]` uma outra tabela só com acrônimo. Vamos
+- `[01:03:05]` ver se funciona. Eu vou dar um query
+- `[01:03:08]` aqui. Na verdade, eu podia ter usado,
+- `[01:03:10]` ah, deixa eu fazer o seguinte. Ah, ele
+- `[01:03:12]` funcionou legalzinho, ó. Ele viu que uma
+- `[01:03:15]` das tabelas não tava só o acrônimo, tá
+- `[01:03:18]` vendo? Que uma das tabelas estava
+- `[01:03:20]` escrita assim, symbol. Aí ele extraiu só
+- `[01:03:24]` o circo. Então o segundo agente pegou o
+- `[01:03:26]` trabalho do primeiro, fez uma revisão e
+- `[01:03:29]` disse: "Não, pera aí, esse aqui não tá
+- `[01:03:30]` legal. Eu vou cortar só o símbolo e vou
+- `[01:03:33]` colocar aqui, tá certo?
+- `[01:03:37]` Eu posso criar outros agentes que não
+- `[01:03:39]` sejam necessariamente modelos de
+- `[01:03:41]` linguagem. Eu posso criar um agente que
+- `[01:03:43]` use expressão regular, que use regras.
+- `[01:03:46]` Isso tá muito comum hoje em dia. Pode
+- `[01:03:48]` ter regra para verificar se o que ele tá
+- `[01:03:49]` fazendo tá certo. Então, dá para fazer
+- `[01:03:52]` testes fáceis para ver se é só um
+- `[01:03:54]` acrônimo que tem ali. E aí esse cara
+- `[01:03:57]` pode assistir, eu verificar e dizer:
+- `[01:04:00]` "Não, você não fez certo". E aí pede pra
+- `[01:04:01]` gente fazer de novo, tá? Você pode fazer
+- `[01:04:04]` um cara que verifica e se não ficou bom,
+- `[01:04:07]` você volta e fala assim: "Não, você não
+- `[01:04:09]` fez certo, faz assim". E aí pede para
+- `[01:04:11]` ele fazer de novo até ficar direito, tá?
+- `[01:04:17]` Com isso,
+- `[01:04:20]` olha só o que que eu consigo fazer.
+- `[01:04:28]` E é esse que eu acho que é o
+- `[01:04:46]` Então esse aqui.
+- `[01:04:49]` Bom, eu teria que rodar todo de novo pr
+- `[01:04:51]` ele mostrar, mas deixa eu mostrar o que
+- `[01:04:53]` que ele fez aqui.
+- `[01:05:38]` Ele saiu gerando. Ó, eu tive que
+- `[01:05:41]` corrigir coisas na mão, gente. Confesso
+- `[01:05:43]` que eu tive que corrigir coisas na mão.
+- `[01:05:44]` Mas o que que ele ainda não tá perfeito.
+- `[01:05:47]` Mas o que que ele fez? Ele saiu iterando
+- `[01:05:51]` por toda a base, certo?
+- `[01:05:55]` Por todo o passway e saiu gerando
+- `[01:05:58]` acrônimos para cada um dos caras, tá
+- `[01:06:01]` certo? Então você vê que ele fez o
+- `[01:06:03]` trabalho todo para mim. Ele olhou os
+- `[01:06:05]` genes, fez uma análise e me entregou uma
+- `[01:06:07]` sigla. Olhou o genes, fez uma análise e
+- `[01:06:09]` me entregou na sigla. Eu queria mostrar
+- `[01:06:11]` agora para vocês isso integrado com
+- `[01:06:15]` aquele gráfico. Eu posso até fazer aqui
+- `[01:06:17]` com vocês, se vocês quiserem, integrar
+- `[01:06:20]` isso naquele gráfico para vocês verem a
+- `[01:06:22]` sigla, tá certo? Que saiu lá. Isso aqui
+- `[01:06:25]` ainda não tá perfeito, mas a gente pode
+- `[01:06:29]` pegar a escareta aqui, tá?
+- `[01:06:34]` Vamos ver se eu consigo, tá? Eu vou
+- `[01:06:39]` pegar um workflow do orange aqui.
+- `[01:06:55]` Esse cara
+- `[01:06:57]` é um cara que monta aquele último grafo
+- `[01:07:00]` que vocês viram lá, que tem tudo
+- `[01:07:03]` integrado, né? Quem é micro RNA, quem é
+- `[01:07:05]` RNA e tal.
+- `[01:07:07]` E ele tem, ele gera aqui, ó,
+- `[01:07:12]` eh,
+- `[01:07:16]` ele gera aqui
+- `[01:07:20]` os nós.
+- `[01:07:25]` Tá vendo? Aí o que eu quero fazer é o
+- `[01:07:28]` seguinte, ó. Quando for funcionar o
+- `[01:07:30]` unit,
+- `[01:07:33]` tá? Eu quero colocar um label
+- `[01:07:38]` associado a ela, tá?
+- `[01:07:43]` Então a gente vai fazer o seguinte,
+- `[01:07:49]` eu vou pegar esse functional unit adjust
+- `[01:07:52]` aqui.
+- `[01:07:53]` Eu consigo colocar um cara aqui que é
+- `[01:07:55]` esse import,
+- `[01:07:58]` tá?
+- `[01:08:01]` Eh,
+- `[01:08:05]` e eu vou pegar esse arquivo,
+- `[01:08:10]` tá? Vamos dizer que ele é separado por
+- `[01:08:12]` vírgula. E aqui eu tenho,
+- `[01:08:15]` ah, eu criei duas colunas com o mesmo
+- `[01:08:17]` nome.
+- `[01:08:19]` Deixa eu ajustar na mão aqui, porque
+- `[01:08:21]` senão ele vai se perder aí.
+- `[01:09:01]` Então aqui agora
+- `[01:09:04]` eu tenho o código da funcional unit
+- `[01:09:09]` e tenho, deixa eu ver se os códigos das
+- `[01:09:12]` funcional units
+- `[01:09:15]` elas não, elas estão funcionando novo
+- `[01:09:17]` modelo. Sim.
+- `[01:09:20]` Então agora eu posso fazer um join
+- `[01:09:24]` onde,
+- `[01:09:26]` deixa eu ver se tem um lugar que eu
+- `[01:09:28]` filtro só. Aqui eu filtro só as
+- `[01:09:30]` functional units, né?
+- `[01:09:40]` Deixa eu ver uma coisa aqui.
+- `[01:09:48]` Ó lá, eu consigo
+- `[01:09:50]` pegar o acrônimo,
+- `[01:09:54]` ó. Nem todas as funcionar un ele pegou
+- `[01:09:57]` acrônimo.
+- `[01:09:59]` Bom, não tá perfeito. Eu vou ter que
+- `[01:10:01]` descobrir o que que tá, o que que tá
+- `[01:10:03]` errado aqui depois, tá? Mas, basicamente
+- `[01:10:06]` o que eu quero mostrar para vocês é que
+- `[01:10:09]` muitas vezes eu posso usar um modelo de
+- `[01:10:11]` linguagem que vocês consideram um modelo
+- `[01:10:16]` eh
+- `[01:10:19]` para fazer uma tarefa que seria
+- `[01:10:20]` repetitiva, né? Vocês estão tá sempre se
+- `[01:10:23]` repetindo, tá sempre se repetindo, tá
+- `[01:10:25]` sempre se repetindo.
+- `[01:10:27]` Eh,
+- `[01:10:29]` mas eh para fazer isso, né? Se você for
+- `[01:10:32]` um modelo pequeno para fazer isso de
+- `[01:10:35]` forma automática, eu mostrei para vocês
+- `[01:10:38]` no Orange, eu tive que criar um, eu tive
+- `[01:10:41]` que criar um plugin meu para isso, tá?
+- `[01:10:46]` Mas se vocês voltarem pros slides aqui,
+- `[01:10:49]` essa ideia de usar modelos de linguagem
+- `[01:10:51]` workflows
+- `[01:10:53]` não é nova, tá?
+- `[01:10:55]` Então vocês vão ver aqui que tem uma
+- `[01:10:58]` galera. Esse telw
+- `[01:11:01]` ele é muito bacana, tá?
+- `[01:11:05]` Ele eh ele tem uma abordagem, olha só,
+- `[01:11:10]` dá uma olhada. Ele tem um vídeo que
+- `[01:11:13]` mostra ele funcionando
+- `[01:11:15]` que é muito legal. Eu acho que eu tenho
+- `[01:11:17]` esse vídeo em algum lugar aqui.
+- `[01:11:22]` Ver se é esse. T draw. Nossa,
+- `[01:11:28]` Tel draw. É esse aqui mesmo,
+- `[01:11:31]` ó. Ah, não, não é esse não. Esse aqui é
+- `[01:11:33]` um mais detalhado. É esse aqui, ó. Olha
+- `[01:11:37]` só que bacana, ó.
+- `[01:11:40]` Ele mostra, ó, por exemplo, ele pega uma
+- `[01:11:42]` imagem e aí liga. Isso aqui é um
+- `[01:11:45]` workflow, tá vendo? ele bota: "Write me
+- `[01:11:47]` a story". Então, eh, o,
+- `[01:11:52]` ó, só para vocês entenderem o que que
+- `[01:11:54]` ele tá fazendo, ó. É que ele passa muito
+- `[01:11:57]` rápido, só para dar ideia, né? Mas olha
+- `[01:12:01]` só o que ele fez, ó.
+- `[01:12:03]` Ele pegou uma imagem, tá certo? E ligou
+- `[01:12:07]` nessa outra e falou: "Write me a story".
+- `[01:12:10]` E aí ligou nesse cara aqui. Aí esse cara
+- `[01:12:13]` aqui traz a história, tá certo?
+- `[01:12:15]` que que ele tá fazendo ali? Na verdade,
+- `[01:12:18]` aquilo ali vai funcionar como um prompt
+- `[01:12:20]` que recebe uma imagem junto, né? E aí
+- `[01:12:23]` ele vai trazer e vai eh
+- `[01:12:28]` trazer a história aqui, tá vendo? Aí ele
+- `[01:12:31]` vai, ó, WR start, next. Então, ele ele
+- `[01:12:34]` ele tá usando o workflow para ir
+- `[01:12:37]` construindo a lógica do que ele tá
+- `[01:12:40]` fazendo, certo?
+- `[01:12:42]` Então, eh, eu acho que esse vídeo é bom
+- `[01:12:44]` para mostrar que essa ideia de você ir
+- `[01:12:48]` casando modelo de linguagem com workflow
+- `[01:12:51]` é uma tendência. Esse esse telw ele é,
+- `[01:12:56]` digamos, a interface mais
+- `[01:12:59]` eh disruptiva que eu vi nesse sentido,
+- `[01:13:02]` tá? Mas tem os caras, se você pegar esse
+- `[01:13:05]` próximo aqui, que é o e flow wise,
+- `[01:13:11]` esse flowise ele já é um cara mais eh
+- `[01:13:17]` parecido com o que eu mostrei
+- `[01:13:18]` brevemente. Claro, ele é mais
+- `[01:13:20]` sofisticado, mas ele é mais parecido com
+- `[01:13:23]` o que eu mostrei brevemente no
+- `[01:13:29]` Orang. Você tem um carinha, tá vendo, ó?
+- `[01:13:32]` Você tem tarefas
+- `[01:13:35]` que são cumpridas por agentes, tá vendo?
+- `[01:13:39]` É claro que ele é mais sofisticado, né?
+- `[01:13:41]` Mas você tem carinhas ali. Inclusive ele
+- `[01:13:45]` ele usa, geralmente eles usam modelos
+- `[01:13:49]` grandes, né? que aí o cara, mas aí você
+- `[01:13:52]` vai construindo o modelo. Agora eu sei
+- `[01:13:55]` que esse flow, eu vou testar ele, ele é
+- `[01:13:57]` o pensó, você baixa e ele roda com
+- `[01:14:00]` agentes pequenos. Eu queria até ter
+- `[01:14:03]` mostrado ele aqui para vocês com agentes
+- `[01:14:05]` pequenos, mas não deu tempo. Aí eu fiz
+- `[01:14:07]` um plugin no Orange que para mim foi
+- `[01:14:09]` mais fácil. Vocês sabem que eu gosto do
+- `[01:14:11]` Orange também, né? tá tentando isso aí
+- `[01:14:13]` na história, mas eh isso não é novidade,
+- `[01:14:16]` isso já tá acontecendo hoje. Então eu
+- `[01:14:18]` acho que para vocês isso também vai
+- `[01:14:20]` começar a acontecer, vocês automatizarem
+- `[01:14:22]` tarefas usando esses agentes aí, tá
+- `[01:14:25]` certo?
+- `[01:14:28]` Beleza?
+- `[01:14:31]` Eu quero falar só a partir desse modelo
+- `[01:14:33]` aqui, certo? que é um modelo que eu
+- `[01:14:37]` tinha mostrado para vocês,
+- `[01:14:39]` que ele ah
+- `[01:14:42]` ele tem várias camadas de conhecimento
+- `[01:14:45]` ou de coisas nele, tá certo? Esse
+- `[01:14:49]` modelo, se vocês lembram, ele integra e
+- `[01:14:51]` o mapk passway, então ele tem só o mapk
+- `[01:14:54]` aqui. Ele integra a ação dos micro RNAs
+- `[01:14:58]` e integra as functional units, que se eu
+- `[01:15:01]` conseguir eu vou substituir inclusive
+- `[01:15:03]` pelas siglas, tá?
+- `[01:15:06]` Inclusive, ah, eu não sei se vocês
+- `[01:15:08]` lembram,
+- `[01:15:10]` mas deixa eu colocar essa essa esse link
+- `[01:15:13]` aí, se vocês quiserem, eh,
+- `[01:15:17]` que tinha o graph attention lá, né? Eh,
+- `[01:15:22]` deixa eu ver se eu consigo lembrar.
+- `[01:15:25]` Ah,
+- `[01:15:34]` eu acho que era language model
+- `[01:15:38]` graphension. Ah, não. Aí, aí tinha
+- `[01:15:39]` visualizer,
+- `[01:15:46]` né?
+- `[01:15:48]` Agora,
+- `[01:15:50]` ah, esse visualize
+- `[01:15:53]` aprimorou
+- `[01:15:55]` para essa mesma rede que vocês viram,
+- `[01:15:58]` tá?
+- `[01:16:00]` Eh, você pode,
+- `[01:16:03]` deixa eu pegar aqui, eu acho que tá
+- `[01:16:05]` aqui. Micro RNA GAT. Não é aqui.
+- `[01:16:09]` Ah, não, tá em langage model mesmo.
+- `[01:16:26]` Aqui agora você pode eh
+- `[01:16:30]` colocar os arquivos
+- `[01:16:43]` e ele tem uma novidade que é o seguinte
+- `[01:16:45]` agora
+- `[01:16:47]` ele tenta colocar as unidades
+- `[01:16:51]` na sequência,
+- `[01:16:53]` tá?
+- `[01:16:55]` ele tenta construir o passway
+- `[01:16:58]` e em torno das unidades, na sequência,
+- `[01:17:04]` ele vai eh
+- `[01:17:07]` mostrando quem são. Por exemplo, se você
+- `[01:17:11]` pegar um micro RNA, isso aqui ele
+- `[01:17:13]` mistura
+- `[01:17:14]` o grafo de atenção, né?
+- `[01:17:17]` Então, deixa eu botar dois passos aqui.
+- `[01:17:20]` Se você clicar no micro RNA aqui, você
+- `[01:17:23]` vê a tensão dele. Tá vendo?
+- `[01:17:26]` O interessante é que agora colocando as
+- `[01:17:29]` funcional units na sequência, você vai
+- `[01:17:32]` vendo a sequência das coisas e vai vendo
+- `[01:17:35]` como funciona o sistema de atenção, tá?
+- `[01:17:40]` Mas o laboratório que eu quero passar
+- `[01:17:42]` para vocês, a ideia
+- `[01:17:45]` é dar uma estudada. Aqui, por exemplo,
+- `[01:17:47]` vocês estão vendo? Ah, não, aqui
+- `[01:17:51]` tem a expressão gênica,
+- `[01:17:54]` que eu não coloquei a expressão gênica,
+- `[01:17:56]` mas aqui dá para você colocar a
+- `[01:17:58]` expressão gênica, por exemplo, nele, né?
+- `[01:18:01]` Porque eu tenho nessa nessa rede eu
+- `[01:18:05]` tenho, deixa eu ver o que que tá aqui.
+- `[01:18:08]` Eu nem sei o que que é isso aqui, cara.
+- `[01:18:11]` Deixa eu botar aqui log fc
+- `[01:18:15]` continuous mapping.
+- `[01:18:20]` Aí ele vai mostrar quem tá super
+- `[01:18:22]` expresso, quem tá subpresso.
+- `[01:18:25]` Tá vendo?
+- `[01:18:26]` Inclusive, dá para ver umas coisas
+- `[01:18:28]` interessantes aqui,
+- `[01:18:30]` que é, por exemplo, isso aqui é um micro
+- `[01:18:33]` RNA, ó, mas tem um que é menos, é que
+- `[01:18:36]` esse micro RNA tá chegando em monte de
+- `[01:18:38]` gente. Eu queria mostrar um que
+- `[01:18:46]` Ah, que essa aqui tá com tudo. Pera aí.
+- `[01:18:50]` Eu peguei uma rede que tá com tudo. Eu
+- `[01:18:52]` quero só a que tem o
+- `[01:18:56]` peço wayway only. Eu peguei a rede
+- `[01:18:57]` errada.
+- `[01:18:59]` É essa aqui que eu quero. Essa aqui tá
+- `[01:19:01]` mais fácil de ver. Ela tá mais clean, tá
+- `[01:19:05]` vendo? Ela tem os micr RNA e tem os
+- `[01:19:09]` genes aqui.
+- `[01:19:12]` E aí você tem, por exemplo, tem um
+- `[01:19:14]` negócio que é interessante
+- `[01:19:18]` que você vai ter aqui, ó, um micro RNA
+- `[01:19:22]` super expresso.
+- `[01:19:25]` Eu acho que vermelho é super expresso.
+- `[01:19:26]` Não sei. Deixa eu ver.
+- `[01:19:33]` É vermelho, é super expresso. Aí você tá
+- `[01:19:36]` vendo o micro RNA super expresso
+- `[01:19:40]` que controla um gene subespresso aqui.
+- `[01:19:44]` Tá vendo?
+- `[01:19:47]` Nessa rede eu tô separando somente
+- `[01:19:52]` o MAPK, tá? Somente o MAPK. Eu vou ver
+- `[01:19:57]` se eu coloco aqui para vocês as siglas,
+- `[01:20:01]` né? A ideia seria fazer como eu acho que
+- `[01:20:05]` vocês já fizeram um lab. É, eu vou
+- `[01:20:08]` entregar para vocês isso. Pronto. E aqui
+- `[01:20:11]` eu tenho várias camadas de informação.
+- `[01:20:13]` Eu tenho expressão gênica,
+- `[01:20:15]` eh, eu vou ter a tensão, que eu vou
+- `[01:20:18]` colocar aí a tensão nesse aí, se vocês
+- `[01:20:20]` quiserem, tá certo?
+- `[01:20:22]` Eh,
+- `[01:20:24]` a gente tem as categorias de cada um e
+- `[01:20:27]` na verdade tem também, eu não coloquei
+- `[01:20:30]` aqui, mas vocês fizeram isso em sala
+- `[01:20:32]` comigo, tem também o tipo de relação,
+- `[01:20:35]` né? Se ele tá eh eh se ele tá, como é
+- `[01:20:40]` que se diz?
+- `[01:20:42]` Sempre me falha o termo
+- `[01:20:45]` inibindo ou se ele tá promovendo. Então,
+- `[01:20:48]` dá para você colocar isso aqui se você
+- `[01:20:50]` quiser, né? Por quê? Porque se você ver
+- `[01:20:52]` na área esta,
+- `[01:20:55]` você tem os tipos aqui, ó. Você consegue
+- `[01:20:58]` pegar aqui
+- `[01:21:01]` eh
+- `[01:21:06]` não é line é arrow
+- `[01:21:13]` target arrow shape.
+- `[01:21:16]` Aí você pode pegar aqui, ó, subtype, por
+- `[01:21:19]` exemplo. Não, subtype
+- `[01:21:22]` é subtype mesmo. Descrpete mapping. Aí
+- `[01:21:26]` você tem os vários tipos aqui, tá vendo?
+- `[01:21:28]` Aí você pode dizer: "Ah, ativação." Ah,
+- `[01:21:30]` eu quero uma uma seta assim para
+- `[01:21:32]` ativação.
+- `[01:21:35]` Eh,
+- `[01:21:37]` compound. Aí você pode pegar um negócio
+- `[01:21:39]` lá para compound, seja lá o que for, e
+- `[01:21:42]` assim por diante, tá vendo?
+- `[01:21:44]` Então a ideia aí você pode construir
+- `[01:21:47]` dentro do Pelí você pode construir
+- `[01:21:50]` eh as relações. Você pode ver, por
+- `[01:21:53]` exemplo, que
+- `[01:21:56]` eh
+- `[01:21:58]` você vê que eu vou ajustar isso porque
+- `[01:22:01]` aqui agora vai aparecer o nome ou do
+- `[01:22:03]` gênic, quando é um caso assim, ou do
+- `[01:22:06]` grupo de genes, tá certo?
+- `[01:22:08]` Mas eh você consegue ver que esse cara
+- `[01:22:11]` ativa esse, que ativa esse aqui tá sendo
+- `[01:22:14]` mostrado assim, de uma forma vertical.
+- `[01:22:18]` Eh, mas a ideia é que vocês possam pegar
+- `[01:22:21]` um segmento
+- `[01:22:23]` dessa rede, escolher uma forma de
+- `[01:22:26]` visualizar ela, explorar essas, né, e
+- `[01:22:30]` tentar fazer algum tipo de eh análise.
+- `[01:22:34]` Aí junto com os biólogos, quem é esse
+- `[01:22:37]` gene? Quem é esse micro? O microN, na
+- `[01:22:39]` verdade
+- `[01:22:41]` eh não é tão documentado assim. Não sei
+- `[01:22:44]` se é tão documentado quanto genes, mas
+- `[01:22:46]` os genes são conhecidos, as funções dos
+- `[01:22:48]` genes, né? Aí você vai analisar o que
+- `[01:22:50]` que o microrn tá fazendo ali, tá?
+- `[01:22:56]` Tem umas coisas,
+- `[01:23:00]` tem uma coisa que eu olhei aqui que eu
+- `[01:23:01]` tava achando interessante, Murilo, ó.
+- `[01:23:12]` é que, por exemplo, você tem esse cara
+- `[01:23:14]` aqui, ó, que tá super expresso, tá
+- `[01:23:16]` vendo?
+- `[01:23:19]` E aí tem uma,
+- `[01:23:23]` >> é, aí tem, ó, dois genes que são
+- `[01:23:26]` regulados por ele, tá vendo?
+- `[01:23:29]` Tem esse cara aqui
+- `[01:23:31]` e esse. Na verdade, esse aqui se tá
+- `[01:23:34]` super expresso, faz sentido esse cara
+- `[01:23:36]` aqui tá eh subexpresso, né? Agora esse
+- `[01:23:41]` outro careta aqui, ó, ele talvez ele
+- `[01:23:44]` seja regulado por mais alguém. Deixa eu
+- `[01:23:47]` ver. É que nesse formato aqui é difícil
+- `[01:23:49]` mesmo de analisar, né? Deixa eu ver se
+- `[01:23:52]` alguém não ficou muito bom não. Tá lá do
+- `[01:23:56]` outro lado o cara que regular ele. Deixa
+- `[01:23:59]` eu ver.
+- `[01:24:00]` É, visualização é um desafio, gente. Tá,
+- `[01:24:04]` vocês estão vendo, né?
+- `[01:24:07]` Cadê o cara que regular ele? Ah,
+- `[01:24:10]` >> hã,
+- `[01:24:12]` >> zoom out.
+- `[01:24:13]` >> Zoom out é melhor, né? É que eu já, eu
+- `[01:24:16]` sempre tenho a impressão que eu já tô
+- `[01:24:17]` chegando.
+- `[01:24:20]` >> Cara, que que ele fez aqui?
+- `[01:24:25]` Visualização é sempre um cara. É um Ah,
+- `[01:24:28]` >> você cortar uma das arestas, pendurado
+- `[01:24:30]` na outra.
+- `[01:24:31]` >> É.
+- `[01:24:32]` Ó lá, ó. Ah, não, mas aí não é. Isso
+- `[01:24:36]` aqui é uma relação. É, é, é ele é o spot
+- `[01:24:39]` dele no Passway, tá certo? é o esporte
+- `[01:24:41]` dele no peço aí, mas
+- `[01:24:44]` >> nesse caso eu excluiria
+- `[01:24:47]` da análise, né?
+- `[01:24:48]` >> Você excluiria, né?
+- `[01:24:49]` >> É,
+- `[01:24:49]` >> é porque às vezes, na verdade, o fato de
+- `[01:24:51]` ele não tá sendo expresso não tem a ver
+- `[01:24:53]` com o micro RNA, né? Ah, não, que não. O
+- `[01:24:55]` fato dele estar sendo expresso,
+- `[01:24:57]` >> é, ele é expresso, ele tá um poucozinho,
+- `[01:24:59]` um pouco mais expresso que, né, um pouco
+- `[01:25:02]` regular,
+- `[01:25:03]` >> assim como o microrar,
+- `[01:25:06]` >> né? É assim como que na hipótese
+- `[01:25:11]` micr
+- `[01:25:13]` regula negativamente um alvo, esse cara
+- `[01:25:16]` nesse contexto não seria um alvo desse
+- `[01:25:18]` micr, ele poderia tá aí por outros
+- `[01:25:20]` motivos.
+- `[01:25:21]` >> É, é que o a a outra coisa que dá para
+- `[01:25:24]` fazer, mas é isso que vai ficando
+- `[01:25:26]` complicado, né? É que dá para trazer os
+- `[01:25:28]` outros micro RNAs. Ah, não, mas se é que
+- `[01:25:30]` os outros micro RNAs também eh eh
+- `[01:25:33]` inibiriam de qualquer jeito, né? Ele não
+- `[01:25:35]` tem. Ah, é que
+- `[01:25:36]` >> é, eu acho que é assim, o outro tá um
+- `[01:25:38]` pouco esse tá. É,
+- `[01:25:39]` >> então aqui tem tem várias camadas de
+- `[01:25:42]` regulação, né?
+- `[01:25:43]` >> Então, por exemplo, esse gene, esse
+- `[01:25:46]` mensageiro nesse tipo de célula, poderia
+- `[01:25:50]` interagir com alguma outra proteína e
+- `[01:25:53]` escondesse o sítio para aquele microrar
+- `[01:25:55]` ag.
+- `[01:25:57]` >> Entendi.
+- `[01:25:57]` >> Entendeu?
+- `[01:25:59]` ou poderia haver uma
+- `[01:26:02]` competição entre microras e aí outros
+- `[01:26:05]` alvos
+- `[01:26:07]` acabariam atraindo mais aquele microrna
+- `[01:26:10]` do que esse daqui.
+- `[01:26:12]` >> Esse aí,
+- `[01:26:13]` >> porque às vezes o sítio tem uma
+- `[01:26:14]` complementaridade melhor. Enfim, tem mil
+- `[01:26:18]` coisas podem acontecer na célula que a
+- `[01:26:19]` gente não
+- `[01:26:20]` >> não não dá para
+- `[01:26:21]` >> não prever, entendeu? Então eu prefiro
+- `[01:26:23]` excluir esse cara análise porque de
+- `[01:26:25]` qualquer maneira ele não tá sendo, não
+- `[01:26:27]` tá corroborando a hipótese de que o
+- `[01:26:29]` microNA regula o alvo.
+- `[01:26:31]` >> O alvo. Entendi.
+- `[01:26:33]` >> Eu então eu eu eu falo.
+- `[01:26:34]` >> Pode ser até uma associação inválida,
+- `[01:26:36]` né, que por alguma algum erro, enfim.
+- `[01:26:39]` >> Pode ser que em outro contexto de
+- `[01:26:41]` câncer, pode ser que esse seja alto,
+- `[01:26:44]` porque aí algumas das interações que
+- `[01:26:46]` estão acontecendo aí não acontecem na
+- `[01:26:48]` outra texto.
+- `[01:26:51]` >> Legal. Por isso que
+- `[01:26:55]` ação consegue caminhar até certo ponto
+- `[01:26:58]` ali. O que vai acontecer que a validação
+- `[01:27:00]` na bancada é que vai ditar o
+- `[01:27:02]` >> que vai dizer, né?
+- `[01:27:04]` >> Mas por isso que eu excluo esse cara,
+- `[01:27:05]` porque dentre os alvos que tem maior
+- `[01:27:08]` probabilidade
+- `[01:27:09]` dar certo na bancada, aquele outro
+- `[01:27:12]` >> vai dar mais certo do que esse.
+- `[01:27:14]` >> É, seria um candidato melhor para mim.
+- `[01:27:16]` Entendi.
+- `[01:27:18]` >> Era o racional para venotando.
+- `[01:27:21]` >> Vocês entenderam a análise aí? Então, e
+- `[01:27:24]` esse é o tipo de coisa que com essa
+- `[01:27:26]` rede, que foi uma rede que a gente
+- `[01:27:28]` começou lá atrás, né? Então vocês
+- `[01:27:31]` entenderam que essa rede ela tá
+- `[01:27:32]` combinando tudo. O que que ela tá
+- `[01:27:33]` combinando? Ela tá combinando dados que
+- `[01:27:35]` eu extraí do PS, certo? Com dados de
+- `[01:27:39]` expressão gênica do câncer. Esse aqui é
+- `[01:27:42]` um câncer de tireoide. É de tireide. É
+- `[01:27:44]` de tireoide. né? Eh, e regulação de
+- `[01:27:49]` micro RNA. Então, ele tá combinando tudo
+- `[01:27:51]` num grafo só. Então, a ideia seria vocês
+- `[01:27:55]` fazerem uma análise em cima disso. Eu
+- `[01:27:57]` vou publicar hoje, a única coisa que
+- `[01:28:00]` talvez esteja faltando, que vou tentar
+- `[01:28:01]` melhorar, são as siglas. Se vocês
+- `[01:28:03]` quiserem esperar, senão vocês fazem sem
+- `[01:28:04]` a sigla mesmo, tá certo?
+- `[01:28:10]` Valeu, gente. Mais algum comentário?
+- `[01:28:13]` Não, obrigado.
+- `[01:28:15]` >> Hoje eh seria legal que vocês
+- `[01:28:18]` entregassem. Hã, não, eu gosto que vocês
+- `[01:28:21]` entreguem alguma coisa. Peguem uma das
+- `[01:28:24]` telas do Vocês entraram lá no no public,
+- `[01:28:29]` né? Naquele sistema public.
+- `[01:28:34]` Captura uma tela dessas. É só dar um
+- `[01:28:36]` check que você tava na tarefa. Captura
+- `[01:28:38]` uma tela dessas e manda. Pode ser
+- `[01:28:39]` qualquer uma que vocês tenham, tá bom?
+- `[01:28:48]` Так.

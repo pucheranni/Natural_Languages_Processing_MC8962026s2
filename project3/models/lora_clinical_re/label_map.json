@@ -1,0 +1,12 @@
+{
+  "label2id": {
+    "IDENTICAL": 0,
+    "MODIFY": 1,
+    "NONE": 2
+  },
+  "id2label": {
+    "0": "IDENTICAL",
+    "1": "MODIFY",
+    "2": "NONE"
+  }
+}

@@ -1,0 +1,769 @@
+# Trabalhando de Forma Crítica com um LLM na Construção de um Projeto - parte 1 - NLP 2026
+
+- **YouTube URL:** https://www.youtube.com/watch?v=ezTeU8kLyRE
+- **Video ID:** `ezTeU8kLyRE`
+- **Data de Publicação:** `2026-08-24`
+- **Comando para baixar vídeo/áudio/legenda local via `yt-dlp`:**
+  ```powershell
+  yt-dlp --write-auto-sub --sub-lang pt,en --convert-subs srt -o "C:/Users/gusta/Desktop/Instituto de Computação/MC896 - NLP/knowledge_base/03_youtube_aulas_e_transcricoes/%(title)s.%(ext)s" https://www.youtube.com/watch?v=ezTeU8kLyRE
+  ```
+
+---
+
+## Descrição Oficial e Links dos Slides/Notebooks
+
+```text
+Neste vídeo, apresento orientações e boas práticas para o uso de LLMs no desenvolvimento de projetos de software, explorando estratégias para integrar essas ferramentas de forma crítica e transparente na rotina de programação.
+
+Inicialmente, abordamos a premissa de que o uso de modelos de linguagem não deve substituir o aprendizado da programação em si, ressaltando a distinção entre compreender a lógica do código e apenas escrevê-lo. Discutimos a atuação da LLM além do papel de geradora de código, detalhando tarefas auxiliares e de suporte nas quais a ferramenta agrega valor:
+
+* Geração de estruturas e esqueletos de projetos
+
+* Revisão de ideias, arquiteturas de sistemas e códigos existentes
+
+* Execução de tarefas secundárias ou mecânicas (ex.: criação de testes unitários, documentação e elaboração de interfaces)
+
+* Construção de diagramas e representações visuais (ex.: geração de código Mermaid para autômatos finitos)
+
+Em seguida, introduzimos a dinâmica da janela de contexto (Context Window), detalhando o consumo de espaço por instruções do sistema, prompts, histórico da conversa e documentos fornecidos. Acompanhamos a progressão das etapas de uma interação em múltiplos turnos e apresentamos estratégias de higiene de contexto, tais como:
+
+* Continuidade de chats anteriores apenas quando estritamente necessário
+
+* Fornecimento do contexto necessário sem inclusão de dados desnecessários
+
+* Solicitação de artefatos estruturados (ex.: especificações, tabelas, listas de verificação e critérios de aceite)
+
+* Direcionamento explícito do foco de atenção do modelo
+
+A aula introduz a aplicação desses conceitos com o estudo de caso &quot;Zombie Health&quot;, que demonstrará o processo de transformação de relatórios clínicos em texto livre (Markdown) para formatos estruturados.
+
+Por fim, discutimos como manter o acompanhamento crítico e responsável sobre a produção do modelo, definindo um nível de granularidade rastreável e sinalizando claramente as contribuições geradas por inteligência artificial.
+
+---
+
+Referências e Ferramentas Mencionadas:
+
+* Repositório LLM Dialectical Partner: [https://github.com/santanche/llm-dialectical-partner](https://www.google.com/search?q=https://github.com/santanche/llm-dialectical-partner)
+
+* DeepSeek Transparency Center: [https://www.deepseek.com/en/transparency/](https://www.deepseek.com/en/transparency/)
+
+* Duell, M., Goodsen, J., &amp; Rising, L. (1997). Non-software examples of software design patterns. Addendum to the 1997 ACM SIGPLAN Conference on Object-Oriented Programming, Systems, Languages, and Applications (OOPSLA 1997), 120–124. [https://doi.org/10.1145/274567.274592](https://www.google.com/search?q=https://doi.org/10.1145/274567.274592)
+
+Veja mais detalhes sobre a disciplina em: https://www.ic.unicamp.br/~santanche/teaching/nlp/2026-2/
+```
+
+---
+
+## Transcrição Completa da Aula (711 segmentos)
+
+- `[00:00:00]` Olá,
+- `[00:00:01]` este vídeo é parte de uma disciplina que
+- `[00:00:04]` eu tô lecionando chamada processamento
+- `[00:00:07]` de linguagens naturais.
+- `[00:00:09]` E nessa disciplina a gente estuda todo o
+- `[00:00:13]` processo, toda a evolução dessa técnica
+- `[00:00:17]` de processamento de linguagens naturais
+- `[00:00:18]` que vão desde as formas mais clássicas
+- `[00:00:22]` até as modernas. Mas como parte da
+- `[00:00:25]` disciplina, eu decidi, eu vou introduzir
+- `[00:00:29]` uma segunda dimensão, que é o uso dos
+- `[00:00:34]` grandes modelos de linguagem ou LLMs
+- `[00:00:38]` eh no processo de construção,
+- `[00:00:43]` não é, de laboratórios e exercícios da
+- `[00:00:47]` disciplina, porque os LLMs aí seriam
+- `[00:00:50]` também estudados numa segunda segunda
+- `[00:00:54]` dimensão.
+- `[00:00:56]` E por que que eu decidi fazer isso? Eu
+- `[00:00:59]` decidi fazer isso porque
+- `[00:01:02]` o os modelos de linguagem estão aí, né?
+- `[00:01:06]` E ah o todos estão usando, inclusive os
+- `[00:01:10]` estudantes estão usando e de muitas
+- `[00:01:12]` vezes eles não estão usando
+- `[00:01:14]` de uma forma que ajude a construir a
+- `[00:01:19]` aprendizagem deles. E isso nos preocupa,
+- `[00:01:23]` não é? Porque muitas vezes o aluno deixa
+- `[00:01:25]` de aprender e e pede para o modelo fazer
+- `[00:01:28]` coisas que ele devia estar fazendo para
+- `[00:01:30]` aprender.
+- `[00:01:31]` Então, a ideia aqui é tentar de alguma
+- `[00:01:34]` maneira trazer direções
+- `[00:01:37]` para tentar achar uma forma construtiva.
+- `[00:01:43]` E a segunda razão porque eu tô gravando
+- `[00:01:44]` esse vídeo é porque a gente tem que
+- `[00:01:47]` encontrar um caminho eh para para formar
+- `[00:01:52]` os nossos alunos para trabalhar junto
+- `[00:01:54]` com esses modelos de linguagem, porque
+- `[00:01:56]` eles estão aí, eles vão ser usados de
+- `[00:01:58]` qualquer maneira, a própria disciplina
+- `[00:02:00]` fala sobre eles. Então, a gente tem que
+- `[00:02:03]` ir em conjunto tentando achar uma um
+- `[00:02:09]` mecanismo, um processo de lidar com
+- `[00:02:11]` eles.
+- `[00:02:13]` Mas
+- `[00:02:14]` então a gente vai falar um pouco sobre
+- `[00:02:17]` esse processo de codificar e eh
+- `[00:02:23]` fazer projetos ou design usando LLMs,
+- `[00:02:27]` tá?
+- `[00:02:30]` Então, eu quero chamar a atenção de uma
+- `[00:02:32]` coisa logo no começo e é muito
+- `[00:02:34]` importante. Esse vídeo ele é bem
+- `[00:02:36]` direcionado. Ele tá considerando que os
+- `[00:02:39]` alunos que vão assistir esse vídeo, eles
+- `[00:02:43]` já sabem programar, eles já fizeram
+- `[00:02:45]` aquelas disciplinas introdutórias de
+- `[00:02:47]` programação, especialmente na Unicamp,
+- `[00:02:50]` eles já passaram por três disciplinas.
+- `[00:02:52]` uma que é aquela básica de introdução à
+- `[00:02:54]` programação, a segunda que é estrutura
+- `[00:02:56]` de dados e a terceira que envolve
+- `[00:02:58]` programação orientada a objetos. Eles já
+- `[00:02:59]` passaram por elas.
+- `[00:03:02]` E esse é um pressuposto,
+- `[00:03:05]` não use as coisas que eu vou mostrar
+- `[00:03:07]` aqui no aprendizado de programação em
+- `[00:03:11]` si. Não só porque eu nunca testei nesse
+- `[00:03:14]` contexto, como as diretrizes que eu tô
+- `[00:03:17]` dando aqui, elas não são para esse
+- `[00:03:20]` contexto. Então, pode ser que usar isso
+- `[00:03:24]` para aprender a programar acabe
+- `[00:03:25]` prejudicando, tá? Então, não é que eu
+- `[00:03:29]` seja contrário, mas é que eh as
+- `[00:03:34]` diretrizes que eu tô dando aqui são
+- `[00:03:37]` voltadas a um aluno que já sabe
+- `[00:03:38]` programar, tá?
+- `[00:03:41]` Eh, e eu quero chamar atenção também,
+- `[00:03:44]` principalmente para aqueles que acham
+- `[00:03:45]` que podem ficar usando modelos de
+- `[00:03:47]` linguagem de qualquer maneira para
+- `[00:03:51]` aprendizagem, é que tem gente que acha,
+- `[00:03:54]` por exemplo, quando a gente passa
+- `[00:03:55]` exercício laboratórios, que se ele pedir
+- `[00:03:58]` para o modelo fazer o código e depois eu
+- `[00:04:01]` estudar e entender o código que o modelo
+- `[00:04:03]` fez, ele tá aprendendo do mesmo jeito,
+- `[00:04:06]` não é verdade, tá? Quando a gente se
+- `[00:04:11]` propõe o desafio de construir o código,
+- `[00:04:14]` eh, você vai passar por etapas de ter
+- `[00:04:17]` que resolver coisas, fazer errado e
+- `[00:04:21]` depois tentar descobrir como é que você
+- `[00:04:23]` corrige
+- `[00:04:25]` e que você não vai passar se o modelo
+- `[00:04:27]` fizer para você. Então, não é a mesma
+- `[00:04:31]` coisa e não é isso que está sendo
+- `[00:04:33]` proposto nesse vídeo. O que que a gente
+- `[00:04:37]` tá propondo?
+- `[00:04:38]` Então, ninguém sabe, na minha percepção,
+- `[00:04:41]` isso é bem pessoal, qual é a melhor
+- `[00:04:43]` abordagem
+- `[00:04:45]` para a
+- `[00:04:47]` interagir com os modelos de linguagem,
+- `[00:04:50]` principalmente quando se trata de
+- `[00:04:51]` aprender, tá? Você vê aí muitos cursos
+- `[00:04:56]` fazendo mil promessas, dizendo que eles
+- `[00:04:58]` têm lá o grande, né, a grande solução
+- `[00:05:03]` para essas coisas. Mas no mundo, na
+- `[00:05:05]` verdade, na verdade, eu acho que poucos
+- `[00:05:07]` de fato estamos todos aprendendo agora,
+- `[00:05:10]` porque essas coisas são muito novas.
+- `[00:05:12]` Então, eu ainda acho que a maior parte
+- `[00:05:15]` do processo ainda é uma construção
+- `[00:05:18]` colaborativa.
+- `[00:05:20]` Nesse caso, eu tô desenvolvendo esse
+- `[00:05:22]` vídeo para trabalhar com os meus alunos.
+- `[00:05:24]` Eu vou pretendo interagir com eles e ir
+- `[00:05:27]` percebendo o efeito desse, desse vídeo.
+- `[00:05:31]` A gente vai em conjunto trabalhando com
+- `[00:05:34]` esse material e entendendo práticas e
+- `[00:05:38]` coisas, tá? Então, eh, todo mundo tá por
+- `[00:05:42]` enquanto experimentando. Isso é um fato,
+- `[00:05:45]` certo?
+- `[00:05:46]` Então, o que eu vou mostrar aqui para
+- `[00:05:48]` vocês é uma espécie de visão pessoal
+- `[00:05:52]` enriquecida com algum material que com
+- `[00:05:54]` experiência minha, com algum material
+- `[00:05:56]` que eu li, mas não deve ser tomado como
+- `[00:05:59]` se fosse a forma ou o método para eh
+- `[00:06:05]` lidar com LLMs, tá?
+- `[00:06:10]` Então, qual é a primeira coisa que você
+- `[00:06:12]` tem que pensar? você vai começar um
+- `[00:06:16]` projeto e você quer fazer isso com LLM.
+- `[00:06:19]` Bacana, né? Só que aqui nesse vídeo
+- `[00:06:22]` especificamente
+- `[00:06:24]` a gente tá aprendendo a interagir com
+- `[00:06:26]` LLM, mas a gente quer aprender algumas
+- `[00:06:30]` coisas. É diferente de você usar LLM no
+- `[00:06:33]` mundo profissional. Muitas vezes a
+- `[00:06:34]` pessoa no mundo profissional
+- `[00:06:37]` vai querer automatizar algumas tarefas,
+- `[00:06:39]` como por exemplo, desenvolver código em
+- `[00:06:41]` algumas coisas que a gente não vai fazer
+- `[00:06:44]` aqui. Por quê? Porque algumas coisas a
+- `[00:06:48]` gente vai entregar para o modelo fazer,
+- `[00:06:50]` algumas coisas a gente deveria reservar
+- `[00:06:53]` para a nossa aprendizagem, tá? Então, a
+- `[00:06:56]` primeira coisa que a gente vai ter que
+- `[00:06:58]` fazer é nos perguntar o que que a gente
+- `[00:07:02]` tá querendo aprender
+- `[00:07:04]` no processo. E isso vai influenciar os
+- `[00:07:07]` próximos slides em que a gente vai fazer
+- `[00:07:09]` uma reflexão sobre as consequências de
+- `[00:07:12]` definir o que que a gente quer aprender
+- `[00:07:15]` e o que que a gente quer entregar pra
+- `[00:07:16]` máquina fazer com a gente.
+- `[00:07:21]` É, então, para você eh ter uma ideia do
+- `[00:07:25]` que eu tô falando, eu preciso dizer para
+- `[00:07:27]` você o seguinte: muita gente só pede pra
+- `[00:07:28]` máquina fazer código e muitas vezes, se
+- `[00:07:31]` você usar a máquina como se fosse uma
+- `[00:07:33]` caixa preta, tipo, faz isso para mim,
+- `[00:07:35]` ela faz e você, por exemplo, professor
+- `[00:07:38]` passa um laboratório, faz isso para mim,
+- `[00:07:40]` você pega e entrega pro professor, tá?
+- `[00:07:43]` Você tá imaginando que o negócio escreve
+- `[00:07:45]` código mesmo e você não tá aprendendo
+- `[00:07:46]` nada, tá? E quando você se propõe a
+- `[00:07:52]` a dizer assim: "Não, eu quero interagir,
+- `[00:07:55]` eu quero começar aprender como usar e
+- `[00:07:57]` tal", você vai descobrir que o LLM não
+- `[00:08:00]` escreve somente código, ele faz um monte
+- `[00:08:03]` de coisa, tá? Eu trouxe alguns exemplos
+- `[00:08:07]` aqui de coisas que o LLM pode fazer, é,
+- `[00:08:12]` de fato, ele pode gerar código, tá? Ele
+- `[00:08:15]` pode gerar código e isso em alguns
+- `[00:08:18]` momentos a gente vai explorar aqui, mas
+- `[00:08:22]` ele pode gerar estruturas, esqueletos,
+- `[00:08:24]` tá?
+- `[00:08:26]` Aqui a gente vai precisar definir na
+- `[00:08:29]` nossa nosso propósito de aprendizagem
+- `[00:08:33]` até que ponto a gente vai deixar a
+- `[00:08:34]` máquina fazer as coisas, tá?
+- `[00:08:37]` Mas uma das coisas que eu mais queria
+- `[00:08:39]` trabalhar aqui com vocês é que o modelo
+- `[00:08:41]` de linguagem ele pode ser usado para
+- `[00:08:44]` revisar as ideias, o projeto, o código.
+- `[00:08:48]` Então você pode usar o modelo de
+- `[00:08:50]` linguagem, eu vou mostrar mais para
+- `[00:08:52]` frente, como se fosse um interlocutor,
+- `[00:08:54]` que você vai debatendo e refinando as
+- `[00:08:57]` ideias. E essa é uma das coisas eh mais
+- `[00:09:01]` poderosas e e que eu gostaria mais de
+- `[00:09:04]` incentivá-los a fazer, porque inclusive
+- `[00:09:06]` você vai ver hoje em dia falas de
+- `[00:09:09]` grandes eh cientistas da computação,
+- `[00:09:12]` matemáticos,
+- `[00:09:14]` eh discutindo como eles têm interagido,
+- `[00:09:18]` não é, com os modelos de linguagem, né,
+- `[00:09:20]` como se fosse um interlocutor para ir
+- `[00:09:24]` desenvolvendo e elaborando ideias, tá
+- `[00:09:27]` certo? Você
+- `[00:09:30]` também pode escolher certas tarefas que
+- `[00:09:34]` você vai considerar como secundárias.
+- `[00:09:36]` Isso é bem subjetivo, tá? E atribuir à
+- `[00:09:42]` máquina essas tarefas secundárias, tá?
+- `[00:09:45]` Então, por exemplo, que que poderia tá
+- `[00:09:48]` nessa categoria? Testar código.
+- `[00:09:52]` Aqui eu tô chamando atenção. Obviamente
+- `[00:09:54]` você vai pedir paraa máquina testar
+- `[00:09:56]` código se o que você tá aprendendo não é
+- `[00:09:58]` testar código. Por exemplo, ah, você tá
+- `[00:10:01]` numa disciplina aqui, a gente tem uma
+- `[00:10:02]` disciplina engenharia de software só
+- `[00:10:03]` para testes. Aí eu vou pedir pra máquina
+- `[00:10:06]` testar o código. Não, eu tô aprendendo a
+- `[00:10:08]` fazer o teste, então não, não é essa a
+- `[00:10:10]` ideia.
+- `[00:10:12]` Mas se não é este o foco e eventualmente
+- `[00:10:16]` você pode considerar isso como
+- `[00:10:18]` secundário. Note, e não é uma regra
+- `[00:10:21]` gravada na pedra. Você tem que ir
+- `[00:10:23]` aprendendo o contexto para entender
+- `[00:10:25]` quando isso é aplicável, tá?
+- `[00:10:30]` Mas algumas vezes, se eu atribuo a
+- `[00:10:33]` máquina essas tarefas que não são o meu
+- `[00:10:35]` foco principal, pode me dar mais tempo
+- `[00:10:38]` para avançar e para trabalhar no que eu
+- `[00:10:41]` quero aprender ou entender, certo?
+- `[00:10:45]` Você pode pedir pra máquina muitas vezes
+- `[00:10:48]` criar interfaces elaboradas para
+- `[00:10:50]` apresentar os seus resultados. Muitas
+- `[00:10:53]` vezes também não é o seu foco aprender a
+- `[00:10:55]` trabalhar com interfaces. Eu não tô na
+- `[00:10:57]` formação de interface, posso pedir pra
+- `[00:10:59]` máquina fazer isso para mim. A parte de
+- `[00:11:02]` documentação, mas olha lá, assim, a
+- `[00:11:05]` parte talvez você deveria exercitar,
+- `[00:11:08]` documentar as coisas, mas você pode
+- `[00:11:09]` pedir pra máquina documentar as coisas,
+- `[00:11:12]` revisar a documentação,
+- `[00:11:14]` desenhar diagramas. Então, às vezes,
+- `[00:11:17]` principalmente diagramas de classe,
+- `[00:11:19]` essas coisas, a gente pede um tempão
+- `[00:11:22]` naquelas ferramentas gráficas desenhando
+- `[00:11:24]` negócio, não sei o quê. E aí você pode
+- `[00:11:27]` terceirizar essa tarefa, mas é claro que
+- `[00:11:29]` a ideia é que você especifique paraa
+- `[00:11:31]` máquina o que que você quer e ela pode
+- `[00:11:34]` desenhar para você, tá?
+- `[00:11:38]` Especificamente nessa parte de desenhar
+- `[00:11:40]` diagramas,
+- `[00:11:41]` eu gosto de usar ferramentas como
+- `[00:11:44]` mermade. A gente vai usar aqui no
+- `[00:11:48]` interação. E eu gosto por quê? Porque eh
+- `[00:11:51]` a o mermade ele parte de uma descrição
+- `[00:11:55]` que é textual e a partir da descrição
+- `[00:11:57]` textual ele monta o diagrama. Isso é bem
+- `[00:11:59]` legal para você interagir com o modelo,
+- `[00:12:03]` para você colocar isso no seu projeto,
+- `[00:12:06]` tá? E esse diagrama pode ser lido de
+- `[00:12:10]` volta pela máquina de uma forma bem
+- `[00:12:12]` simples, sem ela precisar, tipo,
+- `[00:12:14]` rastrear imagens, etc, etc. Então eu é
+- `[00:12:18]` uma coisa que eu recomendo bastante, tá?
+- `[00:12:22]` A outra coisa que a gente vai exercitar
+- `[00:12:24]` aqui é usar
+- `[00:12:27]` o LLM como um parceiro
+- `[00:12:29]` dialético, que é a gente tentar imaginar
+- `[00:12:33]` que em alguns casos eu quero que o LLM
+- `[00:12:37]` critique aquilo que eu estou à minha
+- `[00:12:41]` proposta, que ele veja se tem falhas,
+- `[00:12:44]` erros
+- `[00:12:46]` retorne para mim eh ideias ou opções,
+- `[00:12:50]` certo?
+- `[00:12:52]` Aqui é uma regrinha básica, tá certo?
+- `[00:12:55]` Não seja preguiçoso, OK? Se você começar
+- `[00:12:59]` a pedir paraa máquina gerar as coisas e
+- `[00:13:02]` não revisar aquilo que ela tá fazendo,
+- `[00:13:08]` eh, não é o propósito aqui, você não vai
+- `[00:13:10]` aprender nada, tá? Então você tem que de
+- `[00:13:13]` fato gastar um tempo. Você pode até usar
+- `[00:13:16]` a máquina para ser mais produtivo em
+- `[00:13:18]` alguns aspectos secundários, como eu
+- `[00:13:20]` falei para você, mas
+- `[00:13:22]` você tem que revisar o que ela fez, tá?
+- `[00:13:25]` Senão, como é que fica o aprendizado da
+- `[00:13:27]` coisa, tá?
+- `[00:13:32]` Selecione um
+- `[00:13:35]` granularidade
+- `[00:13:37]` no seu trabalho que você possa
+- `[00:13:39]` acompanhar. Esse vai ser um dos tópicos
+- `[00:13:41]` bastante importantes nesse vídeo, porque
+- `[00:13:45]` eu acho que essa é uma das chaves para
+- `[00:13:47]` você trabalhar junto com a máquina. O
+- `[00:13:51]` que que eu quero dizer com isso? Se você
+- `[00:13:53]` manda ela fazer um blocão de código
+- `[00:13:55]` gigantesco,
+- `[00:13:57]` tá?
+- `[00:13:58]` e pega aquele blocão de código e só roda
+- `[00:14:03]` eh
+- `[00:14:05]` um código muito grande, um blocão de
+- `[00:14:08]` código, você não vai revisar, né? É
+- `[00:14:10]` muita coisa. Então tem gente que pede
+- `[00:14:13]` pra máquina fazer uma interface super
+- `[00:14:14]` sofisticada, cheia de coisa, não sei o
+- `[00:14:16]` que, não sei não sei o quê.
+- `[00:14:17]` E aí na hora de de verificar, validar,
+- `[00:14:22]` acompanhar, não consegue, porque
+- `[00:14:24]` realmente a máquina consegue fazer hoje
+- `[00:14:26]` em dia volumes imensos de código
+- `[00:14:30]` num estalo de dedo e nós, seres humanos,
+- `[00:14:33]` somos incapazes de acompanhar. Então, a
+- `[00:14:37]` ideia, e eu vou propor aqui, por
+- `[00:14:39]` exemplo, nessa atividade,
+- `[00:14:41]` a gente vai trabalhar, a gente vai
+- `[00:14:43]` quebrar o nosso problema em classes e
+- `[00:14:45]` métodos, porque eu tô considerando que o
+- `[00:14:49]` background de quem tá assistindo é que
+- `[00:14:51]` já sabe orientação objeto,
+- `[00:14:54]` tá?
+- `[00:14:55]` Eh, e eu quero acompanhar cada coisa,
+- `[00:14:59]` cada método, eu quero discutir cada
+- `[00:15:02]` pedaço. Então, isso vai me dar uma
+- `[00:15:04]` granularidade
+- `[00:15:05]` que permite com que eu interaja com a
+- `[00:15:08]` máquina. Eu já fiz uma experiência nas
+- `[00:15:11]` últimas semanas bem interessante com a
+- `[00:15:13]` máquina. Eu trabalho com modelo de
+- `[00:15:15]` componentes de software e eu reduzi a
+- `[00:15:17]` granularidade para componentes e fui
+- `[00:15:19]` discutindo com a máquina cada
+- `[00:15:21]` componente. Aí eu posso discutir as
+- `[00:15:23]` interfaces, eu posso discutir a
+- `[00:15:24]` estrutura, o design do negócio. Essa é a
+- `[00:15:29]` proposta, tá? Que você tenha um controle
+- `[00:15:33]` sobre aquilo que você vai fazer.
+- `[00:15:37]` Eh, outra coisa é dar créditos, certo?
+- `[00:15:40]` Então, nessa disciplina eu vou pedir e
+- `[00:15:43]` eu vou indicar como que a gente indique
+- `[00:15:46]` explicitamente o que foi feito pelo
+- `[00:15:48]` aluno e o que foi gerado pela máquina,
+- `[00:15:51]` tá? Eu acho que isso daqui para frente
+- `[00:15:54]` vai ser muito importante, sempre foi,
+- `[00:15:57]` mas principalmente agora que a gente tá
+- `[00:15:58]` usando intense
+- `[00:16:01]` aqui eu fiz, né, por no aprendizado,
+- `[00:16:04]` porque a gente vai debatendo e vai
+- `[00:16:06]` guiando, né, em que momentos realmente é
+- `[00:16:09]` a melhor coisa.
+- `[00:16:11]` E quando você produz material, como que
+- `[00:16:13]` eu produzo, às vezes é importante dar os
+- `[00:16:15]` créditos e entender que patos que foram
+- `[00:16:17]` feitos por máquinas. mais para frente
+- `[00:16:21]` vocês vão ver slides nessa direção. Eh,
+- `[00:16:25]` bom, agora a gente vai começar a entrar
+- `[00:16:29]` numa vertente mais prática de entender
+- `[00:16:32]` como funciona o modelo de linguagem
+- `[00:16:35]` e especialmente o que é um context
+- `[00:16:39]` window e aprender a lidar com ele. Essa
+- `[00:16:42]` é uma das formas importantes para você
+- `[00:16:45]` interagir com o modelo de linguagem.
+- `[00:16:48]` Então eu vou falar o que é um context
+- `[00:16:49]` window. Aqui eu tô partindo do
+- `[00:16:51]` pressuposto. As pessoas que estão
+- `[00:16:53]` assistindo esse vídeo já tem prática de
+- `[00:16:55]` interagir com qualquer um dos modelos
+- `[00:16:58]` que tem por aí, tá certo? Chatt, que é o
+- `[00:17:00]` clássico,
+- `[00:17:02]` Gemini, Cloud, Dipsic,
+- `[00:17:05]` Z, tá? Eh, enfim, tem eh
+- `[00:17:10]` tem vários modelos disponíveis
+- `[00:17:14]` hoje. E, eh, eu tô considerando que
+- `[00:17:17]` vocês já têm essa essa prática básica de
+- `[00:17:20]` mexer. Então, eu não vou explicar como
+- `[00:17:22]` interagir com modelo de linguagem. Eu
+- `[00:17:24]` vou eh mostrar só algumas coisas a
+- `[00:17:27]` partir desse ponto. Então, vamos começar
+- `[00:17:30]` a entender o que que é uma janela de
+- `[00:17:33]` contexto, que é uma coisa muito
+- `[00:17:36]` importante
+- `[00:17:38]` para ah aprender a lidar e a trabalhar
+- `[00:17:42]` com ah modelos de linguagem. Aqui, ó, eu
+- `[00:17:45]` já tô colocando na prática aquilo que eu
+- `[00:17:47]` tô recomendando para vocês. Tá vendo, ó?
+- `[00:17:49]` Eh, eu já tô dando os créditos que, por
+- `[00:17:52]` exemplo, essa imagem aqui, ela foi, na
+- `[00:17:55]` verdade, os slides em si, ela ela foi
+- `[00:17:57]` construída usando o chat GPT. É claro
+- `[00:18:01]` que eu conheço do tema e eu revisei para
+- `[00:18:04]` ver se o que ele produziu faz sentido,
+- `[00:18:06]` tá? Eu não tô só entregando para ele a
+- `[00:18:10]` responsabilidade de que se isso está
+- `[00:18:12]` correto ou não, tá?
+- `[00:18:15]` Então, eh, existe um conceito que é o
+- `[00:18:18]` conceito de prompt. prompt é aquilo que
+- `[00:18:20]` você escreve, hã, para o modelo de
+- `[00:18:23]` linguagem,
+- `[00:18:25]` eh, pedindo alguma coisa
+- `[00:18:29]` e daí ele responde. Eh, esse prompt ele
+- `[00:18:33]` tem um limite, né, com o crescimento,
+- `[00:18:37]` com a medida que os modelos de
+- `[00:18:38]` linguagens foram se tornando mais
+- `[00:18:40]` sofisticados, o prompt também foi
+- `[00:18:44]` crescendo de tamanho. Você passa a ter
+- `[00:18:46]` prompos maiores.
+- `[00:18:48]` Aquelas pessoas, aquele pessoal que
+- `[00:18:50]` trabalha com modelos mais simples, como
+- `[00:18:52]` é o meu caso, muitas vezes sabe que a
+- `[00:18:55]` gente tem que saber regular o tamanho do
+- `[00:18:58]` prompt, trabalhar com promptes menores,
+- `[00:19:01]` tá certo? Porque muitas vezes a gente
+- `[00:19:05]` perde essa janela de contexto,
+- `[00:19:10]` tá? Mas o que que é a janela de
+- `[00:19:11]` contexto? Você imagina aquilo, existe a
+- `[00:19:14]` parte visível que você entrega pro
+- `[00:19:17]` modelo de linguagem.
+- `[00:19:19]` E existe uma parte que você não tá
+- `[00:19:20]` vendo, mas que está lá. Você eh
+- `[00:19:26]` pede alguma coisa pro modelo de
+- `[00:19:28]` linguagem. Então isso é o é o é o que a
+- `[00:19:30]` gente chama de prompt prompt corrente,
+- `[00:19:32]` né? Então você tem um prompt que você
+- `[00:19:35]` vai lá e escreve alguma coisa pro modelo
+- `[00:19:38]` de linguagem,
+- `[00:19:40]` ok?
+- `[00:19:44]` Então isso é o que a gente tá chamando
+- `[00:19:46]` de current prompt, aquilo que eu fui lá
+- `[00:19:48]` e escrevi lá e entreguei pro modelo, tá?
+- `[00:19:51]` Os modelos de linguagem hoje em dia,
+- `[00:19:53]` eles permitem que você use o que a gente
+- `[00:19:56]` chama de instruções de sistema. é uma
+- `[00:19:58]` espécie de prompt pré-definido
+- `[00:20:02]` que toda vez que eh você submete um
+- `[00:20:07]` promptinguagem,
+- `[00:20:09]` ele anexa esse eh system instruction
+- `[00:20:13]` junto com o prompt para o modelo. Aí
+- `[00:20:16]` cada interface tem uma forma diferente
+- `[00:20:19]` de fazer isso. Hoje em dia isso também
+- `[00:20:22]` tá se transformando no que a gente tá
+- `[00:20:23]` chamando de skills, que é como se fosse
+- `[00:20:26]` um prompt ou instruções específicas
+- `[00:20:30]` eh voltadas a um certo tipo de tarefa.
+- `[00:20:33]` Por exemplo, aqui na na nesse vídeo, a
+- `[00:20:36]` gente pode colocar no system
+- `[00:20:40]` falando assim: "Olha, não escreva o
+- `[00:20:43]` código para mim e deixa isso fixo toda
+- `[00:20:46]` vez, porque aí eu não preciso ficar
+- `[00:20:49]` repetindo em cada prompt." E aí isso é o
+- `[00:20:51]` é o que a gente chama de system prompt,
+- `[00:20:53]` tá?
+- `[00:20:55]` Eh,
+- `[00:20:57]` esse retrieved provided context é porque
+- `[00:21:00]` muitas vezes a gente pode subir pro
+- `[00:21:02]` modelo de linguagem documentos, textos,
+- `[00:21:04]` especificações que vão estar associadas
+- `[00:21:08]` àquilo que a gente tá propondo. E aí
+- `[00:21:11]` vocês vão ver aqui eh um exemplo disso,
+- `[00:21:15]` tá?
+- `[00:21:17]` Depois a gente tem a o o histórico. Eu
+- `[00:21:20]` vou mostrar para vocês como é que isso é
+- `[00:21:22]` construído. Na medida que eu vou
+- `[00:21:24]` evoluindo pro próximo passo de prompt,
+- `[00:21:26]` ele vai anexando coisas nesse storic, tá
+- `[00:21:30]` certo?
+- `[00:21:32]` Eh, e finalmente tá aqui dentro dessa
+- `[00:21:36]` janela de contexto a própria resposta
+- `[00:21:38]` que o modelo deu pra gente, tá? Então
+- `[00:21:43]` vamos ver como é que funciona esse
+- `[00:21:45]` processo.
+- `[00:21:47]` A gente entrou lá no no nosso
+- `[00:21:51]` nosso chat e pediu alguma coisa. Que que
+- `[00:21:55]` a gente tem? A gente tem as instruções
+- `[00:21:57]` de sistemas. Se você tiver dado algumas
+- `[00:22:00]` instruções de sistemas,
+- `[00:22:02]` eh,
+- `[00:22:05]` e o prompt corrente, tá?
+- `[00:22:12]` Então, se submeteu isso aqui. Você tá
+- `[00:22:14]` vendo que as outras coisas aqui ainda
+- `[00:22:16]` não tão ocupando espaço, né? O espaço tá
+- `[00:22:19]` sendo ocupado por esses dois caras aqui.
+- `[00:22:22]` Tem inclusive eh sistemas que mesmo que
+- `[00:22:26]` você não tenha acesso, eles já têm
+- `[00:22:28]` algumas instruções
+- `[00:22:30]` pré-definidas que vão junto com o
+- `[00:22:32]` prompt, tá?
+- `[00:22:35]` Eh, e aí isso vai para modelo de
+- `[00:22:38]` linguagem.
+- `[00:22:42]` E vai gerar isso. Inclusive na
+- `[00:22:43]` disciplina a gente vai estudar como isso
+- `[00:22:45]` vai funcionar computacionalmente
+- `[00:22:48]` e isso vai gerar, ah, desculpa. Aí no
+- `[00:22:51]` próximo passo, você pode anexar
+- `[00:22:53]` documentos, anexar coisas, não é? Eh,
+- `[00:22:59]` e isso vai gerar
+- `[00:23:02]` uma resposta, tá? Então aí o modelo te
+- `[00:23:05]` responde eh
+- `[00:23:08]` aquilo sobre aquilo que você pediu, tá?
+- `[00:23:12]` Daí você eh
+- `[00:23:16]` o que que ele vai fazer? Você resolve
+- `[00:23:18]` que você vai continuar a conversa, tá? E
+- `[00:23:22]` tem gente que não sabe exatamente como é
+- `[00:23:25]` que funciona quando você continua a
+- `[00:23:28]` conversa. Então você tá no mesmo chat,
+- `[00:23:30]` você não saiu do chat e você vai
+- `[00:23:32]` continuar. que que ele vai fazer.
+- `[00:23:35]` Então, tem uma parte que algumas pessoas
+- `[00:23:38]` não têm consciência
+- `[00:23:41]` que aquilo que você falou antes e a
+- `[00:23:44]` resposta que o modelo deu, ela vai
+- `[00:23:48]` entrar num histórico,
+- `[00:23:50]` tá? Por que ela vai entrar no histórico?
+- `[00:23:52]` Porque na próxima rodada já vai ser um
+- `[00:23:55]` novo prompt e vai ser uma nova resposta,
+- `[00:23:58]` tá? Eu tô considerando que as instruções
+- `[00:24:01]` são fixas, não é? Elas não mudam e que
+- `[00:24:06]` eh o contexto, aquela, aqueles
+- `[00:24:08]` documentos, eles ficam lá e podem eh
+- `[00:24:11]` digamos assim ser
+- `[00:24:14]` repetidos, mas o prompt vai mudar na
+- `[00:24:17]` próxima rodada de conversa. Então ele
+- `[00:24:19]` vai pegar o prompt anterior e o a
+- `[00:24:23]` resposta do modelo anterior e vai
+- `[00:24:24]` colocar num histórico, tá?
+- `[00:24:28]` E então o que significa, [roncando] e é
+- `[00:24:30]` isso que você tem que ter eh consciência
+- `[00:24:33]` que na medida que você vai falando,
+- `[00:24:35]` falando, falando, falando, esse prompt
+- `[00:24:38]` vai crescendo, tá? Tem modelos, tem não,
+- `[00:24:43]` todos os modelos tem que ter estratégias
+- `[00:24:46]` para lidar com o crescimento do prompt.
+- `[00:24:48]` Alguns fazem cortes quando o prompt fica
+- `[00:24:50]` muito grande.
+- `[00:24:52]` Alguns fazem sumarizações,
+- `[00:24:55]` tá? Eh, tem alguns que te avisam que
+- `[00:24:58]` estão fazendo isso, tem alguns que não.
+- `[00:25:00]` Então, tudo isso eh faz parte do jogo,
+- `[00:25:03]` tá? Eh, e é importante você entender
+- `[00:25:06]` isso. E por que que é importante você
+- `[00:25:09]` entender isso? Porque você tem que
+- `[00:25:10]` aprender quando você estiver interagindo
+- `[00:25:13]` com o modelo de linguagem,
+- `[00:25:16]` eh, a lidar com certos certas situações
+- `[00:25:20]` nessa direção, tá? Por exemplo, que que
+- `[00:25:23]` a gente tem que aprender a lidar?
+- `[00:25:27]` Eh, ah, desculpa, a gente vai voltar
+- `[00:25:30]` para lá. Então, quando você continua,
+- `[00:25:33]` ele então agora vai ter tudo isso dentro
+- `[00:25:35]` do prompt dele, né? As instruções,
+- `[00:25:38]` conversação, etc, etc.
+- `[00:25:41]` E em alguns momentos eu falei isso, não
+- `[00:25:43]` lembrava que tinha uma figura, tem o que
+- `[00:25:45]` a gente chama de higiene, né? e o
+- `[00:25:48]` sistema dá uma limpada, dá uma
+- `[00:25:50]` sumarizada ou corta
+- `[00:25:53]` a o que ele tinha antes para poder o
+- `[00:25:55]` prompt não ficar infinito.
+- `[00:25:58]` Então isso leva a algumas práticas que
+- `[00:26:01]` você vai ter que aprender a fazer, tá?
+- `[00:26:05]` Só continue o chat se for necessário.
+- `[00:26:07]` Então tem gente que acha que pode ficar
+- `[00:26:09]` o tempo todo, continua, continua e aí o
+- `[00:26:12]` prompt vai crescendo. E às vezes naquilo
+- `[00:26:14]` que você está fazendo,
+- `[00:26:16]` você pode querer ou pode ser
+- `[00:26:19]` interessante começar um novo chat,
+- `[00:26:22]` certo?
+- `[00:26:24]` Eh, e e aí eu vou mostrar para vocês que
+- `[00:26:27]` às vezes, ah, mas eu vou começar um novo
+- `[00:26:28]` chat, mas é no mesmo projeto, como é que
+- `[00:26:30]` ele vai saber? Então, eh, você pode, eh,
+- `[00:26:35]` requisitar, e isso eu vou mostrar para
+- `[00:26:39]` vocês como você pode requisitar pro
+- `[00:26:42]` sistema
+- `[00:26:44]` para ele fazer eh especificações,
+- `[00:26:47]` tabelas, outline, checklist, tudo isso
+- `[00:26:51]` você pode pedir para ele fazer e se você
+- `[00:26:53]` for começar um novo chat, você pode usar
+- `[00:26:55]` essas coisas para ele eh trabalhar. Isso
+- `[00:27:00]` é melhor do que deixar o promp crescer a
+- `[00:27:02]` infinito. Por quê? Porque você não pode
+- `[00:27:05]` ficar muita informação que não é
+- `[00:27:07]` relevante ali, tá? Toda vez que você vai
+- `[00:27:11]` conversar com ele, entregue só o que é
+- `[00:27:14]` necessário, tá? Algumas vezes, por
+- `[00:27:17]` exemplo, eu quero mostrar para ele uma
+- `[00:27:19]` tabela. Minha tabela é gigantesca, tem
+- `[00:27:22]` 10.000 registros. Não vou entregar a
+- `[00:27:23]` tabela inteira. eu recorto um pedaço da
+- `[00:27:25]` tabela, entrego para ele um recorte só
+- `[00:27:27]` para ele ver o formato, por exemplo, tá
+- `[00:27:29]` certo?
+- `[00:27:31]` E isso significa que você vai
+- `[00:27:33]` direcionando, né, a visão, né, você vai
+- `[00:27:37]` entregando para ele só o que ele precisa
+- `[00:27:38]` ver naquele momento. Muitas vezes a
+- `[00:27:41]` gente pode usar o Ll,
+- `[00:27:44]` certo? Quando a gente usa dentro de um
+- `[00:27:46]` ambiente,
+- `[00:27:48]` a gente
+- `[00:27:50]` vai dizer os arquivos que ele tem que
+- `[00:27:52]` olhar, que parte, mas não é o que a
+- `[00:27:54]` gente vai fazer hoje. Hoje a gente vai
+- `[00:27:55]` usar basicamente a versão web, tá bom?
+- `[00:28:00]` Eu vou dividir esse vídeo em duas
+- `[00:28:02]` partes. Então, isso que eu acabei de
+- `[00:28:03]` apresentar, essas técnicas são a
+- `[00:28:06]` primeira parte e na segunda parte, que
+- `[00:28:09]` vai ser no próximo vídeo, eu vou mostrar
+- `[00:28:11]` sobre esse zombie house aqui, tá? que é
+- `[00:28:14]` o problema que a gente vai atacar. Na
+- `[00:28:17]` verdade, a gente vai atacar um problema
+- `[00:28:18]` de que você imagina num cenário fictício
+- `[00:28:21]` de zumbis que eu tenho doenças,
+- `[00:28:26]` eh, sintomas,
+- `[00:28:29]` eh, análise e e outros exames de
+- `[00:28:32]` laboratório,
+- `[00:28:33]` diagnósticos prévios. E eu quero usar
+- `[00:28:36]` esses dados para me dar suporte a a
+- `[00:28:41]` fazer fazer o diagnóstico
+- `[00:28:45]` dos zumbis, tá? O desafio, como essa é
+- `[00:28:49]` uma disciplina de natural language
+- `[00:28:51]` processing, é que eu vou apresentar os
+- `[00:28:55]` os dados, né, os exames dessa maneira,
+- `[00:28:58]` vão ser fichas que vão ser textos, né?
+- `[00:29:01]` Não é tudo organizadozinho, bonitinho em
+- `[00:29:03]` tabelas. E o nosso desafio vai ser
+- `[00:29:06]` extrair as informações no formato
+- `[00:29:08]` estruturado para poder responder algumas
+- `[00:29:11]` coisas. Então, eh essas fichas eu eu
+- `[00:29:15]` mostrei bonitinho aqui, mas elas vão
+- `[00:29:16]` estar assim, ó, em MarkD.
+- `[00:29:20]` Se você não sabe o que é markd, seria
+- `[00:29:21]` bom você dar uma olhada, uma lida na
+- `[00:29:23]` internet. Ele é um formato de escrita de
+- `[00:29:26]` texto usando um conjunto muito
+- `[00:29:29]` simplificado de caracteres. Por exemplo,
+- `[00:29:31]` isso aqui em cima quer dizer título, tá?
+- `[00:29:34]` Esses dois asterísticos em volta quer
+- `[00:29:36]` dizer Então, eh, isso tá em
+- `[00:29:38]` markdown e o nosso sistema vai ter que
+- `[00:29:41]` ser capaz de pegar uma ficha dessa e
+- `[00:29:43]` extrair as informações que a gente quer
+- `[00:29:44]` de forma estruturada.
+- `[00:29:46]` O que que é estruturado? Se você não
+- `[00:29:48]` sabe o que é estruturado, assista lá os
+- `[00:29:50]` meus primeiros vídeos dessa disciplina.
+- `[00:29:52]` Mas basicamente, por exemplo, a gente
+- `[00:29:54]` quer transformar os textos numa coisa
+- `[00:29:56]` parecida com essa tabela aqui, tá? E que
+- `[00:29:58]` eu tenho eh diagnó, os sintomas, o
+- `[00:30:01]` diagnóstico, análise de sangue, etc. Tá?
+- `[00:30:06]` Eh, qual é então o objetivo do que a
+- `[00:30:08]` gente vai fazer com o modelo de
+- `[00:30:09]` linguagem? A gente vai transformar
+- `[00:30:11]` textos no formato estruturado. É isso
+- `[00:30:14]` que a gente vai fazer.
+- `[00:30:16]` Por que a gente vai fazer isso? Porque a
+- `[00:30:18]` gente vai usar isso depois para, por
+- `[00:30:20]` exemplo, achar registros contas e
+- `[00:30:24]` doenças. Ah, mas eu podia fazer isso eh
+- `[00:30:27]` olhando diretamente o texto. Novamente,
+- `[00:30:29]` se você assistir as minhas primeiras
+- `[00:30:31]` aulas, você vai ver que esse é um
+- `[00:30:32]` desafio de extração de informação que a
+- `[00:30:35]` gente vai trazer aqui, tá? Eu posso
+- `[00:30:37]` querer usar isso para associar sintomas
+- `[00:30:39]` a doenças, tá? Para fazer o suporte
+- `[00:30:42]` diagnóstico, tá? E eu posso analisar eh
+- `[00:30:46]` doenças comuns, não é, que são ou
+- `[00:30:50]` sintomas que são comuns em todas as
+- `[00:30:51]` doenças ou são específicas de uma
+- `[00:30:53]` doença. Eu quero chamar a atenção que
+- `[00:30:56]` aqui nesse vídeo a gente só vai lidar
+- `[00:30:58]` com a questão de extrair de não
+- `[00:31:00]` estruturado para estruturado. Tem várias
+- `[00:31:02]` outras coisas que a gente estudou na
+- `[00:31:03]` disciplina, como por exemplo, eh, índice
+- `[00:31:06]` invertido, eh e umas coisas que a gente
+- `[00:31:09]` vai estudar de dar relevância aos termos
+- `[00:31:13]` que não vão entrar aqui, porque senão
+- `[00:31:15]` vai ficar um vídeo muito grande. Eu vou
+- `[00:31:17]` dar foco só nessa parte aqui, tá? A
+- `[00:31:21]` gente vai fazer isso usando o dipsic.
+- `[00:31:23]` Então, antes de assistir o próximo
+- `[00:31:25]` vídeo, se você quiser, você pode dar uma
+- `[00:31:26]` passeada. Oepsi é um modelo de linguagem
+- `[00:31:29]` que a gente vai usar, tá? Eh, porque a
+- `[00:31:32]` escolha do GPSIC, eh, ele tem um centro
+- `[00:31:36]` de transparência que eu gosto bastante,
+- `[00:31:39]` tá? Eh, e eu acho que que vale a pena,
+- `[00:31:44]` né, vocês darem uma olhada aqui no no
+- `[00:31:46]` centro de transparência deles, tá? Onde
+- `[00:31:49]` ele fala sobre os princípios do modelo,
+- `[00:31:51]` etc, etc. E tem uma outra coisa que eu
+- `[00:31:54]` gosto no Dipsic, é que ele tem licenças
+- `[00:31:58]` eh open source, tá? E tem aqui uma
+- `[00:32:02]` sessão onde ele discute as licenças,
+- `[00:32:04]` quer dizer que você tem um modelo
+- `[00:32:05]` disponível para baixar.
+- `[00:32:07]` Eh, e ele tem muita coisa eh no centro
+- `[00:32:10]` de transparência, ele fala sobre os
+- `[00:32:12]` dados de origem. Então, eu gosto da
+- `[00:32:15]` política do modelo, tá? E ele tem uma
+- `[00:32:19]` interface gratuita que você pode
+- `[00:32:21]` utilizar e que a gente vai explorar
+- `[00:32:23]` nesse vídeo, tá?
+- `[00:32:26]` OK. Então, a gente tá encerrando essa
+- `[00:32:29]` primeira parte e na segunda parte eu vou
+- `[00:32:31]` abrir com vocês o depsic e a gente vai
+- `[00:32:33]` trabalhar com ele para resolver esse
+- `[00:32:36]` problema, tá certo? Muito obrigado e até
+- `[00:32:40]` o próximo vídeo.

@@ -1,0 +1,24 @@
+{
+  "total_documents": 200,
+  "train_documents": 160,
+  "test_documents": 40,
+  "annotated_sentences": 4407,
+  "entity_counts_by_type": {
+    "HistoricalContext": 392,
+    "Finding": 626,
+    "SymptomObservation": 3382,
+    "Qualifier": 3657,
+    "Anatomy": 2953,
+    "LabResult": 2848,
+    "ExamInstance": 4598,
+    "Diagnosis": 1362,
+    "ProcedureInstance": 1036,
+    "DrugAdministration": 1080
+  },
+  "total_gold_re_instances": 3891,
+  "relation_counts_by_label": {
+    "LOCATED_IN": 380,
+    "NONE": 3357,
+    "HAS_RESULT_OR_QUALIFIER": 154
+  }
+}
