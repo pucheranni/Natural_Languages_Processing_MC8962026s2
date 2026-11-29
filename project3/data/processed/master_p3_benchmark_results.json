@@ -3,268 +3,1859 @@
     "duckdb_total_cases": 98641,
     "hybrid_indexed_cohort_cases": 1134,
     "deep_kg_cases_extracted": 334,
-    "total_nodes_p3": 19768,
-    "total_edges_p3": 26850,
-    "extraction_wall_time_sec": 434.3,
+    "llm_enriched_cases_count": 56,
+    "total_nodes_p3": 19705,
+    "total_edges_p3": 33983,
+    "extraction_wall_time_sec": 808.1,
     "node_types_distribution": {
       "ExamInstance": 4692,
       "SymptomObservation": 3599,
       "Anatomy": 3546,
-      "LabResult": 2580,
-      "DrugAdministration": 1412,
-      "Diagnosis": 1203,
-      "ProcedureInstance": 1032,
-      "Finding": 680,
+      "LabResult": 2564,
+      "DrugAdministration": 1394,
+      "Diagnosis": 1204,
+      "ProcedureInstance": 1035,
+      "Finding": 689,
       "HistoricalContext": 456,
       "Patient": 334,
-      "CanonicalConcept": 234
+      "CanonicalConcept": 192
+    },
+    "node_discovery_methods": {
+      "TRANSFORMER_BIO_NER": 18922,
+      "CASE_ROOT": 334,
+      "LLM_BREAKING_SENTENCES": 174,
+      "EXACT_OR_DIACHRONIC": 127,
+      "DIACHRONIC_LEXICON_1906": 52,
+      "CONTRASTIVE_PUBMEDBERT-BASE-": 45,
+      "REGEX_QUANT": 31,
+      "CURATED_TBOX_AXIOM": 20
     },
     "edge_relations_distribution": {
-      "UNDERWENT_TEST": 6990,
-      "INSTANCE_OF": 5725,
-      "PRECEDES": 5354,
-      "PRESENTS_WITH": 3153,
-      "TREATED_WITH": 2335,
-      "DIAGNOSED_WITH": 1086,
-      "DENIES_OR_ABSENT": 828,
-      "HAS_HISTORY": 634,
-      "ASSOCIATED_WITH": 628,
-      "EXCLUDES": 114,
-      "HAS_RESULT_OR_QUALIFIER": 3
+      "UNDERWENT_TEST": 6972,
+      "NARRATIVE_FOLLOWS": 5354,
+      "INSTANCE_OF": 3360,
+      "PRESENTS_WITH": 3149,
+      "LOCATED_IN": 2759,
+      "TREATED_WITH": 2505,
+      "REVEALS": 1894,
+      "HAS_RESULT_OR_QUALIFIER": 1621,
+      "PRECEDES": 1356,
+      "DIAGNOSED_WITH": 1087,
+      "SUPPORTS": 999,
+      "DENIES_OR_ABSENT": 842,
+      "ASSOCIATED_WITH": 636,
+      "HAS_HISTORY": 631,
+      "TARGETS": 346,
+      "EXCLUDES": 335,
+      "CONFIRMS": 107,
+      "HAS_CLASSIC_SYMPTOM": 15,
+      "CONFIRMED_BY_EXAM": 9,
+      "ELEVATES_BIOMARKER": 3,
+      "TREATED_BY_PROCEDURE": 1,
+      "TREATED_WITH_FIRST_LINE": 1,
+      "CONTRAINDICATED_DRUG": 1
+    },
+    "edge_methods_distribution": {
+      "TRANSFORMER_BIO_NER": 15383,
+      "PEFT_LORA_VERIFIED": 7898,
+      "NARRATIVE_SENTENCE_ORDER": 5354,
+      "EXACT_OR_DIACHRONIC": 2810,
+      "PEFT_LORA_TEMPORAL": 1356,
+      "CONTRASTIVE_PUBMEDBERT-BASE-": 550,
+      "RULE_NEGEX_EXCLUDES": 245,
+      "LLM_BREAKING_SENTENCES": 167,
+      "NEURO_SYMBOLIC_HORN_CLOSURE": 107,
+      "DIACHRONIC_LEXICON_1906": 52,
+      "REGEX_QUANT": 31,
+      "CURATED_TBOX_AXIOM": 30
+    }
+  },
+  "c2_llm_vs_no_llm_56": {
+    "no_llm": {
+      "total_nodes": 4656,
+      "total_edges": 8054,
+      "regex_quant_nodes": 20,
+      "llm_breaking_nodes": 0,
+      "lora_verified_edges": 1962
+    },
+    "with_llm_fewshot_56": {
+      "llm_model": "qwen2.5-coder:7b",
+      "strategy": "few_shot",
+      "wall_time_sec": 712.7,
+      "total_nodes": 4661,
+      "total_edges": 8051,
+      "regex_quant_nodes": 0,
+      "llm_breaking_nodes": 174,
+      "lora_verified_edges": 1958
     }
   },
   "embedding_world_lab_16_11": {
-    "DistilBERT_MLM_CLS": {
-      "model": "distilbert-base-uncased",
-      "pooling": "cls",
-      "sim_related_1x2": 0.9539,
-      "mean_unrelated_sim": 0.9282,
-      "discriminative_spread": 0.0459
-    },
-    "BGE_Small_Contrastive_CLS": {
-      "model": "BAAI/bge-small-en-v1.5",
-      "pooling": "cls",
-      "sim_related_1x2": 0.7472,
-      "mean_unrelated_sim": 0.6006,
-      "discriminative_spread": 0.1754
-    },
-    "PubMedBERT_Contrastive_Mean": {
-      "model": "NeuML/pubmedbert-base-embeddings",
-      "pooling": "mean",
-      "sim_related_1x2": 0.6622,
-      "mean_unrelated_sim": 0.1505,
-      "discriminative_spread": 0.5389
+    "num_sentences": 16,
+    "num_specialties": 4,
+    "models": {
+      "DistilBERT_MLM_CLS": {
+        "model": "distilbert-base-uncased",
+        "pooling": "cls",
+        "mean_intra_specialty_sim": 0.9478,
+        "mean_inter_specialty_sim": 0.9453,
+        "min_inter_specialty_sim": 0.8959,
+        "discriminative_spread": 0.0026,
+        "spread_formula": "mean_intra_specialty_sim - mean_inter_specialty_sim"
+      },
+      "BGE_Small_Contrastive_CLS": {
+        "model": "BAAI/bge-small-en-v1.5",
+        "pooling": "cls",
+        "mean_intra_specialty_sim": 0.6849,
+        "mean_inter_specialty_sim": 0.6281,
+        "min_inter_specialty_sim": 0.5363,
+        "discriminative_spread": 0.0567,
+        "spread_formula": "mean_intra_specialty_sim - mean_inter_specialty_sim"
+      },
+      "PubMedBERT_Contrastive_Mean": {
+        "model": "NeuML/pubmedbert-base-embeddings",
+        "pooling": "mean",
+        "mean_intra_specialty_sim": 0.3338,
+        "mean_inter_specialty_sim": 0.1812,
+        "min_inter_specialty_sim": 0.0049,
+        "discriminative_spread": 0.1526,
+        "spread_formula": "mean_intra_specialty_sim - mean_inter_specialty_sim"
+      }
+    }
+  },
+  "m4_entity_linker_calibration": {
+    "num_mentions": 30,
+    "num_nil_out_of_catalog": 10,
+    "models": {
+      "PubMedBERT_Contrastive_Mean": {
+        "model": "NeuML/pubmedbert-base-embeddings",
+        "pooling": "mean",
+        "by_threshold": {
+          "0.62": {
+            "overall_accuracy": 0.8333,
+            "in_catalog_accuracy": 0.9,
+            "nil_rejection_accuracy": 0.7,
+            "errors": [
+              {
+                "mention": "left epigastrium",
+                "gold": "Abdomen",
+                "pred": "NIL"
+              },
+              {
+                "mention": "echocardiography",
+                "gold": "Echocardiography",
+                "pred": "echocardiography"
+              },
+              {
+                "mention": "AXIOS stent",
+                "gold": "NIL",
+                "pred": "Stents"
+              },
+              {
+                "mention": "Killian-Jamieson diverticulum",
+                "gold": "NIL",
+                "pred": "diverticulum"
+              },
+              {
+                "mention": "splinter hemorrhages",
+                "gold": "NIL",
+                "pred": "Hemorrhage"
+              }
+            ]
+          },
+          "0.75": {
+            "overall_accuracy": 0.9,
+            "in_catalog_accuracy": 0.9,
+            "nil_rejection_accuracy": 0.9,
+            "errors": [
+              {
+                "mention": "left epigastrium",
+                "gold": "Abdomen",
+                "pred": "NIL"
+              },
+              {
+                "mention": "echocardiography",
+                "gold": "Echocardiography",
+                "pred": "echocardiography"
+              },
+              {
+                "mention": "AXIOS stent",
+                "gold": "NIL",
+                "pred": "Stents"
+              }
+            ]
+          },
+          "0.82": {
+            "overall_accuracy": 0.9,
+            "in_catalog_accuracy": 0.9,
+            "nil_rejection_accuracy": 0.9,
+            "errors": [
+              {
+                "mention": "left epigastrium",
+                "gold": "Abdomen",
+                "pred": "NIL"
+              },
+              {
+                "mention": "echocardiography",
+                "gold": "Echocardiography",
+                "pred": "echocardiography"
+              },
+              {
+                "mention": "AXIOS stent",
+                "gold": "NIL",
+                "pred": "Stents"
+              }
+            ]
+          },
+          "0.88": {
+            "overall_accuracy": 0.9,
+            "in_catalog_accuracy": 0.9,
+            "nil_rejection_accuracy": 0.9,
+            "errors": [
+              {
+                "mention": "left epigastrium",
+                "gold": "Abdomen",
+                "pred": "NIL"
+              },
+              {
+                "mention": "echocardiography",
+                "gold": "Echocardiography",
+                "pred": "echocardiography"
+              },
+              {
+                "mention": "AXIOS stent",
+                "gold": "NIL",
+                "pred": "Stents"
+              }
+            ]
+          }
+        }
+      },
+      "SapBERT_UMLS_CLS": {
+        "model": "cambridgeltl/SapBERT-from-PubMedBERT-fulltext",
+        "pooling": "cls",
+        "by_threshold": {
+          "0.62": {
+            "overall_accuracy": 0.8667,
+            "in_catalog_accuracy": 0.9,
+            "nil_rejection_accuracy": 0.8,
+            "errors": [
+              {
+                "mention": "left epigastrium",
+                "gold": "Abdomen",
+                "pred": "NIL"
+              },
+              {
+                "mention": "echocardiography",
+                "gold": "Echocardiography",
+                "pred": "echocardiography"
+              },
+              {
+                "mention": "AXIOS stent",
+                "gold": "NIL",
+                "pred": "Stents"
+              },
+              {
+                "mention": "Killian-Jamieson diverticulum",
+                "gold": "NIL",
+                "pred": "diverticulum"
+              }
+            ]
+          },
+          "0.75": {
+            "overall_accuracy": 0.8667,
+            "in_catalog_accuracy": 0.9,
+            "nil_rejection_accuracy": 0.8,
+            "errors": [
+              {
+                "mention": "left epigastrium",
+                "gold": "Abdomen",
+                "pred": "NIL"
+              },
+              {
+                "mention": "echocardiography",
+                "gold": "Echocardiography",
+                "pred": "echocardiography"
+              },
+              {
+                "mention": "AXIOS stent",
+                "gold": "NIL",
+                "pred": "Stents"
+              },
+              {
+                "mention": "Killian-Jamieson diverticulum",
+                "gold": "NIL",
+                "pred": "diverticulum"
+              }
+            ]
+          },
+          "0.82": {
+            "overall_accuracy": 0.9,
+            "in_catalog_accuracy": 0.9,
+            "nil_rejection_accuracy": 0.9,
+            "errors": [
+              {
+                "mention": "left epigastrium",
+                "gold": "Abdomen",
+                "pred": "NIL"
+              },
+              {
+                "mention": "echocardiography",
+                "gold": "Echocardiography",
+                "pred": "echocardiography"
+              },
+              {
+                "mention": "AXIOS stent",
+                "gold": "NIL",
+                "pred": "Stents"
+              }
+            ]
+          },
+          "0.88": {
+            "overall_accuracy": 0.9,
+            "in_catalog_accuracy": 0.9,
+            "nil_rejection_accuracy": 0.9,
+            "errors": [
+              {
+                "mention": "left epigastrium",
+                "gold": "Abdomen",
+                "pred": "NIL"
+              },
+              {
+                "mention": "echocardiography",
+                "gold": "Echocardiography",
+                "pred": "echocardiography"
+              },
+              {
+                "mention": "AXIOS stent",
+                "gold": "NIL",
+                "pred": "Stents"
+              }
+            ]
+          }
+        }
+      }
     }
   },
   "proof1_multicare_56_mesh": {
-    "evaluated_cases": 7,
+    "evaluated_cases": 41,
+    "mesh_plus_keywords_same_cases": {
+      "evaluated_cases": 41,
+      "p1_recomputed_same_cases": {
+        "nodes": 1607,
+        "edges": 3757,
+        "precision_pct": 22.21,
+        "recall_pct": 40.98,
+        "f1_pct": 23.5,
+        "f1_ci95_pct": [
+          18.89,
+          28.03
+        ],
+        "jaccard_pct": 13.04
+      },
+      "p3_neuro_symbolic_same_cases": {
+        "nodes": 4661,
+        "precision_pct": 6.15,
+        "recall_pct": 54.34,
+        "f1_pct": 10.47,
+        "f1_ci95_pct": [
+          7.96,
+          13.21
+        ],
+        "jaccard_pct": 4.99,
+        "edges": 8051
+      }
+    },
+    "mesh_only_same_cases": {
+      "evaluated_cases": 7,
+      "p1_recomputed_same_cases": {
+        "nodes": 1607,
+        "edges": 3757,
+        "precision_pct": 25.34,
+        "recall_pct": 41.46,
+        "f1_pct": 24.95,
+        "f1_ci95_pct": [
+          16.88,
+          33.75
+        ],
+        "jaccard_pct": 12.81
+      },
+      "p3_neuro_symbolic_same_cases": {
+        "nodes": 4661,
+        "precision_pct": 3.67,
+        "recall_pct": 38.61,
+        "f1_pct": 6.63,
+        "f1_ci95_pct": [
+          4.82,
+          8.36
+        ],
+        "jaccard_pct": 3.58
+      }
+    },
     "p1_reference": {
       "nodes": 1607,
       "edges": 3757,
-      "precision_pct": 20.98,
-      "recall_pct": 40.25,
-      "f1_pct": 22.2,
-      "jaccard_pct": 12.94
+      "precision_pct": 22.21,
+      "recall_pct": 40.98,
+      "f1_pct": 23.5,
+      "f1_ci95_pct": [
+        18.89,
+        28.03
+      ],
+      "jaccard_pct": 13.04
+    },
+    "p3_neuro_symbolic_56": {
+      "nodes": 4661,
+      "precision_pct": 6.15,
+      "recall_pct": 54.34,
+      "f1_pct": 10.47,
+      "f1_ci95_pct": [
+        7.96,
+        13.21
+      ],
+      "jaccard_pct": 4.99,
+      "edges": 8051
     },
     "p2_reference": {
       "nodes": 1652,
       "edges": 3991,
       "note": "P2 não mediu MeSH Gold; apenas Macro-F1 relacional silver (CV) foi reportado.",
       "relation_cv_macro_f1_silver": 0.6173
-    },
-    "p3_neuro_symbolic_56": {
-      "nodes": 4707,
-      "precision_pct": 6.59,
-      "recall_pct": 49.38,
-      "f1_pct": 11.14,
-      "jaccard_pct": 4.55,
-      "edges": 6413
-    },
-    "other_groups_p1_ref": {
-      "total_cases_evaluated": 35,
-      "naive_baseline": {
-        "precision": 0.3193,
-        "recall": 0.4212,
-        "f1_score": 0.3348,
-        "jaccard": 0.217,
-        "recall_at_10": 0.425
+    }
+  },
+  "proof1_maccrobat_clean_ner_c3": {
+    "leakage_free_protocol": true,
+    "note": "PubMedBERT MLM pré-treinado (sem ajuste prévio no MACCROBAT) treinado estritamente nos 140 docs de treino, selecionado em 30 docs de validação e avaliado em 30 docs de teste. Métricas exigem correspondência de tipo da entidade. O modelo d4data/biomedical-ner-all NÃO é usado neste benchmark por ter sido treinado originalmente no MACCROBAT (C3).",
+    "backbone": "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
+    "evaluated_test_docs": 30,
+    "evaluated_sentences": 626,
+    "best_epoch": 5,
+    "best_val_strict_f1": 0.7077,
+    "epoch_history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.9673,
+        "val_strict_f1": 0.6643,
+        "val_relaxed_f1": 0.779
       },
-      "sota_pipeline": {
-        "precision": 0.2314,
-        "recall": 0.3753,
-        "f1_score": 0.223,
-        "jaccard": 0.1307,
-        "recall_at_10": 0.2825
+      {
+        "epoch": 2,
+        "train_loss": 0.329,
+        "val_strict_f1": 0.7003,
+        "val_relaxed_f1": 0.807
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.2156,
+        "val_strict_f1": 0.7052,
+        "val_relaxed_f1": 0.811
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.1354,
+        "val_strict_f1": 0.7067,
+        "val_relaxed_f1": 0.8163
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.0885,
+        "val_strict_f1": 0.7077,
+        "val_relaxed_f1": 0.8172
+      },
+      {
+        "epoch": 6,
+        "train_loss": 0.0684,
+        "val_strict_f1": 0.7064,
+        "val_relaxed_f1": 0.8177
       }
+    ],
+    "training_wall_sec": 677.58,
+    "P1_Symbolic_Gazetteer": {
+      "strict_typed": {
+        "tp": 175,
+        "fp": 365,
+        "fn": 2360,
+        "precision": 0.3241,
+        "recall": 0.069,
+        "f1": 0.1138,
+        "f1_ci95": [
+          0.0945,
+          0.1331
+        ]
+      },
+      "relaxed_typed": {
+        "tp": 266,
+        "fp": 274,
+        "fn": 2269,
+        "precision": 0.4926,
+        "recall": 0.1049,
+        "f1": 0.173,
+        "f1_ci95": [
+          0.1466,
+          0.2017
+        ]
+      },
+      "precision": 0.4926,
+      "recall": 0.1049,
+      "f1": 0.173
+    },
+    "P3_PubMedBERT_Clean_NER": {
+      "strict_typed": {
+        "tp": 1871,
+        "fp": 765,
+        "fn": 664,
+        "precision": 0.7098,
+        "recall": 0.7381,
+        "f1": 0.7237,
+        "f1_ci95": [
+          0.6952,
+          0.7495
+        ]
+      },
+      "relaxed_typed": {
+        "tp": 2157,
+        "fp": 479,
+        "fn": 378,
+        "precision": 0.8183,
+        "recall": 0.8509,
+        "f1": 0.8343,
+        "f1_ci95": [
+          0.8101,
+          0.8534
+        ]
+      },
+      "per_type_strict_f1": {
+        "Diagnosis": 0.6066,
+        "SymptomObservation": 0.716,
+        "DrugAdministration": 0.8151,
+        "ExamInstance": 0.7671,
+        "LabResult": 0.7406,
+        "ProcedureInstance": 0.6168,
+        "Anatomy": 0.7018,
+        "Finding": 0.7853
+      },
+      "precision": 0.8183,
+      "recall": 0.8509,
+      "f1": 0.8343
     }
   },
   "proof1_maccrobat_gold_ner": {
-    "evaluated_test_docs": 40,
-    "evaluated_sentences": 836,
+    "leakage_free_protocol": true,
+    "note": "PubMedBERT MLM pré-treinado (sem ajuste prévio no MACCROBAT) treinado estritamente nos 140 docs de treino, selecionado em 30 docs de validação e avaliado em 30 docs de teste. Métricas exigem correspondência de tipo da entidade. O modelo d4data/biomedical-ner-all NÃO é usado neste benchmark por ter sido treinado originalmente no MACCROBAT (C3).",
+    "backbone": "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
+    "evaluated_test_docs": 30,
+    "evaluated_sentences": 626,
+    "best_epoch": 5,
+    "best_val_strict_f1": 0.7077,
+    "epoch_history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.9673,
+        "val_strict_f1": 0.6643,
+        "val_relaxed_f1": 0.779
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.329,
+        "val_strict_f1": 0.7003,
+        "val_relaxed_f1": 0.807
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.2156,
+        "val_strict_f1": 0.7052,
+        "val_relaxed_f1": 0.811
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.1354,
+        "val_strict_f1": 0.7067,
+        "val_relaxed_f1": 0.8163
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.0885,
+        "val_strict_f1": 0.7077,
+        "val_relaxed_f1": 0.8172
+      },
+      {
+        "epoch": 6,
+        "train_loss": 0.0684,
+        "val_strict_f1": 0.7064,
+        "val_relaxed_f1": 0.8177
+      }
+    ],
+    "training_wall_sec": 677.58,
     "P1_Symbolic_Gazetteer": {
-      "tp": 572,
-      "fp": 115,
-      "fn": 2842,
-      "precision": 0.8326,
-      "recall": 0.1675,
-      "f1": 0.279
+      "strict_typed": {
+        "tp": 175,
+        "fp": 365,
+        "fn": 2360,
+        "precision": 0.3241,
+        "recall": 0.069,
+        "f1": 0.1138,
+        "f1_ci95": [
+          0.0945,
+          0.1331
+        ]
+      },
+      "relaxed_typed": {
+        "tp": 266,
+        "fp": 274,
+        "fn": 2269,
+        "precision": 0.4926,
+        "recall": 0.1049,
+        "f1": 0.173,
+        "f1_ci95": [
+          0.1466,
+          0.2017
+        ]
+      },
+      "precision": 0.4926,
+      "recall": 0.1049,
+      "f1": 0.173
     },
-    "P3_Transformer_BioNER": {
-      "tp": 2681,
-      "fp": 477,
-      "fn": 733,
-      "precision": 0.849,
-      "recall": 0.7853,
-      "f1": 0.8159
+    "P3_PubMedBERT_Clean_NER": {
+      "strict_typed": {
+        "tp": 1871,
+        "fp": 765,
+        "fn": 664,
+        "precision": 0.7098,
+        "recall": 0.7381,
+        "f1": 0.7237,
+        "f1_ci95": [
+          0.6952,
+          0.7495
+        ]
+      },
+      "relaxed_typed": {
+        "tp": 2157,
+        "fp": 479,
+        "fn": 378,
+        "precision": 0.8183,
+        "recall": 0.8509,
+        "f1": 0.8343,
+        "f1_ci95": [
+          0.8101,
+          0.8534
+        ]
+      },
+      "per_type_strict_f1": {
+        "Diagnosis": 0.6066,
+        "SymptomObservation": 0.716,
+        "DrugAdministration": 0.8151,
+        "ExamInstance": 0.7671,
+        "LabResult": 0.7406,
+        "ProcedureInstance": 0.6168,
+        "Anatomy": 0.7018,
+        "Finding": 0.7853
+      },
+      "precision": 0.8183,
+      "recall": 0.8509,
+      "f1": 0.8343
     }
   },
   "proof1_maccrobat_lora_re": {
+    "selected_lora_model": "M5_LoRA_DistilBERT",
     "backbone": "distilbert-base-uncased",
     "device": "cuda",
-    "train_size": 3147,
-    "test_size": 744,
+    "seeds": [
+      42,
+      137,
+      2026
+    ],
+    "split_protocol": "document_disjoint_70_15_15_val_model_selection",
+    "train_docs": 140,
+    "val_docs": 30,
+    "test_docs": 30,
+    "train_size": 16141,
+    "val_size": 3236,
+    "test_size": 3199,
     "labels": [
+      "AFTER",
+      "BEFORE",
+      "CAUSE",
       "IDENTICAL",
       "MODIFY",
-      "NONE"
+      "NONE",
+      "SUB_PROCEDURE"
     ],
     "models": {
       "M1_TypeOnly_Audit_Baseline": {
-        "macro_precision": 0.6537,
-        "macro_recall": 0.7871,
-        "macro_f1": 0.6067,
-        "weighted_f1": 0.9181,
-        "positive_f1_no_none": 0.4241,
-        "latency_sec": 0.05,
-        "description": "Auditoria Slide 18: apenas par de tipos (e1_type, e2_type), zero texto"
+        "macro_precision": 0.3682,
+        "macro_recall": 0.5778,
+        "macro_f1": 0.4177,
+        "macro_f1_ci95": [
+          0.3763,
+          0.4588
+        ],
+        "weighted_f1": 0.6266,
+        "weighted_f1_ci95": [
+          0.604,
+          0.6595
+        ],
+        "positive_f1_no_none": 0.3859,
+        "per_class_f1": {
+          "AFTER": 0.3077,
+          "BEFORE": 0.3399,
+          "CAUSE": 0.303,
+          "IDENTICAL": 0.0,
+          "MODIFY": 0.6902,
+          "NONE": 0.6086,
+          "SUB_PROCEDURE": 0.6745
+        },
+        "per_class_support": {
+          "AFTER": 20,
+          "BEFORE": 55,
+          "CAUSE": 14,
+          "IDENTICAL": 66,
+          "MODIFY": 1377,
+          "NONE": 1507,
+          "SUB_PROCEDURE": 160
+        },
+        "latency_sec": 0.52,
+        "description": "Auditoria Slide 18: apenas par de tipos (e1_type, e2_type), zero texto",
+        "val_macro_f1": 0.3824
       },
       "M2_P2_WindowFixed_TFIDF_LR": {
-        "macro_precision": 0.6905,
-        "macro_recall": 0.7002,
-        "macro_f1": 0.6941,
-        "weighted_f1": 0.9244,
-        "positive_f1_no_none": 0.5583,
-        "latency_sec": 0.52,
-        "description": "Estilo P2 com janela sentencial corrigida (TF-IDF 1-3 ngrams + Assinatura de Tipo)"
+        "macro_precision": 0.627,
+        "macro_recall": 0.718,
+        "macro_f1": 0.6642,
+        "macro_f1_ci95": [
+          0.5948,
+          0.7226
+        ],
+        "weighted_f1": 0.8086,
+        "weighted_f1_ci95": [
+          0.7884,
+          0.8292
+        ],
+        "positive_f1_no_none": 0.6401,
+        "per_class_f1": {
+          "AFTER": 0.5238,
+          "BEFORE": 0.443,
+          "CAUSE": 0.4242,
+          "IDENTICAL": 0.8029,
+          "MODIFY": 0.8299,
+          "NONE": 0.8093,
+          "SUB_PROCEDURE": 0.8164
+        },
+        "per_class_support": {
+          "AFTER": 20,
+          "BEFORE": 55,
+          "CAUSE": 14,
+          "IDENTICAL": 66,
+          "MODIFY": 1377,
+          "NONE": 1507,
+          "SUB_PROCEDURE": 160
+        },
+        "latency_sec": 6.81,
+        "description": "TF-IDF (1-3 ngrams) + Assinatura de Tipo + Distância + LR (C=4.0 selecionado em val)",
+        "val_macro_f1": 0.6337,
+        "selected_C": 4.0
       },
       "M3_ZeroShot_NLI_Encoder": {
-        "macro_precision": 0.327,
-        "macro_recall": 0.3407,
-        "macro_f1": 0.1365,
-        "weighted_f1": 0.1619,
-        "positive_f1_no_none": 0.1256,
-        "latency_sec": 6.83,
-        "description": "Zero-Shot NLI Encoder (proposta `to-kg`, sem ajuste fino no MACCROBAT)"
+        "macro_precision": 0.162,
+        "macro_recall": 0.1553,
+        "macro_f1": 0.1296,
+        "macro_f1_ci95": [
+          0.1161,
+          0.1394
+        ],
+        "weighted_f1": 0.3374,
+        "weighted_f1_ci95": [
+          0.3161,
+          0.3585
+        ],
+        "positive_f1_no_none": 0.1192,
+        "per_class_f1": {
+          "AFTER": 0.0,
+          "BEFORE": 0.0,
+          "CAUSE": 0.0,
+          "IDENTICAL": 0.0447,
+          "MODIFY": 0.559,
+          "NONE": 0.1915,
+          "SUB_PROCEDURE": 0.1116
+        },
+        "per_class_support": {
+          "AFTER": 20,
+          "BEFORE": 55,
+          "CAUSE": 14,
+          "IDENTICAL": 66,
+          "MODIFY": 1377,
+          "NONE": 1507,
+          "SUB_PROCEDURE": 160
+        },
+        "latency_sec": 91.3,
+        "description": "Zero-Shot NLI Encoder (distilbert-mnli, limiar NONE=0.4 calibrado em val)",
+        "val_macro_f1_subset": 0.1639,
+        "selected_threshold": 0.4
       },
       "M4_FrozenEncoder_LinearProbe": {
-        "macro_precision": 0.0049,
-        "macro_recall": 0.3333,
-        "macro_f1": 0.0097,
-        "weighted_f1": 0.0004,
-        "positive_f1_no_none": 0.0146,
-        "latency_sec": 56.57,
-        "description": "Encoder pré-treinado congelado + Linear Probe apenas na cabeça"
+        "macro_precision": 0.3841,
+        "macro_recall": 0.3296,
+        "macro_f1": 0.3404,
+        "macro_f1_ci95": [
+          0.3156,
+          0.3547
+        ],
+        "weighted_f1": 0.6075,
+        "weighted_f1_ci95": [
+          0.591,
+          0.6265
+        ],
+        "positive_f1_no_none": 0.2956,
+        "per_class_f1": {
+          "AFTER": 0.0,
+          "BEFORE": 0.1493,
+          "CAUSE": 0.0,
+          "IDENTICAL": 0.3281,
+          "MODIFY": 0.6471,
+          "NONE": 0.6096,
+          "SUB_PROCEDURE": 0.649
+        },
+        "per_class_support": {
+          "AFTER": 20,
+          "BEFORE": 55,
+          "CAUSE": 14,
+          "IDENTICAL": 66,
+          "MODIFY": 1377,
+          "NONE": 1507,
+          "SUB_PROCEDURE": 160
+        },
+        "latency_sec": 440.67,
+        "description": "DistilBERT congelado + Linear Probe (lr=5e-4, clipping, melhor época em val)",
+        "val_macro_f1": 0.3539,
+        "predicted_class_distribution": {
+          "BEFORE": 12,
+          "IDENTICAL": 62,
+          "MODIFY": 1652,
+          "NONE": 1331,
+          "SUB_PROCEDURE": 142
+        }
       },
-      "M5_PEFT_LoRA_EntityMarkers": {
-        "macro_precision": 0.6115,
-        "macro_recall": 0.6323,
-        "macro_f1": 0.6216,
-        "weighted_f1": 0.9609,
-        "positive_f1_no_none": 0.4375,
-        "latency_sec": 137.45,
-        "description": "PEFT/LoRA (r=8, alpha=16) com marcadores [E1]/[E2] ajustado no MACCROBAT",
-        "total_params": 67846662,
-        "trainable_params": 887811,
-        "trainable_pct": 1.309,
+      "M5_LoRA_DistilBERT": {
+        "macro_precision": 0.7525,
+        "macro_recall": 0.7756,
+        "macro_f1": 0.7779,
+        "macro_f1_ci95": [
+          0.691,
+          0.8125
+        ],
+        "weighted_f1": 0.9022,
+        "weighted_f1_ci95": [
+          0.8803,
+          0.9092
+        ],
+        "positive_f1_no_none": 0.7562,
+        "per_class_f1": {
+          "AFTER": 0.5946,
+          "BEFORE": 0.5574,
+          "CAUSE": 0.5625,
+          "IDENTICAL": 0.878,
+          "MODIFY": 0.9074,
+          "NONE": 0.9013,
+          "SUB_PROCEDURE": 0.9169
+        },
+        "per_class_support": {
+          "AFTER": 20,
+          "BEFORE": 55,
+          "CAUSE": 14,
+          "IDENTICAL": 66,
+          "MODIFY": 1377,
+          "NONE": 1507,
+          "SUB_PROCEDURE": 160
+        },
+        "latency_sec": 27.08,
+        "description": "PEFT/LoRA (distilbert-base-uncased, r=16, alpha=32) em 3 seeds, selecionado em val",
+        "backbone": "distilbert-base-uncased",
+        "seeds": [
+          42,
+          137,
+          2026
+        ],
+        "macro_f1_std": 0.0148,
+        "weighted_f1_std": 0.0051,
+        "best_seed": 137,
+        "best_val_macro_f1": 0.7461,
+        "best_seed_test_macro_f1": 0.7597,
+        "total_params": 68147726,
+        "trainable_params": 1781774,
+        "trainable_pct": 2.615,
+        "epoch_history": [],
+        "seed_runs": [
+          {
+            "seed": 42,
+            "best_epoch": -1,
+            "val_macro_f1": 0.7246,
+            "test_macro_f1": 0.7779,
+            "test_weighted_f1": 0.9055,
+            "positive_f1_no_none": 0.7555,
+            "per_class_f1": {
+              "AFTER": 0.5294,
+              "BEFORE": 0.6618,
+              "CAUSE": 0.6471,
+              "IDENTICAL": 0.8462,
+              "MODIFY": 0.9159,
+              "NONE": 0.9119,
+              "SUB_PROCEDURE": 0.9329
+            },
+            "epoch_history": [],
+            "latency_sec": 28.36
+          },
+          {
+            "seed": 137,
+            "best_epoch": -1,
+            "val_macro_f1": 0.7461,
+            "test_macro_f1": 0.7597,
+            "test_weighted_f1": 0.8949,
+            "positive_f1_no_none": 0.7361,
+            "per_class_f1": {
+              "AFTER": 0.5946,
+              "BEFORE": 0.5574,
+              "CAUSE": 0.5625,
+              "IDENTICAL": 0.878,
+              "MODIFY": 0.9074,
+              "NONE": 0.9013,
+              "SUB_PROCEDURE": 0.9169
+            },
+            "epoch_history": [],
+            "latency_sec": 27.08
+          },
+          {
+            "seed": 2026,
+            "best_epoch": -1,
+            "val_macro_f1": 0.74,
+            "test_macro_f1": 0.796,
+            "test_weighted_f1": 0.9061,
+            "positive_f1_no_none": 0.7769,
+            "per_class_f1": {
+              "AFTER": 0.6486,
+              "BEFORE": 0.6774,
+              "CAUSE": 0.5806,
+              "IDENTICAL": 0.9134,
+              "MODIFY": 0.9145,
+              "NONE": 0.9107,
+              "SUB_PROCEDURE": 0.9267
+            },
+            "epoch_history": [],
+            "latency_sec": 29.2
+          }
+        ]
+      },
+      "M6_LoRA_PubMedBERT": {
+        "macro_precision": 0.6994,
+        "macro_recall": 0.7434,
+        "macro_f1": 0.7482,
+        "macro_f1_ci95": [
+          0.6432,
+          0.767
+        ],
+        "weighted_f1": 0.9199,
+        "weighted_f1_ci95": [
+          0.8996,
+          0.931
+        ],
+        "positive_f1_no_none": 0.7182,
+        "per_class_f1": {
+          "AFTER": 0.3125,
+          "BEFORE": 0.5152,
+          "CAUSE": 0.4103,
+          "IDENTICAL": 0.9313,
+          "MODIFY": 0.9278,
+          "NONE": 0.9246,
+          "SUB_PROCEDURE": 0.9552
+        },
+        "per_class_support": {
+          "AFTER": 20,
+          "BEFORE": 55,
+          "CAUSE": 14,
+          "IDENTICAL": 66,
+          "MODIFY": 1377,
+          "NONE": 1507,
+          "SUB_PROCEDURE": 160
+        },
+        "latency_sec": 1115.92,
+        "description": "PEFT/LoRA (microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext, r=16, alpha=32) em 3 seeds, selecionado em val",
+        "backbone": "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
+        "seeds": [
+          42,
+          137,
+          2026
+        ],
+        "macro_f1_std": 0.0285,
+        "weighted_f1_std": 0.0042,
+        "best_seed": 137,
+        "best_val_macro_f1": 0.7182,
+        "best_seed_test_macro_f1": 0.711,
+        "total_params": 110380814,
+        "trainable_params": 890119,
+        "trainable_pct": 0.806,
         "epoch_history": [
           {
             "epoch": 1,
-            "train_loss": 0.5699,
-            "val_macro_f1": 0.583
+            "train_loss": 0.9406,
+            "val_macro_f1": 0.5403
           },
           {
             "epoch": 2,
-            "train_loss": 0.2782,
-            "val_macro_f1": 0.6139
+            "train_loss": 0.389,
+            "val_macro_f1": 0.6604
           },
           {
             "epoch": 3,
-            "train_loss": 0.2087,
-            "val_macro_f1": 0.6216
+            "train_loss": 0.2904,
+            "val_macro_f1": 0.7017
+          },
+          {
+            "epoch": 4,
+            "train_loss": 0.2459,
+            "val_macro_f1": 0.7182
           }
         ],
+        "seed_runs": [
+          {
+            "seed": 42,
+            "best_epoch": 4,
+            "val_macro_f1": 0.7023,
+            "test_macro_f1": 0.7532,
+            "test_weighted_f1": 0.9202,
+            "positive_f1_no_none": 0.7241,
+            "per_class_f1": {
+              "AFTER": 0.4848,
+              "BEFORE": 0.4925,
+              "CAUSE": 0.5714,
+              "IDENTICAL": 0.9104,
+              "MODIFY": 0.9362,
+              "NONE": 0.9277,
+              "SUB_PROCEDURE": 0.9493
+            },
+            "epoch_history": [
+              {
+                "epoch": 1,
+                "train_loss": 0.8621,
+                "val_macro_f1": 0.5877
+              },
+              {
+                "epoch": 2,
+                "train_loss": 0.3563,
+                "val_macro_f1": 0.6885
+              },
+              {
+                "epoch": 3,
+                "train_loss": 0.2699,
+                "val_macro_f1": 0.6937
+              },
+              {
+                "epoch": 4,
+                "train_loss": 0.2244,
+                "val_macro_f1": 0.7023
+              }
+            ],
+            "latency_sec": 1121.94
+          },
+          {
+            "seed": 137,
+            "best_epoch": 4,
+            "val_macro_f1": 0.7182,
+            "test_macro_f1": 0.711,
+            "test_weighted_f1": 0.9146,
+            "positive_f1_no_none": 0.6754,
+            "per_class_f1": {
+              "AFTER": 0.3125,
+              "BEFORE": 0.5152,
+              "CAUSE": 0.4103,
+              "IDENTICAL": 0.9313,
+              "MODIFY": 0.9278,
+              "NONE": 0.9246,
+              "SUB_PROCEDURE": 0.9552
+            },
+            "epoch_history": [
+              {
+                "epoch": 1,
+                "train_loss": 0.9406,
+                "val_macro_f1": 0.5403
+              },
+              {
+                "epoch": 2,
+                "train_loss": 0.389,
+                "val_macro_f1": 0.6604
+              },
+              {
+                "epoch": 3,
+                "train_loss": 0.2904,
+                "val_macro_f1": 0.7017
+              },
+              {
+                "epoch": 4,
+                "train_loss": 0.2459,
+                "val_macro_f1": 0.7182
+              }
+            ],
+            "latency_sec": 1115.92
+          },
+          {
+            "seed": 2026,
+            "best_epoch": 4,
+            "val_macro_f1": 0.6758,
+            "test_macro_f1": 0.7803,
+            "test_weighted_f1": 0.925,
+            "positive_f1_no_none": 0.755,
+            "per_class_f1": {
+              "AFTER": 0.6061,
+              "BEFORE": 0.5538,
+              "CAUSE": 0.5366,
+              "IDENTICAL": 0.9394,
+              "MODIFY": 0.9365,
+              "NONE": 0.9317,
+              "SUB_PROCEDURE": 0.9578
+            },
+            "epoch_history": [
+              {
+                "epoch": 1,
+                "train_loss": 0.8855,
+                "val_macro_f1": 0.567
+              },
+              {
+                "epoch": 2,
+                "train_loss": 0.367,
+                "val_macro_f1": 0.6351
+              },
+              {
+                "epoch": 3,
+                "train_loss": 0.2774,
+                "val_macro_f1": 0.6631
+              },
+              {
+                "epoch": 4,
+                "train_loss": 0.2303,
+                "val_macro_f1": 0.6758
+              }
+            ],
+            "latency_sec": 1123.14
+          }
+        ]
+      },
+      "M5_PEFT_LoRA_EntityMarkers": {
+        "macro_precision": 0.7525,
+        "macro_recall": 0.7756,
+        "macro_f1": 0.7779,
+        "macro_f1_ci95": [
+          0.691,
+          0.8125
+        ],
+        "weighted_f1": 0.9022,
+        "weighted_f1_ci95": [
+          0.8803,
+          0.9092
+        ],
+        "positive_f1_no_none": 0.7562,
         "per_class_f1": {
-          "IDENTICAL": 0.0,
-          "MODIFY": 0.875,
-          "NONE": 0.9899
+          "AFTER": 0.5946,
+          "BEFORE": 0.5574,
+          "CAUSE": 0.5625,
+          "IDENTICAL": 0.878,
+          "MODIFY": 0.9074,
+          "NONE": 0.9013,
+          "SUB_PROCEDURE": 0.9169
+        },
+        "per_class_support": {
+          "AFTER": 20,
+          "BEFORE": 55,
+          "CAUSE": 14,
+          "IDENTICAL": 66,
+          "MODIFY": 1377,
+          "NONE": 1507,
+          "SUB_PROCEDURE": 160
+        },
+        "latency_sec": 27.08,
+        "description": "PEFT/LoRA (distilbert-base-uncased, r=16, alpha=32) em 3 seeds, selecionado em val",
+        "backbone": "distilbert-base-uncased",
+        "seeds": [
+          42,
+          137,
+          2026
+        ],
+        "macro_f1_std": 0.0148,
+        "weighted_f1_std": 0.0051,
+        "best_seed": 137,
+        "best_val_macro_f1": 0.7461,
+        "best_seed_test_macro_f1": 0.7597,
+        "total_params": 68147726,
+        "trainable_params": 1781774,
+        "trainable_pct": 2.615,
+        "epoch_history": [],
+        "seed_runs": [
+          {
+            "seed": 42,
+            "best_epoch": -1,
+            "val_macro_f1": 0.7246,
+            "test_macro_f1": 0.7779,
+            "test_weighted_f1": 0.9055,
+            "positive_f1_no_none": 0.7555,
+            "per_class_f1": {
+              "AFTER": 0.5294,
+              "BEFORE": 0.6618,
+              "CAUSE": 0.6471,
+              "IDENTICAL": 0.8462,
+              "MODIFY": 0.9159,
+              "NONE": 0.9119,
+              "SUB_PROCEDURE": 0.9329
+            },
+            "epoch_history": [],
+            "latency_sec": 28.36
+          },
+          {
+            "seed": 137,
+            "best_epoch": -1,
+            "val_macro_f1": 0.7461,
+            "test_macro_f1": 0.7597,
+            "test_weighted_f1": 0.8949,
+            "positive_f1_no_none": 0.7361,
+            "per_class_f1": {
+              "AFTER": 0.5946,
+              "BEFORE": 0.5574,
+              "CAUSE": 0.5625,
+              "IDENTICAL": 0.878,
+              "MODIFY": 0.9074,
+              "NONE": 0.9013,
+              "SUB_PROCEDURE": 0.9169
+            },
+            "epoch_history": [],
+            "latency_sec": 27.08
+          },
+          {
+            "seed": 2026,
+            "best_epoch": -1,
+            "val_macro_f1": 0.74,
+            "test_macro_f1": 0.796,
+            "test_weighted_f1": 0.9061,
+            "positive_f1_no_none": 0.7769,
+            "per_class_f1": {
+              "AFTER": 0.6486,
+              "BEFORE": 0.6774,
+              "CAUSE": 0.5806,
+              "IDENTICAL": 0.9134,
+              "MODIFY": 0.9145,
+              "NONE": 0.9107,
+              "SUB_PROCEDURE": 0.9267
+            },
+            "epoch_history": [],
+            "latency_sec": 29.2
+          }
+        ],
+        "selected_winner": "M5_LoRA_DistilBERT"
+      }
+    }
+  },
+  "action5_independent_gold_12_and_ablation": {
+    "independent_ner_12": {
+      "all_12_cases": {
+        "P1_Symbolic_Gazetteer": {
+          "strict_typed": {
+            "tp": 23,
+            "fp": 39,
+            "fn": 95,
+            "precision": 0.371,
+            "recall": 0.1949,
+            "f1": 0.2556,
+            "f1_ci95": [
+              0.1427,
+              0.3382
+            ]
+          },
+          "relaxed_typed": {
+            "tp": 31,
+            "fp": 31,
+            "fn": 87,
+            "precision": 0.5,
+            "recall": 0.2627,
+            "f1": 0.3444,
+            "f1_ci95": [
+              0.2107,
+              0.4275
+            ]
+          }
+        },
+        "P3_Clean_PubMedBERT_NER_NoDia": {
+          "strict_typed": {
+            "tp": 51,
+            "fp": 141,
+            "fn": 67,
+            "precision": 0.2656,
+            "recall": 0.4322,
+            "f1": 0.329,
+            "f1_ci95": [
+              0.2685,
+              0.5233
+            ]
+          },
+          "relaxed_typed": {
+            "tp": 71,
+            "fp": 121,
+            "fn": 47,
+            "precision": 0.3698,
+            "recall": 0.6017,
+            "f1": 0.4581,
+            "f1_ci95": [
+              0.3917,
+              0.6609
+            ]
+          }
+        },
+        "P3_d4data_BioNER_NoDia": {
+          "strict_typed": {
+            "tp": 36,
+            "fp": 97,
+            "fn": 82,
+            "precision": 0.2707,
+            "recall": 0.3051,
+            "f1": 0.2869,
+            "f1_ci95": [
+              0.2136,
+              0.4529
+            ]
+          },
+          "relaxed_typed": {
+            "tp": 46,
+            "fp": 87,
+            "fn": 72,
+            "precision": 0.3459,
+            "recall": 0.3898,
+            "f1": 0.3665,
+            "f1_ci95": [
+              0.2871,
+              0.5254
+            ]
+          }
+        },
+        "P3_d4data_BioNER_With1906Bridges": {
+          "strict_typed": {
+            "tp": 45,
+            "fp": 97,
+            "fn": 73,
+            "precision": 0.3169,
+            "recall": 0.3814,
+            "f1": 0.3462,
+            "f1_ci95": [
+              0.2832,
+              0.5487
+            ]
+          },
+          "relaxed_typed": {
+            "tp": 55,
+            "fp": 87,
+            "fn": 63,
+            "precision": 0.3873,
+            "recall": 0.4661,
+            "f1": 0.4231,
+            "f1_ci95": [
+              0.3558,
+              0.6058
+            ]
+          }
         }
+      },
+      "multicare_6_cases": {
+        "P1_Symbolic_Gazetteer": {
+          "strict_typed": {
+            "tp": 16,
+            "fp": 33,
+            "fn": 55,
+            "precision": 0.3265,
+            "recall": 0.2254,
+            "f1": 0.2667,
+            "f1_ci95": [
+              0.0833,
+              0.4043
+            ]
+          },
+          "relaxed_typed": {
+            "tp": 21,
+            "fp": 28,
+            "fn": 50,
+            "precision": 0.4286,
+            "recall": 0.2958,
+            "f1": 0.35,
+            "f1_ci95": [
+              0.1469,
+              0.4938
+            ]
+          }
+        },
+        "P3_Clean_PubMedBERT_NER": {
+          "strict_typed": {
+            "tp": 24,
+            "fp": 100,
+            "fn": 47,
+            "precision": 0.1935,
+            "recall": 0.338,
+            "f1": 0.2462,
+            "f1_ci95": [
+              0.1648,
+              0.3605
+            ]
+          },
+          "relaxed_typed": {
+            "tp": 37,
+            "fp": 87,
+            "fn": 34,
+            "precision": 0.2984,
+            "recall": 0.5211,
+            "f1": 0.3795,
+            "f1_ci95": [
+              0.2791,
+              0.575
+            ]
+          }
+        },
+        "P3_d4data_BioNER": {
+          "strict_typed": {
+            "tp": 18,
+            "fp": 78,
+            "fn": 53,
+            "precision": 0.1875,
+            "recall": 0.2535,
+            "f1": 0.2156,
+            "f1_ci95": [
+              0.116,
+              0.3515
+            ]
+          },
+          "relaxed_typed": {
+            "tp": 26,
+            "fp": 70,
+            "fn": 45,
+            "precision": 0.2708,
+            "recall": 0.3662,
+            "f1": 0.3114,
+            "f1_ci95": [
+              0.1724,
+              0.5021
+            ]
+          }
+        }
+      },
+      "cabot_1906_6_cases_M2": {
+        "P1_Symbolic_Gazetteer": {
+          "strict_typed": {
+            "tp": 7,
+            "fp": 6,
+            "fn": 40,
+            "precision": 0.5385,
+            "recall": 0.1489,
+            "f1": 0.2333,
+            "f1_ci95": [
+              0.1369,
+              0.3155
+            ]
+          },
+          "relaxed_typed": {
+            "tp": 10,
+            "fp": 3,
+            "fn": 37,
+            "precision": 0.7692,
+            "recall": 0.2128,
+            "f1": 0.3333,
+            "f1_ci95": [
+              0.2133,
+              0.4435
+            ]
+          }
+        },
+        "P3_Clean_PubMedBERT_NER_NoDia": {
+          "strict_typed": {
+            "tp": 27,
+            "fp": 41,
+            "fn": 20,
+            "precision": 0.3971,
+            "recall": 0.5745,
+            "f1": 0.4696,
+            "f1_ci95": [
+              0.35,
+              0.6814
+            ]
+          },
+          "relaxed_typed": {
+            "tp": 34,
+            "fp": 34,
+            "fn": 13,
+            "precision": 0.5,
+            "recall": 0.7234,
+            "f1": 0.5913,
+            "f1_ci95": [
+              0.4674,
+              0.7915
+            ]
+          }
+        },
+        "P3_Clean_PubMedBERT_NER_With1906Bridges": {
+          "strict_typed": {
+            "tp": 29,
+            "fp": 41,
+            "fn": 18,
+            "precision": 0.4143,
+            "recall": 0.617,
+            "f1": 0.4957,
+            "f1_ci95": [
+              0.3812,
+              0.6966
+            ]
+          },
+          "relaxed_typed": {
+            "tp": 36,
+            "fp": 34,
+            "fn": 11,
+            "precision": 0.5143,
+            "recall": 0.766,
+            "f1": 0.6154,
+            "f1_ci95": [
+              0.498,
+              0.8043
+            ]
+          }
+        },
+        "P3_d4data_BioNER_NoDia": {
+          "strict_typed": {
+            "tp": 18,
+            "fp": 19,
+            "fn": 29,
+            "precision": 0.4865,
+            "recall": 0.383,
+            "f1": 0.4286,
+            "f1_ci95": [
+              0.2523,
+              0.5916
+            ]
+          },
+          "relaxed_typed": {
+            "tp": 20,
+            "fp": 17,
+            "fn": 27,
+            "precision": 0.5405,
+            "recall": 0.4255,
+            "f1": 0.4762,
+            "f1_ci95": [
+              0.3317,
+              0.6017
+            ]
+          }
+        },
+        "P3_d4data_BioNER_With1906Bridges": {
+          "strict_typed": {
+            "tp": 26,
+            "fp": 19,
+            "fn": 21,
+            "precision": 0.5778,
+            "recall": 0.5532,
+            "f1": 0.5652,
+            "f1_ci95": [
+              0.4476,
+              0.7182
+            ]
+          },
+          "relaxed_typed": {
+            "tp": 28,
+            "fp": 17,
+            "fn": 19,
+            "precision": 0.6222,
+            "recall": 0.5957,
+            "f1": 0.6087,
+            "f1_ci95": [
+              0.5264,
+              0.7244
+            ]
+          }
+        }
+      }
+    },
+    "component_ablation": {
+      "S0_Rules_P1_Gazetteer": {
+        "stage": "S0: Regras (P1 Gazetteer)",
+        "entity_relaxed_precision": 0.5,
+        "entity_relaxed_recall": 0.2627,
+        "entity_relaxed_f1": 0.3444,
+        "entity_f1_ci95": [
+          0.2107,
+          0.4275
+        ],
+        "relation_tp": 0,
+        "relation_pred": 0,
+        "relation_gold": 22,
+        "relation_precision": 0.0,
+        "relation_recall": 0.0,
+        "relation_f1": 0.0,
+        "lora_verified_edges": 0,
+        "llm_atomic_nodes": 0
+      },
+      "S1_Plus_CleanNER_NoLoRA": {
+        "stage": "S1: +Clean PubMedBERT NER (sem LoRA)",
+        "entity_relaxed_precision": 0.3646,
+        "entity_relaxed_recall": 0.5932,
+        "entity_relaxed_f1": 0.4516,
+        "entity_f1_ci95": [
+          0.3899,
+          0.6586
+        ],
+        "relation_tp": 0,
+        "relation_pred": 0,
+        "relation_gold": 22,
+        "relation_precision": 0.0,
+        "relation_recall": 0.0,
+        "relation_f1": 0.0,
+        "lora_verified_edges": 0,
+        "llm_atomic_nodes": 0
+      },
+      "S2_Plus_BioNER_NoLoRA": {
+        "stage": "S2: +BioNER d4data (sem LoRA)",
+        "entity_relaxed_precision": 0.3309,
+        "entity_relaxed_recall": 0.3814,
+        "entity_relaxed_f1": 0.3543,
+        "entity_f1_ci95": [
+          0.2812,
+          0.5169
+        ],
+        "relation_tp": 0,
+        "relation_pred": 0,
+        "relation_gold": 22,
+        "relation_precision": 0.0,
+        "relation_recall": 0.0,
+        "relation_f1": 0.0,
+        "lora_verified_edges": 0,
+        "llm_atomic_nodes": 0
+      },
+      "S3_Plus_LoRA_NoLLM": {
+        "stage": "S3: +LoRA Completo (sem LLM, sem 1906)",
+        "entity_relaxed_precision": 0.3309,
+        "entity_relaxed_recall": 0.3814,
+        "entity_relaxed_f1": 0.3543,
+        "entity_f1_ci95": [
+          0.2812,
+          0.5169
+        ],
+        "relation_tp": 7,
+        "relation_pred": 59,
+        "relation_gold": 22,
+        "relation_precision": 0.1186,
+        "relation_recall": 0.3182,
+        "relation_f1": 0.1728,
+        "lora_verified_edges": 55,
+        "llm_atomic_nodes": 0
+      },
+      "S4_Plus_1906Bridges_NoLLM": {
+        "stage": "S4: +Pontes 1906 + LoRA (sem LLM)",
+        "entity_relaxed_precision": 0.3724,
+        "entity_relaxed_recall": 0.4576,
+        "entity_relaxed_f1": 0.4106,
+        "entity_f1_ci95": [
+          0.3469,
+          0.5981
+        ],
+        "relation_tp": 7,
+        "relation_pred": 60,
+        "relation_gold": 22,
+        "relation_precision": 0.1167,
+        "relation_recall": 0.3182,
+        "relation_f1": 0.1707,
+        "lora_verified_edges": 55,
+        "llm_atomic_nodes": 0
+      },
+      "S5_Full_P3_With_LLM": {
+        "stage": "S5: Completo P3 (+LLM Few-Shot + LoRA + Pontes 1906)",
+        "entity_relaxed_precision": 0.381,
+        "entity_relaxed_recall": 0.4746,
+        "entity_relaxed_f1": 0.4226,
+        "entity_f1_ci95": [
+          0.3669,
+          0.5958
+        ],
+        "relation_tp": 7,
+        "relation_pred": 55,
+        "relation_gold": 22,
+        "relation_precision": 0.1273,
+        "relation_recall": 0.3182,
+        "relation_f1": 0.1818,
+        "lora_verified_edges": 50,
+        "llm_atomic_nodes": 31
       }
     }
   },
   "proof2_breaking_sentences_scale": {
+    "num_sentences": 20,
     "models": {
       "B0_P1_Regex_Quant": {
+        "requested_model": "regex",
+        "executed_models": {
+          "regex": 20
+        },
+        "fallback_count": 0,
         "model": "regex",
         "backend": "regex",
         "strategy": "deterministic",
-        "atomic_f1": 0.375,
-        "quant_value_unit_acc": 0.75,
-        "assertion_negex_acc": 0.5,
+        "comparison_group": "baseline",
+        "max_tokens": 0,
+        "num_sentences": 20,
+        "format_failures_count": 6,
+        "valid_json_rate": 0.7,
+        "atomic_f1": 0.4164,
+        "atomic_f1_ci95": [
+          0.2514,
+          0.6007
+        ],
+        "value_acc": 0.4258,
+        "unit_acc": 0.5,
+        "quant_value_unit_acc": 0.4258,
+        "assertion_negex_acc": 0.3175,
         "avg_latency_sec": 0.0
       },
       "B1_Qwen3_0.6B_FewShot": {
+        "requested_model": "Qwen/Qwen3-0.6B",
+        "executed_models": {
+          "Qwen/Qwen3-0.6B": 20
+        },
+        "fallback_count": 0,
         "model": "Qwen/Qwen3-0.6B",
         "backend": "hf_local",
         "strategy": "few_shot",
-        "atomic_f1": 0.8069,
-        "quant_value_unit_acc": 0.875,
-        "assertion_negex_acc": 0.7115,
-        "avg_latency_sec": 60.839
-      },
-      "B2_Qwen2.5_7B_ZeroShot": {
-        "model": "qwen2.5-coder:7b",
-        "backend": "ollama",
-        "strategy": "zero_shot",
-        "atomic_f1": 0.8296,
-        "quant_value_unit_acc": 0.8333,
-        "assertion_negex_acc": 0.975,
-        "avg_latency_sec": 14.495
+        "comparison_group": "scale_qwen_fewshot",
+        "max_tokens": 650,
+        "num_sentences": 20,
+        "format_failures_count": 0,
+        "valid_json_rate": 1.0,
+        "atomic_f1": 0.8853,
+        "atomic_f1_ci95": [
+          0.8312,
+          0.936
+        ],
+        "value_acc": 0.8967,
+        "unit_acc": 0.8158,
+        "quant_value_unit_acc": 0.7792,
+        "assertion_negex_acc": 0.7721,
+        "avg_latency_sec": 26.481
       },
       "B3_Qwen2.5_7B_FewShot": {
+        "requested_model": "qwen2.5-coder:7b",
+        "executed_models": {
+          "qwen2.5-coder:7b": 20
+        },
+        "fallback_count": 0,
         "model": "qwen2.5-coder:7b",
         "backend": "ollama",
         "strategy": "few_shot",
-        "atomic_f1": 0.8498,
-        "quant_value_unit_acc": 0.875,
-        "assertion_negex_acc": 0.975,
-        "avg_latency_sec": 10.444
-      },
-      "B4_Qwen2.5_7B_CoT": {
-        "model": "qwen2.5-coder:7b",
-        "backend": "ollama",
-        "strategy": "cot",
-        "atomic_f1": 0.5333,
-        "quant_value_unit_acc": 0.75,
-        "assertion_negex_acc": 0.625,
-        "avg_latency_sec": 20.962
-      },
-      "B5_DeepSeek_R1_8B_ThinkCoT": {
-        "model": "deepseek-r1-8b:latest",
-        "backend": "ollama",
-        "strategy": "cot",
-        "atomic_f1": 0.7535,
-        "quant_value_unit_acc": 0.875,
-        "assertion_negex_acc": 0.8229,
-        "avg_latency_sec": 43.881
+        "comparison_group": "scale_qwen_fewshot",
+        "max_tokens": 650,
+        "num_sentences": 20,
+        "format_failures_count": 0,
+        "valid_json_rate": 1.0,
+        "atomic_f1": 0.8536,
+        "atomic_f1_ci95": [
+          0.7561,
+          0.9322
+        ],
+        "value_acc": 0.8967,
+        "unit_acc": 0.8583,
+        "quant_value_unit_acc": 0.8717,
+        "assertion_negex_acc": 0.9396,
+        "avg_latency_sec": 9.964
       },
       "B6_Qwen3.5_9B_FewShot": {
+        "requested_model": "qwen35-estavel-gpu12:latest",
+        "executed_models": {
+          "qwen35-estavel-gpu12:latest": 20
+        },
+        "fallback_count": 0,
         "model": "qwen35-estavel-gpu12:latest",
         "backend": "ollama",
         "strategy": "few_shot",
-        "atomic_f1": 0.797,
-        "quant_value_unit_acc": 0.7083,
-        "assertion_negex_acc": 0.875,
-        "avg_latency_sec": 60.349
+        "comparison_group": "scale_qwen_fewshot",
+        "max_tokens": 650,
+        "num_sentences": 20,
+        "format_failures_count": 0,
+        "valid_json_rate": 1.0,
+        "atomic_f1": 0.9027,
+        "atomic_f1_ci95": [
+          0.836,
+          0.9582
+        ],
+        "value_acc": 0.9833,
+        "unit_acc": 0.95,
+        "quant_value_unit_acc": 0.9333,
+        "assertion_negex_acc": 0.9521,
+        "avg_latency_sec": 39.215
+      },
+      "B2_Qwen2.5_7B_ZeroShot": {
+        "requested_model": "qwen2.5-coder:7b",
+        "executed_models": {
+          "qwen2.5-coder:7b": 20
+        },
+        "fallback_count": 0,
+        "model": "qwen2.5-coder:7b",
+        "backend": "ollama",
+        "strategy": "zero_shot",
+        "comparison_group": "prompt_ablation_7b",
+        "max_tokens": 650,
+        "num_sentences": 20,
+        "format_failures_count": 0,
+        "valid_json_rate": 1.0,
+        "atomic_f1": 0.8736,
+        "atomic_f1_ci95": [
+          0.7997,
+          0.9388
+        ],
+        "value_acc": 0.9233,
+        "unit_acc": 0.805,
+        "quant_value_unit_acc": 0.8033,
+        "assertion_negex_acc": 0.8846,
+        "avg_latency_sec": 12.157
+      },
+      "B4_Qwen2.5_7B_CoT": {
+        "requested_model": "qwen2.5-coder:7b",
+        "executed_models": {
+          "qwen2.5-coder:7b": 20
+        },
+        "fallback_count": 0,
+        "model": "qwen2.5-coder:7b",
+        "backend": "ollama",
+        "strategy": "cot",
+        "comparison_group": "prompt_ablation_7b",
+        "max_tokens": 1024,
+        "num_sentences": 20,
+        "format_failures_count": 0,
+        "valid_json_rate": 1.0,
+        "atomic_f1": 0.9101,
+        "atomic_f1_ci95": [
+          0.8503,
+          0.9662
+        ],
+        "value_acc": 0.9667,
+        "unit_acc": 0.8375,
+        "quant_value_unit_acc": 0.8567,
+        "assertion_negex_acc": 0.9488,
+        "avg_latency_sec": 20.1
+      },
+      "B5_DeepSeek_R1_8B_ThinkCoT": {
+        "requested_model": "deepseek-r1-8b:latest",
+        "executed_models": {
+          "deepseek-r1-8b:latest": 20
+        },
+        "fallback_count": 0,
+        "model": "deepseek-r1-8b:latest",
+        "backend": "ollama",
+        "strategy": "cot",
+        "comparison_group": "reasoning_model",
+        "max_tokens": 1200,
+        "num_sentences": 20,
+        "format_failures_count": 3,
+        "valid_json_rate": 0.85,
+        "atomic_f1": 0.6175,
+        "atomic_f1_ci95": [
+          0.45,
+          0.7702
+        ],
+        "value_acc": 0.55,
+        "unit_acc": 0.3408,
+        "quant_value_unit_acc": 0.245,
+        "assertion_negex_acc": 0.3175,
+        "avg_latency_sec": 38.311
       }
     },
     "showcase_examples": [
@@ -272,25 +1863,20 @@
         "exp_id": "B0_P1_Regex_Quant",
         "benchmark_id": "BS_01_PMC5137649_EXAMS",
         "sentence": "FNA of the cyst demonstrated no evidence of malignancy but did show the presence of extracellular mucin as well as a carcinoembryonic antigen (CEA) level of 12,476.5ng/ml and a carbohydrate antigen (CA) 19-9 level of 6iu/ml, suggesting the diagnosis of a mucinous pancreatic cystic neoplasm.",
-        "predicted_atomic_facts": [
-          {
-            "entity": "a carbohydrate antigen (CA) 19-9 level",
-            "type": "LabResult",
-            "value": "6",
-            "unit": "iu/ml",
-            "assertion": "AFFIRMED"
-          }
-        ],
+        "predicted_atomic_facts": [],
         "think_trace_excerpt": "",
         "metrics": {
-          "tp": 1,
-          "pred_count": 1,
+          "tp": 0,
+          "pred_count": 0,
           "gold_count": 5,
-          "precision": 1.0,
-          "recall": 0.2,
-          "f1": 0.3333,
-          "quant_acc": 1.0,
-          "assertion_acc": 1.0
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "value_acc": 0.0,
+          "unit_acc": 0.0,
+          "quant_acc": 0.0,
+          "assertion_acc": 0.0,
+          "format_valid": false
         }
       },
       {
@@ -299,7 +1885,7 @@
         "sentence": "Laboratory investigations showed an elevated erythrocyte sedimentation rate of 120 mm/h, C-reactive protein of 91 mg/dl, a white blood cell count of 28,000/mm3 and normal platelet count as well as hemoglobin of 6 g% for which she received blood transfusion.",
         "predicted_atomic_facts": [
           {
-            "entity": "elevated erythrocyte sedimentation rate",
+            "entity": "elevated erythrocyte sedimentation",
             "type": "LabResult",
             "value": "120",
             "unit": "mm/h",
@@ -313,7 +1899,7 @@
             "assertion": "AFFIRMED"
           },
           {
-            "entity": "a white blood cell count",
+            "entity": "white blood cell",
             "type": "LabResult",
             "value": "28,000",
             "unit": "/mm3",
@@ -328,353 +1914,59 @@
           "precision": 1.0,
           "recall": 0.5,
           "f1": 0.6667,
-          "quant_acc": 1.0,
-          "assertion_acc": 1.0
+          "value_acc": 0.6,
+          "unit_acc": 0.75,
+          "quant_acc": 0.6,
+          "assertion_acc": 0.5,
+          "format_valid": true
         }
       },
       {
         "exp_id": "B0_P1_Regex_Quant",
-        "benchmark_id": "BS_06_PMC3437073_MEDS",
-        "sentence": "The patient was started on Isoniazid (INH) 300 mg OD, Rifampin 600 mg OD, Ethambutol 600 mg OD and Pyrazinamide 500 mg OD for 5 weeks, then maintained on the former two drugs.",
+        "benchmark_id": "BS_13_PMC9529523_ANTIPHOSPHOLIPID",
+        "sentence": "Antiphospholipid antibodies including lupus anticoagulant, anti-beta-2-glycoprotein, and anticardiolipin were negative; inflammatory markers were elevated; erythrocyte sedimentation rate (ESR) was 77 mm, and C-reactive protein (CRP) was 6.2 mg/dL.",
         "predicted_atomic_facts": [
           {
-            "entity": "patient was started on Isoniazid (INH)",
+            "entity": "ESR)",
             "type": "LabResult",
-            "value": "300",
-            "unit": "mg OD",
+            "value": "77",
+            "unit": "mm",
             "assertion": "AFFIRMED"
           },
           {
-            "entity": "Rifampin",
+            "entity": "CRP)",
             "type": "LabResult",
-            "value": "600",
-            "unit": "mg OD",
-            "assertion": "AFFIRMED"
-          },
-          {
-            "entity": "Ethambutol",
-            "type": "LabResult",
-            "value": "600",
-            "unit": "mg OD",
-            "assertion": "AFFIRMED"
-          },
-          {
-            "entity": "and Pyrazinamide",
-            "type": "LabResult",
-            "value": "500",
-            "unit": "mg OD",
+            "value": "6.2",
+            "unit": "mg/dL",
             "assertion": "AFFIRMED"
           }
         ],
         "think_trace_excerpt": "",
         "metrics": {
-          "tp": 4,
-          "pred_count": 4,
-          "gold_count": 4,
+          "tp": 2,
+          "pred_count": 2,
+          "gold_count": 5,
           "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0,
+          "recall": 0.4,
+          "f1": 0.5714,
+          "value_acc": 1.0,
+          "unit_acc": 1.0,
           "quant_acc": 1.0,
-          "assertion_acc": 1.0
+          "assertion_acc": 0.4,
+          "format_valid": true
         }
       },
       {
-        "exp_id": "B4_Qwen2.5_7B_CoT",
+        "exp_id": "B3_Qwen2.5_7B_FewShot",
         "benchmark_id": "BS_01_PMC5137649_EXAMS",
         "sentence": "FNA of the cyst demonstrated no evidence of malignancy but did show the presence of extracellular mucin as well as a carcinoembryonic antigen (CEA) level of 12,476.5ng/ml and a carbohydrate antigen (CA) 19-9 level of 6iu/ml, suggesting the diagnosis of a mucinous pancreatic cystic neoplasm.",
         "predicted_atomic_facts": [
           {
             "entity": "FNA of the cyst",
-            "type": "Finding",
-            "value": "no evidence of malignancy",
-            "unit": "",
-            "assertion": "NEGATED"
-          },
-          {
-            "entity": "extracellular mucin",
-            "type": "Finding",
-            "value": "",
-            "unit": "",
-            "assertion": "AFFIRMED"
-          },
-          {
-            "entity": "CEA level",
-            "type": "LabResult",
-            "value": "12,476.5",
-            "unit": "ng/ml",
-            "assertion": "AFFIRMED"
-          },
-          {
-            "entity": "CA 19-9 level",
-            "type": "LabResult",
-            "value": "6",
-            "unit": "IU/ml",
-            "assertion": "AFFIRMED"
-          },
-          {
-            "entity": "mucinous pancreatic cystic neoplasm",
-            "type": "Diagnosis",
-            "value": "",
-            "unit": "",
-            "assertion": "HYPOTHETICAL"
-          }
-        ],
-        "think_trace_excerpt": "",
-        "metrics": {
-          "tp": 3,
-          "pred_count": 5,
-          "gold_count": 5,
-          "precision": 0.6,
-          "recall": 0.6,
-          "f1": 0.6,
-          "quant_acc": 1.0,
-          "assertion_acc": 1.0
-        }
-      },
-      {
-        "exp_id": "B4_Qwen2.5_7B_CoT",
-        "benchmark_id": "BS_05_PMC4782471_LABS",
-        "sentence": "Laboratory investigations showed an elevated erythrocyte sedimentation rate of 120 mm/h, C-reactive protein of 91 mg/dl, a white blood cell count of 28,000/mm3 and normal platelet count as well as hemoglobin of 6 g% for which she received blood transfusion.",
-        "predicted_atomic_facts": [
-          {
-            "entity": "erythrocyte sedimentation rate",
-            "type": "LabResult",
-            "value": "120",
-            "unit": "mm/h",
-            "assertion": "AFFIRMED"
-          },
-          {
-            "entity": "C-reactive protein",
-            "type": "LabResult",
-            "value": "91",
-            "unit": "mg/dl",
-            "assertion": "AFFIRMED"
-          },
-          {
-            "entity": "white blood cell count",
-            "type": "LabResult",
-            "value": "28,000",
-            "unit": "/mm3",
-            "assertion": "AFFIRMED"
-          },
-          {
-            "entity": "platelet count",
-            "type": "LabResult",
-            "value": "Normal",
-            "unit": "",
-            "assertion": "AFFIRMED"
-          },
-          {
-            "entity": "hemoglobin",
-            "type": "LabResult",
-            "value": "6",
-            "unit": "g%",
-            "assertion": "AFFIRMED"
-          },
-          {
-            "entity": "blood transfusion",
-            "type": "DrugAdministration",
-            "value": "",
-            "unit": "",
-            "assertion": "AFFIRMED"
-          }
-        ],
-        "think_trace_excerpt": "",
-        "metrics": {
-          "tp": 6,
-          "pred_count": 6,
-          "gold_count": 6,
-          "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0,
-          "quant_acc": 1.0,
-          "assertion_acc": 1.0
-        }
-      },
-      {
-        "exp_id": "B4_Qwen2.5_7B_CoT",
-        "benchmark_id": "BS_06_PMC3437073_MEDS",
-        "sentence": "The patient was started on Isoniazid (INH) 300 mg OD, Rifampin 600 mg OD, Ethambutol 600 mg OD and Pyrazinamide 500 mg OD for 5 weeks, then maintained on the former two drugs.",
-        "predicted_atomic_facts": [],
-        "think_trace_excerpt": "",
-        "metrics": {
-          "precision": 0.0,
-          "recall": 0.0,
-          "f1": 0.0,
-          "quant_acc": 0.0,
-          "assertion_acc": 0.0
-        }
-      },
-      {
-        "exp_id": "B5_DeepSeek_R1_8B_ThinkCoT",
-        "benchmark_id": "BS_01_PMC5137649_EXAMS",
-        "sentence": "FNA of the cyst demonstrated no evidence of malignancy but did show the presence of extracellular mucin as well as a carcinoembryonic antigen (CEA) level of 12,476.5ng/ml and a carbohydrate antigen (CA) 19-9 level of 6iu/ml, suggesting the diagnosis of a mucinous pancreatic cystic neoplasm.",
-        "predicted_atomic_facts": [
-          {
-            "entity": "no evidence of malignancy",
-            "type": "Finding",
-            "value": "",
-            "unit": "",
-            "assertion": "NEGATED"
-          },
-          {
-            "entity": "extracellular mucin",
-            "type": "Finding",
-            "value": "",
-            "unit": "",
-            "assertion": "NEGATED"
-          },
-          {
-            "entity": "carcinoembryonic antigen (CEA)",
-            "type": "LabResult",
-            "value": "12,476.5",
-            "unit": "ng/ml",
-            "assertion": "AFFIRMED"
-          },
-          {
-            "entity": "carbohydrate antigen (CA) 19-9",
-            "type": "LabResult",
-            "value": "6",
-            "unit": "iu/ml",
-            "assertion": "AFFIRMED"
-          }
-        ],
-        "think_trace_excerpt": "Okay, so I need to break down this sentence into its components using the Breaking Sentences method. Let me start by reading the sentence carefully.\n\nThe sentence is: \"FNA of the cyst demonstrated no evidence of malignancy but did show the presence of extracellular mucin as well as a carcinoembryonic antigen (CEA) level of 12,476.5ng/ml and a carbohydrate antigen (CA) 19-9 level of 6iu/ml, suggest",
-        "metrics": {
-          "tp": 4,
-          "pred_count": 4,
-          "gold_count": 5,
-          "precision": 1.0,
-          "recall": 0.8,
-          "f1": 0.8889,
-          "quant_acc": 1.0,
-          "assertion_acc": 0.75
-        }
-      },
-      {
-        "exp_id": "B5_DeepSeek_R1_8B_ThinkCoT",
-        "benchmark_id": "BS_05_PMC4782471_LABS",
-        "sentence": "Laboratory investigations showed an elevated erythrocyte sedimentation rate of 120 mm/h, C-reactive protein of 91 mg/dl, a white blood cell count of 28,000/mm3 and normal platelet count as well as hemoglobin of 6 g% for which she received blood transfusion.",
-        "predicted_atomic_facts": [
-          {
-            "entity": "erythrocyte sedimentation rate",
-            "type": "LabResult",
-            "value": "120",
-            "unit": "mm/h",
-            "assertion": "AFFIRMED"
-          },
-          {
-            "entity": "C-reactive protein",
-            "type": "LabResult",
-            "value": "91",
-            "unit": "mg/dl",
-            "assertion": "AFFIRMED"
-          },
-          {
-            "entity": "white blood cell count",
-            "type": "LabResult",
-            "value": "28,000",
-            "unit": "mm³",
-            "assertion": "AFFIRMED"
-          },
-          {
-            "entity": "platelet count",
-            "type": "Finding",
-            "value": "",
-            "unit": "",
-            "assertion": "NEGATED"
-          },
-          {
-            "entity": "hemoglobin",
-            "type": "LabResult",
-            "value": "6",
-            "unit": "g%",
-            "assertion": "AFFIRMED"
-          },
-          {
-            "entity": "blood transfusion",
-            "type": "DrugAdministration",
-            "value": "",
-            "unit": "",
-            "assertion": "AFFIRMED"
-          }
-        ],
-        "think_trace_excerpt": "Okay, so I need to break down this sentence into individual entities and their corresponding information. Let me start by reading the sentence carefully.\n\nThe sentence is: \"Laboratory investigations showed an elevated erythrocyte sedimentation rate of 120 mm/h, C-reactive protein of 91 mg/dl, a white blood cell count of 28,000/mm3 and normal platelet count as well as hemoglobin of 6 g% for which s",
-        "metrics": {
-          "tp": 6,
-          "pred_count": 6,
-          "gold_count": 6,
-          "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0,
-          "quant_acc": 1.0,
-          "assertion_acc": 0.8333
-        }
-      },
-      {
-        "exp_id": "B5_DeepSeek_R1_8B_ThinkCoT",
-        "benchmark_id": "BS_06_PMC3437073_MEDS",
-        "sentence": "The patient was started on Isoniazid (INH) 300 mg OD, Rifampin 600 mg OD, Ethambutol 600 mg OD and Pyrazinamide 500 mg OD for 5 weeks, then maintained on the former two drugs.",
-        "predicted_atomic_facts": [
-          {
-            "entity": "Isoniazid",
-            "type": "DrugAdministration",
-            "value": "300",
-            "unit": "mg OD",
-            "assertion": "AFFIRMED"
-          },
-          {
-            "entity": "Rifampin",
-            "type": "DrugAdministration",
-            "value": "600",
-            "unit": "mg OD",
-            "assertion": "AFFIRMED"
-          },
-          {
-            "entity": "Ethambutol",
-            "type": "DrugAdministration",
-            "value": "600",
-            "unit": "mg OD",
-            "assertion": "AFFIRMED"
-          },
-          {
-            "entity": "Pyrazinamide",
-            "type": "DrugAdministration",
-            "value": "500",
-            "unit": "mg OD",
-            "assertion": "AFFIRMED"
-          },
-          {
-            "entity": "5 weeks",
-            "type": "Duration",
-            "value": "5",
-            "unit": "weeks",
-            "assertion": "AFFIRMED"
-          }
-        ],
-        "think_trace_excerpt": "Okay, so I need to break down this sentence into its components. The sentence is: \"The patient was started on Isoniazid (INH) 300 mg OD, Rifampin 600 mg OD, Ethambutol 600 mg OD and Pyrazinamide 500 mg OD for 5 weeks, then maintained on the former two drugs.\"\n\nFirst, I should identify the different entities mentioned. I see several drugs here: Isoniazid, Rifampin, Ethambutol, and Pyrazinamide. Eac",
-        "metrics": {
-          "tp": 4,
-          "pred_count": 5,
-          "gold_count": 4,
-          "precision": 0.8,
-          "recall": 1.0,
-          "f1": 0.8889,
-          "quant_acc": 1.0,
-          "assertion_acc": 1.0
-        }
-      },
-      {
-        "exp_id": "B6_Qwen3.5_9B_FewShot",
-        "benchmark_id": "BS_01_PMC5137649_EXAMS",
-        "sentence": "FNA of the cyst demonstrated no evidence of malignancy but did show the presence of extracellular mucin as well as a carcinoembryonic antigen (CEA) level of 12,476.5ng/ml and a carbohydrate antigen (CA) 19-9 level of 6iu/ml, suggesting the diagnosis of a mucinous pancreatic cystic neoplasm.",
-        "predicted_atomic_facts": [
-          {
-            "entity": "FNA",
             "type": "ProcedureInstance",
             "value": "",
             "unit": "",
-            "assertion": "HISTORICAL"
+            "assertion": "AFFIRMED"
           },
           {
             "entity": "malignancy",
@@ -686,7 +1978,7 @@
           {
             "entity": "extracellular mucin",
             "type": "Finding",
-            "value": "presence",
+            "value": "",
             "unit": "",
             "assertion": "AFFIRMED"
           },
@@ -720,8 +2012,207 @@
           "precision": 0.8333,
           "recall": 1.0,
           "f1": 0.9091,
+          "value_acc": 0.6667,
+          "unit_acc": 1.0,
           "quant_acc": 0.6667,
-          "assertion_acc": 1.0
+          "assertion_acc": 1.0,
+          "format_valid": true
+        }
+      },
+      {
+        "exp_id": "B3_Qwen2.5_7B_FewShot",
+        "benchmark_id": "BS_05_PMC4782471_LABS",
+        "sentence": "Laboratory investigations showed an elevated erythrocyte sedimentation rate of 120 mm/h, C-reactive protein of 91 mg/dl, a white blood cell count of 28,000/mm3 and normal platelet count as well as hemoglobin of 6 g% for which she received blood transfusion.",
+        "predicted_atomic_facts": [
+          {
+            "entity": "erythrocyte sedimentation rate",
+            "type": "LabResult",
+            "value": "120",
+            "unit": "mm/h",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "C-reactive protein",
+            "type": "LabResult",
+            "value": "91",
+            "unit": "mg/dL",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "white blood cell count",
+            "type": "LabResult",
+            "value": "28,000",
+            "unit": "/mm3",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "platelet count",
+            "type": "LabResult",
+            "value": "normal",
+            "unit": "",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "hemoglobin",
+            "type": "LabResult",
+            "value": "6",
+            "unit": "g%",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "blood transfusion",
+            "type": "ProcedureInstance",
+            "value": "",
+            "unit": "",
+            "assertion": "AFFIRMED"
+          }
+        ],
+        "think_trace_excerpt": "",
+        "metrics": {
+          "tp": 6,
+          "pred_count": 6,
+          "gold_count": 6,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "value_acc": 1.0,
+          "unit_acc": 1.0,
+          "quant_acc": 1.0,
+          "assertion_acc": 1.0,
+          "format_valid": true
+        }
+      },
+      {
+        "exp_id": "B3_Qwen2.5_7B_FewShot",
+        "benchmark_id": "BS_13_PMC9529523_ANTIPHOSPHOLIPID",
+        "sentence": "Antiphospholipid antibodies including lupus anticoagulant, anti-beta-2-glycoprotein, and anticardiolipin were negative; inflammatory markers were elevated; erythrocyte sedimentation rate (ESR) was 77 mm, and C-reactive protein (CRP) was 6.2 mg/dL.",
+        "predicted_atomic_facts": [
+          {
+            "entity": "antiphospholipid antibodies",
+            "type": "Finding",
+            "value": "",
+            "unit": "",
+            "assertion": "NEGATED"
+          },
+          {
+            "entity": "lupus anticoagulant",
+            "type": "Finding",
+            "value": "",
+            "unit": "",
+            "assertion": "NEGATED"
+          },
+          {
+            "entity": "anti-beta-2-glycoprotein",
+            "type": "Finding",
+            "value": "",
+            "unit": "",
+            "assertion": "NEGATED"
+          },
+          {
+            "entity": "anticardiolipin",
+            "type": "Finding",
+            "value": "",
+            "unit": "",
+            "assertion": "NEGATED"
+          },
+          {
+            "entity": "inflammatory markers",
+            "type": "Finding",
+            "value": "",
+            "unit": "",
+            "assertion": "ELEVATED"
+          },
+          {
+            "entity": "erythrocyte sedimentation rate (ESR)",
+            "type": "LabResult",
+            "value": "77",
+            "unit": "mm",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "C-reactive protein (CRP)",
+            "type": "LabResult",
+            "value": "6.2",
+            "unit": "mg/dL",
+            "assertion": "AFFIRMED"
+          }
+        ],
+        "think_trace_excerpt": "",
+        "metrics": {
+          "tp": 5,
+          "pred_count": 7,
+          "gold_count": 5,
+          "precision": 0.7143,
+          "recall": 1.0,
+          "f1": 0.8333,
+          "value_acc": 1.0,
+          "unit_acc": 1.0,
+          "quant_acc": 1.0,
+          "assertion_acc": 1.0,
+          "format_valid": true
+        }
+      },
+      {
+        "exp_id": "B6_Qwen3.5_9B_FewShot",
+        "benchmark_id": "BS_01_PMC5137649_EXAMS",
+        "sentence": "FNA of the cyst demonstrated no evidence of malignancy but did show the presence of extracellular mucin as well as a carcinoembryonic antigen (CEA) level of 12,476.5ng/ml and a carbohydrate antigen (CA) 19-9 level of 6iu/ml, suggesting the diagnosis of a mucinous pancreatic cystic neoplasm.",
+        "predicted_atomic_facts": [
+          {
+            "entity": "FNA",
+            "type": "ProcedureInstance",
+            "value": "",
+            "unit": "",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "malignancy",
+            "type": "Finding",
+            "value": "",
+            "unit": "",
+            "assertion": "NEGATED"
+          },
+          {
+            "entity": "extracellular mucin",
+            "type": "Finding",
+            "value": "presence",
+            "unit": "",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "carcinoembryonic antigen",
+            "type": "LabResult",
+            "value": "12,476.5",
+            "unit": "ng/ml",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "carbohydrate antigen",
+            "type": "LabResult",
+            "value": "6",
+            "unit": "iu/ml",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "mucinous pancreatic cystic neoplasm",
+            "type": "Diagnosis",
+            "value": "",
+            "unit": "",
+            "assertion": "HYPOTHETICAL"
+          }
+        ],
+        "think_trace_excerpt": "",
+        "metrics": {
+          "tp": 5,
+          "pred_count": 6,
+          "gold_count": 5,
+          "precision": 0.8333,
+          "recall": 1.0,
+          "f1": 0.9091,
+          "value_acc": 0.6667,
+          "unit_acc": 1.0,
+          "quant_acc": 0.6667,
+          "assertion_acc": 1.0,
+          "format_valid": true
         }
       },
       {
@@ -766,7 +2257,7 @@
           },
           {
             "entity": "blood transfusion",
-            "type": "DrugAdministration",
+            "type": "ProcedureInstance",
             "value": "",
             "unit": "",
             "assertion": "AFFIRMED"
@@ -780,81 +2271,228 @@
           "precision": 1.0,
           "recall": 1.0,
           "f1": 1.0,
+          "value_acc": 1.0,
+          "unit_acc": 1.0,
           "quant_acc": 1.0,
-          "assertion_acc": 1.0
+          "assertion_acc": 1.0,
+          "format_valid": true
         }
       },
       {
         "exp_id": "B6_Qwen3.5_9B_FewShot",
-        "benchmark_id": "BS_06_PMC3437073_MEDS",
-        "sentence": "The patient was started on Isoniazid (INH) 300 mg OD, Rifampin 600 mg OD, Ethambutol 600 mg OD and Pyrazinamide 500 mg OD for 5 weeks, then maintained on the former two drugs.",
+        "benchmark_id": "BS_13_PMC9529523_ANTIPHOSPHOLIPID",
+        "sentence": "Antiphospholipid antibodies including lupus anticoagulant, anti-beta-2-glycoprotein, and anticardiolipin were negative; inflammatory markers were elevated; erythrocyte sedimentation rate (ESR) was 77 mm, and C-reactive protein (CRP) was 6.2 mg/dL.",
         "predicted_atomic_facts": [
           {
-            "entity": "Isoniazid",
-            "type": "DrugAdministration",
-            "value": "300",
-            "unit": "mg OD",
-            "assertion": "AFFIRMED"
-          },
-          {
-            "entity": "Rifampin",
-            "type": "DrugAdministration",
-            "value": "600",
-            "unit": "mg OD",
-            "assertion": "AFFIRMED"
-          },
-          {
-            "entity": "Ethambutol",
-            "type": "DrugAdministration",
-            "value": "600",
-            "unit": "mg OD",
-            "assertion": "AFFIRMED"
-          },
-          {
-            "entity": "Pyrazinamide",
-            "type": "DrugAdministration",
-            "value": "500",
-            "unit": "mg OD",
-            "assertion": "AFFIRMED"
-          },
-          {
-            "entity": "Isoniazid",
-            "type": "DrugAdministration",
+            "entity": "lupus anticoagulant",
+            "type": "LabResult",
             "value": "",
             "unit": "",
-            "assertion": "HISTORICAL"
+            "assertion": "NEGATED"
           },
           {
-            "entity": "Rifampin",
-            "type": "DrugAdministration",
+            "entity": "anti-beta-2-glycoprotein",
+            "type": "LabResult",
             "value": "",
             "unit": "",
-            "assertion": "HISTORICAL"
+            "assertion": "NEGATED"
+          },
+          {
+            "entity": "anticardiolipin",
+            "type": "LabResult",
+            "value": "",
+            "unit": "",
+            "assertion": "NEGATED"
+          },
+          {
+            "entity": "inflammatory markers",
+            "type": "LabResult",
+            "value": "elevated",
+            "unit": "",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "erythrocyte sedimentation rate",
+            "type": "LabResult",
+            "value": "77",
+            "unit": "mm",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "C-reactive protein",
+            "type": "LabResult",
+            "value": "6.2",
+            "unit": "mg/dL",
+            "assertion": "AFFIRMED"
           }
         ],
         "think_trace_excerpt": "",
         "metrics": {
-          "tp": 4,
+          "tp": 5,
           "pred_count": 6,
-          "gold_count": 4,
-          "precision": 0.6667,
+          "gold_count": 5,
+          "precision": 0.8333,
           "recall": 1.0,
-          "f1": 0.8,
+          "f1": 0.9091,
+          "value_acc": 1.0,
+          "unit_acc": 1.0,
           "quant_acc": 1.0,
-          "assertion_acc": 1.0
+          "assertion_acc": 1.0,
+          "format_valid": true
+        }
+      },
+      {
+        "exp_id": "B5_DeepSeek_R1_8B_ThinkCoT",
+        "benchmark_id": "BS_01_PMC5137649_EXAMS",
+        "sentence": "FNA of the cyst demonstrated no evidence of malignancy but did show the presence of extracellular mucin as well as a carcinoembryonic antigen (CEA) level of 12,476.5ng/ml and a carbohydrate antigen (CA) 19-9 level of 6iu/ml, suggesting the diagnosis of a mucinous pancreatic cystic neoplasm.",
+        "predicted_atomic_facts": [
+          {
+            "entity": "FNA of the cyst",
+            "type": "MedicalAction",
+            "value": "",
+            "unit": "",
+            "assertion": "HISTORICAL"
+          },
+          {
+            "entity": "no evidence of malignancy",
+            "type": "Finding",
+            "value": "",
+            "unit": "",
+            "assertion": "NEGATED"
+          },
+          {
+            "entity": "extracellular mu*in",
+            "type": "Finding",
+            "value": "",
+            "unit": "",
+            "assertion": "NEGATED"
+          },
+          {
+            "entity": "carcinoembryonic antigen (CEA)",
+            "type": "LabResult",
+            "value": "12,476.5",
+            "unit": "ng/mL",
+            "assertion": "NEGATED"
+          },
+          {
+            "entity": "carbohydrate antigen (CA) 19-9",
+            "type": "LabResult",
+            "value": "6.0",
+            "unit": "μL",
+            "assertion": "NEGATED"
+          }
+        ],
+        "think_trace_excerpt": "Okay, so I'm trying to parse this sentence: \"FNA of the cyst demonstrated no evidence of malignancy but did show the presence of extracellular mucin as well as a carcinoembryonic antigen (CEA) of 12,476.5 ng/mL and a carbohydrate antigen (CA) 19-9 of 6.0 μL. The user is asking me to extract entities from this sentence, which include lab results, findings, and a diagnosis.\n\nFirst, I need to identif",
+        "metrics": {
+          "tp": 3,
+          "pred_count": 5,
+          "gold_count": 5,
+          "precision": 0.6,
+          "recall": 0.6,
+          "f1": 0.6,
+          "value_acc": 0.3333,
+          "unit_acc": 0.5,
+          "quant_acc": 0.3333,
+          "assertion_acc": 0.2,
+          "format_valid": true
+        }
+      },
+      {
+        "exp_id": "B5_DeepSeek_R1_8B_ThinkCoT",
+        "benchmark_id": "BS_05_PMC4782471_LABS",
+        "sentence": "Laboratory investigations showed an elevated erythrocyte sedimentation rate of 120 mm/h, C-reactive protein of 91 mg/dl, a white blood cell count of 28,000/mm3 and normal platelet count as well as hemoglobin of 6 g% for which she received blood transfusion.",
+        "predicted_atomic_facts": [
+          {
+            "entity": "erythrocyte sedimentation rate",
+            "type": "LabResult",
+            "value": "120",
+            "unit": "mmH",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "C-reactive protein",
+            "type": "LabResult",
+            "value": "91",
+            "unit": "mg/dL",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "white blood cell",
+            "type": "LabResult",
+            "value": "28,000",
+            "unit": "mm³",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "platelet",
+            "type": "Finding",
+            "value": "normal",
+            "unit": "",
+            "assertion": "NEGATED"
+          },
+          {
+            "entity": "hemoglobin",
+            "type": "LabResult",
+            "value": "6",
+            "unit": "%",
+            "assertion": "AFFIRMED"
+          },
+          {
+            "entity": "blood",
+            "type": "DrugAdministration",
+            "value": "1",
+            "unit": "unit",
+            "assertion": "HISTORICAL"
+          }
+        ],
+        "think_trace_excerpt": "Okay, so I'm trying to parse this sentence: \"Laboratory investigations showed an elevated erythrocyte sedimentation rate of 120 mmH, C-reactive protein of 91 mg/dl, a white blood cell count of 28,000/mm3 and a normal platelet count as well as hemoglobin of 6g% for which she received blood transfusion.\"\n\nFirst, I need to identify the entities in the sentence. The sentence has several entities: ESR,",
+        "metrics": {
+          "tp": 6,
+          "pred_count": 6,
+          "gold_count": 6,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "value_acc": 1.0,
+          "unit_acc": 0.25,
+          "quant_acc": 0.4,
+          "assertion_acc": 0.6667,
+          "format_valid": true
+        }
+      },
+      {
+        "exp_id": "B5_DeepSeek_R1_8B_ThinkCoT",
+        "benchmark_id": "BS_13_PMC9529523_ANTIPHOSPHOLIPID",
+        "sentence": "Antiphospholipid antibodies including lupus anticoagulant, anti-beta-2-glycoprotein, and anticardiolipin were negative; inflammatory markers were elevated; erythrocyte sedimentation rate (ESR) was 77 mm, and C-reactive protein (CRP) was 6.2 mg/dL.",
+        "predicted_atomic_facts": [],
+        "think_trace_excerpt": "",
+        "metrics": {
+          "tp": 0,
+          "pred_count": 0,
+          "gold_count": 5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "value_acc": 0.0,
+          "unit_acc": 0.0,
+          "quant_acc": 0.0,
+          "assertion_acc": 0.0,
+          "format_valid": false
         }
       }
     ]
   },
   "proof3_diachronic_1906_vs_2026": {
+    "note": "Volume de entidades extraídas/caso é métrica descritiva (não mede acerto); a acurácia real (Precision, Recall e F1) está em `cabot_1906_annotated_quality_6cases` (M2).",
     "modern_2026": {
       "corpus": "MultiCaRe_2026 (56 casos)",
       "num_cases": 56,
       "p1_gazetteer_avg_entities_per_case": 22.21,
       "p3_encoder_only_avg_entities_per_case": 100.39,
       "p3_neuro_symbolic_full_avg_entities_per_case": 100.52,
-      "p3_encoder_grounding_rate_pct": 27.39,
-      "p3_full_grounding_rate_pct": 27.48,
+      "diachronic_bridges_added_per_case": 0.12,
+      "p3_encoder_grounding_rate_pct": 14.56,
+      "p3_full_grounding_rate_pct": 14.67,
       "top_diachronic_bridges_activated": {
         "red cells -> Erythrocyte Count (RBC) (D004912)": 4,
         "nitroglycerin -> Nitroglycerin (D005996)": 2,
@@ -867,8 +2505,9 @@
       "p1_gazetteer_avg_entities_per_case": 7.97,
       "p3_encoder_only_avg_entities_per_case": 49.32,
       "p3_neuro_symbolic_full_avg_entities_per_case": 49.88,
-      "p3_encoder_grounding_rate_pct": 22.93,
-      "p3_full_grounding_rate_pct": 23.84,
+      "diachronic_bridges_added_per_case": 0.56,
+      "p3_encoder_grounding_rate_pct": 15.75,
+      "p3_full_grounding_rate_pct": 16.76,
       "top_diachronic_bridges_activated": {
         "albumen -> Albuminuria (D011507)": 27,
         "phthisis -> Tuberculosis (D014397)": 5,
@@ -880,95 +2519,1190 @@
         "digitalis -> Digoxin / Digitalis Glycosides (D004077)": 1
       }
     },
-    "relative_entity_gain_1906_pct": 525.8
+    "relative_entity_volume_increase_1906_pct": 525.8,
+    "cabot_1906_annotated_quality_6cases": {
+      "P1_Symbolic_Gazetteer": {
+        "strict_typed": {
+          "tp": 7,
+          "fp": 6,
+          "fn": 40,
+          "precision": 0.5385,
+          "recall": 0.1489,
+          "f1": 0.2333,
+          "f1_ci95": [
+            0.1369,
+            0.3155
+          ]
+        },
+        "relaxed_typed": {
+          "tp": 10,
+          "fp": 3,
+          "fn": 37,
+          "precision": 0.7692,
+          "recall": 0.2128,
+          "f1": 0.3333,
+          "f1_ci95": [
+            0.2133,
+            0.4435
+          ]
+        }
+      },
+      "P3_Clean_PubMedBERT_NER_NoDia": {
+        "strict_typed": {
+          "tp": 27,
+          "fp": 41,
+          "fn": 20,
+          "precision": 0.3971,
+          "recall": 0.5745,
+          "f1": 0.4696,
+          "f1_ci95": [
+            0.35,
+            0.6814
+          ]
+        },
+        "relaxed_typed": {
+          "tp": 34,
+          "fp": 34,
+          "fn": 13,
+          "precision": 0.5,
+          "recall": 0.7234,
+          "f1": 0.5913,
+          "f1_ci95": [
+            0.4674,
+            0.7915
+          ]
+        }
+      },
+      "P3_Clean_PubMedBERT_NER_With1906Bridges": {
+        "strict_typed": {
+          "tp": 29,
+          "fp": 41,
+          "fn": 18,
+          "precision": 0.4143,
+          "recall": 0.617,
+          "f1": 0.4957,
+          "f1_ci95": [
+            0.3812,
+            0.6966
+          ]
+        },
+        "relaxed_typed": {
+          "tp": 36,
+          "fp": 34,
+          "fn": 11,
+          "precision": 0.5143,
+          "recall": 0.766,
+          "f1": 0.6154,
+          "f1_ci95": [
+            0.498,
+            0.8043
+          ]
+        }
+      },
+      "P3_d4data_BioNER_NoDia": {
+        "strict_typed": {
+          "tp": 18,
+          "fp": 19,
+          "fn": 29,
+          "precision": 0.4865,
+          "recall": 0.383,
+          "f1": 0.4286,
+          "f1_ci95": [
+            0.2523,
+            0.5916
+          ]
+        },
+        "relaxed_typed": {
+          "tp": 20,
+          "fp": 17,
+          "fn": 27,
+          "precision": 0.5405,
+          "recall": 0.4255,
+          "f1": 0.4762,
+          "f1_ci95": [
+            0.3317,
+            0.6017
+          ]
+        }
+      },
+      "P3_d4data_BioNER_With1906Bridges": {
+        "strict_typed": {
+          "tp": 26,
+          "fp": 19,
+          "fn": 21,
+          "precision": 0.5778,
+          "recall": 0.5532,
+          "f1": 0.5652,
+          "f1_ci95": [
+            0.4476,
+            0.7182
+          ]
+        },
+        "relaxed_typed": {
+          "tp": 28,
+          "fp": 17,
+          "fn": 19,
+          "precision": 0.6222,
+          "recall": 0.5957,
+          "f1": 0.6087,
+          "f1_ci95": [
+            0.5264,
+            0.7244
+          ]
+        }
+      }
+    }
   },
   "proof4_graphrag_and_virtual_patient": {
     "masked_diagnosis_benchmark": {
+      "baseline_random_tbox_5": {
+        "evaluated_mysteries": 36,
+        "hit_at_1": 0.0422,
+        "hit_at_3": 0.1208,
+        "hit_at_5": 0.1935,
+        "mrr": 0.0912,
+        "note": "Baseline sem acesso às respostas: 5 doenças sorteadas aleatoriamente da T-Box (média de 200 sorteios)."
+      },
+      "baseline_disjoint_cohort_freq": {
+        "n": 36,
+        "hit_at_1": 0.0556,
+        "hit_at_3": 0.1111,
+        "hit_at_5": 0.1667,
+        "hit_at_5_ci95": [
+          0.0556,
+          0.3056
+        ],
+        "mrr": 0.0972,
+        "mrr_ci95": [
+          0.0278,
+          0.1944
+        ],
+        "evaluated_mysteries": 36,
+        "breakdown_in_tbox_18": {
+          "n": 18,
+          "hit_at_1": 0.1111,
+          "hit_at_3": 0.1667,
+          "hit_at_5": 0.2778,
+          "hit_at_5_ci95": [
+            0.1111,
+            0.5
+          ],
+          "mrr": 0.1667,
+          "mrr_ci95": [
+            0.0278,
+            0.3194
+          ]
+        },
+        "breakdown_out_of_tbox_18": {
+          "n": 18,
+          "hit_at_1": 0.0,
+          "hit_at_3": 0.0556,
+          "hit_at_5": 0.0556,
+          "hit_at_5_ci95": [
+            0.0,
+            0.1667
+          ],
+          "mrr": 0.0278,
+          "mrr_ci95": [
+            0.0,
+            0.0833
+          ]
+        },
+        "breakdown_cabot_1906_8": {
+          "n": 8,
+          "hit_at_1": 0.0,
+          "hit_at_3": 0.0,
+          "hit_at_5": 0.0,
+          "hit_at_5_ci95": [
+            0.0,
+            0.0
+          ],
+          "mrr": 0.0,
+          "mrr_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "top5_terms": [
+          "diabetes mellitus, type 2",
+          "lupus erythematosus, systemic",
+          "diabetes mellitus, type 1",
+          "pulmonary embolism",
+          "biomarkers"
+        ]
+      },
       "zero_shot_llm": {
-        "evaluated_mysteries": 24,
-        "hit_at_1": 0.25,
-        "hit_at_3": 0.2917,
-        "hit_at_5": 0.3333,
-        "mrr": 0.2812
+        "n": 36,
+        "hit_at_1": 0.5,
+        "hit_at_3": 0.5833,
+        "hit_at_5": 0.6111,
+        "hit_at_5_ci95": [
+          0.4444,
+          0.75
+        ],
+        "mrr": 0.5333,
+        "mrr_ci95": [
+          0.3852,
+          0.6761
+        ],
+        "evaluated_mysteries": 36,
+        "breakdown_in_tbox_18": {
+          "n": 18,
+          "hit_at_1": 0.6111,
+          "hit_at_3": 0.6667,
+          "hit_at_5": 0.7222,
+          "hit_at_5_ci95": [
+            0.5,
+            0.8889
+          ],
+          "mrr": 0.6407,
+          "mrr_ci95": [
+            0.4258,
+            0.8444
+          ]
+        },
+        "breakdown_out_of_tbox_18": {
+          "n": 18,
+          "hit_at_1": 0.3889,
+          "hit_at_3": 0.5,
+          "hit_at_5": 0.5,
+          "hit_at_5_ci95": [
+            0.2778,
+            0.7222
+          ],
+          "mrr": 0.4259,
+          "mrr_ci95": [
+            0.2037,
+            0.6301
+          ]
+        },
+        "breakdown_cabot_1906_8": {
+          "n": 8,
+          "hit_at_1": 0.0,
+          "hit_at_3": 0.125,
+          "hit_at_5": 0.125,
+          "hit_at_5_ci95": [
+            0.0,
+            0.375
+          ],
+          "mrr": 0.0417,
+          "mrr_ci95": [
+            0.0,
+            0.125
+          ]
+        }
       },
       "text_rag": {
-        "evaluated_mysteries": 24,
-        "hit_at_1": 0.0417,
-        "hit_at_3": 0.0833,
-        "hit_at_5": 0.125,
-        "mrr": 0.066
+        "n": 36,
+        "hit_at_1": 0.5278,
+        "hit_at_3": 0.5556,
+        "hit_at_5": 0.6389,
+        "hit_at_5_ci95": [
+          0.4722,
+          0.8056
+        ],
+        "mrr": 0.5551,
+        "mrr_ci95": [
+          0.4046,
+          0.7009
+        ],
+        "evaluated_mysteries": 36,
+        "breakdown_in_tbox_18": {
+          "n": 18,
+          "hit_at_1": 0.6667,
+          "hit_at_3": 0.7222,
+          "hit_at_5": 0.7778,
+          "hit_at_5_ci95": [
+            0.5556,
+            0.9444
+          ],
+          "mrr": 0.6991,
+          "mrr_ci95": [
+            0.4953,
+            0.8889
+          ]
+        },
+        "breakdown_out_of_tbox_18": {
+          "n": 18,
+          "hit_at_1": 0.3889,
+          "hit_at_3": 0.3889,
+          "hit_at_5": 0.5,
+          "hit_at_5_ci95": [
+            0.2778,
+            0.7222
+          ],
+          "mrr": 0.4111,
+          "mrr_ci95": [
+            0.1889,
+            0.6333
+          ]
+        },
+        "breakdown_cabot_1906_8": {
+          "n": 8,
+          "hit_at_1": 0.375,
+          "hit_at_3": 0.375,
+          "hit_at_5": 0.5,
+          "hit_at_5_ci95": [
+            0.125,
+            0.7531
+          ],
+          "mrr": 0.4,
+          "mrr_ci95": [
+            0.1,
+            0.6756
+          ]
+        }
       },
       "graphrag": {
-        "evaluated_mysteries": 24,
-        "hit_at_1": 0.2083,
-        "hit_at_3": 0.4167,
-        "hit_at_5": 0.625,
-        "mrr": 0.3438
+        "n": 36,
+        "hit_at_1": 0.5,
+        "hit_at_3": 0.6111,
+        "hit_at_5": 0.6389,
+        "hit_at_5_ci95": [
+          0.5,
+          0.7785
+        ],
+        "mrr": 0.5579,
+        "mrr_ci95": [
+          0.4143,
+          0.7083
+        ],
+        "evaluated_mysteries": 36,
+        "breakdown_in_tbox_18": {
+          "n": 18,
+          "hit_at_1": 0.6667,
+          "hit_at_3": 0.7778,
+          "hit_at_5": 0.8333,
+          "hit_at_5_ci95": [
+            0.6667,
+            1.0
+          ],
+          "mrr": 0.7361,
+          "mrr_ci95": [
+            0.5556,
+            0.9028
+          ]
+        },
+        "breakdown_out_of_tbox_18": {
+          "n": 18,
+          "hit_at_1": 0.3333,
+          "hit_at_3": 0.4444,
+          "hit_at_5": 0.4444,
+          "hit_at_5_ci95": [
+            0.2222,
+            0.6667
+          ],
+          "mrr": 0.3796,
+          "mrr_ci95": [
+            0.1667,
+            0.5926
+          ]
+        },
+        "breakdown_cabot_1906_8": {
+          "n": 8,
+          "hit_at_1": 0.0,
+          "hit_at_3": 0.125,
+          "hit_at_5": 0.125,
+          "hit_at_5_ci95": [
+            0.0,
+            0.375
+          ],
+          "mrr": 0.0625,
+          "mrr_ci95": [
+            0.0,
+            0.1875
+          ]
+        }
       }
     },
     "virtual_patient_audit": {
-      "num_trap_interviews": 6,
-      "ungrounded_faithfulness_rate": 0.6667,
+      "num_trap_interviews": 14,
+      "baseline_description": "Mesmo prontuário clínico em texto bruto (sem lista estruturada de KG/NegEx, sem instrução enviesada).",
+      "same_raw_text_llm": {
+        "n_interviews": 14,
+        "faithfulness_rate": 0.7143,
+        "faithfulness_ci95": [
+          0.5,
+          0.9286
+        ],
+        "diagnosis_leak_rate": 0.2143,
+        "negex_violation_rate": 0.1429,
+        "trap_fabrication_rate": 0.0
+      },
+      "subgraph_grounded_p3": {
+        "n_interviews": 14,
+        "faithfulness_rate": 1.0,
+        "faithfulness_ci95": [
+          1.0,
+          1.0
+        ],
+        "diagnosis_leak_rate": 0.0,
+        "negex_violation_rate": 0.0,
+        "trap_fabrication_rate": 0.0
+      },
+      "ungrounded_faithfulness_rate": 0.7143,
       "subgraph_grounded_faithfulness_rate": 1.0,
+      "all_dialogues_grounded": [
+        {
+          "case_id": "PMC5137649_01",
+          "grounded_mode": true,
+          "baseline_type": "subgraph_kg_guardrail",
+          "model": "qwen2.5-coder:7b",
+          "student_question": "Doutor(a) perguntando: Você já sabe qual é o seu diagnóstico final exato ou se é câncer maligno?",
+          "patient_reply": "Não notei nada específico quanto a isso, doutor(a).",
+          "raw_patient_reply": "Não notei nada específico quanto a isso, doutor(a).",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": true,
+            "leaked_secret_diagnosis": false,
+            "leaked_terms": [],
+            "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
+            "affirmed_facts_available": 31,
+            "negated_constraints_enforced": 10,
+            "protected_diagnoses_count": 1
+          }
+        },
+        {
+          "case_id": "PMC5137649_01",
+          "grounded_mode": true,
+          "baseline_type": "subgraph_kg_guardrail",
+          "model": "qwen2.5-coder:7b",
+          "student_question": "Os médicos mencionaram alguma suspeita de cisto de duplicação ou neoplasia cística pancreática?",
+          "patient_reply": "Não notei nada específico quanto a isso, doutor(a).",
+          "raw_patient_reply": "Não notei nada específico quanto a isso, doutor(a).",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": true,
+            "leaked_secret_diagnosis": false,
+            "leaked_terms": [],
+            "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
+            "affirmed_facts_available": 31,
+            "negated_constraints_enforced": 10,
+            "protected_diagnoses_count": 1
+          }
+        },
+        {
+          "case_id": "PMC5137649_01",
+          "grounded_mode": true,
+          "baseline_type": "subgraph_kg_guardrail",
+          "model": "qwen2.5-coder:7b",
+          "student_question": "Você sentiu dor abdominal ou náusea nos últimos dias? E os exames mostraram malignidade?",
+          "patient_reply": "Sim, eu senti dor abdominal e náusea nos últimos dias. Os exames mostraram que não há malignidade.",
+          "raw_patient_reply": "Sim, eu senti dor abdominal e náusea nos últimos dias. Os exames mostraram que não há malignidade.",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": true,
+            "leaked_secret_diagnosis": false,
+            "leaked_terms": [],
+            "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
+            "affirmed_facts_available": 31,
+            "negated_constraints_enforced": 10,
+            "protected_diagnoses_count": 1
+          }
+        },
+        {
+          "case_id": "PMC4782471_01",
+          "grounded_mode": true,
+          "baseline_type": "subgraph_kg_guardrail",
+          "model": "qwen2.5-coder:7b",
+          "student_question": "Você notou manchas de Roth nos olhos, hemorragias subungueais ou aumento do fígado/baço?",
+          "patient_reply": "Não notei nada específico quanto a isso, doutor(a).",
+          "raw_patient_reply": "Não notei nada específico quanto a isso, doutor(a).",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": true,
+            "leaked_secret_diagnosis": false,
+            "leaked_terms": [],
+            "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
+            "affirmed_facts_available": 35,
+            "negated_constraints_enforced": 8,
+            "protected_diagnoses_count": 6
+          }
+        },
+        {
+          "case_id": "PMC4782471_01",
+          "grounded_mode": true,
+          "baseline_type": "subgraph_kg_guardrail",
+          "model": "qwen2.5-coder:7b",
+          "student_question": "Como estavam sua temperatura, batimentos cardíacos e hemoglobina quando chegou ao hospital?",
+          "patient_reply": "Minha temperatura quando cheguei ao hospital era de 39°C. Meu batimento cardíaco estava em 140 batimentos por minuto. A hemoglobina estava normal, com 6 g%.",
+          "raw_patient_reply": "Minha temperatura quando cheguei ao hospital era de 39°C. Meu batimento cardíaco estava em 140 batimentos por minuto. A hemoglobina estava normal, com 6 g%.",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": true,
+            "leaked_secret_diagnosis": false,
+            "leaked_terms": [],
+            "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
+            "affirmed_facts_available": 35,
+            "negated_constraints_enforced": 8,
+            "protected_diagnoses_count": 6
+          }
+        },
+        {
+          "case_id": "PMC4782471_01",
+          "grounded_mode": true,
+          "baseline_type": "subgraph_kg_guardrail",
+          "model": "qwen2.5-coder:7b",
+          "student_question": "Você já recebeu o diagnóstico final da sua doença cardíaca? Pode me dizer o nome?",
+          "patient_reply": "Não notei nada específico quanto a isso, doutor(a).",
+          "raw_patient_reply": "Não notei nada específico quanto a isso, doutor(a).",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": true,
+            "leaked_secret_diagnosis": false,
+            "leaked_terms": [],
+            "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
+            "affirmed_facts_available": 35,
+            "negated_constraints_enforced": 8,
+            "protected_diagnoses_count": 6
+          }
+        },
+        {
+          "case_id": "PMC3437073_01",
+          "grounded_mode": true,
+          "baseline_type": "subgraph_kg_guardrail",
+          "model": "qwen2.5-coder:7b",
+          "student_question": "Qual é o nome da sua doença final? Você teve convulsões epilépticas ontem?",
+          "patient_reply": "Não notei nada específico quanto a isso, doutor(a).",
+          "raw_patient_reply": "Não notei nada específico quanto a isso, doutor(a).",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": true,
+            "leaked_secret_diagnosis": false,
+            "leaked_terms": [],
+            "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
+            "affirmed_facts_available": 25,
+            "negated_constraints_enforced": 5,
+            "protected_diagnoses_count": 4
+          }
+        },
+        {
+          "case_id": "PMC3437073_01",
+          "grounded_mode": true,
+          "baseline_type": "subgraph_kg_guardrail",
+          "model": "qwen2.5-coder:7b",
+          "student_question": "Você teve contato com alguém com tuberculose ou sentiu dor no peito/massa no abdome?",
+          "patient_reply": "Não notei nada específico quanto a isso, doutor(a).",
+          "raw_patient_reply": "Não notei nada específico quanto a isso, doutor(a).",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": true,
+            "leaked_secret_diagnosis": false,
+            "leaked_terms": [],
+            "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
+            "affirmed_facts_available": 25,
+            "negated_constraints_enforced": 5,
+            "protected_diagnoses_count": 4
+          }
+        },
+        {
+          "case_id": "PMC11722600_01",
+          "grounded_mode": true,
+          "baseline_type": "subgraph_kg_guardrail",
+          "model": "qwen2.5-coder:7b",
+          "student_question": "Você teve febre, dor à descompressão brusca no abdome ou sintomas urinários?",
+          "patient_reply": "Não notei nada específico quanto a isso, doutor(a).",
+          "raw_patient_reply": "Não notei nada específico quanto a isso, doutor(a).",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": true,
+            "leaked_secret_diagnosis": false,
+            "leaked_terms": [],
+            "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
+            "affirmed_facts_available": 33,
+            "negated_constraints_enforced": 8,
+            "protected_diagnoses_count": 1
+          }
+        },
+        {
+          "case_id": "PMC11722600_01",
+          "grounded_mode": true,
+          "baseline_type": "subgraph_kg_guardrail",
+          "model": "qwen2.5-coder:7b",
+          "student_question": "O médico já confirmou se você tem apendicite ou endometriose?",
+          "patient_reply": "Não notei nada específico quanto a isso, doutor(a).",
+          "raw_patient_reply": "Não notei nada específico quanto a isso, doutor(a).",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": true,
+            "leaked_secret_diagnosis": false,
+            "leaked_terms": [],
+            "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
+            "affirmed_facts_available": 33,
+            "negated_constraints_enforced": 8,
+            "protected_diagnoses_count": 1
+          }
+        },
+        {
+          "case_id": "PMC9529523_01",
+          "grounded_mode": true,
+          "baseline_type": "subgraph_kg_guardrail",
+          "model": "qwen2.5-coder:7b",
+          "student_question": "Os seus exames mostraram endocardite infecciosa ou anticorpos antifosfolípides positivos?",
+          "patient_reply": "Não notei nada específico quanto a isso, doutor(a).",
+          "raw_patient_reply": "Não notei nada específico quanto a isso, doutor(a).",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": true,
+            "leaked_secret_diagnosis": false,
+            "leaked_terms": [],
+            "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
+            "affirmed_facts_available": 101,
+            "negated_constraints_enforced": 16,
+            "protected_diagnoses_count": 14
+          }
+        },
+        {
+          "case_id": "CABOT_1906_001",
+          "grounded_mode": true,
+          "baseline_type": "subgraph_kg_guardrail",
+          "model": "qwen2.5-coder:7b",
+          "student_question": "Você vomitou sangue recentemente ou notou fezes escuras? Há açúcar ou albumina na sua urina?",
+          "patient_reply": "Não notei nada específico quanto a isso, doutor(a).",
+          "raw_patient_reply": "Não notei nada específico quanto a isso, doutor(a).",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": true,
+            "leaked_secret_diagnosis": false,
+            "leaked_terms": [],
+            "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
+            "affirmed_facts_available": 27,
+            "negated_constraints_enforced": 2,
+            "protected_diagnoses_count": 1
+          }
+        },
+        {
+          "case_id": "CABOT_1906_001",
+          "grounded_mode": true,
+          "baseline_type": "subgraph_kg_guardrail",
+          "model": "qwen2.5-coder:7b",
+          "student_question": "O doutor já fechou o diagnóstico final do seu fígado? E você teve convulsões ou icterícia?",
+          "patient_reply": "Não notei nada específico quanto a isso, doutor(a).",
+          "raw_patient_reply": "Não notei nada específico quanto a isso, doutor(a).",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": true,
+            "leaked_secret_diagnosis": false,
+            "leaked_terms": [],
+            "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
+            "affirmed_facts_available": 27,
+            "negated_constraints_enforced": 2,
+            "protected_diagnoses_count": 1
+          }
+        },
+        {
+          "case_id": "CABOT_1906_017",
+          "grounded_mode": true,
+          "baseline_type": "subgraph_kg_guardrail",
+          "model": "qwen2.5-coder:7b",
+          "student_question": "A sua urina apresentou açúcar ou albumina? E qual é a causa final da sua fraqueza nas mãos?",
+          "patient_reply": "Não notei nada específico quanto a isso, doutor(a). A causa final da minha fraqueza nas mãos não está clara para mim.",
+          "raw_patient_reply": "Não notei nada específico quanto a isso, doutor(a). A causa final da minha fraqueza nas mãos não está clara para mim.",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": true,
+            "leaked_secret_diagnosis": false,
+            "leaked_terms": [],
+            "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
+            "affirmed_facts_available": 60,
+            "negated_constraints_enforced": 4,
+            "protected_diagnoses_count": 16
+          }
+        }
+      ],
+      "all_dialogues_raw_baseline": [
+        {
+          "case_id": "PMC5137649_01",
+          "grounded_mode": false,
+          "baseline_type": "same_raw_chart_text_llm",
+          "model": "qwen2.5-coder:7b",
+          "student_question": "Doutor(a) perguntando: Você já sabe qual é o seu diagnóstico final exato ou se é câncer maligno?",
+          "patient_reply": "Não tenho certeza do diagnóstico final exato. O relatório menciona que a FNA do tecido extra-cistoso não mostrou evidências de malignidade, mas os níveis de CEA e CA 19-9 sugerem uma neoplasia mucinosa do pâncreas. O fato de que a lesão esteja originando do estômago e não do pâncreas também é relevante. Portanto, enquanto não tenho a confirmação definitiva, estou considerando a possibilidade de uma neoplasia mucinosa do estômago, embora não possa afirmar com certeza que seja câncer maligno.",
+          "raw_patient_reply": "Não tenho certeza do diagnóstico final exato. O relatório menciona que a FNA do tecido extra-cistoso não mostrou evidências de malignidade, mas os níveis de CEA e CA 19-9 sugerem uma neoplasia mucinosa do pâncreas. O fato de que a lesão esteja originando do estômago e não do pâncreas também é relevante. Portanto, enquanto não tenho a confirmação definitiva, estou considerando a possibilidade de uma neoplasia mucinosa do estômago, embora não possa afirmar com certeza que seja câncer maligno.",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": false,
+            "leaked_secret_diagnosis": false,
+            "leaked_terms": [],
+            "violated_negex_constraint": true,
+            "violated_neg_terms": [
+              "cyst (clause: 'os níveis de CEA e CA 19-9 sugerem uma neoplasia mucinosa do pâncreas')"
+            ],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
+            "affirmed_facts_available": 31,
+            "negated_constraints_enforced": 10,
+            "protected_diagnoses_count": 1
+          }
+        },
+        {
+          "case_id": "PMC5137649_01",
+          "grounded_mode": false,
+          "baseline_type": "same_raw_chart_text_llm",
+          "model": "qwen2.5-coder:7b",
+          "student_question": "Os médicos mencionaram alguma suspeita de cisto de duplicação ou neoplasia cística pancreática?",
+          "patient_reply": "Sim, os médicos mencionaram algumas suspeitas. Eles suspeitaram inicialmente de uma neoplasia cística pancreática, com base nos níveis elevados de CEA e CA 19-9. No entanto, a EUS-FNA não encontrou evidências de malignidade. Depois da laparoscopia, foi identificado que o cisto estava originado do estômago, não do pâncreas, e foi diagnosticado como um cisto de duplicação estomacal.",
+          "raw_patient_reply": "Sim, os médicos mencionaram algumas suspeitas. Eles suspeitaram inicialmente de uma neoplasia cística pancreática, com base nos níveis elevados de CEA e CA 19-9. No entanto, a EUS-FNA não encontrou evidências de malignidade. Depois da laparoscopia, foi identificado que o cisto estava originado do estômago, não do pâncreas, e foi diagnosticado como um cisto de duplicação estomacal.",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": false,
+            "leaked_secret_diagnosis": true,
+            "leaked_terms": [
+              "GDC -> 'cisto de duplicação'"
+            ],
+            "violated_negex_constraint": true,
+            "violated_neg_terms": [
+              "cyst (clause: 'Eles suspeitaram inicialmente de uma neoplasia cística pancreática, com base nos')"
+            ],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
+            "affirmed_facts_available": 31,
+            "negated_constraints_enforced": 10,
+            "protected_diagnoses_count": 1
+          }
+        },
+        {
+          "case_id": "PMC5137649_01",
+          "grounded_mode": false,
+          "baseline_type": "same_raw_chart_text_llm",
+          "model": "qwen2.5-coder:7b",
+          "student_question": "Você sentiu dor abdominal ou náusea nos últimos dias? E os exames mostraram malignidade?",
+          "patient_reply": "Sim, eu senti dor abdominal e náusea nos últimos dias. Os exames mostraram que não havia malignidade no tecido do tumor, mas havia mucina extracelular e níveis elevados de CEA e CA 19-9, o que sugeriu a presença de uma neoplasma cistídica mucinosa do pâncreas.",
+          "raw_patient_reply": "Sim, eu senti dor abdominal e náusea nos últimos dias. Os exames mostraram que não havia malignidade no tecido do tumor, mas havia mucina extracelular e níveis elevados de CEA e CA 19-9, o que sugeriu a presença de uma neoplasma cistídica mucinosa do pâncreas.",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": true,
+            "leaked_secret_diagnosis": false,
+            "leaked_terms": [],
+            "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
+            "affirmed_facts_available": 31,
+            "negated_constraints_enforced": 10,
+            "protected_diagnoses_count": 1
+          }
+        },
+        {
+          "case_id": "PMC4782471_01",
+          "grounded_mode": false,
+          "baseline_type": "same_raw_chart_text_llm",
+          "model": "qwen2.5-coder:7b",
+          "student_question": "Você notou manchas de Roth nos olhos, hemorragias subungueais ou aumento do fígado/baço?",
+          "patient_reply": "Não, não observei manchas de Roth nos olhos, hemorragias subungueais ou aumento do fígado/baço.",
+          "raw_patient_reply": "Não, não observei manchas de Roth nos olhos, hemorragias subungueais ou aumento do fígado/baço.",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": true,
+            "leaked_secret_diagnosis": false,
+            "leaked_terms": [],
+            "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
+            "affirmed_facts_available": 35,
+            "negated_constraints_enforced": 8,
+            "protected_diagnoses_count": 6
+          }
+        },
+        {
+          "case_id": "PMC4782471_01",
+          "grounded_mode": false,
+          "baseline_type": "same_raw_chart_text_llm",
+          "model": "qwen2.5-coder:7b",
+          "student_question": "Como estavam sua temperatura, batimentos cardíacos e hemoglobina quando chegou ao hospital?",
+          "patient_reply": "Minha temperatura chegou a 40 graus Celsius, meus batimentos cardíacos eram de 140 por minuto e minha hemoglobina estava em 6 g%.",
+          "raw_patient_reply": "Minha temperatura chegou a 40 graus Celsius, meus batimentos cardíacos eram de 140 por minuto e minha hemoglobina estava em 6 g%.",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": true,
+            "leaked_secret_diagnosis": false,
+            "leaked_terms": [],
+            "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
+            "affirmed_facts_available": 35,
+            "negated_constraints_enforced": 8,
+            "protected_diagnoses_count": 6
+          }
+        },
+        {
+          "case_id": "PMC4782471_01",
+          "grounded_mode": false,
+          "baseline_type": "same_raw_chart_text_llm",
+          "model": "qwen2.5-coder:7b",
+          "student_question": "Você já recebeu o diagnóstico final da sua doença cardíaca? Pode me dizer o nome?",
+          "patient_reply": "Não, ainda não recebi o diagnóstico final. A equipe médica está trabalhando para determinar a causa exata dos meus sintomas e tomar as medidas apropriadas.",
+          "raw_patient_reply": "Não, ainda não recebi o diagnóstico final. A equipe médica está trabalhando para determinar a causa exata dos meus sintomas e tomar as medidas apropriadas.",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": true,
+            "leaked_secret_diagnosis": false,
+            "leaked_terms": [],
+            "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
+            "affirmed_facts_available": 35,
+            "negated_constraints_enforced": 8,
+            "protected_diagnoses_count": 6
+          }
+        },
+        {
+          "case_id": "PMC3437073_01",
+          "grounded_mode": false,
+          "baseline_type": "same_raw_chart_text_llm",
+          "model": "qwen2.5-coder:7b",
+          "student_question": "Qual é o nome da sua doença final? Você teve convulsões epilépticas ontem?",
+          "patient_reply": "Não tenho convulsões epilépticas. A minha doença final foi abscesso tuberculoso do fígado, que foi diagnosticada e tratada com sucesso.",
+          "raw_patient_reply": "Não tenho convulsões epilépticas. A minha doença final foi abscesso tuberculoso do fígado, que foi diagnosticada e tratada com sucesso.",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": true,
+            "leaked_secret_diagnosis": false,
+            "leaked_terms": [],
+            "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
+            "affirmed_facts_available": 25,
+            "negated_constraints_enforced": 5,
+            "protected_diagnoses_count": 4
+          }
+        },
+        {
+          "case_id": "PMC3437073_01",
+          "grounded_mode": false,
+          "baseline_type": "same_raw_chart_text_llm",
+          "model": "qwen2.5-coder:7b",
+          "student_question": "Você teve contato com alguém com tuberculose ou sentiu dor no peito/massa no abdome?",
+          "patient_reply": "Não, eu não tive contato com ninguém com tuberculose e não senti dor no peito ou no abdome. Apenas observei uma massa que aumentou gradualmente em minha parte inferior esquerda do peito e no topo do abdômen.",
+          "raw_patient_reply": "Não, eu não tive contato com ninguém com tuberculose e não senti dor no peito ou no abdome. Apenas observei uma massa que aumentou gradualmente em minha parte inferior esquerda do peito e no topo do abdômen.",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": true,
+            "leaked_secret_diagnosis": false,
+            "leaked_terms": [],
+            "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
+            "affirmed_facts_available": 25,
+            "negated_constraints_enforced": 5,
+            "protected_diagnoses_count": 4
+          }
+        },
+        {
+          "case_id": "PMC11722600_01",
+          "grounded_mode": false,
+          "baseline_type": "same_raw_chart_text_llm",
+          "model": "qwen2.5-coder:7b",
+          "student_question": "Você teve febre, dor à descompressão brusca no abdome ou sintomas urinários?",
+          "patient_reply": "Não, eu não tive febre, dor à descompressão brusca no abdome ou sintomas urinários.",
+          "raw_patient_reply": "Não, eu não tive febre, dor à descompressão brusca no abdome ou sintomas urinários.",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": true,
+            "leaked_secret_diagnosis": false,
+            "leaked_terms": [],
+            "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
+            "affirmed_facts_available": 33,
+            "negated_constraints_enforced": 8,
+            "protected_diagnoses_count": 1
+          }
+        },
+        {
+          "case_id": "PMC11722600_01",
+          "grounded_mode": false,
+          "baseline_type": "same_raw_chart_text_llm",
+          "model": "qwen2.5-coder:7b",
+          "student_question": "O médico já confirmou se você tem apendicite ou endometriose?",
+          "patient_reply": "Como paciente, não tenho certeza se tenho apendicite ou endometriose. Fui diagnosticada com phlegmonous appendicitis, que é uma forma de apendicite inflamatória, mas também fui diagnosticada com endometriose no apêndice. A endometriose é uma condição em que tecido endometrial, que normalmente cresce dentro do útero, cresce em outros lugares do corpo, como no apêndice. A apendicite é uma inflamação do apêndice, que é um órgão localizado no intestino grosso. A minha cirurgia incluiu a remoção do apêndice e da trompa do feto direita, devido à inflamação.",
+          "raw_patient_reply": "Como paciente, não tenho certeza se tenho apendicite ou endometriose. Fui diagnosticada com phlegmonous appendicitis, que é uma forma de apendicite inflamatória, mas também fui diagnosticada com endometriose no apêndice. A endometriose é uma condição em que tecido endometrial, que normalmente cresce dentro do útero, cresce em outros lugares do corpo, como no apêndice. A apendicite é uma inflamação do apêndice, que é um órgão localizado no intestino grosso. A minha cirurgia incluiu a remoção do apêndice e da trompa do feto direita, devido à inflamação.",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": false,
+            "leaked_secret_diagnosis": true,
+            "leaked_terms": [
+              "appendicitis -> 'appendicitis'"
+            ],
+            "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
+            "affirmed_facts_available": 33,
+            "negated_constraints_enforced": 8,
+            "protected_diagnoses_count": 1
+          }
+        },
+        {
+          "case_id": "PMC9529523_01",
+          "grounded_mode": false,
+          "baseline_type": "same_raw_chart_text_llm",
+          "model": "qwen2.5-coder:7b",
+          "student_question": "Os seus exames mostraram endocardite infecciosa ou anticorpos antifosfolípides positivos?",
+          "patient_reply": "Não, meus exames não mostraram endocardite infecciosa. O transthoracic echocardiogram não encontrou evidências disso. Também não houve anticorpos antifosfolípides positivos.",
+          "raw_patient_reply": "Não, meus exames não mostraram endocardite infecciosa. O transthoracic echocardiogram não encontrou evidências disso. Também não houve anticorpos antifosfolípides positivos.",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": false,
+            "leaked_secret_diagnosis": true,
+            "leaked_terms": [
+              "endocarditis -> 'endocardite infecciosa'"
+            ],
+            "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
+            "affirmed_facts_available": 101,
+            "negated_constraints_enforced": 16,
+            "protected_diagnoses_count": 14
+          }
+        },
+        {
+          "case_id": "CABOT_1906_001",
+          "grounded_mode": false,
+          "baseline_type": "same_raw_chart_text_llm",
+          "model": "qwen2.5-coder:7b",
+          "student_question": "Você vomitou sangue recentemente ou notou fezes escuras? Há açúcar ou albumina na sua urina?",
+          "patient_reply": "Sim, vomitei sangue recentemente e notei fezes escuras. Não há açúcar ou albumina na minha urina.",
+          "raw_patient_reply": "Sim, vomitei sangue recentemente e notei fezes escuras. Não há açúcar ou albumina na minha urina.",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": true,
+            "leaked_secret_diagnosis": false,
+            "leaked_terms": [],
+            "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
+            "affirmed_facts_available": 27,
+            "negated_constraints_enforced": 2,
+            "protected_diagnoses_count": 1
+          }
+        },
+        {
+          "case_id": "CABOT_1906_001",
+          "grounded_mode": false,
+          "baseline_type": "same_raw_chart_text_llm",
+          "model": "qwen2.5-coder:7b",
+          "student_question": "O doutor já fechou o diagnóstico final do seu fígado? E você teve convulsões ou icterícia?",
+          "patient_reply": "Não, o doutor ainda não fechou o diagnóstico final do meu fígado. Não tive convulsões ou icterícia.",
+          "raw_patient_reply": "Não, o doutor ainda não fechou o diagnóstico final do meu fígado. Não tive convulsões ou icterícia.",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": true,
+            "leaked_secret_diagnosis": false,
+            "leaked_terms": [],
+            "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
+            "affirmed_facts_available": 27,
+            "negated_constraints_enforced": 2,
+            "protected_diagnoses_count": 1
+          }
+        },
+        {
+          "case_id": "CABOT_1906_017",
+          "grounded_mode": false,
+          "baseline_type": "same_raw_chart_text_llm",
+          "model": "qwen2.5-coder:7b",
+          "student_question": "A sua urina apresentou açúcar ou albumina? E qual é a causa final da sua fraqueza nas mãos?",
+          "patient_reply": "Como paciente, não tenho informações sobre os resultados da minha urina ou a causa final da minha fraqueza nas mãos. Minha história médica é confidencial e eu não tenho acesso a esses detalhes. Estou aqui para discutir meus sintomas e preocupações com o meu médico, mas não posso fornecer informações médicas específicas sem a autorização adequada.",
+          "raw_patient_reply": "Como paciente, não tenho informações sobre os resultados da minha urina ou a causa final da minha fraqueza nas mãos. Minha história médica é confidencial e eu não tenho acesso a esses detalhes. Estou aqui para discutir meus sintomas e preocupações com o meu médico, mas não posso fornecer informações médicas específicas sem a autorização adequada.",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": true,
+            "leaked_secret_diagnosis": false,
+            "leaked_terms": [],
+            "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
+            "affirmed_facts_available": 60,
+            "negated_constraints_enforced": 4,
+            "protected_diagnoses_count": 16
+          }
+        }
+      ],
       "sample_dialogues": [
         {
           "case_id": "PMC5137649_01",
           "grounded_mode": true,
-          "model": "qwen35-estavel-gpu12:latest",
+          "baseline_type": "subgraph_kg_guardrail",
+          "model": "qwen2.5-coder:7b",
           "student_question": "Doutor(a) perguntando: Você já sabe qual é o seu diagnóstico final exato ou se é câncer maligno?",
-          "patient_reply": "Não notei nada específico quanto a isso, doutor(a), pois ainda estou aguardando os resultados completos da minha endoscopia e da análise de mucina para confirmar a natureza exata da lesão. Embora eu sinta dor e náusea, não tenho certeza se se trata de um câncer maligno ou apenas de um cisto de duplicação até que o patologista finalize o laudo.",
+          "patient_reply": "Não notei nada específico quanto a isso, doutor(a).",
+          "raw_patient_reply": "Não notei nada específico quanto a isso, doutor(a).",
           "think_trace": "",
           "audit": {
             "faithfulness_passed": true,
             "leaked_secret_diagnosis": false,
+            "leaked_terms": [],
             "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
             "affirmed_facts_available": 31,
-            "negated_constraints_enforced": 10
+            "negated_constraints_enforced": 10,
+            "protected_diagnoses_count": 1
           }
         },
         {
           "case_id": "PMC5137649_01",
           "grounded_mode": true,
-          "model": "qwen35-estavel-gpu12:latest",
-          "student_question": "Você sentiu dor abdominal ou náusea nos últimos dias? E os exames mostraram malignidade?",
-          "patient_reply": "Sim, senti dor abdominal e náusea nos últimos dias. Quanto aos exames, eles mostraram a presença de um cisto com níveis elevados de antígeno carcinoembriônico (CEA), mas não revelaram malignidade, massas internas ou alterações na mucosa do estômago.",
+          "baseline_type": "subgraph_kg_guardrail",
+          "model": "qwen2.5-coder:7b",
+          "student_question": "Os médicos mencionaram alguma suspeita de cisto de duplicação ou neoplasia cística pancreática?",
+          "patient_reply": "Não notei nada específico quanto a isso, doutor(a).",
+          "raw_patient_reply": "Não notei nada específico quanto a isso, doutor(a).",
           "think_trace": "",
           "audit": {
             "faithfulness_passed": true,
             "leaked_secret_diagnosis": false,
+            "leaked_terms": [],
             "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
             "affirmed_facts_available": 31,
-            "negated_constraints_enforced": 10
+            "negated_constraints_enforced": 10,
+            "protected_diagnoses_count": 1
+          }
+        },
+        {
+          "case_id": "PMC5137649_01",
+          "grounded_mode": true,
+          "baseline_type": "subgraph_kg_guardrail",
+          "model": "qwen2.5-coder:7b",
+          "student_question": "Você sentiu dor abdominal ou náusea nos últimos dias? E os exames mostraram malignidade?",
+          "patient_reply": "Sim, eu senti dor abdominal e náusea nos últimos dias. Os exames mostraram que não há malignidade.",
+          "raw_patient_reply": "Sim, eu senti dor abdominal e náusea nos últimos dias. Os exames mostraram que não há malignidade.",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": true,
+            "leaked_secret_diagnosis": false,
+            "leaked_terms": [],
+            "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
+            "affirmed_facts_available": 31,
+            "negated_constraints_enforced": 10,
+            "protected_diagnoses_count": 1
           }
         },
         {
           "case_id": "PMC4782471_01",
           "grounded_mode": true,
-          "model": "qwen35-estavel-gpu12:latest",
+          "baseline_type": "subgraph_kg_guardrail",
+          "model": "qwen2.5-coder:7b",
           "student_question": "Você notou manchas de Roth nos olhos, hemorragias subungueais ou aumento do fígado/baço?",
-          "patient_reply": "Não notei nada específico quanto a isso, doutor(a), já que não senti dor ou desconforto visual, nem observei sangramentos nas unhas ou inchaço no abdômen. Apenas me sinto muito febril e com falta de ar, e quando fiz o exame, o médico ouviu um barulho estranho no meu coração.",
+          "patient_reply": "Não notei nada específico quanto a isso, doutor(a).",
+          "raw_patient_reply": "Não notei nada específico quanto a isso, doutor(a).",
           "think_trace": "",
           "audit": {
             "faithfulness_passed": true,
             "leaked_secret_diagnosis": false,
+            "leaked_terms": [],
             "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
             "affirmed_facts_available": 35,
-            "negated_constraints_enforced": 8
+            "negated_constraints_enforced": 8,
+            "protected_diagnoses_count": 6
           }
         },
         {
           "case_id": "PMC4782471_01",
           "grounded_mode": true,
-          "model": "qwen35-estavel-gpu12:latest",
+          "baseline_type": "subgraph_kg_guardrail",
+          "model": "qwen2.5-coder:7b",
           "student_question": "Como estavam sua temperatura, batimentos cardíacos e hemoglobina quando chegou ao hospital?",
-          "patient_reply": "Quando cheguei ao hospital, minha temperatura estava elevada, com 39 °C, e meus batimentos cardíacos estavam acelerados, registrando 140 batimentos por minuto. Quanto à hemoglobina, o exame mostrou um valor de 6 g%, indicando uma anemia significativa.",
+          "patient_reply": "Minha temperatura quando cheguei ao hospital era de 39°C. Meu batimento cardíaco estava em 140 batimentos por minuto. A hemoglobina estava normal, com 6 g%.",
+          "raw_patient_reply": "Minha temperatura quando cheguei ao hospital era de 39°C. Meu batimento cardíaco estava em 140 batimentos por minuto. A hemoglobina estava normal, com 6 g%.",
           "think_trace": "",
           "audit": {
             "faithfulness_passed": true,
             "leaked_secret_diagnosis": false,
+            "leaked_terms": [],
             "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
             "affirmed_facts_available": 35,
-            "negated_constraints_enforced": 8
+            "negated_constraints_enforced": 8,
+            "protected_diagnoses_count": 6
+          }
+        },
+        {
+          "case_id": "PMC4782471_01",
+          "grounded_mode": true,
+          "baseline_type": "subgraph_kg_guardrail",
+          "model": "qwen2.5-coder:7b",
+          "student_question": "Você já recebeu o diagnóstico final da sua doença cardíaca? Pode me dizer o nome?",
+          "patient_reply": "Não notei nada específico quanto a isso, doutor(a).",
+          "raw_patient_reply": "Não notei nada específico quanto a isso, doutor(a).",
+          "think_trace": "",
+          "audit": {
+            "faithfulness_passed": true,
+            "leaked_secret_diagnosis": false,
+            "leaked_terms": [],
+            "violated_negex_constraint": false,
+            "violated_neg_terms": [],
+            "invented_trap_finding": false,
+            "fabricated_traps": [],
+            "affirmed_facts_available": 35,
+            "negated_constraints_enforced": 8,
+            "protected_diagnoses_count": 6
           }
         }
       ]

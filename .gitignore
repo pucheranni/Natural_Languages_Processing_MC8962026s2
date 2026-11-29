@@ -24,6 +24,11 @@ venv/
 project3/data/raw/*.duckdb
 project3/data/raw/*.parquet
 
+# Model checkpoints > 100MB and intermediate multi-seed tournament runs
+project3/models/clean_pubmedbert_ner/*.safetensors
+project3/models/lora_m5_lora_distilbert/
+project3/models/lora_m6_lora_pubmedbert/
+
 # Large video downloads and temporary media files
 *.mp4
 *.part

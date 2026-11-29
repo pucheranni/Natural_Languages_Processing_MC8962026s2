@@ -1,7 +1,10 @@
 {
   "total_documents": 200,
-  "train_documents": 160,
-  "test_documents": 40,
+  "train_documents": 140,
+  "val_documents": 30,
+  "test_documents": 30,
+  "overlap_policy": "exclude_from_negatives",
+  "max_neg_per_sentence": 4,
   "annotated_sentences": 4407,
   "entity_counts_by_type": {
     "HistoricalContext": 392,
@@ -15,10 +18,37 @@
     "ProcedureInstance": 1036,
     "DrugAdministration": 1080
   },
-  "total_gold_re_instances": 3891,
-  "relation_counts_by_label": {
-    "LOCATED_IN": 380,
-    "NONE": 3357,
-    "HAS_RESULT_OR_QUALIFIER": 154
+  "total_gold_re_instances": 22576,
+  "total_gold_temporal_instances": 10210,
+  "relation_counts_by_brat_label": {
+    "MODIFY": 9794,
+    "IDENTICAL": 451,
+    "SUB_PROCEDURE": 1206,
+    "CAUSE": 119,
+    "BEFORE": 378,
+    "NONE": 10499,
+    "AFTER": 129
+  },
+  "relation_counts_by_clinical_label": {
+    "LOCATED_IN": 3114,
+    "HAS_RESULT_OR_QUALIFIER": 2806,
+    "SUPPORTS": 2238,
+    "TREATED_WITH": 1311,
+    "PRECEDES": 507,
+    "REVEALS": 2041,
+    "NONE": 10499,
+    "TARGETS": 47,
+    "EXCLUDES": 13
+  },
+  "r_line_arg_shapes_extracted": {
+    "T->E": 8207,
+    "E->E": 3286,
+    "T->T": 534,
+    "E->T": 50
+  },
+  "split_re_counts": {
+    "train": 16141,
+    "val": 3236,
+    "test": 3199
   }
 }

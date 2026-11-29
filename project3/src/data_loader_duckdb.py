@@ -266,9 +266,276 @@ def _map_brat_relation_to_clinical(rel_type: str, t1: str, t2: str, sent_between
     return "SUPPORTS"
 
 
-def ingest_maccrobat_gold(seed: int = 42) -> dict:
-    """Extracts MACCROBAT2020 BRAT annotations into Gold NER & Sentence-Bounded Gold RE datasets."""
-    print("\n[2/4] Ingerindo Fonte 2: MACCROBAT2020 Human Gold Standard (200 casos BRAT)...")
+def parse_brat_document(
+    doc_id: str,
+    text: str,
+    ann_lines: list[str],
+    split: str = "train",
+    overlap_policy: str = "exclude_from_negatives",
+    max_neg_per_sentence: int = 4,
+    seed: int = 42,
+) -> dict:
+    """
+    Parses a single BRAT document (.txt + .ann) resolving Event triggers (E -> T) before extracting
+    intra-sentence relations and clean negative (NONE) pairs.
+
+    Handles all four BRAT R-line argument shapes (T->T, T->E, E->T, E->E) and `* OVERLAP` cliques.
+    `overlap_policy`:
+      - "exclude_from_negatives" (default): `* OVERLAP` clique pairs are exported in `temporal_rows`
+        and strictly excluded from `NONE` negative sampling, preventing temporal simultaneity pairs
+        from contaminating structural RE negatives.
+      - "include_as_class": `* OVERLAP` pairs are also added as positive RE rows with `brat_rel="OVERLAP"`.
+    """
+    entities: dict[str, dict] = {}
+    all_t_entities: dict[str, dict] = {}
+    event_to_tid: dict[str, str] = {}
+    raw_r_lines: list[tuple[str, str, str, str]] = []  # (rtype, a1, a2, arg_shape)
+    raw_star_cliques: list[tuple[str, list[str]]] = []
+
+    for raw_line in ann_lines:
+        line = raw_line.strip()
+        if not line:
+            continue
+        if line.startswith("T"):
+            parts = line.split("\t")
+            if len(parts) < 3:
+                continue
+            tid, meta, mention = parts[0], parts[1], parts[2]
+            meta_tokens = meta.split()
+            native_label = meta_tokens[0]
+            coords = re.findall(r"(\d+)\s+(\d+)", meta)
+            if not coords:
+                continue
+            start = int(coords[0][0])
+            end = int(coords[-1][1])
+            if end - start > 120:
+                end = int(coords[0][1])
+            t_rec = {
+                "tid": tid,
+                "native_label": native_label,
+                "type": MACCROBAT_TO_CANONICAL_TYPE.get(native_label, ""),
+                "start": start,
+                "end": end,
+                "text": text[start:end].replace("\n", " ").strip() or mention,
+            }
+            all_t_entities[tid] = t_rec
+            if t_rec["type"]:
+                entities[tid] = t_rec
+        elif line.startswith("E"):
+            # Format: E1\tClinical_event:T4 [optional role args...]
+            m = re.match(r"^(E\d+)\t[^\s:]+:(T\d+)", line)
+            if m:
+                event_to_tid[m.group(1)] = m.group(2)
+        elif line.startswith("R"):
+            # Format: R1\tMODIFY Arg1:T2 Arg2:E1  (supports T->T, T->E, E->T, E->E)
+            m = re.match(r"^(R\d+)\t(\S+)\s+Arg1:([TE]\d+)\s+Arg2:([TE]\d+)", line)
+            if m:
+                a1, a2 = m.group(3), m.group(4)
+                arg_shape = f"{a1[0]}->{a2[0]}"
+                raw_r_lines.append((m.group(2), a1, a2, arg_shape))
+        elif line.startswith("*"):
+            # Format: *\tOVERLAP E3 E4 E5 ...
+            parts = line.split("\t")
+            if len(parts) >= 2:
+                sub = parts[1].split()
+                if len(sub) >= 3:
+                    raw_star_cliques.append((sub[0], sub[1:]))
+
+    def _resolve_tid(aid: str) -> str:
+        seen = set()
+        cur = aid
+        while cur in event_to_tid and cur not in seen:
+            seen.add(cur)
+            cur = event_to_tid[cur]
+        return cur
+
+    sentences = _split_sentences_with_offsets(text)
+    sent_to_ents = {s["sent_idx"]: [] for s in sentences}
+    ent_to_sent: dict[str, dict] = {}
+    for tid, ent in entities.items():
+        for s in sentences:
+            if ent["start"] >= s["start"] and ent["end"] <= s["end"]:
+                sent_to_ents[s["sent_idx"]].append(ent)
+                ent_to_sent[tid] = s
+                break
+
+    ner_records = []
+    for s in sentences:
+        s_ents = sorted(sent_to_ents[s["sent_idx"]], key=lambda x: (x["start"], -x["end"]))
+        if s_ents:
+            ner_records.append(
+                {
+                    "doc_id": doc_id,
+                    "split": split,
+                    "sent_idx": s["sent_idx"],
+                    "sentence": s["text"].strip(),
+                    "sent_start": s["start"],
+                    "entities": [
+                        {
+                            "tid": e["tid"],
+                            "text": e["text"],
+                            "type": e["type"],
+                            "native_label": e["native_label"],
+                            "rel_start": e["start"] - s["start"],
+                            "rel_end": e["end"] - s["start"],
+                        }
+                        for e in s_ents
+                    ],
+                }
+            )
+
+    def _build_pair_row(
+        e1: dict, e2: dict, sent_obj: dict, brat_rel: str, clin_rel: str, arg_shape: str, arg_swapped: bool
+    ) -> dict:
+        s_start = sent_obj["start"]
+        s_txt = sent_obj["text"]
+        r1_s, r1_e = e1["start"] - s_start, e1["end"] - s_start
+        r2_s, r2_e = e2["start"] - s_start, e2["end"] - s_start
+        between_txt = s_txt[r1_e:r2_s]
+        marked_sent = (
+            s_txt[:r1_s]
+            + f"[E1] {s_txt[r1_s:r1_e]} [/E1]"
+            + s_txt[r1_e:r2_s]
+            + f"[E2] {s_txt[r2_s:r2_e]} [/E2]"
+            + s_txt[r2_e:]
+        ).replace("\n", " ").strip()
+        return {
+            "doc_id": doc_id,
+            "split": split,
+            "sent_idx": sent_obj["sent_idx"],
+            "e1_tid": e1["tid"],
+            "e2_tid": e2["tid"],
+            "e1_text": e1["text"],
+            "e1_type": e1["type"],
+            "e2_text": e2["text"],
+            "e2_type": e2["type"],
+            "between_text": between_txt.replace("\n", " ").strip(),
+            "char_distance": r2_s - r1_e,
+            "marked_sentence": marked_sent,
+            "raw_sentence": s_txt.replace("\n", " ").strip(),
+            "brat_rel": brat_rel,
+            "arg_shape": arg_shape,
+            "arg_swapped": arg_swapped,
+            "gold_label": clin_rel,
+        }
+
+    # Track ALL annotated unordered pairs (R-lines AND * OVERLAP cliques) to forbid false NONEs
+    all_annotated_unordered_pairs: set[frozenset[str]] = set()
+    re_rows: list[dict] = []
+    temporal_rows: list[dict] = []
+    arg_shape_counter: Counter = Counter()
+
+    # 1. Resolve and collect R-lines (T->T, T->E, E->T, E->E)
+    pos_r_pairs: set[frozenset[str]] = set()
+    for rtype, a1, a2, arg_shape in raw_r_lines:
+        t1_id = _resolve_tid(a1)
+        t2_id = _resolve_tid(a2)
+        if t1_id == t2_id:
+            continue
+        pair_u = frozenset((t1_id, t2_id))
+        all_annotated_unordered_pairs.add(pair_u)
+        if t1_id not in ent_to_sent or t2_id not in ent_to_sent:
+            continue
+        s1, s2 = ent_to_sent[t1_id], ent_to_sent[t2_id]
+        if s1["sent_idx"] != s2["sent_idx"]:
+            continue
+        e1, e2 = entities[t1_id], entities[t2_id]
+        swapped = False
+        effective_rtype = rtype
+        if e1["start"] > e2["start"]:
+            e1, e2 = e2, e1
+            swapped = True
+            if rtype == "BEFORE":
+                effective_rtype = "AFTER"
+            elif rtype == "AFTER":
+                effective_rtype = "BEFORE"
+        if e1["end"] > e2["start"]:
+            continue  # skip nested overlapping spans
+        if pair_u in pos_r_pairs:
+            continue
+        pos_r_pairs.add(pair_u)
+        arg_shape_counter[arg_shape] += 1
+
+        between_txt = s1["text"][e1["end"] - s1["start"] : e2["start"] - s1["start"]]
+        clin_rel = _map_brat_relation_to_clinical(effective_rtype, e1["type"], e2["type"], between_txt)
+        row = _build_pair_row(e1, e2, s1, effective_rtype, clin_rel, arg_shape, swapped)
+        re_rows.append(row)
+        if effective_rtype in ("BEFORE", "AFTER"):
+            temporal_rows.append(row)
+
+    # 2. Resolve `* OVERLAP` cliques (all unordered pairs within each clique)
+    overlap_pairs_seen: set[frozenset[str]] = set()
+    for stype, args in raw_star_cliques:
+        resolved_tids = [_resolve_tid(a) for a in args]
+        for i in range(len(resolved_tids)):
+            for j in range(i + 1, len(resolved_tids)):
+                t1_id, t2_id = resolved_tids[i], resolved_tids[j]
+                if t1_id == t2_id:
+                    continue
+                pair_u = frozenset((t1_id, t2_id))
+                all_annotated_unordered_pairs.add(pair_u)
+                if pair_u in overlap_pairs_seen or pair_u in pos_r_pairs:
+                    continue
+                if t1_id not in ent_to_sent or t2_id not in ent_to_sent:
+                    continue
+                s1, s2 = ent_to_sent[t1_id], ent_to_sent[t2_id]
+                if s1["sent_idx"] != s2["sent_idx"]:
+                    continue
+                e1, e2 = entities[t1_id], entities[t2_id]
+                swapped = False
+                if e1["start"] > e2["start"]:
+                    e1, e2 = e2, e1
+                    swapped = True
+                if e1["end"] > e2["start"]:
+                    continue
+                overlap_pairs_seen.add(pair_u)
+                row = _build_pair_row(e1, e2, s1, stype, "OVERLAP", "CLIQUE", swapped)
+                temporal_rows.append(row)
+                if overlap_policy == "include_as_class":
+                    re_rows.append(row)
+
+    # 3. Clean Negative (NONE) sampling: strictly exclude ALL annotated R-line and OVERLAP pairs
+    doc_rng = random.Random(f"{seed}_{doc_id}")
+    for s in sentences:
+        s_ents = sorted(sent_to_ents[s["sent_idx"]], key=lambda x: x["start"])
+        candidate_negs = []
+        for i in range(len(s_ents)):
+            for j in range(i + 1, len(s_ents)):
+                e1, e2 = s_ents[i], s_ents[j]
+                if e1["end"] > e2["start"]:
+                    continue
+                pair_u = frozenset((e1["tid"], e2["tid"]))
+                if pair_u in all_annotated_unordered_pairs:
+                    continue
+                candidate_negs.append((e1, e2))
+        if len(candidate_negs) > max_neg_per_sentence:
+            candidate_negs = doc_rng.sample(candidate_negs, max_neg_per_sentence)
+        for e1, e2 in candidate_negs:
+            re_rows.append(_build_pair_row(e1, e2, s, "NONE", "NONE", "NONE", False))
+
+    return {
+        "ner_records": ner_records,
+        "re_rows": re_rows,
+        "temporal_rows": temporal_rows,
+        "entities": entities,
+        "event_to_tid": event_to_tid,
+        "all_annotated_pairs_count": len(all_annotated_unordered_pairs),
+        "arg_shape_counts": dict(arg_shape_counter),
+    }
+
+
+def ingest_maccrobat_gold(
+    seed: int = 42,
+    overlap_policy: str = "exclude_from_negatives",
+    max_neg_per_sentence: int = 4,
+) -> dict:
+    """
+    Extracts MACCROBAT2020 BRAT annotations into Gold NER & Sentence-Bounded Gold RE datasets.
+    - Resolves all BRAT E->T event triggers before extracting R-lines (T->T, T->E, E->T, E->E) and `* OVERLAP`.
+    - Strictly excludes all R and OVERLAP annotated pairs from NONE negative sampling (fixes C4).
+    - Splits documents cleanly into 70% train (140) / 15% val (30) / 15% test (30) with zero leakage (fixes C5).
+    """
+    print("\n[2/4] Ingerindo Fonte 2: MACCROBAT2020 Human Gold Standard (200 casos BRAT, E->T resolvido)...")
     zip_candidates = [
         REPO_ROOT / "references" / "bibliografia_base_p3" / "MACCROBAT2018_Dataset" / "MACCROBAT2020.zip",
         REPO_ROOT / "references" / "bibliografia_base_p3" / "MACCROBAT2018_Dataset" / "MACCROBAT2018.zip",
@@ -276,10 +543,10 @@ def ingest_maccrobat_gold(seed: int = 42) -> dict:
     macc_dir = EXT_DIR / "maccrobat"
     macc_dir.mkdir(parents=True, exist_ok=True)
     chosen_zip = next((z for z in zip_candidates if z.exists()), None)
-    if chosen_zip is None:
+    if chosen_zip is None and not list(macc_dir.rglob("*.ann")):
         raise FileNotFoundError("MACCROBAT zip não encontrado em references/bibliografia_base_p3!")
 
-    if not list(macc_dir.rglob("*.ann")):
+    if not list(macc_dir.rglob("*.ann")) and chosen_zip is not None:
         with zipfile.ZipFile(chosen_zip, "r") as zf:
             zf.extractall(macc_dir)
 
@@ -288,207 +555,53 @@ def ingest_maccrobat_gold(seed: int = 42) -> dict:
     rng = random.Random(seed)
     shuffled_docs = doc_ids[:]
     rng.shuffle(shuffled_docs)
-    n_train = int(0.8 * len(shuffled_docs))
+    n_total = len(shuffled_docs)
+    n_train = int(0.70 * n_total)
+    n_val = int(0.15 * n_total)
     train_docs = set(shuffled_docs[:n_train])
+    val_docs = set(shuffled_docs[n_train : n_train + n_val])
+    test_docs = set(shuffled_docs[n_train + n_val :])
 
     gold_ner_records = []
     gold_re_rows = []
+    gold_temporal_rows = []
     entity_counter = Counter()
     rel_counter = Counter()
+    brat_rel_counter = Counter()
+    arg_shape_total = Counter()
 
     for ann_path in ann_files:
         txt_path = ann_path.with_suffix(".txt")
         if not txt_path.exists():
             continue
         doc_id = ann_path.stem
-        split = "train" if doc_id in train_docs else "test"
+        if doc_id in train_docs:
+            split = "train"
+        elif doc_id in val_docs:
+            split = "val"
+        else:
+            split = "test"
         text = txt_path.read_text(encoding="utf-8", errors="replace")
         ann_lines = ann_path.read_text(encoding="utf-8", errors="replace").splitlines()
 
-        entities = {}
-        raw_rels = []
-        for line in ann_lines:
-            line = line.strip()
-            if not line:
-                continue
-            if line.startswith("T"):
-                parts = line.split("\t")
-                if len(parts) < 3:
-                    continue
-                tid, meta, mention = parts[0], parts[1], parts[2]
-                meta_tokens = meta.split()
-                native_label = meta_tokens[0]
-                # Handle discontinuous spans like "120 128;135 142" by bounding min..max within short range
-                coords = re.findall(r"(\d+)\s+(\d+)", meta)
-                if not coords:
-                    continue
-                start = int(coords[0][0])
-                end = int(coords[-1][1])
-                if end - start > 120:
-                    end = int(coords[0][1])
-                canonical_type = MACCROBAT_TO_CANONICAL_TYPE.get(native_label)
-                if canonical_type:
-                    entities[tid] = {
-                        "tid": tid,
-                        "native_label": native_label,
-                        "type": canonical_type,
-                        "start": start,
-                        "end": end,
-                        "text": text[start:end].replace("\n", " ").strip() or mention,
-                    }
-                    entity_counter[canonical_type] += 1
-            elif line.startswith("R"):
-                # Format: R1\tMODIFY Arg1:T2 Arg2:T1
-                m = re.match(r"^(R\d+)\t(\S+)\s+Arg1:(T\d+)\s+Arg2:(T\d+)", line)
-                if m:
-                    raw_rels.append((m.group(2), m.group(3), m.group(4)))
-            elif line.startswith("*"):
-                # Format: *\tOVERLAP T1 T2 ...
-                parts = line.split("\t")
-                if len(parts) >= 2:
-                    sub = parts[1].split()
-                    if len(sub) >= 3:
-                        rtype = sub[0]
-                        t_list = [t for t in sub[1:] if t.startswith("T")]
-                        for i in range(len(t_list) - 1):
-                            raw_rels.append((rtype, t_list[i], t_list[i + 1]))
-
-        sentences = _split_sentences_with_offsets(text)
-        # Map entities strictly to their containing sentence (fixes P2 Slide 19 window bug!)
-        sent_to_ents = {s["sent_idx"]: [] for s in sentences}
-        ent_to_sent = {}
-        for tid, ent in entities.items():
-            for s in sentences:
-                if ent["start"] >= s["start"] and ent["end"] <= s["end"]:
-                    sent_to_ents[s["sent_idx"]].append(ent)
-                    ent_to_sent[tid] = s
-                    break
-
-        for s in sentences:
-            s_ents = sorted(sent_to_ents[s["sent_idx"]], key=lambda x: (x["start"], -x["end"]))
-            if s_ents:
-                gold_ner_records.append(
-                    {
-                        "doc_id": doc_id,
-                        "split": split,
-                        "sent_idx": s["sent_idx"],
-                        "sentence": s["text"].strip(),
-                        "sent_start": s["start"],
-                        "entities": [
-                            {
-                                "tid": e["tid"],
-                                "text": e["text"],
-                                "type": e["type"],
-                                "native_label": e["native_label"],
-                                "rel_start": e["start"] - s["start"],
-                                "rel_end": e["end"] - s["start"],
-                            }
-                            for e in s_ents
-                        ],
-                    }
-                )
-
-        # Positive Gold relations strictly inside the same sentence with exact [E1]...[/E1] markers
-        pos_pairs_in_doc = set()
-        for rtype, t1_id, t2_id in raw_rels:
-            if t1_id not in ent_to_sent or t2_id not in ent_to_sent:
-                continue
-            s1, s2 = ent_to_sent[t1_id], ent_to_sent[t2_id]
-            if s1["sent_idx"] != s2["sent_idx"]:
-                continue
-            e1, e2 = entities[t1_id], entities[t2_id]
-            # Order left-to-right for clean non-overlapping [E1] and [E2] markers
-            if e1["start"] > e2["start"]:
-                e1, e2 = e2, e1
-            if e1["end"] > e2["start"]:
-                continue  # skip nested overlapping spans
-            s_start = s1["start"]
-            s_txt = s1["text"]
-            r1_s, r1_e = e1["start"] - s_start, e1["end"] - s_start
-            r2_s, r2_e = e2["start"] - s_start, e2["end"] - s_start
-            between_txt = s_txt[r1_e:r2_s]
-            clin_rel = _map_brat_relation_to_clinical(rtype, e1["type"], e2["type"], between_txt)
-            marked_sent = (
-                s_txt[:r1_s]
-                + f"[E1] {s_txt[r1_s:r1_e]} [/E1]"
-                + s_txt[r1_e:r2_s]
-                + f"[E2] {s_txt[r2_s:r2_e]} [/E2]"
-                + s_txt[r2_e:]
-            ).replace("\n", " ").strip()
-
-            pair_key = (e1["tid"], e2["tid"])
-            if pair_key in pos_pairs_in_doc:
-                continue
-            pos_pairs_in_doc.add(pair_key)
-            rel_counter[clin_rel] += 1
-            gold_re_rows.append(
-                {
-                    "doc_id": doc_id,
-                    "split": split,
-                    "sent_idx": s1["sent_idx"],
-                    "e1_text": e1["text"],
-                    "e1_type": e1["type"],
-                    "e2_text": e2["text"],
-                    "e2_type": e2["type"],
-                    "between_text": between_txt.replace("\n", " ").strip(),
-                    "char_distance": r2_s - r1_e,
-                    "marked_sentence": marked_sent,
-                    "raw_sentence": s_txt.replace("\n", " ").strip(),
-                    "brat_rel": rtype,
-                    "gold_label": clin_rel,
-                }
-            )
-
-        # Controlled negative pairs (NONE) from same sentence with no BRAT link (max 2 per sentence)
-        for s in sentences:
-            s_ents = [
-                e for e in sorted(sent_to_ents[s["sent_idx"]], key=lambda x: x["start"])
-                if e["type"] != "Qualifier"
-            ]
-            neg_added = 0
-            for i in range(len(s_ents)):
-                for j in range(i + 1, len(s_ents)):
-                    e1, e2 = s_ents[i], s_ents[j]
-                    if e1["end"] > e2["start"]:
-                        continue
-                    if (e1["tid"], e2["tid"]) in pos_pairs_in_doc or (e2["tid"], e1["tid"]) in pos_pairs_in_doc:
-                        continue
-                    if e2["start"] - e1["end"] < 15:
-                        continue  # avoid adjacent unannotated appositions
-                    s_start = s["start"]
-                    s_txt = s["text"]
-                    r1_s, r1_e = e1["start"] - s_start, e1["end"] - s_start
-                    r2_s, r2_e = e2["start"] - s_start, e2["end"] - s_start
-                    marked_sent = (
-                        s_txt[:r1_s]
-                        + f"[E1] {s_txt[r1_s:r1_e]} [/E1]"
-                        + s_txt[r1_e:r2_s]
-                        + f"[E2] {s_txt[r2_s:r2_e]} [/E2]"
-                        + s_txt[r2_e:]
-                    ).replace("\n", " ").strip()
-                    gold_re_rows.append(
-                        {
-                            "doc_id": doc_id,
-                            "split": split,
-                            "sent_idx": s["sent_idx"],
-                            "e1_text": e1["text"],
-                            "e1_type": e1["type"],
-                            "e2_text": e2["text"],
-                            "e2_type": e2["type"],
-                            "between_text": s_txt[r1_e:r2_s].replace("\n", " ").strip(),
-                            "char_distance": r2_s - r1_e,
-                            "marked_sentence": marked_sent,
-                            "raw_sentence": s_txt.replace("\n", " ").strip(),
-                            "brat_rel": "NONE",
-                            "gold_label": "NONE",
-                        }
-                    )
-                    rel_counter["NONE"] += 1
-                    neg_added += 1
-                    if neg_added >= 1:
-                        break
-                if neg_added >= 1:
-                    break
+        parsed = parse_brat_document(
+            doc_id=doc_id,
+            text=text,
+            ann_lines=ann_lines,
+            split=split,
+            overlap_policy=overlap_policy,
+            max_neg_per_sentence=max_neg_per_sentence,
+            seed=seed,
+        )
+        gold_ner_records.extend(parsed["ner_records"])
+        gold_re_rows.extend(parsed["re_rows"])
+        gold_temporal_rows.extend(parsed["temporal_rows"])
+        for ent in parsed["entities"].values():
+            entity_counter[ent["type"]] += 1
+        for row in parsed["re_rows"]:
+            rel_counter[row["gold_label"]] += 1
+            brat_rel_counter[row["brat_rel"]] += 1
+        arg_shape_total.update(parsed["arg_shape_counts"])
 
     ner_out = PROC_DIR / "maccrobat_gold_ner.jsonl"
     with open(ner_out, "w", encoding="utf-8") as fh:
@@ -498,20 +611,31 @@ def ingest_maccrobat_gold(seed: int = 42) -> dict:
     re_df = pd.DataFrame(gold_re_rows)
     re_df.to_csv(PROC_DIR / "maccrobat_gold_re.csv", index=False)
 
+    temp_df = pd.DataFrame(gold_temporal_rows)
+    temp_df.to_csv(PROC_DIR / "maccrobat_gold_temporal.csv", index=False)
+
     summary = {
         "total_documents": len(ann_files),
         "train_documents": len(train_docs),
-        "test_documents": len(ann_files) - len(train_docs),
+        "val_documents": len(val_docs),
+        "test_documents": len(test_docs),
+        "overlap_policy": overlap_policy,
+        "max_neg_per_sentence": max_neg_per_sentence,
         "annotated_sentences": len(gold_ner_records),
         "entity_counts_by_type": dict(entity_counter),
         "total_gold_re_instances": len(re_df),
-        "relation_counts_by_label": dict(rel_counter),
+        "total_gold_temporal_instances": len(temp_df),
+        "relation_counts_by_brat_label": dict(brat_rel_counter),
+        "relation_counts_by_clinical_label": dict(rel_counter),
+        "r_line_arg_shapes_extracted": dict(arg_shape_total),
+        "split_re_counts": {k: int(v) for k, v in re_df["split"].value_counts().to_dict().items()},
     }
     (PROC_DIR / "maccrobat_stats.json").write_text(
         json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8"
     )
     print(
-        f"  -> MACCROBAT Gold pronto: {len(ann_files)} casos | {sum(entity_counter.values()):,} entidades | {len(re_df):,} pares relacionais sentenciais!"
+        f"  -> MACCROBAT Gold pronto: {len(ann_files)} casos (140 train / 30 val / 30 test) | "
+        f"{sum(entity_counter.values()):,} entidades | {len(re_df):,} pares RE | {len(temp_df):,} pares temporais!"
     )
     return summary
 
@@ -579,12 +703,97 @@ def ingest_cabot_1906_cases() -> dict:
 
 
 def build_canonical_biomedical_subgraph() -> dict:
-    """Builds Fonte 3: Canonical Biomedical Subgraph (MeSH + PrimeKG/HPO Diagnostic Rules + 1906 Diachronic Lexicon)."""
-    print("\n[4/4] Construindo Fonte 3: Subgrafo Biomédico Canônico (MeSH + PrimeKG/HPO + Léxico Diacrônico 1906->2026)...")
+    """
+    Builds Fonte 3: Curated Canonical Biomedical T-Box (MeSH Concepts + Manually Curated Clinical Axioms + 1906 Diachronic Lexicon).
+    Nota de proveniência (M5): os axiomas diagnósticos e contraindicações são uma curadoria manual inspirada em
+    diretrizes clínicas padrão, MeSH e HPO (não uma importação automatizada do dump completo do PrimeKG/HPO).
+    """
+    print("\n[4/4] Construindo Fonte 3: T-Box Biomédica Canônica (MeSH Expandido + Axiomas Curados + Pontes 1906->2026)...")
     p1_gaz_path = REPO_ROOT / "project1" / "data" / "vocabularies" / "clinical_gazetteer.json"
-    concepts = json.loads(p1_gaz_path.read_text(encoding="utf-8"))
+    concepts = list(json.loads(p1_gaz_path.read_text(encoding="utf-8")))
+    existing_ids = {c["id"] for c in concepts}
 
-    # Curated clinical knowledge triples (PrimeKG / HPO / Medical Guidelines distilled for Diagnostic Reasoning & Contraindications)
+    # Expanded official MeSH concepts (medications, labs, anatomies, and diseases common in MultiCaRe & Cabot) to fix M4 catalog sparsity
+    extra_mesh_concepts = [
+        # Medications (DrugAdministration)
+        {"id": "D001241", "canonical": "Aspirin", "category": "D02", "type": "DrugAdministration", "synonyms": ["aspirin", "acetylsalicylic acid", "asa"]},
+        {"id": "D011239", "canonical": "Prednisolone", "category": "D04", "type": "DrugAdministration", "synonyms": ["prednisolone"]},
+        {"id": "D011241", "canonical": "Prednisone", "category": "D04", "type": "DrugAdministration", "synonyms": ["prednisone"]},
+        {"id": "D003520", "canonical": "Cyclophosphamide", "category": "D02", "type": "DrugAdministration", "synonyms": ["cyclophosphamide"]},
+        {"id": "D007538", "canonical": "Isoniazid", "category": "D03", "type": "DrugAdministration", "synonyms": ["isoniazid", "inh"]},
+        {"id": "D012293", "canonical": "Rifampin", "category": "D02", "type": "DrugAdministration", "synonyms": ["rifampin", "rifampicin"]},
+        {"id": "D004995", "canonical": "Ethambutol", "category": "D02", "type": "DrugAdministration", "synonyms": ["ethambutol"]},
+        {"id": "D011718", "canonical": "Pyrazinamide", "category": "D03", "type": "DrugAdministration", "synonyms": ["pyrazinamide"]},
+        {"id": "D002439", "canonical": "Cefotaxime", "category": "D02", "type": "DrugAdministration", "synonyms": ["cefotaxime", "cefatoxime"]},
+        {"id": "D000077548", "canonical": "Oxcarbazepine", "category": "D03", "type": "DrugAdministration", "synonyms": ["oxcarbazepine"]},
+        {"id": "D014635", "canonical": "Valproic Acid", "category": "D02", "type": "DrugAdministration", "synonyms": ["valproic acid", "valproate"]},
+        {"id": "D008687", "canonical": "Metformin", "category": "D02", "type": "DrugAdministration", "synonyms": ["metformin"]},
+        {"id": "D006493", "canonical": "Heparin", "category": "D09", "type": "DrugAdministration", "synonyms": ["heparin", "lmwh", "enoxaparin"]},
+        {"id": "D014859", "canonical": "Warfarin", "category": "D03", "type": "DrugAdministration", "synonyms": ["warfarin"]},
+        {"id": "D007328", "canonical": "Insulin", "category": "D06", "type": "DrugAdministration", "synonyms": ["insulin"]},
+        {"id": "D000658", "canonical": "Amoxicillin", "category": "D02", "type": "DrugAdministration", "synonyms": ["amoxicillin"]},
+        {"id": "D014640", "canonical": "Vancomycin", "category": "D12", "type": "DrugAdministration", "synonyms": ["vancomycin"]},
+        {"id": "D004110", "canonical": "Diltiazem", "category": "D03", "type": "DrugAdministration", "synonyms": ["diltiazem"]},
+        {"id": "D009853", "canonical": "Omeprazole", "category": "D03", "type": "DrugAdministration", "synonyms": ["omeprazole", "ppi", "proton pump inhibitor"]},
+        {"id": "D005665", "canonical": "Furosemide", "category": "D02", "type": "DrugAdministration", "synonyms": ["furosemide", "lasix"]},
+        # Anatomy
+        {"id": "D000005", "canonical": "Abdomen", "category": "A01", "type": "Anatomy", "synonyms": ["abdomen", "epigastrium", "left epigastrium", "right epigastrium", "abdominal"]},
+        {"id": "D010179", "canonical": "Pancreas", "category": "A03", "type": "Anatomy", "synonyms": ["pancreas", "pancreatic", "pancreatic head", "pancreatic tail"]},
+        {"id": "D013270", "canonical": "Stomach", "category": "A03", "type": "Anatomy", "synonyms": ["stomach", "gastric", "gastric wall"]},
+        {"id": "D006321", "canonical": "Heart", "category": "A07", "type": "Anatomy", "synonyms": ["heart", "cardiac", "myocardium", "left ventricle", "mitral valve"]},
+        {"id": "D008168", "canonical": "Lung", "category": "A04", "type": "Anatomy", "synonyms": ["lung", "lungs", "pulmonary", "right lung", "left lung"]},
+        {"id": "D008099", "canonical": "Liver", "category": "A03", "type": "Anatomy", "synonyms": ["liver", "hepatic"]},
+        {"id": "D007668", "canonical": "Kidney", "category": "A05", "type": "Anatomy", "synonyms": ["kidney", "kidneys", "renal"]},
+        {"id": "D001921", "canonical": "Brain", "category": "A08", "type": "Anatomy", "synonyms": ["brain", "cerebral", "intracranial"]},
+        {"id": "D013154", "canonical": "Spleen", "category": "A15", "type": "Anatomy", "synonyms": ["spleen", "splenic"]},
+        {"id": "D004947", "canonical": "Esophagus", "category": "A03", "type": "Anatomy", "synonyms": ["esophagus", "esophageal"]},
+        {"id": "D001065", "canonical": "Appendix", "category": "A03", "type": "Anatomy", "synonyms": ["appendix", "appendiceal"]},
+        {"id": "D003106", "canonical": "Colon", "category": "A03", "type": "Anatomy", "synonyms": ["colon", "colonic", "large intestine"]},
+        {"id": "D013909", "canonical": "Thorax", "category": "A01", "type": "Anatomy", "synonyms": ["thorax", "chest", "thoracic"]},
+        {"id": "D034941", "canonical": "Upper Extremity", "category": "A01", "type": "Anatomy", "synonyms": ["arm", "upper extremity", "subclavian vein", "axillary vein"]},
+        {"id": "D035002", "canonical": "Lower Extremity", "category": "A01", "type": "Anatomy", "synonyms": ["leg", "lower extremity", "thigh", "calf"]},
+        # Labs & Biomarkers
+        {"id": "D006454", "canonical": "Hemoglobin", "category": "D12", "type": "LabResult", "synonyms": ["hemoglobin", "haemoglobin", "hgb", "hb"]},
+        {"id": "D002097", "canonical": "C-Reactive Protein", "category": "D12", "type": "LabResult", "synonyms": ["c-reactive protein", "crp"]},
+        {"id": "D001799", "canonical": "Blood Sedimentation", "category": "E01", "type": "LabResult", "synonyms": ["erythrocyte sedimentation rate", "esr"]},
+        {"id": "D002272", "canonical": "Carcinoembryonic Antigen", "category": "D12", "type": "LabResult", "synonyms": ["carcinoembryonic antigen", "cea"]},
+        {"id": "D018393", "canonical": "CA-19-9 Antigen", "category": "D12", "type": "LabResult", "synonyms": ["ca 19-9", "ca19-9", "carbohydrate antigen 19-9"]},
+        {"id": "D000681", "canonical": "Amylases", "category": "D08", "type": "LabResult", "synonyms": ["amylase", "serum amylase"]},
+        {"id": "D008049", "canonical": "Lipase", "category": "D08", "type": "LabResult", "synonyms": ["lipase", "serum lipase"]},
+        {"id": "D003404", "canonical": "Creatinine", "category": "D03", "type": "LabResult", "synonyms": ["creatinine", "serum creatinine"]},
+        {"id": "D000418", "canonical": "Albumins", "category": "D12", "type": "LabResult", "synonyms": ["albumin", "serum albumin"]},
+        {"id": "D005293", "canonical": "Ferritins", "category": "D12", "type": "LabResult", "synonyms": ["ferritin", "serum ferritin"]},
+        {"id": "D014336", "canonical": "Troponin", "category": "D12", "type": "LabResult", "synonyms": ["troponin", "troponin i", "troponin t"]},
+        {"id": "D015415", "canonical": "Fibrin Fibrinogen Degradation Products", "category": "D12", "type": "LabResult", "synonyms": ["d-dimer", "d dimer"]},
+        {"id": "D006442", "canonical": "Glycated Hemoglobin", "category": "D12", "type": "LabResult", "synonyms": ["hba1c", "hemoglobin a1c", "glycosylated hemoglobin"]},
+        {"id": "D007958", "canonical": "Leukocyte Count", "category": "E01", "type": "LabResult", "synonyms": ["white blood cell count", "wbc", "leukocyte count", "leukocytes"]},
+        {"id": "D010975", "canonical": "Platelet Count", "category": "E01", "type": "LabResult", "synonyms": ["platelet count", "platelets", "plt"]},
+        {"id": "D001794", "canonical": "Blood Pressure", "category": "E01", "type": "LabResult", "synonyms": ["blood pressure", "bp", "mean arterial blood pressure"]},
+        {"id": "D006339", "canonical": "Heart Rate", "category": "E01", "type": "LabResult", "synonyms": ["heart rate", "hr", "pulse"]},
+        {"id": "D001831", "canonical": "Body Temperature", "category": "E01", "type": "LabResult", "synonyms": ["temperature", "body temperature"]},
+        # Additional Diseases common in MultiCaRe / Cabot (including out-of-original-T-Box conditions)
+        {"id": "D001064", "canonical": "Appendicitis", "category": "C06", "type": "Diagnosis", "synonyms": ["appendicitis", "acute appendicitis"]},
+        {"id": "D004715", "canonical": "Endometriosis", "category": "C13", "type": "Diagnosis", "synonyms": ["endometriosis", "appendiceal endometriosis"]},
+        {"id": "D004443", "canonical": "Echinococcosis", "category": "C01", "type": "Diagnosis", "synonyms": ["hydatid cyst", "echinococcosis", "cardiac hydatid cyst"]},
+        {"id": "D020246", "canonical": "Venous Thrombosis", "category": "C14", "type": "Diagnosis", "synonyms": ["venous thrombosis", "deep vein thrombosis", "dvt", "upper extremity deep vein thrombosis", "thoracic outlet syndrome"]},
+        {"id": "D003560", "canonical": "Gastric Duplication Cyst", "category": "C06", "type": "Diagnosis", "synonyms": ["gastric duplication cyst", "gdc", "duplication cyst"]},
+        {"id": "D019693", "canonical": "Hepatitis, Autoimmune", "category": "C06", "type": "Diagnosis", "synonyms": ["autoimmune hepatitis", "aih"]},
+        {"id": "D008946", "canonical": "Mitral Valve Stenosis", "category": "C14", "type": "Diagnosis", "synonyms": ["mitral stenosis", "mitral valve stenosis", "bioprosthetic valve thrombosis"]},
+        {"id": "D008223", "canonical": "Lymphoma", "category": "C04", "type": "Diagnosis", "synonyms": ["lymphoma", "non-hodgkin lymphoma", "hodgkin lymphoma"]},
+        {"id": "D018805", "canonical": "Sepsis", "category": "C01", "type": "Diagnosis", "synonyms": ["sepsis", "septic shock", "bacteremia"]},
+        {"id": "D002764", "canonical": "Cholecystitis", "category": "C06", "type": "Diagnosis", "synonyms": ["cholecystitis", "acute cholecystitis", "gallstones", "cholelithiasis"]},
+        {"id": "D008103", "canonical": "Liver Cirrhosis", "category": "C06", "type": "Diagnosis", "synonyms": ["cirrhosis", "liver cirrhosis", "hepatic cirrhosis"]},
+        {"id": "D001249", "canonical": "Asthma", "category": "C08", "type": "Diagnosis", "synonyms": ["asthma", "bronchial asthma"]},
+        {"id": "D004827", "canonical": "Epilepsy", "category": "C10", "type": "Diagnosis", "synonyms": ["epilepsy", "seizure disorder"]},
+        {"id": "D008180", "canonical": "Lupus Erythematosus, Systemic", "category": "C20", "type": "Diagnosis", "synonyms": ["systemic lupus erythematosus", "sle", "lupus"]},
+        {"id": "D001172", "canonical": "Arthritis, Rheumatoid", "category": "C05", "type": "Diagnosis", "synonyms": ["rheumatoid arthritis"]},
+    ]
+    for ec in extra_mesh_concepts:
+        if ec["id"] not in existing_ids:
+            concepts.append(ec)
+            existing_ids.add(ec["id"])
+
+    # Curadoria manual de axiomas clínicos (baseada em diretrizes médicas, descritores MeSH e HPO; NÃO é importação automática do PrimeKG)
     canonical_triples = [
         # Pancreatic & GI
         ("D010195", "Pancreatitis", "HAS_CLASSIC_SYMPTOM", "D010146", "Abdominal Pain / Epigastric Pain", 0.94),
@@ -656,6 +865,7 @@ def build_canonical_biomedical_subgraph() -> dict:
     }
 
     tbox_payload = {
+        "provenance": "Curadoria manual baseada em diretrizes clínicas padrão, MeSH (NLM) e HPO (não importação automática do PrimeKG).",
         "mesh_gazetteer_count": len(concepts),
         "canonical_triples_count": len(canonical_triples),
         "diachronic_bridges_count": len(diachronic_1906_bridges),
@@ -668,6 +878,7 @@ def build_canonical_biomedical_subgraph() -> dict:
                 "tail_id": t_id,
                 "tail_label": t_lbl,
                 "prior_weight": w,
+                "source": "curated_manual_clinical_guidelines",
             }
             for (h_id, h_lbl, rel, t_id, t_lbl, w) in canonical_triples
         ],

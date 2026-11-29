@@ -1,0 +1,116 @@
+{
+  "leakage_free_protocol": true,
+  "note": "PubMedBERT MLM pré-treinado (sem ajuste prévio no MACCROBAT) treinado estritamente nos 140 docs de treino, selecionado em 30 docs de validação e avaliado em 30 docs de teste. Métricas exigem correspondência de tipo da entidade. O modelo d4data/biomedical-ner-all NÃO é usado neste benchmark por ter sido treinado originalmente no MACCROBAT (C3).",
+  "backbone": "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
+  "evaluated_test_docs": 30,
+  "evaluated_sentences": 626,
+  "best_epoch": 5,
+  "best_val_strict_f1": 0.7077,
+  "epoch_history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.9673,
+      "val_strict_f1": 0.6643,
+      "val_relaxed_f1": 0.779
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.329,
+      "val_strict_f1": 0.7003,
+      "val_relaxed_f1": 0.807
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.2156,
+      "val_strict_f1": 0.7052,
+      "val_relaxed_f1": 0.811
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.1354,
+      "val_strict_f1": 0.7067,
+      "val_relaxed_f1": 0.8163
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.0885,
+      "val_strict_f1": 0.7077,
+      "val_relaxed_f1": 0.8172
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.0684,
+      "val_strict_f1": 0.7064,
+      "val_relaxed_f1": 0.8177
+    }
+  ],
+  "training_wall_sec": 677.58,
+  "P1_Symbolic_Gazetteer": {
+    "strict_typed": {
+      "tp": 175,
+      "fp": 365,
+      "fn": 2360,
+      "precision": 0.3241,
+      "recall": 0.069,
+      "f1": 0.1138,
+      "f1_ci95": [
+        0.0945,
+        0.1331
+      ]
+    },
+    "relaxed_typed": {
+      "tp": 266,
+      "fp": 274,
+      "fn": 2269,
+      "precision": 0.4926,
+      "recall": 0.1049,
+      "f1": 0.173,
+      "f1_ci95": [
+        0.1466,
+        0.2017
+      ]
+    },
+    "precision": 0.4926,
+    "recall": 0.1049,
+    "f1": 0.173
+  },
+  "P3_PubMedBERT_Clean_NER": {
+    "strict_typed": {
+      "tp": 1871,
+      "fp": 765,
+      "fn": 664,
+      "precision": 0.7098,
+      "recall": 0.7381,
+      "f1": 0.7237,
+      "f1_ci95": [
+        0.6952,
+        0.7495
+      ]
+    },
+    "relaxed_typed": {
+      "tp": 2157,
+      "fp": 479,
+      "fn": 378,
+      "precision": 0.8183,
+      "recall": 0.8509,
+      "f1": 0.8343,
+      "f1_ci95": [
+        0.8101,
+        0.8534
+      ]
+    },
+    "per_type_strict_f1": {
+      "Diagnosis": 0.6066,
+      "SymptomObservation": 0.716,
+      "DrugAdministration": 0.8151,
+      "ExamInstance": 0.7671,
+      "LabResult": 0.7406,
+      "ProcedureInstance": 0.6168,
+      "Anatomy": 0.7018,
+      "Finding": 0.7853
+    },
+    "precision": 0.8183,
+    "recall": 0.8509,
+    "f1": 0.8343
+  }
+}

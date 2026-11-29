@@ -1,37 +1,37 @@
-head_id,head_label,relation,tail_id,tail_label,prior_weight
-D010195,Pancreatitis,HAS_CLASSIC_SYMPTOM,D010146,Abdominal Pain / Epigastric Pain,0.94
-D010195,Pancreatitis,HAS_CLASSIC_SYMPTOM,D009325,Nausea and Vomiting,0.89
-D010195,Pancreatitis,CONFIRMED_BY_EXAM,D014057,Computed Tomography (CT Abdomen),0.95
-D010195,Pancreatitis,ELEVATES_BIOMARKER,LOINC_1798-8,Serum Amylase / Lipase,0.97
-D010182,Pancreatic Cyst / Mucinous Neoplasm,CONFIRMED_BY_EXAM,D019160,Endoscopic Ultrasound FNA (EUS-FNA),0.95
-D010182,Pancreatic Cyst / Mucinous Neoplasm,ELEVATES_BIOMARKER,D002272,Carcinoembryonic Antigen (CEA),0.91
-D010182,Pancreatic Cyst / Mucinous Neoplasm,TREATED_BY_PROCEDURE,D010180,Pancreatectomy / Surgical Resection,0.93
-D010437,Peptic Ulcer / Gastric Hemorrhage,HAS_CLASSIC_SYMPTOM,D006471,Hematemesis (Bloody Vomiting),0.95
-D010437,Peptic Ulcer / Gastric Hemorrhage,HAS_CLASSIC_SYMPTOM,D008551,Melena (Black Tarry Stools),0.94
-D010437,Peptic Ulcer / Gastric Hemorrhage,CONFIRMED_BY_EXAM,D004724,Upper GI Endoscopy,0.96
-D010437,Peptic Ulcer / Gastric Hemorrhage,CONTRAINDICATED_DRUG,D000894,NSAIDs / Aspirin,0.98
-D014397,Tuberculosis,HAS_CLASSIC_SYMPTOM,D005334,Persistent Fever & Night Sweats,0.88
-D014397,Tuberculosis,HAS_CLASSIC_SYMPTOM,D015431,Weight Loss / Cachexia,0.85
-D014397,Tuberculosis,TREATED_WITH_FIRST_LINE,D007538,Isoniazid (INH) + Rifampin + Ethambutol + Pyrazinamide,0.99
-D004696,Infective Endocarditis,HAS_CLASSIC_SYMPTOM,D005334,High Fever,0.93
-D004696,Infective Endocarditis,HAS_CLASSIC_SYMPTOM,D006337,Cardiac Systolic Murmur,0.91
-D004696,Infective Endocarditis,CONFIRMED_BY_EXAM,D004452,Echocardiography (Valve Vegetation),0.98
-D004696,Infective Endocarditis,ELEVATES_BIOMARKER,D002097,C-Reactive Protein (CRP) & ESR,0.9
-D011014,Pneumonia,HAS_CLASSIC_SYMPTOM,D004417,Dyspnea & Productive Cough,0.92
-D011014,Pneumonia,CONFIRMED_BY_EXAM,D013902,Chest Radiography / Thoracic CT,0.95
-D014435,Typhoid Fever (Enteric Fever),HAS_CLASSIC_SYMPTOM,D005334,Stepwise Fever & Splenomegaly,0.9
-D009203,Myocardial Infarction,HAS_CLASSIC_SYMPTOM,D002637,Retrosternal Chest Pain,0.95
-D009203,Myocardial Infarction,CONFIRMED_BY_EXAM,D004562,Electrocardiogram (ECG) & Troponin,0.98
-D006333,Heart Failure,HAS_CLASSIC_SYMPTOM,D004417,Dyspnea & Peripheral Edema,0.94
-D006333,Heart Failure,CONFIRMED_BY_EXAM,D004452,Echocardiography & BNP,0.96
-D006333,Heart Failure,CONTRAINDICATED_DRUG,D004110,Diltiazem / Non-DHP Calcium Channel Blockers (in HFrEF),0.92
-D011655,Pulmonary Embolism,HAS_CLASSIC_SYMPTOM,D004417,Acute Dyspnea & Tachycardia,0.93
-D011655,Pulmonary Embolism,CONFIRMED_BY_EXAM,D014057,CT Pulmonary Angiography (CTPA) & D-Dimer,0.97
-D020521,Stroke (Cerebrovascular Accident),HAS_CLASSIC_SYMPTOM,D006429,Hemiparesis / Aphasia,0.95
-D020521,Stroke (Cerebrovascular Accident),CONFIRMED_BY_EXAM,D008279,Brain MRI / Non-Contrast Head CT,0.97
-D005921,Glomerulonephritis / Nephritis,HAS_CLASSIC_SYMPTOM,D011507,Albuminuria / Proteinuria & Edema,0.93
-D005921,Glomerulonephritis / Nephritis,CONFIRMED_BY_EXAM,D001706,Urinalysis (Casts) & Renal Biopsy,0.95
-D000740,Anemia,HAS_CLASSIC_SYMPTOM,D010167,"Pallor, Fatigue & Low Hemoglobin",0.96
-D000740,Anemia,CONFIRMED_BY_EXAM,D001772,Complete Blood Count (Hemoglobin / RBC),0.98
-D003920,Diabetes Mellitus,HAS_CLASSIC_SYMPTOM,D011141,"Polyuria, Polydipsia & Glycosuria",0.93
-D003920,Diabetes Mellitus,CONFIRMED_BY_EXAM,D001786,Fasting Blood Glucose & HbA1c,0.98
+head_id,head_label,relation,tail_id,tail_label,prior_weight,source
+D010195,Pancreatitis,HAS_CLASSIC_SYMPTOM,D010146,Abdominal Pain / Epigastric Pain,0.94,curated_manual_clinical_guidelines
+D010195,Pancreatitis,HAS_CLASSIC_SYMPTOM,D009325,Nausea and Vomiting,0.89,curated_manual_clinical_guidelines
+D010195,Pancreatitis,CONFIRMED_BY_EXAM,D014057,Computed Tomography (CT Abdomen),0.95,curated_manual_clinical_guidelines
+D010195,Pancreatitis,ELEVATES_BIOMARKER,LOINC_1798-8,Serum Amylase / Lipase,0.97,curated_manual_clinical_guidelines
+D010182,Pancreatic Cyst / Mucinous Neoplasm,CONFIRMED_BY_EXAM,D019160,Endoscopic Ultrasound FNA (EUS-FNA),0.95,curated_manual_clinical_guidelines
+D010182,Pancreatic Cyst / Mucinous Neoplasm,ELEVATES_BIOMARKER,D002272,Carcinoembryonic Antigen (CEA),0.91,curated_manual_clinical_guidelines
+D010182,Pancreatic Cyst / Mucinous Neoplasm,TREATED_BY_PROCEDURE,D010180,Pancreatectomy / Surgical Resection,0.93,curated_manual_clinical_guidelines
+D010437,Peptic Ulcer / Gastric Hemorrhage,HAS_CLASSIC_SYMPTOM,D006471,Hematemesis (Bloody Vomiting),0.95,curated_manual_clinical_guidelines
+D010437,Peptic Ulcer / Gastric Hemorrhage,HAS_CLASSIC_SYMPTOM,D008551,Melena (Black Tarry Stools),0.94,curated_manual_clinical_guidelines
+D010437,Peptic Ulcer / Gastric Hemorrhage,CONFIRMED_BY_EXAM,D004724,Upper GI Endoscopy,0.96,curated_manual_clinical_guidelines
+D010437,Peptic Ulcer / Gastric Hemorrhage,CONTRAINDICATED_DRUG,D000894,NSAIDs / Aspirin,0.98,curated_manual_clinical_guidelines
+D014397,Tuberculosis,HAS_CLASSIC_SYMPTOM,D005334,Persistent Fever & Night Sweats,0.88,curated_manual_clinical_guidelines
+D014397,Tuberculosis,HAS_CLASSIC_SYMPTOM,D015431,Weight Loss / Cachexia,0.85,curated_manual_clinical_guidelines
+D014397,Tuberculosis,TREATED_WITH_FIRST_LINE,D007538,Isoniazid (INH) + Rifampin + Ethambutol + Pyrazinamide,0.99,curated_manual_clinical_guidelines
+D004696,Infective Endocarditis,HAS_CLASSIC_SYMPTOM,D005334,High Fever,0.93,curated_manual_clinical_guidelines
+D004696,Infective Endocarditis,HAS_CLASSIC_SYMPTOM,D006337,Cardiac Systolic Murmur,0.91,curated_manual_clinical_guidelines
+D004696,Infective Endocarditis,CONFIRMED_BY_EXAM,D004452,Echocardiography (Valve Vegetation),0.98,curated_manual_clinical_guidelines
+D004696,Infective Endocarditis,ELEVATES_BIOMARKER,D002097,C-Reactive Protein (CRP) & ESR,0.9,curated_manual_clinical_guidelines
+D011014,Pneumonia,HAS_CLASSIC_SYMPTOM,D004417,Dyspnea & Productive Cough,0.92,curated_manual_clinical_guidelines
+D011014,Pneumonia,CONFIRMED_BY_EXAM,D013902,Chest Radiography / Thoracic CT,0.95,curated_manual_clinical_guidelines
+D014435,Typhoid Fever (Enteric Fever),HAS_CLASSIC_SYMPTOM,D005334,Stepwise Fever & Splenomegaly,0.9,curated_manual_clinical_guidelines
+D009203,Myocardial Infarction,HAS_CLASSIC_SYMPTOM,D002637,Retrosternal Chest Pain,0.95,curated_manual_clinical_guidelines
+D009203,Myocardial Infarction,CONFIRMED_BY_EXAM,D004562,Electrocardiogram (ECG) & Troponin,0.98,curated_manual_clinical_guidelines
+D006333,Heart Failure,HAS_CLASSIC_SYMPTOM,D004417,Dyspnea & Peripheral Edema,0.94,curated_manual_clinical_guidelines
+D006333,Heart Failure,CONFIRMED_BY_EXAM,D004452,Echocardiography & BNP,0.96,curated_manual_clinical_guidelines
+D006333,Heart Failure,CONTRAINDICATED_DRUG,D004110,Diltiazem / Non-DHP Calcium Channel Blockers (in HFrEF),0.92,curated_manual_clinical_guidelines
+D011655,Pulmonary Embolism,HAS_CLASSIC_SYMPTOM,D004417,Acute Dyspnea & Tachycardia,0.93,curated_manual_clinical_guidelines
+D011655,Pulmonary Embolism,CONFIRMED_BY_EXAM,D014057,CT Pulmonary Angiography (CTPA) & D-Dimer,0.97,curated_manual_clinical_guidelines
+D020521,Stroke (Cerebrovascular Accident),HAS_CLASSIC_SYMPTOM,D006429,Hemiparesis / Aphasia,0.95,curated_manual_clinical_guidelines
+D020521,Stroke (Cerebrovascular Accident),CONFIRMED_BY_EXAM,D008279,Brain MRI / Non-Contrast Head CT,0.97,curated_manual_clinical_guidelines
+D005921,Glomerulonephritis / Nephritis,HAS_CLASSIC_SYMPTOM,D011507,Albuminuria / Proteinuria & Edema,0.93,curated_manual_clinical_guidelines
+D005921,Glomerulonephritis / Nephritis,CONFIRMED_BY_EXAM,D001706,Urinalysis (Casts) & Renal Biopsy,0.95,curated_manual_clinical_guidelines
+D000740,Anemia,HAS_CLASSIC_SYMPTOM,D010167,"Pallor, Fatigue & Low Hemoglobin",0.96,curated_manual_clinical_guidelines
+D000740,Anemia,CONFIRMED_BY_EXAM,D001772,Complete Blood Count (Hemoglobin / RBC),0.98,curated_manual_clinical_guidelines
+D003920,Diabetes Mellitus,HAS_CLASSIC_SYMPTOM,D011141,"Polyuria, Polydipsia & Glycosuria",0.93,curated_manual_clinical_guidelines
+D003920,Diabetes Mellitus,CONFIRMED_BY_EXAM,D001786,Fasting Blood Glucose & HbA1c,0.98,curated_manual_clinical_guidelines

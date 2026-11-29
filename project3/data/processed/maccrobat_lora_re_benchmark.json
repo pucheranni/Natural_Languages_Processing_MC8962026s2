@@ -1,83 +1,593 @@
 {
+  "selected_lora_model": "M5_LoRA_DistilBERT",
   "backbone": "distilbert-base-uncased",
   "device": "cuda",
-  "train_size": 3147,
-  "test_size": 744,
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "split_protocol": "document_disjoint_70_15_15_val_model_selection",
+  "train_docs": 140,
+  "val_docs": 30,
+  "test_docs": 30,
+  "train_size": 16141,
+  "val_size": 3236,
+  "test_size": 3199,
   "labels": [
+    "AFTER",
+    "BEFORE",
+    "CAUSE",
     "IDENTICAL",
     "MODIFY",
-    "NONE"
+    "NONE",
+    "SUB_PROCEDURE"
   ],
   "models": {
     "M1_TypeOnly_Audit_Baseline": {
-      "macro_precision": 0.6537,
-      "macro_recall": 0.7871,
-      "macro_f1": 0.6067,
-      "weighted_f1": 0.9181,
-      "positive_f1_no_none": 0.4241,
-      "latency_sec": 0.05,
-      "description": "Auditoria Slide 18: apenas par de tipos (e1_type, e2_type), zero texto"
+      "macro_precision": 0.3682,
+      "macro_recall": 0.5778,
+      "macro_f1": 0.4177,
+      "macro_f1_ci95": [
+        0.3763,
+        0.4588
+      ],
+      "weighted_f1": 0.6266,
+      "weighted_f1_ci95": [
+        0.604,
+        0.6595
+      ],
+      "positive_f1_no_none": 0.3859,
+      "per_class_f1": {
+        "AFTER": 0.3077,
+        "BEFORE": 0.3399,
+        "CAUSE": 0.303,
+        "IDENTICAL": 0.0,
+        "MODIFY": 0.6902,
+        "NONE": 0.6086,
+        "SUB_PROCEDURE": 0.6745
+      },
+      "per_class_support": {
+        "AFTER": 20,
+        "BEFORE": 55,
+        "CAUSE": 14,
+        "IDENTICAL": 66,
+        "MODIFY": 1377,
+        "NONE": 1507,
+        "SUB_PROCEDURE": 160
+      },
+      "latency_sec": 0.52,
+      "description": "Auditoria Slide 18: apenas par de tipos (e1_type, e2_type), zero texto",
+      "val_macro_f1": 0.3824
     },
     "M2_P2_WindowFixed_TFIDF_LR": {
-      "macro_precision": 0.6905,
-      "macro_recall": 0.7002,
-      "macro_f1": 0.6941,
-      "weighted_f1": 0.9244,
-      "positive_f1_no_none": 0.5583,
-      "latency_sec": 0.52,
-      "description": "Estilo P2 com janela sentencial corrigida (TF-IDF 1-3 ngrams + Assinatura de Tipo)"
+      "macro_precision": 0.627,
+      "macro_recall": 0.718,
+      "macro_f1": 0.6642,
+      "macro_f1_ci95": [
+        0.5948,
+        0.7226
+      ],
+      "weighted_f1": 0.8086,
+      "weighted_f1_ci95": [
+        0.7884,
+        0.8292
+      ],
+      "positive_f1_no_none": 0.6401,
+      "per_class_f1": {
+        "AFTER": 0.5238,
+        "BEFORE": 0.443,
+        "CAUSE": 0.4242,
+        "IDENTICAL": 0.8029,
+        "MODIFY": 0.8299,
+        "NONE": 0.8093,
+        "SUB_PROCEDURE": 0.8164
+      },
+      "per_class_support": {
+        "AFTER": 20,
+        "BEFORE": 55,
+        "CAUSE": 14,
+        "IDENTICAL": 66,
+        "MODIFY": 1377,
+        "NONE": 1507,
+        "SUB_PROCEDURE": 160
+      },
+      "latency_sec": 6.81,
+      "description": "TF-IDF (1-3 ngrams) + Assinatura de Tipo + Distância + LR (C=4.0 selecionado em val)",
+      "val_macro_f1": 0.6337,
+      "selected_C": 4.0
     },
     "M3_ZeroShot_NLI_Encoder": {
-      "macro_precision": 0.327,
-      "macro_recall": 0.3407,
-      "macro_f1": 0.1365,
-      "weighted_f1": 0.1619,
-      "positive_f1_no_none": 0.1256,
-      "latency_sec": 6.83,
-      "description": "Zero-Shot NLI Encoder (proposta `to-kg`, sem ajuste fino no MACCROBAT)"
+      "macro_precision": 0.162,
+      "macro_recall": 0.1553,
+      "macro_f1": 0.1296,
+      "macro_f1_ci95": [
+        0.1161,
+        0.1394
+      ],
+      "weighted_f1": 0.3374,
+      "weighted_f1_ci95": [
+        0.3161,
+        0.3585
+      ],
+      "positive_f1_no_none": 0.1192,
+      "per_class_f1": {
+        "AFTER": 0.0,
+        "BEFORE": 0.0,
+        "CAUSE": 0.0,
+        "IDENTICAL": 0.0447,
+        "MODIFY": 0.559,
+        "NONE": 0.1915,
+        "SUB_PROCEDURE": 0.1116
+      },
+      "per_class_support": {
+        "AFTER": 20,
+        "BEFORE": 55,
+        "CAUSE": 14,
+        "IDENTICAL": 66,
+        "MODIFY": 1377,
+        "NONE": 1507,
+        "SUB_PROCEDURE": 160
+      },
+      "latency_sec": 91.3,
+      "description": "Zero-Shot NLI Encoder (distilbert-mnli, limiar NONE=0.4 calibrado em val)",
+      "val_macro_f1_subset": 0.1639,
+      "selected_threshold": 0.4
     },
     "M4_FrozenEncoder_LinearProbe": {
-      "macro_precision": 0.0049,
-      "macro_recall": 0.3333,
-      "macro_f1": 0.0097,
-      "weighted_f1": 0.0004,
-      "positive_f1_no_none": 0.0146,
-      "latency_sec": 56.57,
-      "description": "Encoder pré-treinado congelado + Linear Probe apenas na cabeça"
+      "macro_precision": 0.3841,
+      "macro_recall": 0.3296,
+      "macro_f1": 0.3404,
+      "macro_f1_ci95": [
+        0.3156,
+        0.3547
+      ],
+      "weighted_f1": 0.6075,
+      "weighted_f1_ci95": [
+        0.591,
+        0.6265
+      ],
+      "positive_f1_no_none": 0.2956,
+      "per_class_f1": {
+        "AFTER": 0.0,
+        "BEFORE": 0.1493,
+        "CAUSE": 0.0,
+        "IDENTICAL": 0.3281,
+        "MODIFY": 0.6471,
+        "NONE": 0.6096,
+        "SUB_PROCEDURE": 0.649
+      },
+      "per_class_support": {
+        "AFTER": 20,
+        "BEFORE": 55,
+        "CAUSE": 14,
+        "IDENTICAL": 66,
+        "MODIFY": 1377,
+        "NONE": 1507,
+        "SUB_PROCEDURE": 160
+      },
+      "latency_sec": 440.67,
+      "description": "DistilBERT congelado + Linear Probe (lr=5e-4, clipping, melhor época em val)",
+      "val_macro_f1": 0.3539,
+      "predicted_class_distribution": {
+        "BEFORE": 12,
+        "IDENTICAL": 62,
+        "MODIFY": 1652,
+        "NONE": 1331,
+        "SUB_PROCEDURE": 142
+      }
     },
-    "M5_PEFT_LoRA_EntityMarkers": {
-      "macro_precision": 0.6115,
-      "macro_recall": 0.6323,
-      "macro_f1": 0.6216,
-      "weighted_f1": 0.9609,
-      "positive_f1_no_none": 0.4375,
-      "latency_sec": 137.45,
-      "description": "PEFT/LoRA (r=8, alpha=16) com marcadores [E1]/[E2] ajustado no MACCROBAT",
-      "total_params": 67846662,
-      "trainable_params": 887811,
-      "trainable_pct": 1.309,
+    "M5_LoRA_DistilBERT": {
+      "macro_precision": 0.7525,
+      "macro_recall": 0.7756,
+      "macro_f1": 0.7779,
+      "macro_f1_ci95": [
+        0.691,
+        0.8125
+      ],
+      "weighted_f1": 0.9022,
+      "weighted_f1_ci95": [
+        0.8803,
+        0.9092
+      ],
+      "positive_f1_no_none": 0.7562,
+      "per_class_f1": {
+        "AFTER": 0.5946,
+        "BEFORE": 0.5574,
+        "CAUSE": 0.5625,
+        "IDENTICAL": 0.878,
+        "MODIFY": 0.9074,
+        "NONE": 0.9013,
+        "SUB_PROCEDURE": 0.9169
+      },
+      "per_class_support": {
+        "AFTER": 20,
+        "BEFORE": 55,
+        "CAUSE": 14,
+        "IDENTICAL": 66,
+        "MODIFY": 1377,
+        "NONE": 1507,
+        "SUB_PROCEDURE": 160
+      },
+      "latency_sec": 27.08,
+      "description": "PEFT/LoRA (distilbert-base-uncased, r=16, alpha=32) em 3 seeds, selecionado em val",
+      "backbone": "distilbert-base-uncased",
+      "seeds": [
+        42,
+        137,
+        2026
+      ],
+      "macro_f1_std": 0.0148,
+      "weighted_f1_std": 0.0051,
+      "best_seed": 137,
+      "best_val_macro_f1": 0.7461,
+      "best_seed_test_macro_f1": 0.7597,
+      "total_params": 68147726,
+      "trainable_params": 1781774,
+      "trainable_pct": 2.615,
+      "epoch_history": [],
+      "seed_runs": [
+        {
+          "seed": 42,
+          "best_epoch": -1,
+          "val_macro_f1": 0.7246,
+          "test_macro_f1": 0.7779,
+          "test_weighted_f1": 0.9055,
+          "positive_f1_no_none": 0.7555,
+          "per_class_f1": {
+            "AFTER": 0.5294,
+            "BEFORE": 0.6618,
+            "CAUSE": 0.6471,
+            "IDENTICAL": 0.8462,
+            "MODIFY": 0.9159,
+            "NONE": 0.9119,
+            "SUB_PROCEDURE": 0.9329
+          },
+          "epoch_history": [],
+          "latency_sec": 28.36
+        },
+        {
+          "seed": 137,
+          "best_epoch": -1,
+          "val_macro_f1": 0.7461,
+          "test_macro_f1": 0.7597,
+          "test_weighted_f1": 0.8949,
+          "positive_f1_no_none": 0.7361,
+          "per_class_f1": {
+            "AFTER": 0.5946,
+            "BEFORE": 0.5574,
+            "CAUSE": 0.5625,
+            "IDENTICAL": 0.878,
+            "MODIFY": 0.9074,
+            "NONE": 0.9013,
+            "SUB_PROCEDURE": 0.9169
+          },
+          "epoch_history": [],
+          "latency_sec": 27.08
+        },
+        {
+          "seed": 2026,
+          "best_epoch": -1,
+          "val_macro_f1": 0.74,
+          "test_macro_f1": 0.796,
+          "test_weighted_f1": 0.9061,
+          "positive_f1_no_none": 0.7769,
+          "per_class_f1": {
+            "AFTER": 0.6486,
+            "BEFORE": 0.6774,
+            "CAUSE": 0.5806,
+            "IDENTICAL": 0.9134,
+            "MODIFY": 0.9145,
+            "NONE": 0.9107,
+            "SUB_PROCEDURE": 0.9267
+          },
+          "epoch_history": [],
+          "latency_sec": 29.2
+        }
+      ]
+    },
+    "M6_LoRA_PubMedBERT": {
+      "macro_precision": 0.6994,
+      "macro_recall": 0.7434,
+      "macro_f1": 0.7482,
+      "macro_f1_ci95": [
+        0.6432,
+        0.767
+      ],
+      "weighted_f1": 0.9199,
+      "weighted_f1_ci95": [
+        0.8996,
+        0.931
+      ],
+      "positive_f1_no_none": 0.7182,
+      "per_class_f1": {
+        "AFTER": 0.3125,
+        "BEFORE": 0.5152,
+        "CAUSE": 0.4103,
+        "IDENTICAL": 0.9313,
+        "MODIFY": 0.9278,
+        "NONE": 0.9246,
+        "SUB_PROCEDURE": 0.9552
+      },
+      "per_class_support": {
+        "AFTER": 20,
+        "BEFORE": 55,
+        "CAUSE": 14,
+        "IDENTICAL": 66,
+        "MODIFY": 1377,
+        "NONE": 1507,
+        "SUB_PROCEDURE": 160
+      },
+      "latency_sec": 1115.92,
+      "description": "PEFT/LoRA (microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext, r=16, alpha=32) em 3 seeds, selecionado em val",
+      "backbone": "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
+      "seeds": [
+        42,
+        137,
+        2026
+      ],
+      "macro_f1_std": 0.0285,
+      "weighted_f1_std": 0.0042,
+      "best_seed": 137,
+      "best_val_macro_f1": 0.7182,
+      "best_seed_test_macro_f1": 0.711,
+      "total_params": 110380814,
+      "trainable_params": 890119,
+      "trainable_pct": 0.806,
       "epoch_history": [
         {
           "epoch": 1,
-          "train_loss": 0.5699,
-          "val_macro_f1": 0.583
+          "train_loss": 0.9406,
+          "val_macro_f1": 0.5403
         },
         {
           "epoch": 2,
-          "train_loss": 0.2782,
-          "val_macro_f1": 0.6139
+          "train_loss": 0.389,
+          "val_macro_f1": 0.6604
         },
         {
           "epoch": 3,
-          "train_loss": 0.2087,
-          "val_macro_f1": 0.6216
+          "train_loss": 0.2904,
+          "val_macro_f1": 0.7017
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.2459,
+          "val_macro_f1": 0.7182
         }
       ],
+      "seed_runs": [
+        {
+          "seed": 42,
+          "best_epoch": 4,
+          "val_macro_f1": 0.7023,
+          "test_macro_f1": 0.7532,
+          "test_weighted_f1": 0.9202,
+          "positive_f1_no_none": 0.7241,
+          "per_class_f1": {
+            "AFTER": 0.4848,
+            "BEFORE": 0.4925,
+            "CAUSE": 0.5714,
+            "IDENTICAL": 0.9104,
+            "MODIFY": 0.9362,
+            "NONE": 0.9277,
+            "SUB_PROCEDURE": 0.9493
+          },
+          "epoch_history": [
+            {
+              "epoch": 1,
+              "train_loss": 0.8621,
+              "val_macro_f1": 0.5877
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.3563,
+              "val_macro_f1": 0.6885
+            },
+            {
+              "epoch": 3,
+              "train_loss": 0.2699,
+              "val_macro_f1": 0.6937
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.2244,
+              "val_macro_f1": 0.7023
+            }
+          ],
+          "latency_sec": 1121.94
+        },
+        {
+          "seed": 137,
+          "best_epoch": 4,
+          "val_macro_f1": 0.7182,
+          "test_macro_f1": 0.711,
+          "test_weighted_f1": 0.9146,
+          "positive_f1_no_none": 0.6754,
+          "per_class_f1": {
+            "AFTER": 0.3125,
+            "BEFORE": 0.5152,
+            "CAUSE": 0.4103,
+            "IDENTICAL": 0.9313,
+            "MODIFY": 0.9278,
+            "NONE": 0.9246,
+            "SUB_PROCEDURE": 0.9552
+          },
+          "epoch_history": [
+            {
+              "epoch": 1,
+              "train_loss": 0.9406,
+              "val_macro_f1": 0.5403
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.389,
+              "val_macro_f1": 0.6604
+            },
+            {
+              "epoch": 3,
+              "train_loss": 0.2904,
+              "val_macro_f1": 0.7017
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.2459,
+              "val_macro_f1": 0.7182
+            }
+          ],
+          "latency_sec": 1115.92
+        },
+        {
+          "seed": 2026,
+          "best_epoch": 4,
+          "val_macro_f1": 0.6758,
+          "test_macro_f1": 0.7803,
+          "test_weighted_f1": 0.925,
+          "positive_f1_no_none": 0.755,
+          "per_class_f1": {
+            "AFTER": 0.6061,
+            "BEFORE": 0.5538,
+            "CAUSE": 0.5366,
+            "IDENTICAL": 0.9394,
+            "MODIFY": 0.9365,
+            "NONE": 0.9317,
+            "SUB_PROCEDURE": 0.9578
+          },
+          "epoch_history": [
+            {
+              "epoch": 1,
+              "train_loss": 0.8855,
+              "val_macro_f1": 0.567
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.367,
+              "val_macro_f1": 0.6351
+            },
+            {
+              "epoch": 3,
+              "train_loss": 0.2774,
+              "val_macro_f1": 0.6631
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.2303,
+              "val_macro_f1": 0.6758
+            }
+          ],
+          "latency_sec": 1123.14
+        }
+      ]
+    },
+    "M5_PEFT_LoRA_EntityMarkers": {
+      "macro_precision": 0.7525,
+      "macro_recall": 0.7756,
+      "macro_f1": 0.7779,
+      "macro_f1_ci95": [
+        0.691,
+        0.8125
+      ],
+      "weighted_f1": 0.9022,
+      "weighted_f1_ci95": [
+        0.8803,
+        0.9092
+      ],
+      "positive_f1_no_none": 0.7562,
       "per_class_f1": {
-        "IDENTICAL": 0.0,
-        "MODIFY": 0.875,
-        "NONE": 0.9899
-      }
+        "AFTER": 0.5946,
+        "BEFORE": 0.5574,
+        "CAUSE": 0.5625,
+        "IDENTICAL": 0.878,
+        "MODIFY": 0.9074,
+        "NONE": 0.9013,
+        "SUB_PROCEDURE": 0.9169
+      },
+      "per_class_support": {
+        "AFTER": 20,
+        "BEFORE": 55,
+        "CAUSE": 14,
+        "IDENTICAL": 66,
+        "MODIFY": 1377,
+        "NONE": 1507,
+        "SUB_PROCEDURE": 160
+      },
+      "latency_sec": 27.08,
+      "description": "PEFT/LoRA (distilbert-base-uncased, r=16, alpha=32) em 3 seeds, selecionado em val",
+      "backbone": "distilbert-base-uncased",
+      "seeds": [
+        42,
+        137,
+        2026
+      ],
+      "macro_f1_std": 0.0148,
+      "weighted_f1_std": 0.0051,
+      "best_seed": 137,
+      "best_val_macro_f1": 0.7461,
+      "best_seed_test_macro_f1": 0.7597,
+      "total_params": 68147726,
+      "trainable_params": 1781774,
+      "trainable_pct": 2.615,
+      "epoch_history": [],
+      "seed_runs": [
+        {
+          "seed": 42,
+          "best_epoch": -1,
+          "val_macro_f1": 0.7246,
+          "test_macro_f1": 0.7779,
+          "test_weighted_f1": 0.9055,
+          "positive_f1_no_none": 0.7555,
+          "per_class_f1": {
+            "AFTER": 0.5294,
+            "BEFORE": 0.6618,
+            "CAUSE": 0.6471,
+            "IDENTICAL": 0.8462,
+            "MODIFY": 0.9159,
+            "NONE": 0.9119,
+            "SUB_PROCEDURE": 0.9329
+          },
+          "epoch_history": [],
+          "latency_sec": 28.36
+        },
+        {
+          "seed": 137,
+          "best_epoch": -1,
+          "val_macro_f1": 0.7461,
+          "test_macro_f1": 0.7597,
+          "test_weighted_f1": 0.8949,
+          "positive_f1_no_none": 0.7361,
+          "per_class_f1": {
+            "AFTER": 0.5946,
+            "BEFORE": 0.5574,
+            "CAUSE": 0.5625,
+            "IDENTICAL": 0.878,
+            "MODIFY": 0.9074,
+            "NONE": 0.9013,
+            "SUB_PROCEDURE": 0.9169
+          },
+          "epoch_history": [],
+          "latency_sec": 27.08
+        },
+        {
+          "seed": 2026,
+          "best_epoch": -1,
+          "val_macro_f1": 0.74,
+          "test_macro_f1": 0.796,
+          "test_weighted_f1": 0.9061,
+          "positive_f1_no_none": 0.7769,
+          "per_class_f1": {
+            "AFTER": 0.6486,
+            "BEFORE": 0.6774,
+            "CAUSE": 0.5806,
+            "IDENTICAL": 0.9134,
+            "MODIFY": 0.9145,
+            "NONE": 0.9107,
+            "SUB_PROCEDURE": 0.9267
+          },
+          "epoch_history": [],
+          "latency_sec": 29.2
+        }
+      ],
+      "selected_winner": "M5_LoRA_DistilBERT"
     }
   }
 }

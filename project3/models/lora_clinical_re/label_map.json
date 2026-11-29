@@ -1,12 +1,22 @@
 {
   "label2id": {
-    "IDENTICAL": 0,
-    "MODIFY": 1,
-    "NONE": 2
+    "AFTER": 0,
+    "BEFORE": 1,
+    "CAUSE": 2,
+    "IDENTICAL": 3,
+    "MODIFY": 4,
+    "NONE": 5,
+    "SUB_PROCEDURE": 6
   },
   "id2label": {
-    "0": "IDENTICAL",
-    "1": "MODIFY",
-    "2": "NONE"
-  }
+    "0": "AFTER",
+    "1": "BEFORE",
+    "2": "CAUSE",
+    "3": "IDENTICAL",
+    "4": "MODIFY",
+    "5": "NONE",
+    "6": "SUB_PROCEDURE"
+  },
+  "selected_model_key": "M5_LoRA_DistilBERT",
+  "backbone": "distilbert-base-uncased"
 }

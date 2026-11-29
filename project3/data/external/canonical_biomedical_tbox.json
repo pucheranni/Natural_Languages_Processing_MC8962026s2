@@ -1,5 +1,6 @@
 {
-  "mesh_gazetteer_count": 266,
+  "provenance": "Curadoria manual baseada em diretrizes clínicas padrão, MeSH (NLM) e HPO (não importação automática do PrimeKG).",
+  "mesh_gazetteer_count": 319,
   "canonical_triples_count": 36,
   "diachronic_bridges_count": 23,
   "concepts": [
@@ -2610,6 +2611,556 @@
       "synonyms": [
         "stomach obstruction"
       ]
+    },
+    {
+      "id": "D001241",
+      "canonical": "Aspirin",
+      "category": "D02",
+      "type": "DrugAdministration",
+      "synonyms": [
+        "aspirin",
+        "acetylsalicylic acid",
+        "asa"
+      ]
+    },
+    {
+      "id": "D011239",
+      "canonical": "Prednisolone",
+      "category": "D04",
+      "type": "DrugAdministration",
+      "synonyms": [
+        "prednisolone"
+      ]
+    },
+    {
+      "id": "D003520",
+      "canonical": "Cyclophosphamide",
+      "category": "D02",
+      "type": "DrugAdministration",
+      "synonyms": [
+        "cyclophosphamide"
+      ]
+    },
+    {
+      "id": "D004995",
+      "canonical": "Ethambutol",
+      "category": "D02",
+      "type": "DrugAdministration",
+      "synonyms": [
+        "ethambutol"
+      ]
+    },
+    {
+      "id": "D011718",
+      "canonical": "Pyrazinamide",
+      "category": "D03",
+      "type": "DrugAdministration",
+      "synonyms": [
+        "pyrazinamide"
+      ]
+    },
+    {
+      "id": "D002439",
+      "canonical": "Cefotaxime",
+      "category": "D02",
+      "type": "DrugAdministration",
+      "synonyms": [
+        "cefotaxime",
+        "cefatoxime"
+      ]
+    },
+    {
+      "id": "D000077548",
+      "canonical": "Oxcarbazepine",
+      "category": "D03",
+      "type": "DrugAdministration",
+      "synonyms": [
+        "oxcarbazepine"
+      ]
+    },
+    {
+      "id": "D014635",
+      "canonical": "Valproic Acid",
+      "category": "D02",
+      "type": "DrugAdministration",
+      "synonyms": [
+        "valproic acid",
+        "valproate"
+      ]
+    },
+    {
+      "id": "D008687",
+      "canonical": "Metformin",
+      "category": "D02",
+      "type": "DrugAdministration",
+      "synonyms": [
+        "metformin"
+      ]
+    },
+    {
+      "id": "D007328",
+      "canonical": "Insulin",
+      "category": "D06",
+      "type": "DrugAdministration",
+      "synonyms": [
+        "insulin"
+      ]
+    },
+    {
+      "id": "D000658",
+      "canonical": "Amoxicillin",
+      "category": "D02",
+      "type": "DrugAdministration",
+      "synonyms": [
+        "amoxicillin"
+      ]
+    },
+    {
+      "id": "D014640",
+      "canonical": "Vancomycin",
+      "category": "D12",
+      "type": "DrugAdministration",
+      "synonyms": [
+        "vancomycin"
+      ]
+    },
+    {
+      "id": "D009853",
+      "canonical": "Omeprazole",
+      "category": "D03",
+      "type": "DrugAdministration",
+      "synonyms": [
+        "omeprazole",
+        "ppi",
+        "proton pump inhibitor"
+      ]
+    },
+    {
+      "id": "D005665",
+      "canonical": "Furosemide",
+      "category": "D02",
+      "type": "DrugAdministration",
+      "synonyms": [
+        "furosemide",
+        "lasix"
+      ]
+    },
+    {
+      "id": "D008099",
+      "canonical": "Liver",
+      "category": "A03",
+      "type": "Anatomy",
+      "synonyms": [
+        "liver",
+        "hepatic"
+      ]
+    },
+    {
+      "id": "D007668",
+      "canonical": "Kidney",
+      "category": "A05",
+      "type": "Anatomy",
+      "synonyms": [
+        "kidney",
+        "kidneys",
+        "renal"
+      ]
+    },
+    {
+      "id": "D001921",
+      "canonical": "Brain",
+      "category": "A08",
+      "type": "Anatomy",
+      "synonyms": [
+        "brain",
+        "cerebral",
+        "intracranial"
+      ]
+    },
+    {
+      "id": "D004947",
+      "canonical": "Esophagus",
+      "category": "A03",
+      "type": "Anatomy",
+      "synonyms": [
+        "esophagus",
+        "esophageal"
+      ]
+    },
+    {
+      "id": "D001065",
+      "canonical": "Appendix",
+      "category": "A03",
+      "type": "Anatomy",
+      "synonyms": [
+        "appendix",
+        "appendiceal"
+      ]
+    },
+    {
+      "id": "D003106",
+      "canonical": "Colon",
+      "category": "A03",
+      "type": "Anatomy",
+      "synonyms": [
+        "colon",
+        "colonic",
+        "large intestine"
+      ]
+    },
+    {
+      "id": "D013909",
+      "canonical": "Thorax",
+      "category": "A01",
+      "type": "Anatomy",
+      "synonyms": [
+        "thorax",
+        "chest",
+        "thoracic"
+      ]
+    },
+    {
+      "id": "D034941",
+      "canonical": "Upper Extremity",
+      "category": "A01",
+      "type": "Anatomy",
+      "synonyms": [
+        "arm",
+        "upper extremity",
+        "subclavian vein",
+        "axillary vein"
+      ]
+    },
+    {
+      "id": "D035002",
+      "canonical": "Lower Extremity",
+      "category": "A01",
+      "type": "Anatomy",
+      "synonyms": [
+        "leg",
+        "lower extremity",
+        "thigh",
+        "calf"
+      ]
+    },
+    {
+      "id": "D006454",
+      "canonical": "Hemoglobin",
+      "category": "D12",
+      "type": "LabResult",
+      "synonyms": [
+        "hemoglobin",
+        "haemoglobin",
+        "hgb",
+        "hb"
+      ]
+    },
+    {
+      "id": "D002097",
+      "canonical": "C-Reactive Protein",
+      "category": "D12",
+      "type": "LabResult",
+      "synonyms": [
+        "c-reactive protein",
+        "crp"
+      ]
+    },
+    {
+      "id": "D001799",
+      "canonical": "Blood Sedimentation",
+      "category": "E01",
+      "type": "LabResult",
+      "synonyms": [
+        "erythrocyte sedimentation rate",
+        "esr"
+      ]
+    },
+    {
+      "id": "D002272",
+      "canonical": "Carcinoembryonic Antigen",
+      "category": "D12",
+      "type": "LabResult",
+      "synonyms": [
+        "carcinoembryonic antigen",
+        "cea"
+      ]
+    },
+    {
+      "id": "D018393",
+      "canonical": "CA-19-9 Antigen",
+      "category": "D12",
+      "type": "LabResult",
+      "synonyms": [
+        "ca 19-9",
+        "ca19-9",
+        "carbohydrate antigen 19-9"
+      ]
+    },
+    {
+      "id": "D000681",
+      "canonical": "Amylases",
+      "category": "D08",
+      "type": "LabResult",
+      "synonyms": [
+        "amylase",
+        "serum amylase"
+      ]
+    },
+    {
+      "id": "D008049",
+      "canonical": "Lipase",
+      "category": "D08",
+      "type": "LabResult",
+      "synonyms": [
+        "lipase",
+        "serum lipase"
+      ]
+    },
+    {
+      "id": "D003404",
+      "canonical": "Creatinine",
+      "category": "D03",
+      "type": "LabResult",
+      "synonyms": [
+        "creatinine",
+        "serum creatinine"
+      ]
+    },
+    {
+      "id": "D000418",
+      "canonical": "Albumins",
+      "category": "D12",
+      "type": "LabResult",
+      "synonyms": [
+        "albumin",
+        "serum albumin"
+      ]
+    },
+    {
+      "id": "D005293",
+      "canonical": "Ferritins",
+      "category": "D12",
+      "type": "LabResult",
+      "synonyms": [
+        "ferritin",
+        "serum ferritin"
+      ]
+    },
+    {
+      "id": "D014336",
+      "canonical": "Troponin",
+      "category": "D12",
+      "type": "LabResult",
+      "synonyms": [
+        "troponin",
+        "troponin i",
+        "troponin t"
+      ]
+    },
+    {
+      "id": "D015415",
+      "canonical": "Fibrin Fibrinogen Degradation Products",
+      "category": "D12",
+      "type": "LabResult",
+      "synonyms": [
+        "d-dimer",
+        "d dimer"
+      ]
+    },
+    {
+      "id": "D006442",
+      "canonical": "Glycated Hemoglobin",
+      "category": "D12",
+      "type": "LabResult",
+      "synonyms": [
+        "hba1c",
+        "hemoglobin a1c",
+        "glycosylated hemoglobin"
+      ]
+    },
+    {
+      "id": "D007958",
+      "canonical": "Leukocyte Count",
+      "category": "E01",
+      "type": "LabResult",
+      "synonyms": [
+        "white blood cell count",
+        "wbc",
+        "leukocyte count",
+        "leukocytes"
+      ]
+    },
+    {
+      "id": "D010975",
+      "canonical": "Platelet Count",
+      "category": "E01",
+      "type": "LabResult",
+      "synonyms": [
+        "platelet count",
+        "platelets",
+        "plt"
+      ]
+    },
+    {
+      "id": "D001794",
+      "canonical": "Blood Pressure",
+      "category": "E01",
+      "type": "LabResult",
+      "synonyms": [
+        "blood pressure",
+        "bp",
+        "mean arterial blood pressure"
+      ]
+    },
+    {
+      "id": "D006339",
+      "canonical": "Heart Rate",
+      "category": "E01",
+      "type": "LabResult",
+      "synonyms": [
+        "heart rate",
+        "hr",
+        "pulse"
+      ]
+    },
+    {
+      "id": "D001831",
+      "canonical": "Body Temperature",
+      "category": "E01",
+      "type": "LabResult",
+      "synonyms": [
+        "temperature",
+        "body temperature"
+      ]
+    },
+    {
+      "id": "D001064",
+      "canonical": "Appendicitis",
+      "category": "C06",
+      "type": "Diagnosis",
+      "synonyms": [
+        "appendicitis",
+        "acute appendicitis"
+      ]
+    },
+    {
+      "id": "D004715",
+      "canonical": "Endometriosis",
+      "category": "C13",
+      "type": "Diagnosis",
+      "synonyms": [
+        "endometriosis",
+        "appendiceal endometriosis"
+      ]
+    },
+    {
+      "id": "D004443",
+      "canonical": "Echinococcosis",
+      "category": "C01",
+      "type": "Diagnosis",
+      "synonyms": [
+        "hydatid cyst",
+        "echinococcosis",
+        "cardiac hydatid cyst"
+      ]
+    },
+    {
+      "id": "D020246",
+      "canonical": "Venous Thrombosis",
+      "category": "C14",
+      "type": "Diagnosis",
+      "synonyms": [
+        "venous thrombosis",
+        "deep vein thrombosis",
+        "dvt",
+        "upper extremity deep vein thrombosis",
+        "thoracic outlet syndrome"
+      ]
+    },
+    {
+      "id": "D019693",
+      "canonical": "Hepatitis, Autoimmune",
+      "category": "C06",
+      "type": "Diagnosis",
+      "synonyms": [
+        "autoimmune hepatitis",
+        "aih"
+      ]
+    },
+    {
+      "id": "D008223",
+      "canonical": "Lymphoma",
+      "category": "C04",
+      "type": "Diagnosis",
+      "synonyms": [
+        "lymphoma",
+        "non-hodgkin lymphoma",
+        "hodgkin lymphoma"
+      ]
+    },
+    {
+      "id": "D018805",
+      "canonical": "Sepsis",
+      "category": "C01",
+      "type": "Diagnosis",
+      "synonyms": [
+        "sepsis",
+        "septic shock",
+        "bacteremia"
+      ]
+    },
+    {
+      "id": "D002764",
+      "canonical": "Cholecystitis",
+      "category": "C06",
+      "type": "Diagnosis",
+      "synonyms": [
+        "cholecystitis",
+        "acute cholecystitis",
+        "gallstones",
+        "cholelithiasis"
+      ]
+    },
+    {
+      "id": "D008103",
+      "canonical": "Liver Cirrhosis",
+      "category": "C06",
+      "type": "Diagnosis",
+      "synonyms": [
+        "cirrhosis",
+        "liver cirrhosis",
+        "hepatic cirrhosis"
+      ]
+    },
+    {
+      "id": "D004827",
+      "canonical": "Epilepsy",
+      "category": "C10",
+      "type": "Diagnosis",
+      "synonyms": [
+        "epilepsy",
+        "seizure disorder"
+      ]
+    },
+    {
+      "id": "D008180",
+      "canonical": "Lupus Erythematosus, Systemic",
+      "category": "C20",
+      "type": "Diagnosis",
+      "synonyms": [
+        "systemic lupus erythematosus",
+        "sle",
+        "lupus"
+      ]
+    },
+    {
+      "id": "D001172",
+      "canonical": "Arthritis, Rheumatoid",
+      "category": "C05",
+      "type": "Diagnosis",
+      "synonyms": [
+        "rheumatoid arthritis"
+      ]
     }
   ],
   "canonical_triples": [
@@ -2619,7 +3170,8 @@
       "relation": "HAS_CLASSIC_SYMPTOM",
       "tail_id": "D010146",
       "tail_label": "Abdominal Pain / Epigastric Pain",
-      "prior_weight": 0.94
+      "prior_weight": 0.94,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D010195",
@@ -2627,7 +3179,8 @@
       "relation": "HAS_CLASSIC_SYMPTOM",
       "tail_id": "D009325",
       "tail_label": "Nausea and Vomiting",
-      "prior_weight": 0.89
+      "prior_weight": 0.89,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D010195",
@@ -2635,7 +3188,8 @@
       "relation": "CONFIRMED_BY_EXAM",
       "tail_id": "D014057",
       "tail_label": "Computed Tomography (CT Abdomen)",
-      "prior_weight": 0.95
+      "prior_weight": 0.95,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D010195",
@@ -2643,7 +3197,8 @@
       "relation": "ELEVATES_BIOMARKER",
       "tail_id": "LOINC_1798-8",
       "tail_label": "Serum Amylase / Lipase",
-      "prior_weight": 0.97
+      "prior_weight": 0.97,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D010182",
@@ -2651,7 +3206,8 @@
       "relation": "CONFIRMED_BY_EXAM",
       "tail_id": "D019160",
       "tail_label": "Endoscopic Ultrasound FNA (EUS-FNA)",
-      "prior_weight": 0.95
+      "prior_weight": 0.95,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D010182",
@@ -2659,7 +3215,8 @@
       "relation": "ELEVATES_BIOMARKER",
       "tail_id": "D002272",
       "tail_label": "Carcinoembryonic Antigen (CEA)",
-      "prior_weight": 0.91
+      "prior_weight": 0.91,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D010182",
@@ -2667,7 +3224,8 @@
       "relation": "TREATED_BY_PROCEDURE",
       "tail_id": "D010180",
       "tail_label": "Pancreatectomy / Surgical Resection",
-      "prior_weight": 0.93
+      "prior_weight": 0.93,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D010437",
@@ -2675,7 +3233,8 @@
       "relation": "HAS_CLASSIC_SYMPTOM",
       "tail_id": "D006471",
       "tail_label": "Hematemesis (Bloody Vomiting)",
-      "prior_weight": 0.95
+      "prior_weight": 0.95,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D010437",
@@ -2683,7 +3242,8 @@
       "relation": "HAS_CLASSIC_SYMPTOM",
       "tail_id": "D008551",
       "tail_label": "Melena (Black Tarry Stools)",
-      "prior_weight": 0.94
+      "prior_weight": 0.94,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D010437",
@@ -2691,7 +3251,8 @@
       "relation": "CONFIRMED_BY_EXAM",
       "tail_id": "D004724",
       "tail_label": "Upper GI Endoscopy",
-      "prior_weight": 0.96
+      "prior_weight": 0.96,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D010437",
@@ -2699,7 +3260,8 @@
       "relation": "CONTRAINDICATED_DRUG",
       "tail_id": "D000894",
       "tail_label": "NSAIDs / Aspirin",
-      "prior_weight": 0.98
+      "prior_weight": 0.98,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D014397",
@@ -2707,7 +3269,8 @@
       "relation": "HAS_CLASSIC_SYMPTOM",
       "tail_id": "D005334",
       "tail_label": "Persistent Fever & Night Sweats",
-      "prior_weight": 0.88
+      "prior_weight": 0.88,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D014397",
@@ -2715,7 +3278,8 @@
       "relation": "HAS_CLASSIC_SYMPTOM",
       "tail_id": "D015431",
       "tail_label": "Weight Loss / Cachexia",
-      "prior_weight": 0.85
+      "prior_weight": 0.85,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D014397",
@@ -2723,7 +3287,8 @@
       "relation": "TREATED_WITH_FIRST_LINE",
       "tail_id": "D007538",
       "tail_label": "Isoniazid (INH) + Rifampin + Ethambutol + Pyrazinamide",
-      "prior_weight": 0.99
+      "prior_weight": 0.99,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D004696",
@@ -2731,7 +3296,8 @@
       "relation": "HAS_CLASSIC_SYMPTOM",
       "tail_id": "D005334",
       "tail_label": "High Fever",
-      "prior_weight": 0.93
+      "prior_weight": 0.93,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D004696",
@@ -2739,7 +3305,8 @@
       "relation": "HAS_CLASSIC_SYMPTOM",
       "tail_id": "D006337",
       "tail_label": "Cardiac Systolic Murmur",
-      "prior_weight": 0.91
+      "prior_weight": 0.91,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D004696",
@@ -2747,7 +3314,8 @@
       "relation": "CONFIRMED_BY_EXAM",
       "tail_id": "D004452",
       "tail_label": "Echocardiography (Valve Vegetation)",
-      "prior_weight": 0.98
+      "prior_weight": 0.98,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D004696",
@@ -2755,7 +3323,8 @@
       "relation": "ELEVATES_BIOMARKER",
       "tail_id": "D002097",
       "tail_label": "C-Reactive Protein (CRP) & ESR",
-      "prior_weight": 0.9
+      "prior_weight": 0.9,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D011014",
@@ -2763,7 +3332,8 @@
       "relation": "HAS_CLASSIC_SYMPTOM",
       "tail_id": "D004417",
       "tail_label": "Dyspnea & Productive Cough",
-      "prior_weight": 0.92
+      "prior_weight": 0.92,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D011014",
@@ -2771,7 +3341,8 @@
       "relation": "CONFIRMED_BY_EXAM",
       "tail_id": "D013902",
       "tail_label": "Chest Radiography / Thoracic CT",
-      "prior_weight": 0.95
+      "prior_weight": 0.95,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D014435",
@@ -2779,7 +3350,8 @@
       "relation": "HAS_CLASSIC_SYMPTOM",
       "tail_id": "D005334",
       "tail_label": "Stepwise Fever & Splenomegaly",
-      "prior_weight": 0.9
+      "prior_weight": 0.9,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D009203",
@@ -2787,7 +3359,8 @@
       "relation": "HAS_CLASSIC_SYMPTOM",
       "tail_id": "D002637",
       "tail_label": "Retrosternal Chest Pain",
-      "prior_weight": 0.95
+      "prior_weight": 0.95,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D009203",
@@ -2795,7 +3368,8 @@
       "relation": "CONFIRMED_BY_EXAM",
       "tail_id": "D004562",
       "tail_label": "Electrocardiogram (ECG) & Troponin",
-      "prior_weight": 0.98
+      "prior_weight": 0.98,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D006333",
@@ -2803,7 +3377,8 @@
       "relation": "HAS_CLASSIC_SYMPTOM",
       "tail_id": "D004417",
       "tail_label": "Dyspnea & Peripheral Edema",
-      "prior_weight": 0.94
+      "prior_weight": 0.94,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D006333",
@@ -2811,7 +3386,8 @@
       "relation": "CONFIRMED_BY_EXAM",
       "tail_id": "D004452",
       "tail_label": "Echocardiography & BNP",
-      "prior_weight": 0.96
+      "prior_weight": 0.96,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D006333",
@@ -2819,7 +3395,8 @@
       "relation": "CONTRAINDICATED_DRUG",
       "tail_id": "D004110",
       "tail_label": "Diltiazem / Non-DHP Calcium Channel Blockers (in HFrEF)",
-      "prior_weight": 0.92
+      "prior_weight": 0.92,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D011655",
@@ -2827,7 +3404,8 @@
       "relation": "HAS_CLASSIC_SYMPTOM",
       "tail_id": "D004417",
       "tail_label": "Acute Dyspnea & Tachycardia",
-      "prior_weight": 0.93
+      "prior_weight": 0.93,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D011655",
@@ -2835,7 +3413,8 @@
       "relation": "CONFIRMED_BY_EXAM",
       "tail_id": "D014057",
       "tail_label": "CT Pulmonary Angiography (CTPA) & D-Dimer",
-      "prior_weight": 0.97
+      "prior_weight": 0.97,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D020521",
@@ -2843,7 +3422,8 @@
       "relation": "HAS_CLASSIC_SYMPTOM",
       "tail_id": "D006429",
       "tail_label": "Hemiparesis / Aphasia",
-      "prior_weight": 0.95
+      "prior_weight": 0.95,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D020521",
@@ -2851,7 +3431,8 @@
       "relation": "CONFIRMED_BY_EXAM",
       "tail_id": "D008279",
       "tail_label": "Brain MRI / Non-Contrast Head CT",
-      "prior_weight": 0.97
+      "prior_weight": 0.97,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D005921",
@@ -2859,7 +3440,8 @@
       "relation": "HAS_CLASSIC_SYMPTOM",
       "tail_id": "D011507",
       "tail_label": "Albuminuria / Proteinuria & Edema",
-      "prior_weight": 0.93
+      "prior_weight": 0.93,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D005921",
@@ -2867,7 +3449,8 @@
       "relation": "CONFIRMED_BY_EXAM",
       "tail_id": "D001706",
       "tail_label": "Urinalysis (Casts) & Renal Biopsy",
-      "prior_weight": 0.95
+      "prior_weight": 0.95,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D000740",
@@ -2875,7 +3458,8 @@
       "relation": "HAS_CLASSIC_SYMPTOM",
       "tail_id": "D010167",
       "tail_label": "Pallor, Fatigue & Low Hemoglobin",
-      "prior_weight": 0.96
+      "prior_weight": 0.96,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D000740",
@@ -2883,7 +3467,8 @@
       "relation": "CONFIRMED_BY_EXAM",
       "tail_id": "D001772",
       "tail_label": "Complete Blood Count (Hemoglobin / RBC)",
-      "prior_weight": 0.98
+      "prior_weight": 0.98,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D003920",
@@ -2891,7 +3476,8 @@
       "relation": "HAS_CLASSIC_SYMPTOM",
       "tail_id": "D011141",
       "tail_label": "Polyuria, Polydipsia & Glycosuria",
-      "prior_weight": 0.93
+      "prior_weight": 0.93,
+      "source": "curated_manual_clinical_guidelines"
     },
     {
       "head_id": "D003920",
@@ -2899,7 +3485,8 @@
       "relation": "CONFIRMED_BY_EXAM",
       "tail_id": "D001786",
       "tail_label": "Fasting Blood Glucose & HbA1c",
-      "prior_weight": 0.98
+      "prior_weight": 0.98,
+      "source": "curated_manual_clinical_guidelines"
     }
   ],
   "diachronic_1906_to_2026": {

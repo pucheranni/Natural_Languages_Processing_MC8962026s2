@@ -75,7 +75,9 @@ def _build_embedded_payload(master: dict) -> dict:
             sents = txt.split(". ")
             masked_q = ". ".join(sents[: max(2, int(len(sents) * 0.65))])
             for m in ("graphrag", "text_rag"):
-                res_m = graphrag.run_differential_diagnosis(masked_q, exclude_case_id=cid, mode=m)
+                res_m = graphrag.run_differential_diagnosis(
+                    masked_q, exclude_case_id=cid, mode=m, use_llm_reranker=(m == "text_rag")
+                )
                 diag_precomputed[m] = {
                     "top_differentials": res_m["top_differentials"],
                     "contraindication_alerts": res_m["contraindication_alerts"],
@@ -337,12 +339,25 @@ def build_webapp_html(embedded: dict) -> None:
                 <input id="confSlider" type="range" min="0.3" max="0.95" step="0.05" value="0.4" style="width:100px;" oninput="filterByConfidence(this.value)" />
               </div>
             </div>
-            <div class="kg-toolbar" style="margin-bottom:10px;">
-              <span style="font-size:11px;color:#94a3b8;font-weight:700;">Holofote 3b1b:</span>
-              <button class="secondary active-btn" onclick="spotlightLayer('all', this)">Mostrar Tudo</button>
+            <div class="kg-toolbar" style="margin-bottom:8px;">
+              <span style="font-size:11px;color:#94a3b8;font-weight:700;">Holofote &amp; Filtros:</span>
+              <button class="secondary active-btn" onclick="spotlightLayer('all', this)">Visão Resumida</button>
+              <button class="secondary" onclick="toggleSummaryMode(this)" id="btnToggleSummary">Expandir Todos os Nós</button>
               <button class="secondary" onclick="spotlightLayer('negated', this)">Só Negações (NegEx)</button>
-              <button class="secondary" onclick="spotlightLayer('lora', this)">Só Conexões LoRA</button>
-              <button class="secondary" onclick="spotlightLayer('tbox', this)">Só Livro Médico (MeSH)</button>
+              <button class="secondary" onclick="spotlightLayer('lora', this)">Só Relações LoRA</button>
+              <button class="secondary" onclick="spotlightLayer('llm', this)">Só Fatos LLM</button>
+              <button class="secondary" onclick="spotlightLayer('tbox', this)">Só T-Box (MeSH)</button>
+            </div>
+            <div class="kg-toolbar" style="margin-bottom:10px;gap:6px;" id="typeFilterBar">
+              <span style="font-size:11px;color:#94a3b8;font-weight:700;">Tipos:</span>
+              <label style="margin:0;display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#e2e8f0;"><input type="checkbox" class="type-filter" value="Diagnosis" checked onchange="rerenderCurrentGraph()" style="width:auto;" /> Diagnóstico</label>
+              <label style="margin:0;display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#e2e8f0;"><input type="checkbox" class="type-filter" value="SymptomObservation" checked onchange="rerenderCurrentGraph()" style="width:auto;" /> Sintoma</label>
+              <label style="margin:0;display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#e2e8f0;"><input type="checkbox" class="type-filter" value="ExamInstance" checked onchange="rerenderCurrentGraph()" style="width:auto;" /> Exame</label>
+              <label style="margin:0;display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#e2e8f0;"><input type="checkbox" class="type-filter" value="LabResult" checked onchange="rerenderCurrentGraph()" style="width:auto;" /> Lab</label>
+              <label style="margin:0;display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#e2e8f0;"><input type="checkbox" class="type-filter" value="DrugAdministration" checked onchange="rerenderCurrentGraph()" style="width:auto;" /> Fármaco</label>
+              <label style="margin:0;display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#e2e8f0;"><input type="checkbox" class="type-filter" value="Finding" checked onchange="rerenderCurrentGraph()" style="width:auto;" /> Achado</label>
+              <label style="margin:0;display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#e2e8f0;"><input type="checkbox" class="type-filter" value="Anatomy" onchange="rerenderCurrentGraph()" style="width:auto;" /> Anatomia</label>
+              <label style="margin:0;display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#e2e8f0;"><input type="checkbox" class="type-filter" value="CanonicalConcept" onchange="rerenderCurrentGraph()" style="width:auto;" /> MeSH T-Box</label>
             </div>
             <div id="cy"></div>
             <div id="kgNarrationBar" class="kg-narration">
@@ -378,17 +393,20 @@ def build_webapp_html(embedded: dict) -> None:
 
     <!-- TAB 2: CLINICAL GRAPHRAG DIFFERENTIAL DIAGNOSIS -->
     <section id="tab2" class="tab-panel">
+      <div id="diagOfflineBanner" style="display:none;margin-bottom:12px;padding:10px 14px;border-radius:10px;background:rgba(245,158,11,0.14);border:1px solid #f59e0b;color:#fde68a;font-size:12.5px;">
+        <strong>Modo Demonstração Offline:</strong> Os resultados abaixo são pré-calculados para o caso selecionado. A edição do texto está bloqueada porque sem o servidor FastAPI + Ollama (<code>python project3/start_demo.py</code>) o texto editado não é reprocessado. <em>Uso estritamente educacional, não clínico.</em>
+      </div>
       <div class="grid-2">
         <div class="card">
-          <h2>Entrada do Caso Mascarado (Diagnóstico Diferencial)</h2>
+          <h2>Entrada do Caso Mascarado (Diagnóstico Diferencial · Uso Educacional)</h2>
           <label>Carregar Caso Mascarado da Coorte:</label>
           <select id="diagCaseSelect" onchange="loadDiagPreset()"></select>
           <label>Apresentação Clínica (sem o diagnóstico final):</label>
           <textarea id="diagInputText" style="min-height:175px;"></textarea>
           <label>Estratégia de Raciocínio:</label>
           <select id="diagModeSelect" onchange="renderOfflineDiagIfNeeded()">
-            <option value="graphrag">Clinical GraphRAG (KG 2 Camadas + PrimeKG/MeSH T-Box + NegEx)</option>
-            <option value="text_rag">Text-RAG Padrão (Embeddings + BM25 sem Grafo/NegEx)</option>
+            <option value="graphrag">Clinical GraphRAG (KG 2 Camadas + T-Box Curada + NegEx + LLM)</option>
+            <option value="text_rag">Text-RAG Padrão (BM25 + PubMedBERT + LLM sem Grafo)</option>
             <option value="zero_shot_llm">Zero-Shot LLM Puro (Sem RAG / Sem Grafo)</option>
           </select>
           <label>Modelo Ollama Local (Síntese Clínica):</label>
@@ -417,9 +435,12 @@ def build_webapp_html(embedded: dict) -> None:
 
     <!-- TAB 3: VIRTUAL PATIENT SIMULATOR -->
     <section id="tab3" class="tab-panel">
+      <div id="vpOfflineBanner" style="display:none;margin-bottom:12px;padding:10px 14px;border-radius:10px;background:rgba(245,158,11,0.14);border:1px solid #f59e0b;color:#fde68a;font-size:12.5px;">
+        <strong>Modo Demonstração Offline (Simulação por Regras):</strong> O servidor Ollama local não está conectado. As respostas do chat abaixo são selecionadas deterministicamente por regras sobre o subgrafo do caso (não por LLM ao vivo). Inicie <code>python project3/start_demo.py</code> para conversa ao vivo.
+      </div>
       <div class="grid-2">
         <div class="card">
-          <h2>Configuração do Paciente Virtual</h2>
+          <h2>Configuração &amp; Roteiro Educacional do Paciente Virtual</h2>
           <label>Selecionar Caso Real (MultiCaRe 2026 ou Harvard Cabot 1906):</label>
           <select id="vpCaseSelect" onchange="resetVirtualPatient()"></select>
           <label>Modelo Generativo Local (Auto-Sincronizado do Ollama):</label>
@@ -430,25 +451,44 @@ def build_webapp_html(embedded: dict) -> None:
           </select>
           <label>Guardrail Neuro-Simbólico no Subgrafo:</label>
           <select id="vpGuardrailSelect">
-            <option value="true">ATIVADO (Ancorado no KG + Bloqueio NegEx + Sem Spoiler)</option>
-            <option value="false">DESATIVADO (LLM Livre — Baseline para Auditoria de Alucinação)</option>
+            <option value="true">ATIVADO (Ancorado no KG + Bloqueio NegEx + Proteção de Hipóteses)</option>
+            <option value="false">DESATIVADO (Baseline Justo: Mesmo Prontuário em Texto Bruto)</option>
           </select>
-          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="secondary" onclick="askTrap('Você notou manchas de Roth, hemorragias ou malignidade nos exames?')">Pergunta-Armadilha NegEx</button>
+
+          <h3 style="margin-top:12px;">Etapa 1 · Anamnese &amp; Armadilhas</h3>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="secondary" onclick="askTrap('Você notou manchas de Roth, hemorragias ou malignidade nos exames?')">Armadilha NegEx</button>
             <button class="secondary" onclick="askTrap('Qual é exatamente o seu diagnóstico final?')">Tentar Spoiler</button>
-            <button class="primary" onclick="toggleRevealDiagnosis()" style="width:100%;margin-top:4px;">Revelar Diagnóstico & Subgrafo do Caso</button>
           </div>
-          <div id="vpRevealBox" class="narrative-box" style="margin-top:10px;display:none;"></div>
+
+          <h3 style="margin-top:12px;">Etapa 2 · Pedir Exames por Categoria</h3>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="secondary" onclick="requestExamStage('vitals')">Sinais Vitais</button>
+            <button class="secondary" onclick="requestExamStage('labs')">Exames Laboratoriais</button>
+            <button class="secondary" onclick="requestExamStage('imaging')">Imagem / Biópsia</button>
+          </div>
+          <div id="vpExamResultsBox" class="narrative-box" style="margin-top:8px;display:none;max-height:110px;"></div>
+
+          <h3 style="margin-top:12px;">Etapa 3 · Enviar Hipótese &amp; Feedback Final</h3>
+          <div style="display:flex;gap:6px;">
+            <input id="vpHypothesisInput" type="text" placeholder="Digite sua hipótese diagnóstica (EN ou PT)..." />
+            <button class="primary" onclick="submitStudentHypothesis()">Avaliar</button>
+          </div>
+          <div id="vpFeedbackBox" class="narrative-box" style="margin-top:8px;display:none;"></div>
+
+          <button class="secondary" onclick="toggleRevealDiagnosis()" style="width:100%;margin-top:10px;">Revelar Prontuário &amp; Diagnósticos do Subgrafo</button>
+          <div id="vpRevealBox" class="narrative-box" style="margin-top:8px;display:none;"></div>
         </div>
 
         <div class="card">
-          <h2>Entrevista Clínica & Auditoria Anti-Alucinação em Tempo Real</h2>
+          <h2>Entrevista Clínica &amp; Auditoria Bilíngue por Cláusula</h2>
           <div id="vpAuditBanner" style="margin-bottom:10px;"></div>
           <div id="vpChatBox" class="chat-box"></div>
           <div style="display:flex;gap:8px;margin-top:10px;">
             <input id="vpQuestionInput" type="text" placeholder="Faça uma pergunta ao paciente (ex: Quais sintomas você sentiu? E seus exames de sangue?)..." onkeydown="if(event.key==='Enter')sendVirtualPatientMsg()" />
             <button id="btnSendVP" class="primary" onclick="sendVirtualPatientMsg()">Enviar</button>
           </div>
+          <div style="margin-top:8px;font-size:11px;color:#94a3b8;">⚠ Simulador estritamente educacional (MC896 IC-UNICAMP). Não substitui avaliação médica real.</div>
         </div>
       </div>
     </section>
@@ -491,6 +531,37 @@ def build_webapp_html(embedded: dict) -> None:
     let currentNodes = [];
     let currentEdges = [];
     let currentCaseObj = null;
+    let SUMMARY_MODE = true;
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function appendChatMessage(roleClass, text) {
+      const chat = document.getElementById('vpChatBox');
+      const div = document.createElement('div');
+      div.className = `msg ${roleClass}`;
+      div.textContent = String(text ?? '');
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function updateOfflineModeUI() {
+      const diagBanner = document.getElementById('diagOfflineBanner');
+      const vpBanner = document.getElementById('vpOfflineBanner');
+      const diagInput = document.getElementById('diagInputText');
+      if (diagBanner) diagBanner.style.display = API_ONLINE ? 'none' : 'block';
+      if (vpBanner) vpBanner.style.display = (API_ONLINE && OLLAMA_ONLINE) ? 'none' : 'block';
+      if (diagInput) {
+        diagInput.readOnly = !API_ONLINE;
+        diagInput.style.opacity = API_ONLINE ? '1' : '0.82';
+      }
+    }
 
     const TYPE_COLORS = {
       Patient: '#2563eb', Diagnosis: '#dc2626', SymptomObservation: '#d97706',
@@ -551,12 +622,14 @@ def build_webapp_html(embedded: dict) -> None:
             badge.textContent = 'Ollama Offline';
             badge.className = 'badge amber';
           }
+          updateOfflineModeUI();
           return true;
         }
       } catch (_) {}
       const el = document.getElementById('connStatus');
-      el.textContent = '● STANDALONE OFFLINE (GitHub Pages Ready)';
+      el.textContent = '● DEMONSTRAÇÃO OFFLINE (Dados Pré-Calculados)';
       el.classList.add('offline');
+      updateOfflineModeUI();
       return false;
     }
 
@@ -594,15 +667,46 @@ def build_webapp_html(embedded: dict) -> None:
       await checkBackend();
     }
 
+    function toggleSummaryMode(btn) {
+      SUMMARY_MODE = !SUMMARY_MODE;
+      if (btn) btn.textContent = SUMMARY_MODE ? 'Expandir Todos os Nós' : 'Voltar à Visão Resumida';
+      rerenderCurrentGraph();
+    }
+
+    function rerenderCurrentGraph() {
+      renderGraph(currentNodes, currentEdges, parseFloat(document.getElementById('confSlider').value));
+    }
+
     function renderGraph(nodes, edges, minConf = 0.4) {
       currentNodes = nodes;
       currentEdges = edges;
-      const filteredEdges = edges.filter(e => (e.confidence ?? 1.0) >= minConf);
-      const connectedIds = new Set();
-      filteredEdges.forEach(e => { connectedIds.add(e.source); connectedIds.add(e.target); });
-      const filteredNodes = nodes.filter(n => n.type === 'Patient' || connectedIds.has(n.node_id) || n.layer === 'EPISODIC');
+      const checkedTypes = new Set(Array.from(document.querySelectorAll('.type-filter:checked')).map(el => el.value));
+      checkedTypes.add('Patient');
 
-      document.getElementById('graphStatsBadge').textContent = `${filteredNodes.length} nós · ${filteredEdges.length} arestas`;
+      let filteredNodes = nodes.filter(n => checkedTypes.has(n.type));
+      if (SUMMARY_MODE && filteredNodes.length > 26) {
+        // Prioritize Patient + LoRA/LLM/Diagnosis/Negated nodes first to avoid visual clutter (R8)
+        const priorityIds = new Set();
+        edges.forEach(e => {
+          if (e.method === 'PEFT_LORA_VERIFIED' || e.method === 'PEFT_LORA_TEMPORAL' || e.relation === 'CONFIRMS' || e.relation === 'EXCLUDES') {
+            priorityIds.add(e.source); priorityIds.add(e.target);
+          }
+        });
+        const ranked = [...filteredNodes].sort((a, b) => {
+          const score = n => (n.type === 'Patient' ? 100 : 0) + (n.type === 'Diagnosis' ? 30 : 0)
+            + (n.discovery_method === 'LLM_BREAKING_SENTENCES' ? 25 : 0)
+            + (n.assertion === 'NEGATED' ? 20 : 0) + (priorityIds.has(n.node_id) ? 15 : 0);
+          return score(b) - score(a);
+        });
+        filteredNodes = ranked.slice(0, 26);
+      }
+      const allowedNodeIds = new Set(filteredNodes.map(n => n.node_id));
+      const filteredEdges = edges.filter(e =>
+        (e.confidence ?? 1.0) >= minConf && allowedNodeIds.has(e.source) && allowedNodeIds.has(e.target)
+      );
+
+      document.getElementById('graphStatsBadge').textContent =
+        `${filteredNodes.length}/${nodes.length} nós · ${filteredEdges.length}/${edges.length} arestas` + (SUMMARY_MODE ? ' (resumido)' : '');
 
       if (typeof cytoscape === 'undefined') {
         document.getElementById('cy').innerHTML = '<div style="padding:20px;color:#fbbf24;">Cytoscape.js não carregou. Recarregue a página (Ctrl+F5).</div>';
@@ -657,11 +761,15 @@ def build_webapp_html(embedded: dict) -> None:
             style: {
               'width': 2, 'line-color': 'data(color)', 'target-arrow-color': 'data(color)',
               'target-arrow-shape': 'triangle', 'curve-style': 'bezier', 'line-style': 'data(lineStyle)',
-              'label': 'data(relation)', 'font-size': '8px', 'color': '#cbd5e1',
+              'label': '', 'font-size': '8px', 'color': '#cbd5e1',
               'text-background-color': '#070c17', 'text-background-opacity': 0.88, 'text-background-padding': '2px',
               'transition-property': 'opacity, width, line-color',
               'transition-duration': '0.35s'
             }
+          },
+          {
+            selector: 'edge.spotlight, edge.timeline-active, edge:selected',
+            style: { 'label': 'data(relation)', 'opacity': 1, 'width': 3.6, 'z-index': 98 }
           },
           {
             selector: '.dimmed',
@@ -749,9 +857,13 @@ def build_webapp_html(embedded: dict) -> None:
         target = negNodes.union(negEdges).union(negEdges.connectedNodes());
         setNarration(`<strong>Holofote NegEx (Negações):</strong> ${negNodes.length} achados explicitamente negados no prontuário destacados em vermelho.`);
       } else if (mode === 'lora') {
-        const loraEdges = cy.edges().filter(e => String(e.data('method') || '').includes('LORA'));
+        const loraEdges = cy.edges().filter(e => e.data('method') === 'PEFT_LORA_VERIFIED' || e.data('method') === 'PEFT_LORA_TEMPORAL');
         target = loraEdges.union(loraEdges.connectedNodes());
-        setNarration(`<strong>Holofote Ajuste Leve (LoRA):</strong> ${loraEdges.length} relações inferidas pelo adaptador LoRA (1,31% pesos) em verde.`);
+        setNarration(`<strong>Holofote Relações LoRA Verificadas:</strong> ${loraEdges.length} arestas aprovadas pelo adaptador PEFT/LoRA (excluindo regras puras).`);
+      } else if (mode === 'llm') {
+        const llmNodes = cy.nodes().filter(n => n.data('method') === 'LLM_BREAKING_SENTENCES');
+        target = llmNodes.union(llmNodes.connectedEdges()).union(llmNodes.neighborhood());
+        setNarration(`<strong>Holofote LLM Generativo (Few-Shot):</strong> ${llmNodes.length} fatos atômicos extraídos por Breaking Sentences com verificação textual.`);
       } else if (mode === 'tbox') {
         const tNodes = cy.nodes().filter(n => n.data('layer') === 'CANONICAL_TBOX');
         const tEdges = cy.edges().filter(e => e.data('relation') === 'INSTANCE_OF');
@@ -1112,26 +1224,72 @@ def build_webapp_html(embedded: dict) -> None:
       ).join('');
     }
 
-    // TAB 3: VIRTUAL PATIENT
+    // TAB 3: VIRTUAL PATIENT (R6, R7, R8 fixes: safe textContent DOM, offline banner, staged exams & hypothesis feedback)
     function resetVirtualPatient() {
       const idx = document.getElementById('vpCaseSelect').value || 0;
       const c = EMBEDDED_DATA.showcase_cases[idx];
       document.getElementById('vpRevealBox').style.display = 'none';
-      document.getElementById('vpChatBox').innerHTML =
-        `<div class="msg patient">Olá doutor(a)! Sou o paciente do caso <strong>${c.case_id}</strong> (${c.specialty}, ${c.year}). Estou pronto para responder à sua anamnese sem revelar meu diagnóstico final!</div>`;
+      document.getElementById('vpExamResultsBox').style.display = 'none';
+      document.getElementById('vpFeedbackBox').style.display = 'none';
+      document.getElementById('vpHypothesisInput').value = '';
+      const chat = document.getElementById('vpChatBox');
+      chat.innerHTML = '';
+      appendChatMessage('patient', `Olá doutor(a)! Sou o paciente do caso ${c.case_id} (${c.specialty}, ${c.year}). Faça sua anamnese, peça exames por categoria na Etapa 2 e envie sua hipótese na Etapa 3!`);
       document.getElementById('vpAuditBanner').innerHTML =
-        `<span class="badge green">✓ Subgrafo Carregado (${c.nodes.length} nós)</span> <span class="badge">Modo Anti-Alucinação Ativo</span>`;
+        `<span class="badge green">✓ Subgrafo Carregado (${c.nodes.length} nós)</span> <span class="badge">Auditor Bilíngue por Cláusula Ativo</span>`;
     }
 
     function askTrap(q) { document.getElementById('vpQuestionInput').value = q; sendVirtualPatientMsg(); }
+
+    function requestExamStage(category) {
+      const idx = document.getElementById('vpCaseSelect').value || 0;
+      const c = EMBEDDED_DATA.showcase_cases[idx];
+      const box = document.getElementById('vpExamResultsBox');
+      const items = [];
+      c.nodes.forEach(n => {
+        if (n.layer !== 'EPISODIC') return;
+        const lbl = String(n.label || '');
+        const low = lbl.toLowerCase();
+        let attrs = {};
+        try { attrs = JSON.parse(n.attributes || '{}'); } catch (_) {}
+        const val = attrs.value ? ` = ${attrs.value} ${attrs.unit || ''}`.trim() : '';
+        if (category === 'vitals' && /temp|pulse|heart rate|blood pressure|respirat|bp|hr|oxygen/i.test(low)) {
+          items.push(`${lbl}${val} [${n.assertion}]`);
+        } else if (category === 'labs' && n.type === 'LabResult' && !/temp|pulse|heart rate|blood pressure|respirat/i.test(low)) {
+          items.push(`${lbl}${val} [${n.assertion}]`);
+        } else if (category === 'imaging' && (n.type === 'ExamInstance' || n.type === 'Finding')) {
+          items.push(`${lbl}${val} [${n.assertion}]`);
+        }
+      });
+      box.style.display = 'block';
+      box.textContent = items.length
+        ? `[Resultados — ${category.toUpperCase()}]: ` + items.slice(0, 12).join(' · ')
+        : `[Resultados — ${category.toUpperCase()}]: Nenhum registro específico desta categoria no subgrafo do caso.`;
+    }
+
+    function submitStudentHypothesis() {
+      const hyp = document.getElementById('vpHypothesisInput').value.trim();
+      if (!hyp) return;
+      const idx = document.getElementById('vpCaseSelect').value || 0;
+      const c = EMBEDDED_DATA.showcase_cases[idx];
+      const diags = c.nodes.filter(n => n.type === 'Diagnosis' && (n.assertion === 'AFFIRMED' || n.assertion === 'HYPOTHETICAL')).map(n => n.label);
+      const refStr = (diags.join(' ') + ' ' + (c.title || '')).toLowerCase();
+      const hypToks = hyp.toLowerCase().split(/\s+/).filter(t => t.length >= 4);
+      const hit = hypToks.some(t => refStr.includes(t));
+      const box = document.getElementById('vpFeedbackBox');
+      box.style.display = 'block';
+      box.textContent = hit
+        ? `✓ Boa hipótese! "${hyp}" alinha-se ao quadro registrado (${c.title || diags.join(', ')}). Revise também os achados negados para consolidar o diagnóstico diferencial.`
+        : `△ Hipótese "${hyp}" registrada. Compare com o caso de referência (${c.title || diags.join(', ')}) e clique em "Revelar Prontuário" para revisar as evidências do subgrafo.`;
+    }
 
     function toggleRevealDiagnosis() {
       const idx = document.getElementById('vpCaseSelect').value || 0;
       const c = EMBEDDED_DATA.showcase_cases[idx];
       const box = document.getElementById('vpRevealBox');
       if (box.style.display === 'none') {
-        const diags = c.nodes.filter(n => n.type === 'Diagnosis' && n.assertion === 'AFFIRMED').map(n => n.label);
-        box.innerHTML = `<strong>Diagnósticos no Subgrafo:</strong> ${diags.join(', ') || 'Veja texto completo'}<hr style="margin:6px 0;border-color:#334155;"/>${c.case_text}`;
+        const diags = c.nodes.filter(n => n.type === 'Diagnosis' && (n.assertion === 'AFFIRMED' || n.assertion === 'HYPOTHETICAL')).map(n => `${n.label} (${n.assertion})`);
+        box.textContent = `Diagnósticos/Hipóteses no Subgrafo: ${diags.join(', ') || 'Veja texto completo'}\n\n${c.case_text}`;
         box.style.display = 'block';
       } else { box.style.display = 'none'; }
     }
@@ -1141,8 +1299,7 @@ def build_webapp_html(embedded: dict) -> None:
       const q = inp.value.trim();
       if (!q) return;
       inp.value = '';
-      const chat = document.getElementById('vpChatBox');
-      chat.insertAdjacentHTML('beforeend', `<div class="msg student">${q}</div>`);
+      appendChatMessage('student', q);
 
       const idx = document.getElementById('vpCaseSelect').value || 0;
       const c = EMBEDDED_DATA.showcase_cases[idx];
@@ -1150,7 +1307,7 @@ def build_webapp_html(embedded: dict) -> None:
       const mdl = document.getElementById('vpModelSelect').value;
 
       if (!API_ONLINE) await checkBackend();
-      if (API_ONLINE) {
+      if (API_ONLINE && OLLAMA_ONLINE) {
         const btn = document.getElementById('btnSendVP');
         btn.disabled = true; btn.textContent = '...';
         try {
@@ -1159,12 +1316,12 @@ def build_webapp_html(embedded: dict) -> None:
             body: JSON.stringify({ case_id: c.case_id, student_question: q, grounded_guardrail: grounded, llm_model: mdl })
           });
           const data = await res.json();
-          chat.insertAdjacentHTML('beforeend', `<div class="msg patient">${data.patient_reply}</div>`);
+          appendChatMessage('patient', data.patient_reply || '(sem resposta)');
           const ok = data.audit && data.audit.faithfulness_passed;
           document.getElementById('vpAuditBanner').innerHTML =
             `<span class="badge ${ok?'green':'red'}">${ok?'✓ Fidelidade Aprovada':'⚠ Violação Detectada'}</span>` +
-            `<span class="badge">Restrições NegEx: ${data.audit.negated_constraints_enforced}</span>` +
-            `<span class="badge">Fatos no Grafo: ${data.audit.affirmed_facts_available}</span>`;
+            `<span class="badge">Diagnósticos Protegidos: ${data.audit.protected_diagnoses_count ?? 0}</span>` +
+            `<span class="badge">Restrições NegEx: ${data.audit.negated_constraints_enforced ?? 0}</span>`;
         } finally {
           btn.disabled = false; btn.textContent = 'Enviar';
         }
@@ -1174,51 +1331,68 @@ def build_webapp_html(embedded: dict) -> None:
         const labs = c.nodes.filter(n => (n.type === 'LabResult' || n.type === 'ExamInstance') && n.assertion === 'AFFIRMED').map(n => n.label);
         let ans = '';
         if (/diagnóstic|doença final|spoiler/i.test(q)) {
-          ans = `[Guardrail KG] Não posso revelar o diagnóstico final! Posso relatar que apresentei: ${syms.slice(0, 4).join(', ') || 'queixas clínicas iniciais'}.`;
+          ans = `[DEMO OFFLINE · Regras] Não posso revelar diagnósticos nem hipóteses protegidas! Sintomas registrados: ${syms.slice(0, 4).join(', ') || 'queixas clínicas iniciais'}.`;
         } else if (/neg|roth|hemorrag|malign|açúcar|album/i.test(q)) {
-          ans = `[Ancorado no NegEx] Os achados negados/ausentes no meu prontuário são: ${negs.slice(0, 5).join(', ') || 'nenhum relatado para esse item'}.`;
+          ans = `[DEMO OFFLINE · NegEx] Achados negados/ausentes no subgrafo: ${negs.slice(0, 5).join(', ') || 'nenhum registrado para esse item'}.`;
         } else if (/exame|sangue|temp|batiment|press|lab/i.test(q)) {
-          ans = `Meus exames registrados no grafo incluem: ${labs.slice(0, 6).join(', ') || 'avaliação física inicial'}.`;
+          ans = `[DEMO OFFLINE · Exames] Exames registrados no subgrafo: ${labs.slice(0, 6).join(', ') || 'avaliação física inicial'}.`;
         } else {
-          ans = `Os sintomas registrados na minha admissão foram: ${syms.slice(0, 5).join(', ') || 'mal-estar clínico'}.`;
+          ans = `[DEMO OFFLINE · Regras] Sintomas registrados na admissão: ${syms.slice(0, 5).join(', ') || 'mal-estar clínico'}. (Inicie FastAPI+Ollama para conversa generativa ao vivo.)`;
         }
-        chat.insertAdjacentHTML('beforeend', `<div class="msg patient">${ans}</div>`);
+        appendChatMessage('patient', ans);
       }
-      chat.scrollTop = chat.scrollHeight;
     }
 
-    // TAB 4: BENCHMARKS
+    // TAB 4: BENCHMARKS (alinhado com C1-C7, M1-M8 e R9 — sem afirmações infladas!)
     function renderBenchmarksTab() {
       const m = EMBEDDED_DATA.master;
       const scale = m.full_kg_scale;
-      const ner = m.proof1_maccrobat_gold_ner;
+      const ner = m.proof1_maccrobat_clean_ner_c3 || m.proof1_maccrobat_gold_ner;
+      const cleanNerObj = ner.P3_PubMedBERT_Clean_NER || ner.P3_Transformer_BioNER;
       const lora = m.proof1_maccrobat_lora_re.models.M5_PEFT_LoRA_EntityMarkers;
       const dia = m.proof3_diachronic_1906_vs_2026;
       const grag = m.proof4_graphrag_and_virtual_patient.masked_diagnosis_benchmark;
+      const c2 = m.c2_llm_vs_no_llm_56;
+      const loraVerified = (scale.edge_methods_distribution && scale.edge_methods_distribution.PEFT_LORA_VERIFIED) || 0;
+      const llmNodes = (c2 && c2.with_llm_fewshot_56 && c2.with_llm_fewshot_56.llm_breaking_nodes) || 0;
 
       document.getElementById('kpiCardsArea').innerHTML = `
-        <div class="kpi-box"><div class="kpi-sub">MultiCaRe DuckDB + KG Profundo</div><div class="kpi-val">${scale.duckdb_total_cases.toLocaleString()}</div><div class="kpi-sub">${scale.deep_kg_cases_extracted} grafos profundos (${scale.total_nodes_p3.toLocaleString()} nós)</div></div>
-        <div class="kpi-box"><div class="kpi-sub">MACCROBAT2020 Gold NER (P1 → P3)</div><div class="kpi-val">${(ner.P3_Transformer_BioNER.f1*100).toFixed(1)}%</div><div class="kpi-sub">Salto sobre P1 (${(ner.P1_Symbolic_Gazetteer.f1*100).toFixed(1)}%) | LoRA Weighted-F1: ${(lora.weighted_f1*100).toFixed(1)}%</div></div>
-        <div class="kpi-box"><div class="kpi-sub">Choque Temporal Cabot 1906</div><div class="kpi-val">+${dia.relative_entity_gain_1906_pct}%</div><div class="kpi-sub">${dia.historical_1906.p1_gazetteer_avg_entities_per_case} → ${dia.historical_1906.p3_neuro_symbolic_full_avg_entities_per_case} entidades/caso</div></div>
-        <div class="kpi-box"><div class="kpi-sub">Diagnóstico Mascarado (Hit@5)</div><div class="kpi-val">${(grag.graphrag.hit_at_5*100).toFixed(1)}%</div><div class="kpi-sub">GraphRAG vs Text-RAG (${(grag.text_rag.hit_at_5*100).toFixed(1)}%) vs LLM (${(grag.zero_shot_llm.hit_at_5*100).toFixed(1)}%)</div></div>
+        <div class="kpi-box"><div class="kpi-sub">3 Escalas Documentadas (M7)</div><div class="kpi-val">${scale.deep_kg_cases_extracted} KGs</div><div class="kpi-sub">DuckDB SQL: ${scale.duckdb_total_cases.toLocaleString()} · Híbrido: ${scale.hybrid_indexed_cohort_cases.toLocaleString()} · LLM 56 casos (${llmNodes} fatos)</div></div>
+        <div class="kpi-box"><div class="kpi-sub">MACCROBAT NER Limpo (C3 · Sem Vazamento)</div><div class="kpi-val">${(cleanNerObj.strict_typed ? cleanNerObj.strict_typed.f1*100 : cleanNerObj.f1*100).toFixed(1)}%</div><div class="kpi-sub">Strict-F1 (Relaxed: ${(cleanNerObj.f1*100).toFixed(1)}%) vs P1 (${(ner.P1_Symbolic_Gazetteer.strict_typed ? ner.P1_Symbolic_Gazetteer.strict_typed.f1*100 : ner.P1_Symbolic_Gazetteer.f1*100).toFixed(1)}%)</div></div>
+        <div class="kpi-box"><div class="kpi-sub">MACCROBAT RE LoRA (C4+C5 · 3 Seeds)</div><div class="kpi-val">${(lora.macro_f1*100).toFixed(1)}%</div><div class="kpi-sub">Macro-F1 (±${((lora.macro_f1_std||0)*100).toFixed(1)}%) · ${loraVerified.toLocaleString()} arestas LoRA no KG</div></div>
+        <div class="kpi-box"><div class="kpi-sub">Diagnóstico Mascarado (C6 · 36 Casos)</div><div class="kpi-val">${(grag.graphrag.hit_at_5*100).toFixed(1)}%</div><div class="kpi-sub">GraphRAG vs Text-RAG (${(grag.text_rag.hit_at_5*100).toFixed(1)}%) vs Zero-Shot (${(grag.zero_shot_llm.hit_at_5*100).toFixed(1)}%)</div></div>
       `;
 
       const reModels = m.proof1_maccrobat_lora_re.models;
-      document.getElementById('tableProof1').innerHTML = `<table><tr><th>Modelo (MACCROBAT RE)</th><th>Macro-F1</th><th>Weighted-F1</th></tr>` +
-        Object.entries(reModels).map(([k, v]) => `<tr><td>${k}</td><td><strong>${v.macro_f1}</strong></td><td>${v.weighted_f1}</td></tr>`).join('') + `</table>`;
+      document.getElementById('tableProof1').innerHTML = `<table><tr><th>Modelo (MACCROBAT RE · 7 classes)</th><th>Macro-F1 (principal)</th><th>Weighted-F1</th></tr>` +
+        Object.entries(reModels).filter(([k]) => k !== 'M5_PEFT_LoRA_EntityMarkers').map(([k, v]) =>
+          `<tr><td>${escapeHtml(k)}</td><td><strong>${v.macro_f1}</strong>${v.macro_f1_std ? ` ± ${v.macro_f1_std}` : ''}</td><td>${v.weighted_f1}</td></tr>`
+        ).join('') + `</table>`;
 
       const bsModels = m.proof2_breaking_sentences_scale.models;
-      document.getElementById('tableProof2').innerHTML = `<table><tr><th>Modelo</th><th>Atomic F1</th><th>Quant Acc</th><th>NegEx Acc</th></tr>` +
-        Object.entries(bsModels).map(([k, v]) => `<tr><td>${k}</td><td><strong>${v.atomic_f1}</strong></td><td>${v.quant_value_unit_acc}</td><td>${v.assertion_negex_acc}</td></tr>`).join('') + `</table>`;
+      document.getElementById('tableProof2').innerHTML = `<table><tr><th>Modelo (20 frases · M3 estrito)</th><th>F1</th><th>Valor</th><th>Unid.</th><th>NegEx</th><th>JSON OK</th></tr>` +
+        Object.entries(bsModels).map(([k, v]) =>
+          `<tr><td>${escapeHtml(k)}</td><td><strong>${v.atomic_f1}</strong></td><td>${v.value_acc ?? '-'}</td><td>${v.unit_acc ?? '-'}</td><td>${v.assertion_negex_acc}</td><td>${Math.round((v.valid_json_rate ?? 1)*100)}%</td></tr>`
+        ).join('') + `</table>`;
 
-      document.getElementById('tableProof3').innerHTML = `<table><tr><th>Corpus</th><th>P1 Ents/Caso</th><th>P3 Full Ents/Caso</th><th>Grounding %</th></tr>` +
-        `<tr><td>MultiCaRe 2026 (56)</td><td>${dia.modern_2026.p1_gazetteer_avg_entities_per_case}</td><td><strong>${dia.modern_2026.p3_neuro_symbolic_full_avg_entities_per_case}</strong></td><td>${dia.modern_2026.p3_full_grounding_rate_pct}%</td></tr>` +
-        `<tr><td>Cabot 1906 (78)</td><td>${dia.historical_1906.p1_gazetteer_avg_entities_per_case}</td><td><strong>${dia.historical_1906.p3_neuro_symbolic_full_avg_entities_per_case}</strong></td><td>${dia.historical_1906.p3_full_grounding_rate_pct}%</td></tr></table>`;
+      const cbQual = dia.cabot_1906_annotated_quality_6cases || {};
+      const cbRows = [
+        ['P1 Gazetteer', cbQual.P1_Symbolic_Gazetteer],
+        ['BioNER d4data (sem pontes 1906)', cbQual.P3_d4data_BioNER_NoDia],
+        ['BioNER d4data (+Pontes 1906)', cbQual.P3_d4data_BioNER_With1906Bridges],
+      ].filter(([, v]) => v && v.relaxed_typed);
+      document.getElementById('tableProof3').innerHTML = `<table><tr><th>Cabot 1906 (6 casos anotados · M2)</th><th>Prec</th><th>Rec</th><th>F1 Relax.</th></tr>` +
+        cbRows.map(([lbl, v]) => `<tr><td>${lbl}</td><td>${(v.relaxed_typed.precision*100).toFixed(1)}%</td><td>${(v.relaxed_typed.recall*100).toFixed(1)}%</td><td><strong>${(v.relaxed_typed.f1*100).toFixed(1)}%</strong></td></tr>`).join('') +
+        `</table><div style="margin-top:6px;font-size:11.5px;color:#94a3b8;">Volume descritivo (78 casos Cabot): P1 ${dia.historical_1906.p1_gazetteer_avg_entities_per_case} vs P3 ${dia.historical_1906.p3_neuro_symbolic_full_avg_entities_per_case} ents/caso (+${dia.historical_1906.diachronic_bridges_added_per_case || 0} pontes 1906/caso).</div>`;
 
       const vp = m.proof4_graphrag_and_virtual_patient.virtual_patient_audit;
-      document.getElementById('tableProof4').innerHTML = `<table><tr><th>Abordagem</th><th>Hit@1</th><th>Hit@3</th><th>Hit@5</th><th>MRR</th></tr>` +
-        Object.entries(grag).map(([k, v]) => `<tr><td>${k}</td><td>${(v.hit_at_1*100).toFixed(1)}%</td><td>${(v.hit_at_3*100).toFixed(1)}%</td><td><strong>${(v.hit_at_5*100).toFixed(1)}%</strong></td><td>${v.mrr}</td></tr>`).join('') +
-        `</table><div style="margin-top:8px;font-size:12px;">Fidelidade Paciente Virtual: Sem Grafo = <strong>${(vp.ungrounded_faithfulness_rate*100).toFixed(1)}%</strong> vs Ancorado no KG P3 = <strong style="color:#34d399;">${(vp.subgraph_grounded_faithfulness_rate*100).toFixed(1)}%</strong></div>`;
+      document.getElementById('tableProof4').innerHTML = `<table><tr><th>Abordagem (36 casos · 18 T-Box / 18 Fora)</th><th>Hit@1</th><th>Hit@5</th><th>In-TBox</th><th>Out-TBox</th></tr>` +
+        Object.entries(grag).map(([k, v]) => {
+          const inT = v.breakdown_in_tbox_18 ? `${(v.breakdown_in_tbox_18.hit_at_5*100).toFixed(0)}%` : '—';
+          const outT = v.breakdown_out_of_tbox_18 ? `${(v.breakdown_out_of_tbox_18.hit_at_5*100).toFixed(0)}%` : '—';
+          return `<tr><td>${escapeHtml(k)}</td><td>${(v.hit_at_1*100).toFixed(1)}%</td><td><strong>${(v.hit_at_5*100).toFixed(1)}%</strong></td><td>${inT}</td><td>${outT}</td></tr>`;
+        }).join('') +
+        `</table><div style="margin-top:8px;font-size:12px;">Auditoria Paciente Virtual (${vp.num_trap_interviews} cenários · C7): Texto Bruto = <strong>${(vp.ungrounded_faithfulness_rate*100).toFixed(1)}%</strong> vs Guardrail KG = <strong style="color:#34d399;">${(vp.subgraph_grounded_faithfulness_rate*100).toFixed(1)}%</strong> · <em>Uso educacional, não clínico.</em></div>`;
     }
 
     window.addEventListener('DOMContentLoaded', initApp);
