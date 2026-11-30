@@ -816,6 +816,7 @@ class LoRAClinicalRelationPredictor:
 
     def __init__(self, adapter_dir: Path = LORA_OUT_DIR):
         from peft import PeftConfig, PeftModel
+        from transformers.utils import logging as hf_logging
 
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
         if self.device == "cuda":
@@ -824,13 +825,22 @@ class LoRAClinicalRelationPredictor:
         maps = json.loads((adapter_dir / "label_map.json").read_text(encoding="utf-8"))
         self.id2label = {int(k): v for k, v in maps["id2label"].items()}
         self.backbone = maps.get("backbone", "")
-        self.tokenizer = AutoTokenizer.from_pretrained(str(adapter_dir))
-        peft_cfg = PeftConfig.from_pretrained(str(adapter_dir))
-        base = AutoModelForSequenceClassification.from_pretrained(
-            peft_cfg.base_model_name_or_path, num_labels=len(self.id2label), attn_implementation="eager"
-        )
-        base.resize_token_embeddings(len(self.tokenizer))
-        self.model = PeftModel.from_pretrained(base, str(adapter_dir)).to(self.device)
+        prev_verbosity = hf_logging.get_verbosity()
+        hf_logging.set_verbosity_error()
+        hf_logging.disable_progress_bar()
+        try:
+            self.tokenizer = AutoTokenizer.from_pretrained(str(adapter_dir))
+            peft_cfg = PeftConfig.from_pretrained(str(adapter_dir))
+            # Base checkpoint is an MLM (`distilbert-base-uncased`); PeftModel.from_pretrained
+            # immediately loads our trained `classifier`, `pre_classifier`, `word_embeddings`
+            # (with [E1]/[E2]) and LoRA A/B weights from `adapter_model.safetensors`.
+            base = AutoModelForSequenceClassification.from_pretrained(
+                peft_cfg.base_model_name_or_path, num_labels=len(self.id2label), attn_implementation="eager"
+            )
+            base.resize_token_embeddings(len(self.tokenizer), mean_resizing=False)
+            self.model = PeftModel.from_pretrained(base, str(adapter_dir)).to(self.device)
+        finally:
+            hf_logging.set_verbosity(prev_verbosity)
         self.model.eval()
 
     @torch.no_grad()

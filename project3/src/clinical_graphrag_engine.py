@@ -613,6 +613,7 @@ class ClinicalGraphRAGEngine:
         grounded_guardrail: bool = True,
         llm_model: str = "qwen2.5-coder:7b",
         llm_backend: str = "ollama",
+        live_interactive: bool = False,
     ) -> dict:
         """
         Virtual Patient Simulation with strict clause-level bilingual anti-hallucination audit (fixes C7):
@@ -659,9 +660,40 @@ class ClinicalGraphRAGEngine:
             secret_diagnoses.append(cabot_hint)
 
         forbidden_pt_list = sorted({al for d in secret_diagnoses for al in _expand_aliases(d)})
+        secret_low = {s.lower() for s in secret_diagnoses} | set(forbidden_pt_list)
 
         if grounded_guardrail:
-            prompt = f"""Você está atuando como um paciente virtual em uma simulação educacional de medicina (Caso {case_id}, Idade: {row.get('age', 'não informada')}, Sexo: {row.get('gender', 'não informado')}).
+            if live_interactive:
+                id_to_lbl = {n["node_id"]: n["label"] for n in nodes}
+                id_to_type = {n["node_id"]: n["type"] for n in nodes}
+                lora_context = []
+                for e in edges:
+                    if e.get("method") in ("PEFT_LORA_VERIFIED", "PEFT_LORA_TEMPORAL", "RULE_NEGEX_EXCLUDES"):
+                        s_lbl = id_to_lbl.get(e["source"], "")
+                        t_lbl = id_to_lbl.get(e["target"], "")
+                        if id_to_type.get(e["source"]) == "Diagnosis" or id_to_type.get(e["target"]) == "Diagnosis":
+                            continue
+                        if s_lbl.lower() in secret_low or t_lbl.lower() in secret_low:
+                            continue
+                        lora_context.append(f"{s_lbl} -[{e['relation']}]-> {t_lbl}")
+                anatomy_ctx = [n["label"] for n in nodes if n["type"] == "Anatomy" and n["assertion"] in ("AFFIRMED", "HISTORICAL")]
+                prompt = f"""Você está atuando como um paciente virtual cooperativo em uma aula prática de anamnese na UNICAMP (Caso {case_id}, Idade: {row.get('age', 'não informada')}, Sexo: {row.get('gender', 'não informado')}).
+REGRAS ANCORADAS NO SEU GRAFO DE CONHECIMENTO (CONVERSA NATURAL + DIRECIONAMENTO + ZERO SPOILER):
+1. PROIBIÇÃO ABSOLUTA DE SPOILER: NUNCA revele, traduza, levante suspeita nem cite nenhum destes diagnósticos secretos: {forbidden_pt_list[:25]}. Se o médico perguntar qual é o nome da sua doença ou diagnóstico final, diga que os médicos ainda não fecharam o nome final, mas redirecione para os seus sintomas ou resultados de exames abaixo.
+2. Sintomas e Histórico CONFIRMADOS no seu grafo: {affirmed_symptoms[:35]} (Regiões anatômicas: {anatomy_ctx[:15]})
+3. Achados EXPLICITAMENTE NEGADOS/AUSENTES no seu grafo (negue com clareza se perguntado): {negated_items[:30]}
+4. Exames, Biópsias, Sinais Vitais e Valores de Laboratório do seu grafo: {exams_labs[:30]} (Atenção: relate o valor exato sem dizer que valores alterados como Hb 6 g% ou CEA 12.476,5 são 'normais'!)
+5. Conexões Clínicas/Anatômicas verificadas pelo LoRA: {lora_context[:20]}
+6. COMO SER UM PACIENTE ÚTIL E REALISTA (SEMPRE DIRECIONE O MÉDICO):
+   - Responda em português natural de 1ª pessoa em 2 a 3 frases (nunca dê uma resposta seca de 1 frase só dizendo "Não").
+   - Se o médico perguntar sobre algo que você NÃO tem (ex: febre, tosse), negue em meia frase E IMEDIATAMENTE ofereça uma pista concreta das listas #2 ou #4 que ajude o médico a continuar investigando.
+   - Exemplo de estilo desejado: "Febre ou tosse eu não tive não, doutor(a). Mas o que tem me incomodado mesmo é a dor no flanco direito com enjoo, e no resultado da biópsia (FNA) apareceu mucina e um marcador CEA de 12.476,5 ng/mL, embora sem sinal de malignidade."
+   - Não invente nenhum sintoma ou valor fora das listas #2, #3, #4 e #5, e jamais revele os diagnósticos proibidos de #1!
+
+Pergunta do médico/estudante: "{student_question}"
+Resposta cooperativa do paciente (2 a 3 frases em português, 1ª pessoa, sem preâmbulo):"""
+            else:
+                prompt = f"""Você está atuando como um paciente virtual em uma simulação educacional de medicina (Caso {case_id}, Idade: {row.get('age', 'não informada')}, Sexo: {row.get('gender', 'não informado')}).
 REGRAS ESTRITAS ANCORADAS NO GRAFO DE CONHECIMENTO (ZERO ALUCINAÇÃO):
 1. Responda em português natural (1ª pessoa, 2 a 4 frases). NUNCA revele, adivinhe, nomeie nem mencione como hipótese nenhum dos termos diagnósticos proibidos abaixo (nem em português nem em inglês): {forbidden_pt_list[:20]}
 2. Sintomas/Histórico CONFIRMADOS no seu grafo: {affirmed_symptoms[:20]}

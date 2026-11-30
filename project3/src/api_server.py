@@ -156,6 +156,7 @@ class VirtualPatientRequest(BaseModel):
     grounded_guardrail: bool = True
     llm_model: str = "qwen2.5-coder:7b"
     llm_backend: str = "ollama"
+    live_interactive: bool = True
 
 
 class BreakingRequest(BaseModel):
@@ -192,6 +193,40 @@ def start_ollama_endpoint():
     """Explicit endpoint allowing the UI to auto-boot Ollama on demand."""
     online, models = ensure_ollama_running(auto_start=True)
     return {"ollama_online": online, "available_local_models": models}
+
+
+@app.post("/api/warmup")
+def warmup_classroom_demo(llm_model: str = "qwen2.5-coder:7b"):
+    """Pre-loads the Neuro-Symbolic Engine in RAM and pins the 7B Ollama model in GPU VRAM (keep_alive=45m)."""
+    t0 = time.time()
+    online, models = ensure_ollama_running(auto_start=True)
+    eng = get_engine()
+    chosen_model = _pick_default_model(models, llm_model)
+    vram_warmed = False
+    if online and chosen_model:
+        try:
+            r = httpx.post(
+                f"{OLLAMA_BASE_URL}/api/generate",
+                json={
+                    "model": chosen_model,
+                    "prompt": "Responda apenas OK.",
+                    "stream": False,
+                    "keep_alive": "45m",
+                    "options": {"num_predict": 4, "temperature": 0.0},
+                },
+                timeout=45.0,
+            )
+            vram_warmed = r.status_code == 200
+        except Exception:
+            vram_warmed = False
+    return {
+        "status": "ready",
+        "ollama_online": online,
+        "warmed_model": chosen_model,
+        "vram_warmed": vram_warmed,
+        "cohort_cases_loaded": int(len(eng.cohort_df)),
+        "elapsed_sec": round(time.time() - t0, 2),
+    }
 
 
 @app.get("/api/search_98k")
@@ -302,6 +337,7 @@ def virtual_patient_chat(req: VirtualPatientRequest):
         grounded_guardrail=req.grounded_guardrail,
         llm_model=req.llm_model,
         llm_backend=req.llm_backend,
+        live_interactive=req.live_interactive,
     )
 
 

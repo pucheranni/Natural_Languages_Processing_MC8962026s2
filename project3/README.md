@@ -7,8 +7,9 @@ A [apresentação geral do projeto](../README.md) está localizada na raiz do re
 
 ## Slides
 
-* **Apresentação em PDF (16 Slides Widescreen):** [`assets/slides/slides-projeto3.pdf`](assets/slides/slides-projeto3.pdf)
-* **Keynote Interativo em HTML (navegação `←/→`, visão geral `O` e Roteiro do Apresentador `N`):** [`assets/slides/apresentacao_p3_storytelling.html`](assets/slides/apresentacao_p3_storytelling.html)
+* **Apresentação em PDF (12 Passos Lineares Widescreen):** [`assets/slides/slides-projeto3.pdf`](assets/slides/slides-projeto3.pdf)
+* **Palco Único Interativo de 10 Minutos em HTML (Slides + Demo GraphRAG & Paciente Virtual embutidos, cronômetro e Roteiro `N`):** [`assets/slides/apresentacao_p3_storytelling.html`](assets/slides/apresentacao_p3_storytelling.html)
+* **Inicializador 1-Clique para Sala de Aula (sobe Ollama + aquece GPU + abre o palco linear):** [`INICIAR_APRESENTACAO_AULA.bat`](INICIAR_APRESENTACAO_AULA.bat)
 
 ## Demonstração Executável
 
